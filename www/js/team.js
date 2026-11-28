@@ -691,6 +691,14 @@
     if (!cfg.inst && inst && T.carAway(inst.uid)) { UI.toast(T.awayText(inst.uid)); return; }
     return origStart.apply(this, arguments);
   };
+  // the drag side's events: a car at the circuit can't be entered (the
+  // race day would take the entry and the week, and the car couldn't run)
+  var origIssue = G.carIssue;
+  if (origIssue) G.carIssue = function (inst) { if (inst && T.carAway(inst.uid)) return T.awayText(inst.uid); return origIssue.apply(this, arguments); };
+  if (DR.Ladder && DR.Ladder.enter) {
+    var origLadEnter = DR.Ladder.enter;
+    DR.Ladder.enter = function (ev) { var inst = G.car(); if (inst && T.carAway(inst.uid) && !DR.Ladder.runFor(ev)) return T.awayText(inst.uid); return origLadEnter.apply(this, arguments); };
+  }
   var origInstall = G.installPart;
   G.installPart = function (inst, uid) {
     if (inst && T.carAway(inst.uid)) return { ok: false, msg: 'The car is at the track' };
