@@ -1,9 +1,12 @@
 # Debug run, drag side (Nov 28)
 
 Status: **owner's yes (Nov 28): "Fix all found issues, including the hired
-driver lift issue ... fix it the absolute best we can."** All five fixed on
-branch `drag-debug`; regression running, then ship. Next: the same pass for
-the circuit side (`debug-circuit.md`).
+driver lift issue ... fix it the absolute best we can."** All five fixed and
+**shipped Nov 28** (merge 8d0d0c5; Pages run 84 green; preview artifact
+v167). Regression before the push: every drag test, four career soaks, the
+calendar soak, the screen sweep, the real-race sweeps (diesel, RX-7,
+Chevelle, Fox, Evo, Kaze), the circuit tests, the rival snapshot. Next: the
+same pass for the circuit side (`debug-circuit.md`).
 
 The owner asked for "a full debug run of the last few builds focusing on
 the drag side": the drag ladder (build 1), race day and the pit (build 2),

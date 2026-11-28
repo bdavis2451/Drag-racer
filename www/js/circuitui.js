@@ -1052,6 +1052,11 @@
       var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + (d ? d.wage : 0); }, 0), fees = (ev ? ev.fee : cls.fee) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
       sum.innerHTML = '';
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
+      // the tires it will race on (its rating is on new ones)
+      (teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : []).forEach(function (uid) {
+        var ci = G.state.cars.filter(function (c) { return c.uid === uid; })[0], tw = ci && T.tireWear(ci, tid);
+        if (tw) sum.appendChild(h('div', { class: 'gsmall ' + (tw.w >= 0.5 ? 'warn' : 'dim') }, (teams ? DR.CARS[ci.carId].name + ': ' : '') + T.tireWearText(ci, tid) + (endur && tiresOn ? ' (the first stint: new ones at the stop)' : '') + (tw.w >= 0.5 ? '. New ones: Garage.' : '')));
+      });
       if (endur) {
         // the strategy: the stop lap, tires; the stop's estimate
         var chips = [];
@@ -1159,6 +1164,8 @@
           me.e.err ? h('div', { class: 'gsmall dim' }, me.e.err + ' mistake' + (me.e.err > 1 ? 's' : '') + ' (off line or a lock-up): consistency improves with racing') : null,
           me.e.hot ? h('div', { class: 'gsmall bad' }, 'Ran hot: lost ' + me.e.hot.toFixed(1) + ' s as the engine heat-soaked and the ECU pulled timing.' + (G.simMode() ? '' : ' A bigger radiator (Bolt-Ons: Radiator & Oil Cooler) fixes it.')) : null,
           me.e.tires ? h('div', { class: 'gsmall dim' }, 'Tires went off: ' + me.e.tires.toFixed(1) + ' s over the race.') : null,
+          // (the tires as they are now, for the next race)
+          (function () { var ci = !r.rentInst && G.state.cars.filter(function (c) { return c.uid === r.car; })[0], tw = ci && T.tireWear(ci, r.track); return tw ? h('div', { class: 'gsmall ' + (tw.w >= 0.5 ? 'warn' : 'dim') }, 'Now: ' + T.tireWearText(ci, r.track) + (tw.w >= 0.5 ? '. New ones: Garage.' : '.')) : null; })(),
           me.e.stop ? h('div', { class: 'gsmall dim' }, 'Stop after lap ' + me.e.stop + ': ' + me.e.stopT.toFixed(1) + ' s (' + me.e.gal + ' gal' + (me.e.newT ? ', new tires' : ', same tires') + '); ' + me.e.name.split(' ')[0] + ' laps 1-' + me.e.stop + ', ' + (me.e.d2 || '?').split(' ')[0] + ' ' + (me.e.stop + 1) + '-' + r.laps + '.') : null));
       }
     }

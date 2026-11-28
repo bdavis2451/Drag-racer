@@ -286,6 +286,21 @@
     if (!paceCache[k]) paceCache[k] = { ideal: DR.lapSim(inst, DR.TRACKS[tid]).time };
     return paceCache[k].ideal;
   };
+  // the drive tires' wear and what it costs a lap here (the race runs on
+  // them, the rating doesn't): { w, cost (s a lap) }, or null near new
+  var wearCache = {};
+  T.tireWear = function (inst, tid) {
+    var w = inst && inst.wear && inst.wear.rtires ? inst.wear.rtires.w : 0;
+    if (!(w >= 0.05)) return null;
+    tid = tid || T.TRACK;
+    var c = T.circuitCar(inst), k = tid + sig(c) + w.toFixed(3);
+    if (wearCache[k] == null) wearCache[k] = Math.max(0, DR.lapSim(c, DR.TRACKS[tid]).time - T.idealLap(inst, tid));
+    return { w: w, cost: wearCache[k] };
+  };
+  T.tireWearText = function (inst, tid) {
+    var t = T.tireWear(inst, tid); if (!t) return '';
+    return 'Tires ' + Math.round(t.w * 100) + '% worn' + (t.cost >= 0.05 ? ': about +' + t.cost.toFixed(1) + ' s a lap at ' + DR.TRACKS[tid || T.TRACK].name : '');
+  };
   function sensitivity(inst, ideal, tid) {
     inst = T.freshCar(inst);
     var tr = DR.TRACKS[tid], S = DR.buildSpec(inst);
@@ -691,6 +706,14 @@
     if (!cfg.inst && inst && T.carAway(inst.uid)) { UI.toast(T.awayText(inst.uid)); return; }
     return origStart.apply(this, arguments);
   };
+  // the drag side's events: a car at the circuit can't be entered (the
+  // race day would take the entry and the week, and the car couldn't run)
+  var origIssue = G.carIssue;
+  if (origIssue) G.carIssue = function (inst) { if (inst && T.carAway(inst.uid)) return T.awayText(inst.uid); return origIssue.apply(this, arguments); };
+  if (DR.Ladder && DR.Ladder.enter) {
+    var origLadEnter = DR.Ladder.enter;
+    DR.Ladder.enter = function (ev) { var inst = G.car(); if (inst && T.carAway(inst.uid) && !DR.Ladder.runFor(ev)) return T.awayText(inst.uid); return origLadEnter.apply(this, arguments); };
+  }
   var origInstall = G.installPart;
   G.installPart = function (inst, uid) {
     if (inst && T.carAway(inst.uid)) return { ok: false, msg: 'The car is at the track' };

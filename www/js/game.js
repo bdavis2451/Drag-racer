@@ -479,8 +479,17 @@
   DR.NOT_STARTERS = { fox: 1 };
   G.starters = ['hachi'].concat(Object.keys(DR.CARS).filter(function (id) { return id !== 'hachi' && !DR.NOT_STARTERS[id] && DR.CARS[id].price <= 8000; })
     .sort(function (a, b) { return DR.CARS[b].price - DR.CARS[a].price; }));
+  // The one-time conversions G.load runs for older saves (each marks itself
+  // done). A new game is in today's format already, so it starts with them
+  // all marked done: without this, its first reload ran every one on the
+  // new player's cars (front tires and wheels deleted, beadlocks swapped,
+  // a shifter turned into a valve body, traction control switched back on,
+  // sim mode off). (Not in G.defaults: G.load fills an old save's missing
+  // keys from the defaults before it converts.) A new conversion goes here too.
+  G.CONVERTED = ['simDefault2', 'carbV2', 'tubeV2', 'vbV2', 'turboV2', 'dieselV2', 'dieselV3', 'wheelsV1', 'wheelsV2', 'raceCarV1', 'fwdPartsV1', 'tcV2'];
   G.newGame = function (starterId) {
     G.state = G.defaults();
+    G.CONVERTED.forEach(function (k) { G.state[k] = true; });
     var inst = G.newInst(starterId);
     inst.spent = Math.round(DR.CARS[starterId].price * 0.5);
     G.state.cars.push(inst); G.state.active = inst.uid; G.state.started = true;

@@ -214,6 +214,7 @@
     if (!car) return { msg: 'You need a car', fix: ['Dealer', function () { UI.show(UI.Dealer); }] };
     if (car.damage) return { msg: 'Your ' + DR.CARS[car.carId].name + ' is broken', fix: ['Garage', function () { UI.show(UI.Garage); }] };
     if (G.carBusy && G.carBusy(car)) return { msg: 'Your ' + DR.CARS[car.carId].name + ' is being worked on', fix: ['Home', function () { UI.show(UI.Home); }] };
+    if (DR.Team && DR.Team.carAway(car.uid)) return { msg: DR.Team.awayText(car.uid), fix: ['Watch', function () { UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); }] };
     var issues = evs.map(function (ev) { return G.carIssue(car, ev); });
     if (!issues.every(Boolean)) return null;
     return { msg: issues[0], fix: fixFor(issues[0]) };

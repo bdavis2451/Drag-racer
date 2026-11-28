@@ -45,11 +45,11 @@ the top of each section.
 
 ## In progress
 
-- **Debug run, circuit side** (owner, Nov 28: "the same bug fix pass but
-  for the circuit side", `docs/features/debug-circuit.md`): C1-C3 (the
-  ladder, spec events and rentals, licenses, endurance, the Circuit King),
-  the open races, team races and the Night Series around them. Findings
-  go to the owner before anything that changes money or balance.
+- **Pickups' circuit handling** (`docs/features/pickup-handling.md`, owner
+  Nov 28: "research, then plan a fix"): the Lightning and the diesel pickup
+  corner like sports cars (the grippiest street tire, no weight / centre-
+  of-gravity penalty). Research their real tires and skidpad figures, then
+  a short plan for a yes (rival trucks move too).
 
 - **Wheel & tire sets for street / strip / circuit**
   (`docs/features/wheel-sets.md`): research done Nov 15, options with the
@@ -179,6 +179,13 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Decided
+
+- **Circuit debug run** (Nov 28, `docs/features/debug-circuit.md`): owner's
+  yes: a new game starts already converted (its first reload no longer runs
+  the old-save conversions on the player's cars); a car at the circuit
+  can't be entered for drag; the circuit entry and result show the tires'
+  wear and what it costs a lap. The pickups' handling: research first
+  (In progress).
 
 - **Drag debug run** (Nov 28, `docs/features/debug-nov28.md`): owner's yes
   to fix everything found: a King night is one race day (trip, wage,
