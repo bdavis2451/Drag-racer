@@ -1,7 +1,7 @@
 # Pickups' circuit handling
 
-Status: **research** (owner, Nov 28: "Research, then plan a fix"). No code
-before a written plan and the owner's yes.
+Status: **grip built** (owner's yes Nov 28); **next: the factory tires**
+(research the real ones, then a plan for a yes).
 
 ## The problem (from the circuit debug run, `debug-circuit.md` finding 2)
 The pickups corner like sports cars on the circuits. The Lightning
@@ -63,9 +63,125 @@ is the hook, and the trucks have none.
   figures (S2000, NA Miata, C5 Corvette, E46 M3) to calibrate the game's
   grip against.
 
-## Plan (to write after the research)
-Likely shape: each truck's `hc` set so its skidpad in the game matches the
-road tests, calibrated against the reference cars (`hc` only touches
-cornering: drag times, the rival snapshot's drag ETs and the drag side
-don't move; the trucks' circuit pace and class eligibility do, rival
-circuit fields that use them too). Questions for the owner with the plan.
+## Decisions (owner, Nov 28)
+- Each truck's cornering grip to its road tests: "Yes, to the road tests"
+  (Lightning 0.83 g, Ram 2500 0.70 g, C1500 0.74 g).
+- The factory tires: "Research real tires too": research each truck's
+  real factory tire and propose them as a separate plan (drag times and
+  rival trucks would move), no code before a yes.
+
+## The game's own skidpad (calibration, Nov 28)
+`DR.latLimit(DR.handling(car), 12.5 m/s).ay / g` (steady cornering, no
+downforce), stock cars, against the road tests:
+- Miata 0.842 (real ~0.83), S2000 0.834 (~0.89), M3 E46 0.941 (~0.89),
+  Corvette C5 0.926, Fox 0.820: ordinary cars land within about ±0.06 g.
+- Lightning 0.967 (real ~0.81-0.85), C1500 0.896 (~0.72-0.76, estimate),
+  Ram 2500 0.983 (~0.67-0.74): the trucks are 0.14-0.27 g too high; the Ram
+  has more grip than a Corvette.
+
+## Plan (proposed Nov 28)
+1. **Each truck's handling factor (`hc` in `data.js`)** set so its skidpad
+   in the game matches the road tests: Lightning 0.83 g (hc ~0.815), Ram
+   2500 0.70 g (~0.712), C1500 0.74 g (~0.768); fine-tuned to the targets.
+   `hc` only touches cornering and braking on the circuits (the lap model):
+   the drag side doesn't move (checked: stock ETs identical to the
+   thousandth; the rival snapshot's drag ETs stay identical).
+   With it, at Pixel Raceway: Lightning 104.8 s (was 99.9: between an
+   S2000 105.1 and an M3 99.3; it has 380 hp), Ram 113.7 (was 103.4:
+   slower than a Miata 109.4), C1500 115.4 (was 109.1); the Canyon: 95.9 /
+   102.5 / 103.3 (were 90.6 / 92.0 / 96.8). All three can then enter Club
+   (the Ram no longer "too quick for Club").
+2. **The circuits' stock-lap tables** (`tracks.js`, `tracks2.js`: each car's
+   stock lap per track, used to pick the cars in open-race and Night Series
+   fields and to scale their pace by track): only the three trucks' entries
+   updated to the new laps, so every other pick stays as it is. (The
+   regulars' pools have no trucks; the open-race fields already skip the
+   Ram and the C1500; the Lightning will turn up at slower paces.)
+3. Help text: none mentions truck handling (to check when building).
+**Left out:** the trucks' factory tires (the Lightning and the Ram on the
+Performance 305/30R20, the C1500 a 255/40R18 in the spec: real ones are a
+295/45ZR18, LT265/70R17 all-season, P235/75R15): changing them moves their
+drag launches and times and rival trucks on the drag side: a separate
+question. The sports cars' own calibration (S2000 a little low, M3 a little
+high): parked.
+**For existing saves:** a player's truck gets slower on circuits from the
+update (its rating and class eligibility move; a Ram that was "too quick
+for Club" can enter it).
+
+## Build notes (Nov 28, the grip)
+- `data.js`: `hc` on the trucks, found by bisection to the targets:
+  Lightning 0.806 (skidpad 0.830 g), Ram 2500 0.681 (0.700 g), C1500
+  0.758 (0.740 g). `circuit.js` `era()` reads it (the Miata already had
+  one).
+- `tracks.js` / `tracks2.js`: the three trucks' stock laps on all five
+  tracks set to the new laps (Pixel: Lightning 105.23, Ram 115.30, C1500
+  115.88; Airfield 82.92 / 91.64 / 93.69; Route 99 118.50 / 133.68 /
+  137.04; Canyon 96.32 / 104.15 / 103.77; Downtown 85.58 / 93.17 / 93.84);
+  every other car's entry unchanged.
+- Checked: the laps match the tables; all three can enter Club (ratings
+  1:45.23, 1:55.30, 1:55.88); drag ETs unchanged and the rival snapshot
+  identical; no help text mentions truck handling.
+
+## The factory tires: research (Nov 28, next plan)
+**What the game has:** the right factory sizes for fitment (`DR.CAR_WT`:
+Lightning 295/45R18 on 18x9.5, Ram LT265/70R17 on 17x8, C1500 235/75R15 on
+15x7), but the compound, the radius used for the gearing and the name come
+from the borrowed tire (`st_305` "Performance 305/30R20", r 0.346 m,
+lat 1.06, mu 1.48; the C1500 `st_255`, r 0.330, lat 1.00, mu 1.42).
+**The real ones:**
+- Lightning: P295/45ZR18 (Mavis,
+  https://www.mavis.com/vehicle/ford/f-150/1999/lightning/; Goodyear,
+  https://www.goodyear.com/en-us/vehicles/Ford/F~-150/1999/Lightning), a
+  performance tire (the Eagle F1 is anecdotal); radius ~0.361 m.
+- Ram 2500 crew cab: LT265/70R17 (2010 SLT) or LT275/70R18 (2013-18)
+  (Big O, https://www.bigotires.com/tires/by-vehicle/dodge/ram-2500/2010/st;
+  iSeeCars,
+  https://www.iseecars.com/car/2017-ram-ram_pickup_2500-tire-size), an
+  all-season light-truck tire; radius ~0.401 m (LT265/70R17).
+- C1500 regular cab: P225/75R15 (P235/75R15 on the diesel and heavier
+  GVWR) (Goodyear,
+  https://www.goodyear.com/en-us/vehicles/Chevrolet/C1500/1994/Regular-Cab),
+  an all-season; radius ~0.367 m (235/75R15).
+**Drag times, real vs the game now:** Ram 2500 (2019) 0-60 7.2 s, 15.6 s @
+89 mph (Car and Driver via Yahoo,
+https://autos.yahoo.com/2019-ram-2500-3500-deliver-132500312.html; a 2017
+Laramie 8.3 s to 60, Cars.com) vs the game 16.03; a 1994 C/K 1500 ext cab
+9.5 s to 60, 17.0 s @ 77.5 (0-60specs,
+https://www.0-60specs.com/index.php/chevrolet/ck-series-0-60-times) vs the
+game's C1500 16.63; the 1999 Lightning 5.8 s, 14.3 s @ 99 (MotorWeek) vs
+the game 13.97 (380 hp, the 2001-04 truck). So the drag side is about right
+today, partly because the short borrowed radius gears the trucks short.
+**What a swap would do (to work out for the plan):** each truck's own
+tire (new entries: compound, radius, weight); the taller radius gears it
+taller (the Ram's ~16%), the all-season compound launches softer; the
+handling factor re-derived so the skidpads stay at the road tests; the
+drag times checked against the real ones; rival trucks on the drag side
+(the roster) would move.
+
+## The factory tires: draft plan (Nov 28, for the owner's yes)
+Worked out in the page (candidate entries, not game code):
+1. **Each truck gets its own factory tire** (new `DR.TIRES` entries, the
+   size already in `DR.CAR_WT`):
+   - Lightning: "Performance 295/45ZR18": lat 1.00, mu 1.42, radius 0.361 m,
+     24 kg (like today's st_255 performance compound).
+   - Ram 2500: "All-season LT265/70R17": lat 0.80, mu 1.20, radius 0.401 m,
+     25 kg, 50 psi.
+   - C1500: "All-season P235/75R15": lat 0.82, mu 1.22, radius 0.367 m,
+     17 kg.
+2. **The handling factor re-derived** so the skidpads stay at the road
+   tests (0.83 / 0.70 / 0.74 g): hc 0.854 / 0.908 / 0.925 (the tire now
+   carries part of the lower grip; the chassis the rest). Circuit laps
+   barely move from today's: Pixel 105.5 / 115.5 / 116.5.
+3. **Drag times (stock):** Lightning 13.97 → 14.06 (real 13.9-14.3), Ram
+   16.03 → 16.16 (a 2010s truck ~16.0; the 2019 one 15.6), C1500 16.63 →
+   16.80 (real ~17.0). Small, all toward or within the real ranges.
+4. **Rivals on the drag side that move** (their factory tires): Candy's
+   C1500 (class 1), Kendra's Lightning (class 2), Priya's Ram (class 2, two
+   builds), Hector's Lightning (class 3, first build) and one rival C1500
+   in the old set: ~+0.1-0.2 s each. Every other truck build already runs
+   bought tires (slicks, drag radials) and doesn't move.
+5. Players' trucks on factory tires get the same changes (shop: the factory
+   tire's name shows right; the tire shop and packages size from the same
+   fitment as now).
+**Open questions for the owner:** the swap at all; and whether the six
+rival builds should be re-tuned to keep their old times or move with it.

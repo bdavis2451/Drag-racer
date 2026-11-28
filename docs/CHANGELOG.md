@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## Pickups corner like pickups (circuit)
+
+- The pickups used to corner like sports cars on the circuits (the Ram
+  2500 had more grip than a Corvette). Their cornering grip now matches
+  road tests: the Lightning 0.83 g, the Ram 2500 0.70 g, the C1500 0.74 g
+  (a Miata is about 0.84, a Corvette 0.93).
+- Their laps at Pixel Raceway: Lightning 1:39.9 → 1:45.2, Ram 1:43.4 →
+  1:55.3, C1500 1:49.1 → 1:55.9 (the other circuits the same way). All
+  three can now enter Club (the Ram was "too quick" for it).
+- Drag racing doesn't change at all: same times, same launches.
+- **Try:** a pickup in a circuit race: it should run near the back in its
+  class, and a Ram should feel heavy through the canyon. **Look out for:**
+  anything about a truck that changed on the drag strip (it shouldn't).
+
 ## Circuit side fixes (debug run)
 
 - **A new game no longer loses parts on its first reload.** The game's
