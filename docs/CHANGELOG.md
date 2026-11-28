@@ -2,6 +2,25 @@
 
 Short notes for testing, newest first.
 
+## Pickups on their real factory tires
+
+- The trucks now come on their own factory tires instead of a borrowed
+  20-inch performance tire: the Lightning on a Performance 295/45ZR18, the
+  Ram 2500 on an All-season LT265/70R17, the C1500 on an All-season
+  P235/75R15. Their real height gears them as built, and the all-season
+  rubber launches softer.
+- Stock drag times: Lightning 13.97 → 14.06, Ram 16.03 → 16.16, C1500
+  16.63 → 16.80 (real tests: about 13.9-14.3, 16.0 and 17.0). Their
+  cornering on the circuits stays at the road tests; laps barely move.
+- Rival trucks keep their times: each one that moved got a small bolt-on
+  (an air filter, a throttle body, pulleys...), all within 0.0075 s of
+  before.
+- A spare set of a truck's factory tires on your trailer becomes the new
+  factory set.
+- **Try:** a stock truck at the strip (a little slower off the line); the
+  Garage and the tire shop (the factory tire's size is listed). **Look out
+  for:** a truck that won't run on its own tires or spare set.
+
 ## Pickups corner like pickups (circuit)
 
 - The pickups used to corner like sports cars on the circuits (the Ram

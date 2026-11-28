@@ -1,7 +1,7 @@
 # Pickups' circuit handling
 
-Status: **grip built** (owner's yes Nov 28); **next: the factory tires**
-(research the real ones, then a plan for a yes).
+Status: **grip shipped; factory tires built** (owner's yes Nov 28; rivals
+kept near their times with a part each), regression running, then ship.
 
 ## The problem (from the circuit debug run, `debug-circuit.md` finding 2)
 The pickups corner like sports cars on the circuits. The Lightning
@@ -183,5 +183,37 @@ Worked out in the page (candidate entries, not game code):
 5. Players' trucks on factory tires get the same changes (shop: the factory
    tire's name shows right; the tire shop and packages size from the same
    fitment as now).
-**Open questions for the owner:** the swap at all; and whether the six
-rival builds should be re-tuned to keep their old times or move with it.
+**Owner's answers (Nov 28):** "Yes, swap them"; rivals: "Re-tune to keep
+their times", then (gearing can't: every build is already on its best gear,
+the time goes on the softer rubber's launch grip) "Give them a part
+instead".
+
+## Build notes (Nov 28, the factory tires)
+- `data.js`: three factory-only tires in the size block (not in
+  `DR.TIRE_SHOP`): `pf_295` Performance 295/45ZR18 (lat 1.00, mu 1.42,
+  r 0.361, 24 kg, $900), `lt_265` All-season LT265/70R17 (0.80, 1.20, r
+  0.401, 25 kg, 50 psi, $600), `as_235` All-season P235/75R15 (0.82, 1.22,
+  r 0.367, 17 kg, $300); the trucks' `tire` set to them; `hc` re-derived:
+  Lightning 0.854, Ram 0.908, C1500 0.925 (skidpads 0.830 / 0.700 / 0.740).
+- `tracks.js` / `tracks2.js`: the trucks' stock laps again (Pixel 105.46 /
+  115.46 / 116.46 ...).
+- `game.js` `truckTiresV1` (in `G.CONVERTED`): a truck's spare set on the
+  trailer still on its own wheels with the old factory id (st_305 / st_255)
+  becomes the new factory set; a bought 305/30R20 on 20 in wheels stays.
+- Stock drag times: Lightning 13.965 → 14.055, Ram 16.025 → 16.1625,
+  C1500 16.625 → 16.800.
+- **Rivals:** 47 rival truck builds moved (the six on factory rear tires by
+  0.1-0.2 s, the rest 0.002-0.02 s through their front factory tires).
+  Each got the small upgrade that lands nearest its old ET (searched: one,
+  two or three bolt-ons from air filter, battery, weight, exhaust, intake,
+  headers, throttle, pulleys, ignition, ECU, fuel pump, injectors,
+  intercooler, then a wider list for four; no tire swaps): 39 + 4 builds a
+  part; 9 left (no part brought them closer). Result against the old
+  snapshot: 17 exact, 23 within 0.0025 s, 5 within 0.005, 2 within 0.0075
+  (largest: Hector's class-3 Lightning top build and the old-set C1500,
+  +0.0075). Every non-truck line of the rival snapshot identical. The
+  roster's stored section ETs (rounded to 0.01) left as they are.
+- Checked: the garage and shop show each truck's real factory tire (the
+  stock option "Factory Tires LT265/70R17" etc.), none of the three for
+  sale, a new set's price, the spare-set conversion (and a bought set and a
+  non-truck's set untouched), new games start converted.

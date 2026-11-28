@@ -40,6 +40,7 @@
     try { wheelsV2(s); } catch (e) { /* keep what loaded */ }
     try { raceCarV1(s); } catch (e) { /* keep what loaded */ }
     try { fwdPartsV1(s); } catch (e) { /* keep what loaded */ }
+    try { truckTiresV1(s); } catch (e) { /* keep what loaded */ }
     // traction control used to come switched off: cars that have the ECU and
     // never turned it on get it on, once
     if (!s.tcV2) { (s.cars || []).forEach(function (c) { if ((c.parts || {}).ecu === 'ecu3' && !(c.tune && c.tune.tcSlip > 0)) { c.tune = c.tune || {}; c.tune.tcSlip = DR.TC_DEFAULT || 12; } }); s.tcV2 = true; }
@@ -352,6 +353,20 @@
     });
     s.raceCarV1 = true;
   }
+  // The pickups got their own factory tires (Nov 28: the Lightning's
+  // 295/45ZR18, the Ram's LT265/70R17, the C1500's P235/75R15; they used to
+  // borrow a shop tire). A spare set on the trailer still on the truck's
+  // own wheels with the old factory id is that factory set: it follows. (A
+  // shop 305/30R20 on 20 in wheels stays what it is.)
+  var TRUCK_TIRE_WAS = { lightning: 'st_305', diesel: 'st_305', hauler: 'st_255' };
+  function truckTiresV1(s) {
+    if (s.truckTiresV1) return;
+    ((s.pit && s.pit.sets) || []).forEach(function (z) {
+      var was = TRUCK_TIRE_WAS[z.car], car = DR.CARS[z.car];
+      if (was && car && z.tire === was && (!z.wheel || z.wheel === 'stock' || z.wheel === DR.stockPart('wheels', { carId: z.car, parts: {} }))) z.tire = car.tire;
+    });
+    s.truckTiresV1 = true;
+  }
   // Front-drive cars (Nov 15): rear-drive rear suspension and a driveshaft
   // don't apply to them (off to the shelf); their axles are front
   // halfshafts of the same strength.
@@ -486,7 +501,7 @@
   // a shifter turned into a valve body, traction control switched back on,
   // sim mode off). (Not in G.defaults: G.load fills an old save's missing
   // keys from the defaults before it converts.) A new conversion goes here too.
-  G.CONVERTED = ['simDefault2', 'carbV2', 'tubeV2', 'vbV2', 'turboV2', 'dieselV2', 'dieselV3', 'wheelsV1', 'wheelsV2', 'raceCarV1', 'fwdPartsV1', 'tcV2'];
+  G.CONVERTED = ['simDefault2', 'carbV2', 'tubeV2', 'vbV2', 'turboV2', 'dieselV2', 'dieselV3', 'wheelsV1', 'wheelsV2', 'raceCarV1', 'fwdPartsV1', 'tcV2', 'truckTiresV1'];
   G.newGame = function (starterId) {
     G.state = G.defaults();
     G.CONVERTED.forEach(function (k) { G.state[k] = true; });
