@@ -286,6 +286,21 @@
     if (!paceCache[k]) paceCache[k] = { ideal: DR.lapSim(inst, DR.TRACKS[tid]).time };
     return paceCache[k].ideal;
   };
+  // the drive tires' wear and what it costs a lap here (the race runs on
+  // them, the rating doesn't): { w, cost (s a lap) }, or null near new
+  var wearCache = {};
+  T.tireWear = function (inst, tid) {
+    var w = inst && inst.wear && inst.wear.rtires ? inst.wear.rtires.w : 0;
+    if (!(w >= 0.05)) return null;
+    tid = tid || T.TRACK;
+    var c = T.circuitCar(inst), k = tid + sig(c) + w.toFixed(3);
+    if (wearCache[k] == null) wearCache[k] = Math.max(0, DR.lapSim(c, DR.TRACKS[tid]).time - T.idealLap(inst, tid));
+    return { w: w, cost: wearCache[k] };
+  };
+  T.tireWearText = function (inst, tid) {
+    var t = T.tireWear(inst, tid); if (!t) return '';
+    return 'Tires ' + Math.round(t.w * 100) + '% worn' + (t.cost >= 0.05 ? ': about +' + t.cost.toFixed(1) + ' s a lap at ' + DR.TRACKS[tid || T.TRACK].name : '');
+  };
   function sensitivity(inst, ideal, tid) {
     inst = T.freshCar(inst);
     var tr = DR.TRACKS[tid], S = DR.buildSpec(inst);

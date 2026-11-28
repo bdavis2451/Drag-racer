@@ -1,6 +1,6 @@
 # Debug run, circuit side (Nov 28)
 
-Status: **run done; two bugs fixed on branch `circuit-debug` (not pushed), two questions for the owner.** The owner asked for
+Status: **owner's answers (Nov 28): ship the two fixes and the tire-wear lines (built, below); the pickups: research, then a plan for a yes (`docs/features/pickup-handling.md`).** The owner asked for
 "the same bug fix pass but for the circuit side". As on the drag side:
 small bugs get fixed; anything that changes money, balance or a rule goes to
 the owner first as a question.
@@ -97,15 +97,23 @@ The circuit ladder's three builds and what they touched:
    card shows it and won't enter), `DR.Ladder.enter` refuses a new entry;
    `schedule.js`: This Week's line says it too, with a Watch button (it
    offered "Upgrade"). A run already under way can still continue.
-4. **Proposal (circuit screens): tire wear isn't shown on the circuit
-   side.** Worn drive tires cost a lot on a circuit (a stock S2000 on Pixel
+4. **Built (owner's yes): tire wear on the circuit side.** Was: Worn drive tires cost a lot on a circuit (a stock S2000 on Pixel
    Raceway: new 1:45.1; half worn 1:48.0; three-quarters 1:50.9; worn out
    1:54.7), and a Sprint wears about 3.5% (an endurance race more). The
    garage and the drag slip show it ("Drive tires 62%"), but the circuit
    entry and the circuit result don't; the result only says how much the
    tires went off during the race. Proposal: the entry's car row and the
    result say the wear and what it costs a lap ("Tires 62% worn: about
-   +2 s a lap"), and the race tuner's note the same as the drag tuner's.
+   +2 s a lap").
+   **Built:** `team.js` `T.tireWear(inst, tid)` (the drive tires' wear and
+   the lap with them less the car's rating on new ones, cached) and
+   `T.tireWearText`; `circuitui.js`: the entry's summary under the cost
+   (each car of a team race; "the first stint" when an endurance car takes
+   new tires at the stop; from 50% in the warning colour with "New ones:
+   Garage") and the result card ("Now: ..."). Nothing shown under 5% wear.
+   Tested: a 62% worn S2000 at Pixel Raceway: "about +4.1 s a lap" on the
+   entry, "Now: Tires 64% worn: about +4.3 s a lap" after a Club Sprint; new
+   tires show nothing; no errors (phone).
 - Test notes (not bugs): a hired driver's skills set above their
   potential drop back to it after a race (learning is capped at the
   potential; generated drivers never start above it); the mechanic gets a

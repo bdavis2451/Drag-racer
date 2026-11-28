@@ -2,6 +2,32 @@
 
 Short notes for testing, newest first.
 
+## Circuit side fixes (debug run)
+
+- **A new game no longer loses parts on its first reload.** The game's
+  one-time conversions for old saves were running on every new game the
+  first time it was loaded (the next launch), on the player's real cars:
+  front tires and front wheels deleted (a Spec Miata stopped being to
+  spec), beadlocks swapped for drag wheels, front runners gone, a shifter
+  turned into a valve body, traction control switched back on, sim mode
+  off. A new game now starts already converted. Saves that already went
+  through it aren't touched again; old saves still convert as before.
+- **A car racing at the circuit can't be entered for a drag event.** The
+  Sunday circuit race day overlaps the Sunday bracket day: the event card
+  used to take the entry and the week, then the lanes refused the car. The
+  card and This Week now say where the car is (with a Watch button).
+- **Circuit races show your tires.** The entry (under the cost) says how
+  worn the drive tires are and what that costs a lap at this track ("Tires
+  62% worn: about +4.1 s a lap at Pixel Raceway"); from 50% it's in orange
+  with "New ones: Garage". The result says how they are now, for the next
+  race. A car's rating is still on new tires, as before.
+- **Try:** a circuit race with a car whose tires are part worn (the entry
+  and the result lines); send a car to a Sunday circuit race, then look at
+  the bracket race card. If you start a new game: buy tires or wheels,
+  close the app, open it again: they should still be on the car. **Look
+  out for:** a wear line on a car with new tires, or a car "at the track"
+  that's back.
+
 ## Drag side fixes (debug run)
 
 - **Hired drag drivers launch much better.** They used to stay flat out
