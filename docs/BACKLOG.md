@@ -45,14 +45,6 @@ the top of each section.
 
 ## In progress
 
-- **Pickups' factory tires** (`docs/features/pickup-handling.md`, owner
-  Nov 28: "Research real tires too"): the Lightning and the Ram run a
-  Performance 305/30R20, the C1500 a 255/40R18 in the spec; the real ones
-  are about a 295/45ZR18, an LT265/70R17 all-season and a P235/75R15.
-  Research each, then a plan for a yes (their drag launches and times and
-  rival trucks on the drag side would move). The trucks' circuit grip is
-  done (Decided).
-
 - **Wheel & tire sets for street / strip / circuit**
   (`docs/features/wheel-sets.md`): research done Nov 15, options with the
   owner. No code.
@@ -182,10 +174,15 @@ to answer later.
 
 ## Decided
 
+- **Pickups' factory tires** (Nov 28, `docs/features/pickup-handling.md`):
+  owner's yes: each truck on its real factory tire (Lightning 295/45ZR18,
+  Ram LT265/70R17, C1500 P235/75R15); rival trucks kept near their times
+  with a small bolt-on each (gearing couldn't: "Give them a part instead").
+
 - **Pickups' circuit grip** (Nov 28, `docs/features/pickup-handling.md`):
   owner's yes to road-test grip: Lightning 0.83 g, Ram 2500 0.70 g, C1500
   0.74 g (their `hc`; the circuits' stock-lap tables updated for the three
-  trucks only); drag side unchanged. Their factory tires: research next.
+  trucks only); drag side unchanged. Their factory tires: done (above).
 
 - **Circuit debug run** (Nov 28, `docs/features/debug-circuit.md`): owner's
   yes: a new game starts already converted (its first reload no longer runs
