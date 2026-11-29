@@ -13,7 +13,10 @@ what matters for the choice in front of them, and put the rest one tap away.
   keeps a long text's first sentence on screen and the whole of it behind
   "?". A card is a few short paragraphs, not a manual.
 - **The why behind risk numbers** sits behind the "Why?" button.
-- **Help** is the full reference (round 2 makes it a searchable Guide).
+- **The Guide** is the full reference (`js/guide.js`): short topics, search,
+  a glossary. New systems get a topic there, and their "?" cards list the
+  topic (`cards`) or pass it (`UI.info(title, body, cls, topic)`). New
+  racing words go in the glossary.
 
 ## How it reads
 - Plain words; say what a thing does, not how it's coded. Short sentences:

@@ -29,7 +29,7 @@
             if (s.started) UI.confirm('Start over? Your garage and money will be lost.', function () { UI.show(UI.Starter); });
             else UI.show(UI.Starter);
           }, s.started ? '' : 'primary'),
-          btn('How to Play', function () { UI.show(UI.Help, UI.Title); }),
+          btn('Guide', function () { UI.show(UI.Guide, UI.Title); }),
           btn('Settings', function () { UI.show(UI.Settings, UI.Title); }))));
   };
 
@@ -362,7 +362,7 @@
     return h('div', { class: 'kings' }, Object.keys(DR.KINGS).map(function (d) {
       var K = DR.KINGS[d], won = G.kingWon(d), lock = G.kingLock(d);
       return h('div', { class: 'kcard' + (won ? ' won' : '') },
-        h('div', { class: 'pix acc' }, K.name), h('div', { class: 'dim gsmall' }, UI.brief(K.blurb, K.name)),
+        h('div', { class: 'pix acc' }, K.name), h('div', { class: 'dim gsmall' }, UI.brief(K.blurb, K.name, null, 'kings')),
         K.ev ? h('div', { class: 'gsmall' }, K.ev.opps[K.ev.opps.length - 1].name + ' • ' + DR.CARS[K.ev.opps[K.ev.opps.length - 1].carId].name) : null,
         // (the count up to what's needed, a tick once it's there)
         d === 'bracket' || d === 'street' ? (function () { var have = G.themeDone(d === 'street' ? 'noprep' : 'bracket'), need = d === 'street' && DR.KingLadders ? DR.KingLadders.NP_OPEN : DR.KING_EVENTS;
@@ -446,7 +446,7 @@
         isNext ? h('span', { class: 'enext' }, 'NEXT UP') : null),
       h('div', { class: 'pix small' }, DR.raceDayName(ev)),
       h('div', { class: 'dim gsmall' }, DR.raceDayWhen(ev) + ' • ' + (DR.SURFACES[DR.evCond(ev).surface] || {}).name + ' • ' + (ev.dist > DR.EIGHTH + 1 ? '1/4' : '1/8') + ' mile'),
-      h('div', { class: 'gsmall' }, UI.brief(th.blurb, th.name || DR.raceDayName(ev))),
+      h('div', { class: 'gsmall' }, UI.brief(th.blurb, th.name || DR.raceDayName(ev), null, 'dragcareer')),
       ev.cls ? h('div', { class: 'gsmall acc' }, 'Class rule: ' + DR.CLASSES[ev.cls].rule) : null,
       ev.fmt === 'elim' ? h('div', { class: 'dim gsmall' }, '16 cars: you and ' + opps.length + ' regulars' + (ev.type === 'noprep' ? '' : ' (the quickest, ' + quick.name + ', runs about ' + etOf(quick).toFixed(2) + ' on a prepped 1/4)'))
         : h('div', { class: 'dim gsmall' }, 'Callouts: ' + opps.map(function (o) { return o.name; }).join(' → ')),

@@ -910,7 +910,7 @@
     return h('div', { class: 'ecard clcard t-c' + ev.theme + (won ? ' won' : '') },
       h('div', { class: 'drow' }, h('span', { class: 'clbadge' + (ev.champ ? '' : ' sm') }, ev.champ ? '🏆' : th.glyph), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, ev.name),
         h('div', { class: 'gsmall dim' }, soon ? 'Coming soon' : tr.name + (tr.theme ? ' (night)' : '') + ' • ' + ev.laps + ' laps • ' + (CLD.FIELD + 1) + ' cars' + (ev.champ ? ' • led by ' + ev.rival.name : ''))), won ? h('span', { class: 'etype good' }, '✔') : null),
-      h('div', { class: 'gsmall' }, soon ? th.soon : UI.brief(ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb, ev.name)),
+      h('div', { class: 'gsmall' }, soon ? th.soon : UI.brief(ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb, ev.name, null, 'ccareer')),
       soon ? null : ev.theme === 'spec' ? gst('CAR', DR.CL.specOf(ev.stage).series + ': ' + DR.CARS[DR.CL.specOf(ev.stage).car].name) : gst('CARS', k.floor ? 'Ideal lap ' + T.fmtLap(k.floor) + ' or slower' : 'Any car'),
       soon || ev.theme !== 'spec' ? null : gst('RENT', DR.money(DR.CL.rentPrice(ev)) + ' (or your own)'),
       soon ? null : gst('ENTRY', DR.money(ev.fee) + ' + wage'),

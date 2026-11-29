@@ -2,6 +2,31 @@
 
 Short notes for testing, newest first.
 
+## The Guide: search, a glossary, and "More in the Guide"
+
+- **Help is now the Guide** (the "?" on the garage, Guide on the title
+  screen). The old one-page Help (about 45,000 characters) is rewritten as
+  52 short topics (plus 5 on the Tune settings) in seven groups on a rail: Getting started, Racing,
+  Money & sponsors, Building, Tuning, Circuit & team, Glossary & more.
+  Nothing it said is lost, and one thing it got wrong is fixed (Race opens
+  on This Week, not the career road).
+- **Search** at the top: type a word (boost, license, tires...) and the
+  matching topics and glossary words come up, with the word marked.
+- **A glossary of 74 racing words**, from 2-step to wheelie bars. In the
+  Guide and in every "?" card, the first time a glossary word comes up it's
+  underlined with dots: tap it for its meaning (a small card on top; tap
+  anywhere to close).
+- **"More in the Guide"** on the "?" cards opens the topic it belongs to;
+  the back button returns you to where you were.
+- **Tune settings topics** list every setting of each Tune group with what
+  it does and what it needs, straight from the Tune screen, so they always
+  match it.
+- **Nothing in play changed;** saves load as they are; rivals unchanged.
+- **Try:** the "?" on the garage, a search, a few underlined words, "More
+  in the Guide" from a Tune "?" card and back. **Look out for:** a topic
+  that says something wrong or out of date, a word that's underlined but
+  means something else there, anything hard to read in Large text.
+
 ## Easier to read, part 2a: code names, empty sections, text size
 
 - **Text size** (Settings, at the top): Normal or **Large**, which draws

@@ -8,10 +8,10 @@ the top of each section.
 - **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
   readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
   2 OK'd Nov 29: **2a shipped Nov 29** (code names and legends, empty
-  sections, Text size Normal / Large). **Next: 2b, the Guide:** Help
-  rewritten as short topics with search and a glossary; glossary words
-  tappable in "?" cards and the Guide (one level); every "?" links to its
-  topic.
+  sections, Text size Normal / Large); **2b shipped Nov 29** (the Guide:
+  57 topics, search, a 74-word glossary, tappable words in the Guide and
+  "?" cards, "More in the Guide" on every card). The QoL pass is done;
+  next: the tester's notes.
 
 - **Circuit ladder** (`docs/features/circuit-ladder.md`, Nov 26): a fresh
   circuit career in the drag ladder's shape (Sprint, Spec, Endurance, Night

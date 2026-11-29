@@ -25,7 +25,7 @@
     { at: race('career'), sel: '.srail-i.rt-career', title: 'CAREER', text: 'Two ladders. The strip: your class\'s sections of events, the King event and the standings; beat the King and the next class opens. The Circuit tab is your team\'s own ladder: five sections of circuit races, then the Championship for the next circuit class.' },
     { at: race('career'), sel: '.srail-i.rt-map', title: 'STREET & EVENTS', text: 'Street is the underground: spots to race for cash on weeknights, the odd local legend, and Wednesday\'s Grudge Night at the strip. Events are the open circuit races, clubs, short series and car shows.' },
     { at: race('practice'), sel: '.srail-i.rt-practice', title: 'PRACTICE', text: 'Test & tune, any day the strip\'s open: solo passes with nothing on the line, and where the license tests are. Your best times are kept.' },
-    { at: race('practice'), sel: '.ecard.t-test .btn', title: 'YOUR FIRST PASS', text: 'Run a quarter mile and look at the slip: the 60-foot tells you how it launched, the ET what it all adds up to. Then you\'ll know what to fix first. The ? on the garage explains everything in detail.' }
+    { at: race('practice'), sel: '.ecard.t-test .btn', title: 'YOUR FIRST PASS', text: 'Run a quarter mile and look at the slip: the 60-foot tells you how it launched, the ET what it all adds up to. Then you\'ll know what to fix first. The ? on the garage opens the Guide: every part of the game, with search and a glossary.' }
   ];
   var i = 0, layer = null;
   function end(done) {
