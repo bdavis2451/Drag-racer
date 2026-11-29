@@ -1,7 +1,7 @@
 # QoL pass: menus, information and writing
 
-Status: **Round 2 planned and OK'd Nov 29: 2a (code names, empty
-sections, text size) built and shipped Nov 29; 2b (the Guide) next.
+Status: **Done. Round 2 planned and OK'd Nov 29: 2a (code names, empty
+sections, text size) and 2b (the Guide) built and shipped Nov 29.
 Round 1 built and shipped Nov 29** ("?" cards, readable sizes,
 the phone banner, the writing pass; owner's OK on the plan Nov 28). Round
 2 (the Guide with search and a glossary, full names for codes,
@@ -227,6 +227,61 @@ the glossary, right after.
    bigger), kept on the device; the top bar and Garage build sheet fixed
    for Large.
 Saves and rivals: nothing in play changes.
+
+## Build notes, round 2b: the Guide (Nov 29)
+**Where the code lives**
+- `js/guide.js` (after work.js, before main.js; the web bundle picks it up
+  from index.html): `DR.GUIDE_GROUPS` (7 groups with rail icons),
+  `DR.GUIDE` (52 written topics: id, group, title, paragraphs, see-also,
+  `cards` = the "?" titles that link to it), `DR.GLOSSARY` (74 entries:
+  term, meaning, other spellings, topic). The Tune settings topics
+  (`tune-Engine` ... `tune-Nitrous`) are built from `DR.TUNE_DEFS` at
+  first use (label, help, FWD help, what it needs), and every setting's
+  "?" links there.
+- `UI.Guide(back)` (`UI.Help` is the same function; the title screen's
+  button says Guide): rail of groups, a search box (`input type=search`,
+  20 px so iOS doesn't zoom on focus; every word of the query must match;
+  title hits weigh 5, text hits up to 4; glossary matches listed first),
+  group lists, topic pages with "See also" chips (they wrap), the glossary
+  list. `UI.openGuide(id)` remembers the screen you came from (and its
+  argument) for the back button.
+- `UI.glossText(text, seen)`: glossary words become `.gl` spans, the
+  first of each per card or topic; terms of 4 capitals or fewer (ET, RT,
+  TC, CG, AFR, ECU, E85) match only in capitals. Aliases that would link
+  the wrong meaning were left out: stop (70-0 stop), flash (converters
+  that flash), limiter (rev limiter), permit (promoter permit), stage
+  (stage 1 cam), creep (creeps through the brakes), bump (bump stops),
+  mph. `UI.glossCard(entry)`: one level (no links inside), z-index 65,
+  "More in the Guide" to its topic.
+- `UI.infoCard(title, body, topic)` is wrapped in guide.js: words linked,
+  and "More in the Guide ▶" when the title (or the topic passed) has a
+  topic. `UI.info(title, body, cls, topic)` and `UI.brief(text, title,
+  max, topic)` pass a topic where the title changes (event names: drag
+  ladder, circuit ladder; Kings).
+- The old one-page `UI.Help` text is gone from ui.js (its content lives in
+  the Guide). The tutorial's last step points at the Guide.
+
+**Writing:** every Help paragraph mapped to a topic and rewritten to
+docs/writing.md (short sentences, one idea a paragraph, units with a space,
+American spelling: centre and favours were the last British ones). New
+text only where a "?" card or a screen already said it (Team groups,
+Settings, the phone banner, bills paid by themselves). Fixed: "Race opens
+on the career road" (it opens on This Week).
+
+**Tested**
+- Coverage (`guide/help_dom.md`, the rendered old Help, 90 paragraphs):
+  every number, price, name, code and quoted phrase is in the Guide; the
+  only words dropped are rewordings.
+- `guide_test.js`: the garage "?" opens the Guide; groups, topics, a
+  glossary word (card, closes), the Tune settings topic, search (boost:
+  Boost heat and knock, Turbos..., Nitrous, Tune settings: Engine...;
+  license: Licenses and tech first; nonsense: a helpful line), the
+  glossary list, back to the garage; a Tune "?" card has linked words and
+  More in the Guide, which opens Fuel, carbs and ECU tunes, and back
+  returns to Tune. All 30 card titles in the game map to a topic.
+- `guide_over.js`: all 57 topics and the glossary at 844x390 and
+  667x375, Normal and Large: nothing out of its box, no page errors.
+- Rival snapshot identical; full regression on the 2b build.
 
 ## Build notes, round 2a (Nov 29)
 **Where the code lives**
