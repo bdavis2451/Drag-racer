@@ -62,6 +62,15 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
+- **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
+  28 in the big-wheels build): once the parts list has been opened in a
+  session, the button lands on the last category used (e.g. Intake
+  Manifold) instead of the wheels. A small fix; waiting on a yes.
+- **Spare tire sets aren't checked for width at the pit** (found Nov 28):
+  the pit refuses a set that's too tall for the car now, but not one that's
+  too wide for its wheel wells; swapping that on leaves the car unable to
+  race. Same check as the height; waiting on a yes.
+
 - **FWD drag shocks:** Adjustable Drag Shocks adjust front rebound and rear
   bump, which do almost nothing on a FWD car (rear rebound and spring rates
   matter there). Make them adjust rear rebound on FWD cars instead?
@@ -114,6 +123,10 @@ to answer later.
 - **Wheels & tires later:** rollout / reaction time from the front tire's
   height, wheel offset and spacers, tire compounds, a 16 in drag wheel for
   more big-slick choices, wheel finishes (polished, chrome) in Style.
+- **Big wheels later** (Nov 28, `docs/features/big-wheels.md`): a lift kit
+  past the coilovers' range for true donks and high-risers (24s and up on a
+  classic); a narrower 24 in tire (255/30R24) for classic fronts (no maker's
+  spec table found); 13 and 14 in tires.
 
 - **Diesel fuel by rpm** (a boost-referenced fuel limit on the race tune):
   a big compound setup's hottest exhaust is at 1,500 rpm, before the big
@@ -173,6 +186,16 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Decided
+
+- **Big wheels and a full tire range** (Nov 28, `docs/features/big-wheels.md`):
+  owner's choices: 22x9, 22x10 and 24x10 in cast and forged (by-size
+  prices); all four tire groups plus 195/50R15 street and track and short
+  runners; a height check on all tires (per-car room, mini-tubs +2 in,
+  raising 2 in per inch up to 3, lowering 1 in per inch after research);
+  real wheel weights from 19 in up; packages pick by height, use the new
+  sizes and skip their own lowering springs when those cost the tire; old
+  saves get the fix free, once; car-show stars unchanged; 275 classes:
+  street tires 275 wide or less, the 305 out.
 
 - **Pickups' factory tires** (Nov 28, `docs/features/pickup-handling.md`):
   owner's yes: each truck on its real factory tire (Lightning 295/45ZR18,

@@ -1005,6 +1005,8 @@
       cs.ki++;
       if (cs.ki >= cs.keys.length) { cs.done = true; return null; }
       var k = cs.keys[cs.ki], S = DR.buildSpec(T_car(cs)), g = cgrid(k, S, cs.set[k]), bi = 0, bt = 1e9;
+      // (never a ride height that puts the tires into the wheel wells)
+      if (k === 'rideF' || k === 'rideR') g = g.filter(function (v) { if (v === cs.set[k]) return true; var c = T_car(cs); c.tune[k] = v; return !DR.buildSpec(c).noRunFit; });
       // the call: the best on paper (of the settings within a whisker of
       // it, the one nearest where the car is), off by a step for a weaker
       // chassis tuner; nothing worth a stint, and it stays where it is

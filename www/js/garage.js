@@ -539,7 +539,7 @@
       wrap.appendChild(h('div', { class: 'pcard wrow l' + lvl + (locked ? ' locked' : '') },
         h('div', { class: 'row', style: { alignItems: 'center', gap: '10px' } }, h('div', { class: 'pic' }, iconEl(cat, lvl, first.id, 48)),
           h('div', { class: 'grow' }, h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl]), h('div', { class: 'pname' }, st.name),
-            h('div', { class: 'dim gsmall' }, st.desc + ' ' + DR.money(G.partPrice(cat, first)) + ' a pair.'),
+            h('div', { class: 'dim gsmall' }, st.desc + ' ' + DR.money(G.partPrice(cat, first)) + ' a pair' + (st.big ? Object.keys(st.big).filter(function (d) { return by[k].some(function (o) { return o.d === +d; }); }).map(function (d) { return ', ' + d + ' in ' + DR.money(G.partPrice(cat, { id: k + d, price: st.big[d] })); }).join('') : '') + '.'),
             locked ? h('span', { class: 'tag' }, '🔒 ' + G.unlockWhere(cat, lvl, first.id)) : null)),
         chips));
     });
@@ -553,8 +553,11 @@
     var opts = DR.partOptions(cat, inst);
     if ((cat === 'rtires' || cat === 'ftires') && DR.CAR_WT[inst.carId]) {
       var wd = DR.wheelSpec(inst, cat === 'rtires' ? 'wheels' : 'fwheels').d;
-      var fitsNow = opts.filter(function (o) { return o.price && o.rim === wd; }), others = opts.filter(function (o) { return o.price && o.rim !== wd; });
-      others.sort(function (a, b) { return (a.rim - b.rim) || 0; });
+      // (by size, then by kind, so each kind is one group)
+      var KR = { Street: 0, Track: 1, 'Race Slick': 2, 'Drag Radial': 3, 'Radial Slick': 4, Slick: 5, 'Front Runner': 6 };
+      var byKind = function (a, b) { return ((KR[a.group] != null ? KR[a.group] : 9) - (KR[b.group] != null ? KR[b.group] : 9)) || (a.price - b.price); };
+      var fitsNow = opts.filter(function (o) { return o.price && o.rim === wd; }).sort(byKind), others = opts.filter(function (o) { return o.price && o.rim !== wd; });
+      others.sort(function (a, b) { return (a.rim - b.rim) || byKind(a, b); });
       var tax = DR.axleOf(inst, cat);
       others = others.map(function (o) { var bb = DR.brakeBlock(inst, tax, o.rim); return Object.assign({}, o, { group: o.rim + ' in wheels' + (bb === 'drag' ? ' (needs drag brakes)' : bb ? ' (too small for your brakes)' : '') + ': ' + o.group }); });
       var top = fitsNow.length ? cardsFor(fitsNow, true) : h('div', { class: 'dim gsmall' }, 'Nothing in the shop goes on ' + wd + ' in wheels: pick a size below (it comes with wheels to match).');
@@ -697,7 +700,7 @@
     var other = WT_PAIR[cat], isWheel = cat === 'wheels' || cat === 'fwheels', ax = DR.axleOf(inst, cat);
     var wh = isWheel ? DR.wheelSpec(inst, cat, id) : DR.wheelSpec(inst, other), t = isWheel ? DR.tireSpec(inst, other) : DR.tireSpec(inst, cat, id);
     var ok = DR.tireFits(t, wh), rows = [];
-    if (!isWheel) rows.push(h('div', { class: 'dim' }, (t.factory ? 'Factory tires: they go on the factory wheels (or the same size).' : 'Goes on a ' + t.rim + ' in wheel ' + t.wmin + '-' + t.wmax + ' in wide.') + ' Section ' + t.sec + ' in; room in the ' + ax + ' wells: ' + DR.wellLimit(inst, ax) + ' in.'));
+    if (!isWheel) rows.push(h('div', { class: 'dim' }, (t.factory ? 'Factory tires: they go on the factory wheels (or the same size).' : 'Goes on a ' + t.rim + ' in wheel ' + t.wmin + '-' + t.wmax + ' in wide.') + ' Section ' + t.sec + ' in; room in the ' + ax + ' wells: ' + DR.wellLimit(inst, ax) + ' in.' + (t.factory ? '' : ' ' + DR.tireOD(t) + ' in tall; the ' + ax + ' wells take ' + (DR.tireRoom(inst, ax, t.kind === 'Front Runner') >= 99 ? 'any height' : DR.tireRoom(inst, ax, t.kind === 'Front Runner') + ' in as the car sits') + '.')));
     var mainOpt = DR.getOption(cat, inst, id), mainLocked = !G.partUnlocked(cat, lvlOf(mainOpt), id);
     if (!ok) {
       // the other half that fits, to buy together (only parts you can buy)

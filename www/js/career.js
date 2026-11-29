@@ -199,17 +199,27 @@
   // small block): extra cash for a car built to the rule, never needed to
   // move on. They don't count toward the stage's wins or the boss.
   function adders(S) { return (S.fiType !== 'none' ? 1 : 0) + (S.nosHp ? 1 : 0); }
-  var RADIAL_275 = { st_195: 1, st_225: 1, st_255: 1, st_305: 1, dr_225: 1, dr_245: 1, dr_275: 1, dr_275s: 1 };
+  // the 275 classes (Nov 28): street tires and drag radials 275 wide or less;
+  // a car's factory tires by their real size. (Rivals keep the list their
+  // fields were set with, the 305/30R20 street tire in it.)
+  var RADIAL_275 = { st_195: 1, st_225: 1, st_255: 1, st_205: 1, st_195b: 1, st_225b: 1, st_275: 1, st_225c: 1, st_245: 1, st_275b: 1, st_245b: 1, st_275c: 1, dr_225: 1, dr_245: 1, dr_275: 1, dr_275s: 1 };
+  var RADIAL_AI = { st_195: 1, st_225: 1, st_255: 1, st_305: 1, dr_225: 1, dr_245: 1, dr_275: 1, dr_275s: 1 };
+  function tire275(S) {
+    if (S.ai) return !!RADIAL_AI[S.tireId];
+    var t = S.wheels ? S.wheels.tD : S.tireId === S.car.tire ? { factory: true, kind: S.tire.kind, size: DR.factoryWT ? DR.factoryWT({ carId: S.carId, parts: {} }, DR.CARS[S.carId].drive === 'FWD' ? 'front' : 'rear').size : '' } : null;
+    if (t && t.factory) { var m = /(\d{3})\//.exec(t.size || ''); return (t.kind === 'Street' || t.kind === 'Drag Radial') && (!m || +m[1] <= 275); }
+    return !!RADIAL_275[S.tireId];
+  }
   DR.CLASSES = {
     four:    { name: 'Four-Banger', rule: '4 cylinders or fewer', ok: function (S) { return S.eng.cyl <= 4 && !S.eng.rotary; } },
     stock:   { name: 'Stock Motor', rule: 'Factory engine, no added turbo, blower or nitrous', ok: function (S) { return S.engId === S.car.engine && !S.nosHp && (S.eng.fi ? S.fiId === S.eng.fi.part : S.fiType === 'none'); } },
     na:      { name: 'All Motor', rule: 'No turbo, supercharger or nitrous', ok: function (S) { return !adders(S); } },
     street:  { name: 'Street Tire', rule: 'Street tires only: no drag radials or slicks', ok: function (S) { return S.tire.kind === 'Street'; } },
-    radial:  { name: '275 Radial', rule: 'Tires no bigger than a 275 drag radial, one power adder', ok: function (S) { return RADIAL_275[S.tireId] && adders(S) <= 1; } },
+    radial:  { name: '275 Radial', rule: 'Tires no bigger than a 275 drag radial, one power adder', ok: function (S) { return tire275(S) && adders(S) <= 1; } },
     heavy:   { name: 'Heavyweight', rule: '1,600 kg (3,530 lb) or more as raced', ok: function (S) { return S.m >= 1600; } },
     import:  { name: 'Import', rule: 'JDM, Euro and compact cars', ok: function (S) { return ['JDM', 'Euro', 'Compact'].indexOf(S.car.cat) >= 0; } },
     small:   { name: 'Small Block', rule: 'Up to 6.2 L, one power adder', ok: function (S) { return S.eng.disp <= 6.2 && adders(S) <= 1; } },
-    x275:    { name: 'X275', rule: '275 drag radial, one power adder, no wheelie bars', ok: function (S) { return RADIAL_275[S.tireId] && adders(S) <= 1 && !S.bar; } },
+    x275:    { name: 'X275', rule: '275 drag radial, one power adder, no wheelie bars', ok: function (S) { return tire275(S) && adders(S) <= 1 && !S.bar; } },
     light:   { name: 'Lightweight', rule: 'Under 1,150 kg (2,535 lb) as raced', ok: function (S) { return S.m < 1150; } },
     factory: { name: 'Factory Hot Rod', rule: 'The engine it came with (anything bolted to it)', ok: function (S) { return S.engId === S.car.engine; } }
   };

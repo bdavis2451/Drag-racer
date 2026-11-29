@@ -41,6 +41,7 @@
     try { raceCarV1(s); } catch (e) { /* keep what loaded */ }
     try { fwdPartsV1(s); } catch (e) { /* keep what loaded */ }
     try { truckTiresV1(s); } catch (e) { /* keep what loaded */ }
+    try { bigWheelsV1(s); } catch (e) { /* keep what loaded */ }
     // traction control used to come switched off: cars that have the ECU and
     // never turned it on get it on, once
     if (!s.tcV2) { (s.cars || []).forEach(function (c) { if ((c.parts || {}).ecu === 'ecu3' && !(c.tune && c.tune.tcSlip > 0)) { c.tune = c.tune || {}; c.tune.tcSlip = DR.TC_DEFAULT || 12; } }); s.tcV2 = true; }
@@ -367,6 +368,86 @@
     });
     s.truckTiresV1 = true;
   }
+  // Tire height (Nov 28): each car's wells take a tire only so tall (the
+  // ride height, fender work and tubs move it). A car already on tires that
+  // are now too tall gets what fixes it, free, once: its coilovers raised
+  // just enough, its lowering springs off to the shelf, mini-tubs or full
+  // tubs at the back, fender work up front.
+  function tallAxles(c) {
+    var w = DR.wheelsTires(c);
+    if (!w || w.legacy) return [];
+    return [[w.axD, w.tD], [w.axO, w.tO]].filter(function (a) { return DR.heightIssue(c, a[0], a[1]); }).map(function (a) { return a[0]; });
+  }
+  function bigWheelsV1(s) {
+    if (s.bigWheelsV1) return;
+    (s.cars || []).forEach(function (c) {
+      if (!DR.CAR_WT[c.carId] || !DR.WELL_HT) return;
+      c.parts = c.parts || {}; c.tune = c.tune || {};
+      var bad = tallAxles(c);
+      if (!bad.length) return;
+      var st = c.activeSetup && (c.setups || []).filter(function (x) { return x.name === c.activeSetup; })[0];
+      function setTune(k, v) { if (v == null) delete c.tune[k]; else c.tune[k] = v; if (st) { st.tune = st.tune || {}; if (v == null) delete st.tune[k]; else st.tune[k] = v; } }
+      // coilovers: raise the axle just enough (as far as raising helps)
+      var sp = DR.getOption('springs', c);
+      if (sp.adjS) bad.forEach(function (ax) {
+        var k = ax === 'front' ? 'rideF' : 'rideR', was = c.tune[k], top = Math.min(sp.ride[1] * 1000, DR.RAISE_MAX / 2 * 25.4);
+        for (var v = Math.max(Math.ceil((was || 0) / 5) * 5, Math.round(sp.ride[0] * 1000)); v <= top + 0.01; v += 5) { setTune(k, v); if (tallAxles(c).indexOf(ax) < 0) return; }
+        setTune(k, was);
+      });
+      // lowering springs back to stock (onto the shelf) and/or tubs at the
+      // back, fender work up front: whichever fixes it with the least given
+      // away (the lowering springs stay if that's as cheap)
+      bad = tallAxles(c);
+      if (bad.length) {
+        var best = null;
+        (sp.low ? [false, true] : [false]).forEach(function (off) {
+          var keep = JSON.stringify(c.parts), cost = 0;
+          if (off) delete c.parts.springs;
+          var bad2 = tallAxles(c);
+          [['rear', 'tubs', ['rw1', 'tub1', 'tub2']], ['front', 'fwells', ['fw1', 'fw2']]].forEach(function (x) {
+            if (bad2.indexOf(x[0]) < 0 || !DR.partApplies(x[1], c)) return;
+            var was = c.parts[x[1]], cur = DR.getOption(x[1], c), done = null;
+            x[2].forEach(function (id) {
+              var o = DR.getOption(x[1], c, id);
+              if (done || !o || o.id !== id || ((cur.tubW || 0) >= (o.tubW || 0) && (cur.wellR || 0) >= (o.wellR || 0) && (cur.wellF || 0) >= (o.wellF || 0))) return;
+              c.parts[x[1]] = id;
+              if (tallAxles(c).indexOf(x[0]) < 0) done = o;
+            });
+            if (done) cost += done.price || 0; else if (was) c.parts[x[1]] = was; else delete c.parts[x[1]];
+          });
+          var res = { off: off, parts: JSON.stringify(c.parts), left: tallAxles(c).length, cost: cost };
+          c.parts = JSON.parse(keep);
+          if (!best || res.left < best.left || (res.left === best.left && res.cost < best.cost)) best = res;
+        });
+        if (best.left < bad.length) {
+          if (best.off) (s.inv = s.inv || []).push({ uid: s.uid++, cat: 'springs', id: c.parts.springs, price: sp.price || 0 });
+          c.parts = JSON.parse(best.parts);
+        }
+      }
+      // still too tall: front runners swap for a shorter set; anything else
+      // goes back to the factory tires and wheels on that axle (what came off
+      // onto the shelf)
+      tallAxles(c).forEach(function (ax) {
+        var drive = DR.axleOf(c, 'wheels') === ax, tc = drive ? 'rtires' : 'ftires', wc = drive ? 'wheels' : 'fwheels', t = DR.tireSpec(c, tc);
+        var shelf = function (cat) { var o = DR.getOption(cat, c, c.parts[cat]); (s.inv = s.inv || []).push({ uid: s.uid++, cat: cat, id: c.parts[cat], price: o && o.id === c.parts[cat] ? o.price || 0 : 0 }); };
+        if (t.kind === 'Front Runner') {
+          var w = DR.wheelSpec(c, wc), alt = ['fr_24', 'fr_22'].filter(function (id) { var x = DR.tireSpec(c, tc, id); return DR.tireFits(x, w) && !DR.heightIssue(c, ax, x); })[0];
+          if (alt) { shelf(tc); c.parts[tc] = alt; return; }
+        }
+        if (c.parts[tc] && c.parts[tc] !== DR.CARS[c.carId].tire) { shelf(tc); delete c.parts[tc]; }
+        if (c.parts[wc] && c.parts[wc] !== 'stock') { shelf(wc); delete c.parts[wc]; }
+      });
+    });
+    // a circuit setup (a tuner's test day) set lower than the tires now
+    // allow: its ride heights give way to the car's own
+    (s.cars || []).forEach(function (c) {
+      var set = c.ctune && c.ctune.set;
+      if (!set || (set.rideF == null && set.rideR == null) || !DR.CAR_WT[c.carId]) return;
+      var cc = JSON.parse(JSON.stringify(c)); cc.tune = cc.tune || {}; for (var k in set) cc.tune[k] = set[k];
+      if (tallAxles(cc).length && !tallAxles(c).length) { delete set.rideF; delete set.rideR; }
+    });
+    s.bigWheelsV1 = true;
+  }
   // Front-drive cars (Nov 15): rear-drive rear suspension and a driveshaft
   // don't apply to them (off to the shelf); their axles are front
   // halfshafts of the same strength.
@@ -501,7 +582,7 @@
   // a shifter turned into a valve body, traction control switched back on,
   // sim mode off). (Not in G.defaults: G.load fills an old save's missing
   // keys from the defaults before it converts.) A new conversion goes here too.
-  G.CONVERTED = ['simDefault2', 'carbV2', 'tubeV2', 'vbV2', 'turboV2', 'dieselV2', 'dieselV3', 'wheelsV1', 'wheelsV2', 'raceCarV1', 'fwdPartsV1', 'tcV2', 'truckTiresV1'];
+  G.CONVERTED = ['simDefault2', 'carbV2', 'tubeV2', 'vbV2', 'turboV2', 'dieselV2', 'dieselV3', 'wheelsV1', 'wheelsV2', 'raceCarV1', 'fwdPartsV1', 'tcV2', 'truckTiresV1', 'bigWheelsV1'];
   G.newGame = function (starterId) {
     G.state = G.defaults();
     G.CONVERTED.forEach(function (k) { G.state[k] = true; });

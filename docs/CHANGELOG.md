@@ -2,6 +2,42 @@
 
 Short notes for testing, newest first.
 
+## Big wheels, a full tire range, and tire height
+
+- **22 and 24 inch wheels** in the Street 5-Spoke (cast: $1,000 a pair for
+  22s, $1,400 for 24s) and Forged ($3,000 / $4,000) styles, 22x9, 22x10 and
+  24x10. They're heavy, as real ones are: a cast 24x10 is 49 lb.
+- **33 new tires, all real sizes**, each listed on the wheels it fits:
+  street tires in two widths for most sizes from 15 to 24 inch (including
+  245/30R22, 285/30R22, 275/25R24), truck tires 285/45R22 and 305/35R24,
+  track tires from 15 to 20 inch (narrow ones for small cars, 19s for the
+  911, Z06 and Viper), drag radials 305/45R17, 285/35R19, 325/30R19,
+  315/35R20 and the 22 inch Nitto 305/40R22, radial slicks in 17, 18 and 20
+  inch for big-brake cars, and short 22.5 and 24 inch front runners.
+- **Tire height counts now.** Each car's wheel wells take a tire only so
+  tall. Rolled fenders and mini-tubs add room (about 2 in), full tubs take
+  anything. Raising the car on coilovers clears taller tires (about 2 in
+  of tire per inch, up to 3 in); lowering takes room away (1 in per inch).
+  The shop says how tall each tire is and how much room the car has; a car
+  that's too tall can't race and the warning says what fixes it.
+- **Heavier big wheels:** 19 to 21 inch wheels you already own weigh what
+  real ones do (a few pounds more a corner): a hair slower.
+- **Packages** check height too and can use the new sizes. Extreme
+  packages put a 31 inch slick on full tubs now (about $3,150 more). Full
+  Car packages leave out their lowering springs when those would cost the
+  drag tire.
+- **275 classes** take street tires 275 wide or less; the 305/30R20 street
+  tire no longer counts. A car's factory tires count by their real size.
+- **Your saves:** a car already on tires that are now too tall gets the
+  fix free, once (coilovers raised a little, lowering springs onto your
+  shelf, mini-tubs to full tubs, rolled fenders, or a shorter runner).
+  Rivals are unchanged.
+- **Try:** a Hellcat or a pickup on 22s or 24s (the car in the garage,
+  then a pass and a circuit race); buy a tall drag radial for a lowered car
+  and follow the warning; raise a car on coilovers to fit taller tires.
+  **Look out for:** a car of yours that suddenly can't race, a tire that
+  should fit but doesn't (or the other way round), odd-looking wheels.
+
 ## Pickups on their real factory tires
 
 - The trucks now come on their own factory tires instead of a borrowed
