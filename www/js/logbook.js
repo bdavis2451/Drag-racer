@@ -152,8 +152,9 @@
       h('div', { class: 'content' },
         h('div', { class: 'dim gsmall' }, DR.CARS[inst.carId].name + ' • ' + log.length + ' pass' + (log.length === 1 ? '' : 'es') + ' logged • ' +
           (lvl ? DR.getOption('logger', inst).name + ': ◆ = traces. Tap a pass for its graphs.' : 'No data logger: timeslips only.'),
-          UI.info('The logbook', lvl ? ['Every pass this car makes: the conditions and the timeslip.', '◆ marks the passes with traces recorded (the last ' + MAX_TRACES + '). Tap a pass for its graphs: rpm and speed by gear' + (lvl >= 2 ? ', driveshaft vs car speed (the gap is wheelspin), boost' : '') + (lvl >= 3 ? ', air/fuel, timing pulled' : '') + '.']
-            : ['Every pass this car makes: the conditions and the timeslip.', 'With no data logger fitted you get timeslips only. A logger (Upgrade > Parts > Fuel & Spark > Data Logger) records every pass, says on the slip what went wrong, and helps the tuner.'])),
+          UI.info('The logbook', (lvl ? ['Every pass this car makes: the conditions and the timeslip.', '◆ marks the passes with traces recorded (the last ' + MAX_TRACES + '). Tap a pass for its graphs: rpm and speed by gear' + (lvl >= 2 ? ', driveshaft vs car speed (the gap is wheelspin), boost' : '') + (lvl >= 3 ? ', air/fuel, timing pulled' : '') + '.']
+            : ['Every pass this car makes: the conditions and the timeslip.', 'With no data logger fitted you get timeslips only. A logger (Upgrade > Parts > Fuel & Spark > Data Logger) records every pass, says on the slip what went wrong, and helps the tuner.'])
+            .concat(['The columns: RT is your reaction time on the tree. 60\', 330\', 1/8 and 1/4 are the elapsed times from the start line to 60 feet, 330 feet, the eighth mile and the quarter mile; mph is the speed through the eighth and the quarter.']))),
         log.length ? h('div', { class: 'logwrap' }, tbl) : h('p', { class: 'dim' }, 'No passes yet. Every pass this car makes goes in here.')));
   };
 

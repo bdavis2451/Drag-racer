@@ -83,7 +83,7 @@
       if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
       if (!moved && z === 1) zoomTo(1.6, true);
       moved = true; last = { x: e.clientX, y: e.clientY };
-      tx += dx; ty += dy; apply(false);
+      var sc = UI.scale(); tx += dx / sc; ty += dy / sc; apply(false);
     });
     function up(e) {
       delete pts[e.pointerId];
@@ -220,6 +220,10 @@
   // a title with its "?" beside it
   UI.titled = function (tag, cls, text, infoTitle, body) {
     return h(tag, { class: cls }, text, body ? UI.info(infoTitle || (typeof text === 'string' ? text : 'this'), body) : null);
+  };
+  // (QoL round 2) the codes on a ladder's event squares, spelled out
+  UI.ladderLegend = function (pairs) {
+    return h('div', { class: 'gsmall dim rlegend' }, pairs.map(function (x) { return h('span', {}, h('b', { class: 'rlg' }, x[0]), ' ' + x[1]); }));
   };
   UI.confirm = function (text, yes, yesLabel) {
     var close = UI.modal([h('p', { class: 'pix' }, text), h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },
@@ -457,6 +461,17 @@
   };
 
   // ------------------------------------------------------------ SETTINGS
+  // (QoL round 2) text size: Normal or Large (the whole screen about 15%
+  // bigger), kept on this device rather than in the save
+  // how much the page is scaled on screen (1, or 1.15 with Large text):
+  // screen positions divided by it are page positions
+  UI.scale = function () { var b = document.body; return b && b.offsetWidth ? b.getBoundingClientRect().width / b.offsetWidth || 1 : 1; };
+  UI.textSize = function () { try { return localStorage.getItem('drTextSize') === 'large' ? 'large' : 'normal'; } catch (e) { return 'normal'; } };
+  UI.setTextSize = function (v) {
+    try { localStorage.setItem('drTextSize', v); } catch (e) { /* private mode: this session only */ }
+    document.documentElement.classList.toggle('big', v === 'large');
+  };
+  try { if (UI.textSize() === 'large') document.documentElement.classList.add('big'); } catch (e) { /* ignore */ }
   UI.Settings = function (back) {
     var s = G.state.settings;
     if (s.vibrate === undefined) s.vibrate = true;
@@ -467,6 +482,9 @@
     }
     return h('div', { class: 'screen' }, top('SETTINGS', function () { UI.show(back || UI.Garage); }),
       h('div', { class: 'content' }, h('div', { class: 'list' },
+        h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Text size'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Large draws everything about 15% bigger. Kept on this device.')),
+          btn('Normal', function () { UI.setTextSize('normal'); UI.refresh(); }, 'small ' + (UI.textSize() === 'normal' ? 'primary' : '')),
+          btn('Large', function () { UI.setTextSize('large'); UI.refresh(); }, 'small ' + (UI.textSize() === 'large' ? 'primary' : ''))),
         toggle('Sound', 'sound', true, false, 'On', 'Off'),
         toggle('Menu music', 'music', true, false, 'On', 'Off', 'Chiptune music on the menus; it stops for races. The ♪ at the top of every screen turns it on and off too.'),
         (function () {

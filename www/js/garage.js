@@ -937,9 +937,10 @@
             else go();
           }, 'small red');
         })()),
-      h('h3', {}, 'ON YOUR SHELF'));
+      null);
+    // (QoL round 2) the shelf's block only when it has something for this slot
     var items = G.invFor(bayCat);
-    if (!items.length) right.appendChild(h('div', { class: 'dim' }, 'No spare ' + DR.catName(bayCat, inst).toLowerCase() + (/wheels|tires/i.test(DR.catName(bayCat, inst)) ? '' : ' parts') + ' on your shelf.'));
+    if (items.length) right.appendChild(h('h3', {}, 'ON YOUR SHELF'));
     items.sort(function (a, b) { return (G.partFitIssue(a, inst) ? 1 : 0) - (G.partFitIssue(b, inst) ? 1 : 0) || b.price - a.price; }).forEach(function (it) {
       var why = G.partFitIssue(it, inst), lvl = lvlOf(G.itemOption(it) || { price: it.price, lvl: DR.partLevel(it.price) });
       right.appendChild(h('div', { class: 'item inv l' + lvl + (why ? ' locked' : '') },
@@ -1085,7 +1086,8 @@
         }, 'Sell all');
       }, 'small red') : null);
     var list = h('div', { class: 'list invlist' });
-    if (!all.length) list.appendChild(h('div', { class: 'dim', style: { padding: '10px' } }, 'No spare parts. Parts you buy, and parts you take off a car, land here.'));
+    if (!all.length) list.appendChild(h('div', { class: 'invempty' }, h('div', { class: 'dim' }, 'Your shelf is empty. Parts you buy, and parts you take off a car, land here.'),
+      btn('Go to Parts', function () { UI.show(UI.Parts); }, 'small go')));
     else if (!shown.length) list.appendChild(h('div', { class: 'dim', style: { padding: '10px' } }, 'Nothing matches these filters.'));
     shown.forEach(function (r) {
       var it = r.it, lvl = it.stock ? 0 : lvlOf(G.itemOption(it) || { price: it.price, lvl: DR.partLevel(it.price) });
@@ -1109,6 +1111,9 @@
           h('div', { class: 'name' }, h('div', {}, G.partName(s.item)), h('div', { class: 'dim', style: { fontSize: '15px' } }, DR.catName(s.item.cat, inst))),
           btn('Buy back ' + DR.money(s.v), function () { if (G.buyBack(s.item.uid)) { A.cash(); UI.refresh(); } else UI.toast('Not enough cash'); }, 'small' + (G.canAfford(s.v) ? '' : ' disabled')));
       })) : null;
+    // (QoL round 2) an empty shelf: one line and the way to Parts, no filters
+    if (!all.length) return h('div', { class: 'screen' }, UI.sectionTop('upgrade', 'inv'),
+      h('div', { class: 'content invwrap' }, h('div', { class: 'invmain' }, list, soldBox)));
     return h('div', { class: 'screen' }, UI.sectionTop('upgrade', 'inv'),
       h('div', { class: 'content invwrap' }, filters, h('div', { class: 'invmain' }, bar, tags, list, soldBox)));
   };

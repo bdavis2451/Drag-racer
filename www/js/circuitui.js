@@ -746,7 +746,7 @@
   var hireTab = 'circuit';
   function teamView() {
     var T = TM(), s = T.state();
-    function seats(list, max, empty, release) {
+    function seats(list, max, empty, release, tab) {
       var g = h('div', { class: 'egrid dgrid' });
       list.forEach(function (d) {
         var busy = d.kind ? null : T.active().filter(function (r) { return T.drvsOf(r).indexOf(d.id) >= 0; })[0];
@@ -758,7 +758,10 @@
             h('div', { class: 'row', style: { gap: '6px' } }, school, btn('Release', function () { UI.confirm('Release ' + d.name + '? They leave the team (no refund).', function () { var w = release(d.id); if (w) UI.toast(w); UI.refresh(); }, 'Release'); }, 'small red')),
           busy ? h('span', { class: 'ewon' }, 'RACING') : d.school ? h('span', { class: 'ewon' }, 'SCHOOL') : h('span', { class: 'etype good' }, 'FREE')));
       });
-      for (var i = list.length; i < max; i++) g.appendChild(h('div', { class: 'ecard dcard empty' }, h('div', { class: 'dim' }, empty), h('div', { class: 'gsmall dim' }, 'Hire from the board below.')));
+      // (QoL round 2) empty seats as one line with the way to the board
+      var open = max - list.length;
+      if (open > 0) return h('div', {}, list.length ? g : null, h('div', { class: 'seatempty' }, h('span', { class: 'dim' }, max === 1 ? empty : open + ' empty seat' + (open > 1 ? 's' : '')),
+        btn('Hire', function () { hireTab = tab; UI.refresh(); setTimeout(function () { var b = document.querySelector('.hireboard'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); }, 'small')));
       return g;
     }
     var tunerSeats = h('div', { class: 'egrid dgrid' }, ['drag', 'circuit'].map(function (role) {
@@ -781,14 +784,14 @@
     function head(t, sub) { var nm = t.split(' • ')[0].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }); return h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, t, sub ? UI.info(nm, sub) : null))); }
     return h('div', {},
       head('CIRCUIT DRIVERS • ' + s.drivers.length + ' / ' + T.MAX, 'They race your cars on the circuits. Braking and cornering decide how much of the car\'s limit they use; consistency how steady their laps are. Skills grow as they race, up to their potential (★).'),
-      seats(s.drivers, T.MAX, 'Empty seat', T.release),
+      seats(s.drivers, T.MAX, 'Empty seat', T.release, 'circuit'),
       head('DRAG DRIVERS • ' + s.ddrivers.length + ' / ' + T.DMAX, 'They can take your seat at drag race days (not King races or pink slips) and make your test passes. Reaction, launch and consistency, growing as they race.'),
-      seats(s.ddrivers, T.DMAX, 'Empty seat', T.releaseStaff),
+      seats(s.ddrivers, T.DMAX, 'Empty seat', T.releaseStaff, 'drag'),
       head('TUNERS', 'One for each team, on a salary paid the 1st of the month. A staff tuner\'s sessions cost only the dyno time, fuel and wear.'),
       tunerSeats,
       head('MECHANIC • ' + s.mechs.length + ' / ' + T.MMAX, 'Works your pit at drag race days: tire and bottle swaps, axles, clutches, transmissions (with the tools for it). And your circuit endurance stops: the driver change and tires go quicker by their skill. Paid by the race day.'),
-      seats(s.mechs, T.MMAX, 'No mechanic', T.releaseStaff),
-      h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'HIRING BOARD'),
+      seats(s.mechs, T.MMAX, 'No mechanic', T.releaseStaff, 'mech'),
+      h('div', { class: 'stagehead hireboard', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'HIRING BOARD'),
         h('div', { class: 'dim' }, 'Signing fee up front, then wages. New faces in ' + left + ' race' + (left === 1 ? '' : 's') + '.')),
         btn('Scout now ' + DR.money(T.SCOUT_COST), function () { if (!T.scout()) return UI.toast('Scouting costs ' + DR.money(T.SCOUT_COST)); UI.refresh(); }, 'small')),
       h('div', { class: 'schips' }, [['circuit', 'Circuit drivers'], ['drag', 'Drag drivers'], ['tuner', 'Tuners'], ['mech', 'Mechanics']].map(function (t) {
@@ -898,7 +901,7 @@
         h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, CLD.SECTIONS) / CLD.SECTIONS * 100) + '%' } }))));
     setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
     var tip = 'Win ' + CLD.secRule() + ' of a section to open the next' + (CLD.LIVE.endur ? '' : ' (3 of its 4 once Endurance arrives)') + '. Only the win finishes an event; the top five are paid. Sprints' + (CLD.LIVE.spec ? ' and Spec races' : '') + ' run on Sunday race days, Night races on Saturday nights, each once a week. After the five sections, the Championship opens the next class.';
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, 'Win ' + CLD.secRule() + ' of a section to open the next.', UI.info('The circuit ladder', tip))), h('div', { class: 'rdetail' }, cEventCard(cSel), cRegulars(si, Math.min(cur, CLD.SECTIONS))));
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend([['SPR', 'Sprint'], ['SPEC', 'Spec'], ['END', 'Endurance'], ['NGT', 'Night']]), h('div', { class: 'gsmall dim rtip' }, 'Win ' + CLD.secRule() + ' of a section to open the next.', UI.info('The circuit ladder', tip))), h('div', { class: 'rdetail' }, cEventCard(cSel), cRegulars(si, Math.min(cur, CLD.SECTIONS))));
   }
   function gst(k, v, cls) { return h('div', { class: 'gst' }, h('span', { class: 'k' }, k), h('span', { class: 'v' + (cls ? ' ' + cls : '') }, v)); }
   function cEventCard(ev) {
@@ -1091,7 +1094,8 @@
     }, 'primary');
     // ideal laps take a moment the first time: draw after the modal shows
     close = UI.modal([h('h2', {}, ev ? ev.name + ' • ' + DR.TRACKS[tid].name : series ? cls.name + ' • Night Series' : cls.name + (teams ? ' • Team race' : '') + ' • ' + DR.TRACKS[tid].name), h('div', { class: 'gsmall dim' }, (ev ? G.cclassName(ev.stage) + ' • ' : '') + (ev && ev.theme === 'spec' && DR.CL ? DR.CL.specOf(ev.stage).series + ' cars: rent one, or your own built to the spec' : cls.floor ? 'Cars whose ideal lap at Pixel Raceway is ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car') + ' • ' + (ev ? ev.laps : T.lapsAt(cls, tid)) + ' laps • ' + (ev && ev.king ? 2 : ev ? DR.CL.FIELD + 1 : 6) + ' cars' + (teams ? ' in three teams of two' : endur ? ' • two drivers a car, one stop' : '')),
-      h('div', { class: 'plvl' }, teams ? 'CARS (pick two)' : 'CAR'), carBox, h('div', { class: 'plvl' }, teams ? 'DRIVERS (pick two)' : endur ? 'DRIVERS (pick two: the first starts)' : 'DRIVER'), drvBox, sum,
+      h('div', { class: 'plvl' }, teams ? 'CARS (pick two)' : 'CAR'), carBox, h('div', { class: 'plvl' }, teams ? 'DRIVERS (pick two)' : endur ? 'DRIVERS (pick two: the first starts)' : 'DRIVER',
+        UI.info('Driver skills', ['B = braking, C = cornering, K = consistency, each out of 100 (Team shows them in full).', 'Braking and cornering decide how much of the car\'s limit the driver uses; consistency how steady the laps are.'])), drvBox, sum,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('Cancel', function () { close(); }), go)]);
     carBox.appendChild(h('div', { class: 'dim' }, 'Working out lap times…'));
     setTimeout(render, 30);

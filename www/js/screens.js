@@ -403,7 +403,7 @@
         h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, DR.SECTIONS) / DR.SECTIONS * 100) + '%' } }))));
     var side = h('div', { class: 'rdetail' }, eventCard(selEv, selEv === next), sponsorCard(c));
     setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights: each every week, one entry a week.', 'After the five sections comes the King event; beating the King opens the next class.']))), side);
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend([['HU', 'Heads-Up'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']]), h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights: each every week, one entry a week.', 'After the five sections comes the King event; beating the King opens the next class.']))), side);
   }
   function sponsorCard(c) {
     var sp = c.sponsor[selStage];

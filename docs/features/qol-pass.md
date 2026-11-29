@@ -1,7 +1,7 @@
 # QoL pass: menus, information and writing
 
 Status: **Round 2 planned and OK'd Nov 29: 2a (code names, empty
-sections, text size) building; 2b (the Guide) next.
+sections, text size) built and shipped Nov 29; 2b (the Guide) next.
 Round 1 built and shipped Nov 29** ("?" cards, readable sizes,
 the phone banner, the writing pass; owner's OK on the plan Nov 28). Round
 2 (the Guide with search and a glossary, full names for codes,
@@ -227,6 +227,47 @@ the glossary, right after.
    bigger), kept on the device; the top bar and Garage build sheet fixed
    for Large.
 Saves and rivals: nothing in play changes.
+
+## Build notes, round 2a (Nov 29)
+**Where the code lives**
+- Text size: `ui.js` `UI.textSize()` / `UI.setTextSize()` (localStorage
+  `drTextSize`, on the device, not the save; class `big` on `<html>`, set
+  at load), the Settings row at the top. `css/style.css`: `html.big body`
+  is laid out at 1/1.15 of the screen and scaled up 1.15 with a transform.
+  **Not CSS zoom:** with zoom, whether touch positions and element
+  positions are in the same units differs between Chrome and Safari (the
+  gas pedal's Slide mode, the track probe, the city map and the Home room
+  turn touch positions into positions on screen); a transform measures the
+  same in every browser. Sizes tied to the screen (vh/vw) are divided by
+  1.15 under `html.big` (modal panels, city map, track map, logbook,
+  Home side, phone list, save box, store header, body preview, phone
+  banner, tutorial card). `UI.scale()` (screen px per page px) puts the
+  tutorial's ring in place and keeps the pinch-pan under the finger. On a
+  phone in Large the top bar takes its narrow form (short clock, no car
+  name) up to 874 px screens; the Garage build sheet scrolls with a fade.
+- Codes: `UI.ladderLegend(pairs)` under both ladders (screens.js,
+  circuitui.js); `ladder.js` `G.unlockWhere` / `G.carUnlockWhere` say
+  "Class N, section N" / "Class N King" (circuit: "Circuit N ..."
+  unchanged); race.js `dashQ` (a "?" by the dash while the phase is pre or
+  burnout and the gas hasn't been touched); logbook "?" explains the
+  columns; circuit entry "?" by DRIVER explains B, C, K.
+- Empty sections: garage.js Parts ("ON YOUR SHELF" only with items), Shelf
+  (`.invempty`: one line and Go to Parts; no filters or bar);
+  circuitui.js `seats(list, max, empty, release, tab)`: one `.seatempty`
+  line with Hire (sets the board's tab, scrolls to `.hireboard`).
+
+**Tested**
+- `qol_over.js` on the 2a build: 33 screens x 2 saves, normal and Large
+  (BIG=1) at 844x390: nothing out of its box (the ladder nodes' corner
+  badges as before), every "?" opens and closes, no page errors.
+- `big_race.js`: a test run in Normal and Large: the dash "?" shows before
+  the gas, its card opens and closes, the burnout runs from the gas pedal
+  (pressed at its on-screen spot), the "?" is gone after.
+- `r2a_shots.js`: legends, empty seats (Hire jumps to the Drag drivers
+  board), the empty Shelf (Go to Parts), lock tags on Packages.
+- Rival snapshot identical; full regression (runbw.sh) on the 2a build.
+- Not testable here: Safari/WebKit (only Chromium is installed); the
+  transform was chosen so touch math doesn't depend on the browser.
 
 ## Build notes, round 1 (Nov 29)
 **Where the code lives**
