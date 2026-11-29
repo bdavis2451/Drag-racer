@@ -640,22 +640,23 @@
 
   // ---------------------------------------------------------------- where things unlock
   // The shop's and dealer's lock tags: the class and section whose events
-  // open it ('C2, section 3'), or the class's King.
+  // open it ('Class 2, section 3'; the circuit's say 'Circuit 2, section
+  // 3'), or the class's King.
   G.unlockWhere = function (cat, lvl, id) {
     var grp = DR.groupOf(cat), d = DR.partDisc(cat, id);
     if (d === 'circuit' && G.cupUnlockWhere) return G.cupUnlockWhere(grp, lvl);
     function hit(list) { return list.some(function (u) { var p = u.split(':'); return p[0] === 'perf' && (p[1] === grp || p[1] === 'all') && +p[2] >= lvl; }); }
     for (var si = 0; si < DR.STAGES.length; si++) {
       var st = DR.STAGES[si];
-      for (var s = 0; s < DR.SECTIONS; s++) if (hit(st.packs[s][0]) || hit(st.packs[s][1])) return 'C' + (si + 1) + ', section ' + (s + 1);
-      if (hit(st.boss.unlocks)) return 'C' + (si + 1) + ' King';
+      for (var s = 0; s < DR.SECTIONS; s++) if (hit(st.packs[s][0]) || hit(st.packs[s][1])) return 'Class ' + (si + 1) + ', section ' + (s + 1);
+      if (hit(st.boss.unlocks)) return 'Class ' + (si + 1) + ' King';
     }
     return 'Locked';
   };
   G.carUnlockWhere = function (carId) {
     var k = DR.CAR_UNLOCK[carId]; if (!k) return '';
     var p = k.split('.');
-    return p[1] === 'boss' ? 'C' + (+p[0] + 1) + ' King' : 'C' + (+p[0] + 1) + ', section ' + (+p[1] + 1);
+    return p[1] === 'boss' ? 'Class ' + (+p[0] + 1) + ' King' : 'Class ' + (+p[0] + 1) + ', section ' + (+p[1] + 1);
   };
 
   // ---------------------------------------------------------------- saves

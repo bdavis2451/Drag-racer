@@ -404,7 +404,10 @@
     var msgEl = h('div', { class: 'msg' }), subEl = h('div', { class: 'sub' });
     var infoEl = h('div', { class: 'info' });
     var ribbon = h('div', { class: 'ribbon' }, msgEl, subEl);
-    var hud = h('div', { class: 'hud' }, infoEl, ribbon, dash);
+    // (QoL round 2) the dash lights' names, behind a "?" until the gas goes down
+    var dashQ = UI.info('Dash lights', ['LCK: line lock, the front brakes held for the burnout.', 'TB: transbrake, an automatic held on the line; let go to launch.', '2ST: 2-step, the revs held at your launch rpm (on boost it builds boost too).',
+      'NOS: the nitrous is spraying.', 'TC: traction control is cutting power.', 'BRK: the foot brake can\'t hold the car any more; it creeps forward through the brakes.'], 'dashq');
+    var hud = h('div', { class: 'hud' }, infoEl, ribbon, dash, dashQ);
 
     function pcv(k) { return h('canvas', { class: 'pcv', width: PEDAL[k][0], height: PEDAL[k][1] }); }
     var gasCv = pcv('gas'), actCv = pcv('act'), nosCv = pcv('nos');
@@ -1006,6 +1009,9 @@
     function drawHud() {
       var sim = you.sim, Sx = you.S;
       drawDash(dctx, sim, Sx, phase);
+      // (until the first touch of the gas: never over a burnout or a run)
+      if ((phase !== 'pre' && phase !== 'burnout') || input.gasHeld || input.gas > 0) dashQ.gone = true;
+      var qOn = dashQ.gone ? 'none' : ''; if (dashQ.style.display !== qOn) dashQ.style.display = qOn;
       // the plate: matchup, clock, red light
       var lines = [];
       lines.push('<span class="dim">' + (opp ? 'VS ' : '') + '</span>' + (opp ? opp.label : testDrive ? 'TEST DRIVE' : 'TEST &amp; TUNE'));

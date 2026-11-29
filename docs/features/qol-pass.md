@@ -1,10 +1,12 @@
 # QoL pass: menus, information and writing
 
-Status: **Round 1 built and shipped Nov 29** ("?" cards, readable sizes,
-the phone banner, the writing pass; owner's OK on the plan Nov 28). **Round
-2 waits until round 1 has been played:** the Guide with search and a
-glossary, full names for codes, empty-section cleanup, a text size setting
-(its own plan and approval first).
+Status: **Round 2 planned and OK'd Nov 29: 2a (code names, empty
+sections, text size) built and shipped Nov 29; 2b (the Guide) next.
+Round 1 built and shipped Nov 29** ("?" cards, readable sizes,
+the phone banner, the writing pass; owner's OK on the plan Nov 28). Round
+2 (the Guide with search and a glossary, full names for codes,
+empty-section cleanup, a text size setting): the owner said to start it
+without waiting for round 1 to be played (Nov 29).
 
 ## Owner's decisions (Nov 28)
 - **Round 1 (now):** "?" info buttons, bigger text and buttons, the phone
@@ -150,6 +152,123 @@ size setting (round 2).
 **Saves and rivals:** nothing in play changes (no physics, no prices, no
 rules); saves load as they are; rivals unchanged.
 
+## Round 2: research, audit and plan (Nov 29, sent for OK; no code)
+Owner (Nov 29): "go ahead and start on round 2 of the qol whenever you
+are ready".
+
+**Research**
+- Crusader Kings III (Paradox UX team, Game Developer deep dive): the old
+  tutorial was 67 boxes of text; they cut it to about a third and moved the
+  rest into tooltips, revealing information bit by bit (progressive
+  disclosure). Every important term is highlighted and opens its own
+  tooltip, nested, so players learn the words without leaving the screen
+  (Philip Ardeljan, "Tooltips in tooltips": intuitive; limit the depth to 2
+  or 3; on touch, make the terms tappable).
+- Wayline ("Tutorials Aren't Docs"): a searchable in-game codex with every
+  mechanic, plus context tooltips, fixed retention after pop-up tutorials
+  failed; players learn at their own pace.
+- Acagamic ("Label unfamiliar icons"): label every icon and code; plain
+  labels; a setting between icon-only and labelled modes; Destiny 2 added
+  labels so players don't need a wiki to decode the screen.
+- Text size in shipped games: Small / Medium / Large tiers (Wild Hearts,
+  Need for Speed Unbound subtitles), sliders (DOOM: The Dark Ages, HUD and
+  subtitle scale), two sizes (Dragon Age: The Veilguard), UI text and
+  subtitles linked (Hogwarts Legacy); DOOM offers text size at first
+  launch. Unity's guide and XAG 101: a readable default, let players make
+  it bigger (XAG: up to 200% where it can).
+
+**Audit**
+- Help: one page, 14 sections (Drag Racing, Time Home & Money, Calendar,
+  Promoting, Wanderers Clubs & Series, The Season, At the Track, Race
+  Menu, Drag Career, Car Shows, Building, Tuning, Circuit & the Team,
+  Engine sounds), 93 paragraphs, about 45,000 characters (Building 11,700,
+  Drag Career 8,300, The Season 5,300, Circuit 5,100); jump chips at the
+  top; no search, no glossary.
+- Codes: ladder nodes HU, BKT, NP, ST (drag), SPR, SPEC, END, NGT
+  (circuit); race dash lamps LCK, TB, 2ST, NOS, TC, BRK; logbook heads RT,
+  60', 330'; lock tags say "C1, section 3" for drag class 1 but "Circuit 1,
+  section 1" for the circuit (C1 also names circuit class 1 on the circuit
+  tabs): ambiguous. Technical words in cards: CG, AFR, instant center,
+  wastegate, stall...
+- Empty sections: Parts > every category: "ON YOUR SHELF / No spare X on
+  your shelf"; Shelf empty: all its filters still shown beside "No spare
+  parts"; Team: each empty seat a full card with "Hire from the board
+  below" (twice for circuit, twice for drag).
+- Text size test: the whole screen drawn 15% bigger on an iPhone (844x390)
+  and a small iPhone: no text runs out of its box; the top bar gets
+  crowded on Parts (the Shelf tab under the clock) and the Garage build
+  sheet loses its last line; both fixable.
+
+**Owner's answers (Nov 29):** the Guide rewritten as short topics
+(nothing lost); glossary words tappable in "?" cards and the Guide (one
+level); text size Normal / Large (about 15%); small items first: **2a** =
+code names, empty sections, text size; **2b** = the Guide with search and
+the glossary, right after.
+
+**Plan (as sent; OK'd with the answers above)**
+1. The Guide (replaces Help, same buttons): topics on a rail like the
+   other screens, a search box at the top (titles, glossary and text;
+   results list the matches), each topic a few short paragraphs written to
+   docs/writing.md, nothing the Help says lost. A Glossary topic (about 60
+   terms: ET, reaction time, 60 ft, trap speed, dial-in, breakout, red
+   light, heads-up, bracket, no-prep, 2-step, transbrake, line lock,
+   stall, lockup, wastegate, boost creep, knock, air/fuel, wideband,
+   center of gravity, instant center, anti-squat, rebound, bump, rake,
+   anti-roll bar, understeer, ideal lap, stint, spec, permit...). Every "?"
+   card gets "More in the Guide" to its topic.
+2. Full names for codes: a legend under each ladder (HU Heads-Up, BKT
+   Bracket...); the race dash lamps in the Guide and a "?" on the race
+   screen before staging; lock tags "Class 1, section 3" (drag) and
+   "Circuit 1, section 1"; logbook heads in a "?".
+3. Empty sections: Parts hides an empty "On your shelf"; an empty Shelf
+   shows one line and a "Go to Parts" button, no filters; Team shows empty
+   seats as one small line ("2 empty seats: hire below").
+4. Text size: Settings > Text size, Normal / Large (everything about 15%
+   bigger), kept on the device; the top bar and Garage build sheet fixed
+   for Large.
+Saves and rivals: nothing in play changes.
+
+## Build notes, round 2a (Nov 29)
+**Where the code lives**
+- Text size: `ui.js` `UI.textSize()` / `UI.setTextSize()` (localStorage
+  `drTextSize`, on the device, not the save; class `big` on `<html>`, set
+  at load), the Settings row at the top. `css/style.css`: `html.big body`
+  is laid out at 1/1.15 of the screen and scaled up 1.15 with a transform.
+  **Not CSS zoom:** with zoom, whether touch positions and element
+  positions are in the same units differs between Chrome and Safari (the
+  gas pedal's Slide mode, the track probe, the city map and the Home room
+  turn touch positions into positions on screen); a transform measures the
+  same in every browser. Sizes tied to the screen (vh/vw) are divided by
+  1.15 under `html.big` (modal panels, city map, track map, logbook,
+  Home side, phone list, save box, store header, body preview, phone
+  banner, tutorial card). `UI.scale()` (screen px per page px) puts the
+  tutorial's ring in place and keeps the pinch-pan under the finger. On a
+  phone in Large the top bar takes its narrow form (short clock, no car
+  name) up to 874 px screens; the Garage build sheet scrolls with a fade.
+- Codes: `UI.ladderLegend(pairs)` under both ladders (screens.js,
+  circuitui.js); `ladder.js` `G.unlockWhere` / `G.carUnlockWhere` say
+  "Class N, section N" / "Class N King" (circuit: "Circuit N ..."
+  unchanged); race.js `dashQ` (a "?" by the dash while the phase is pre or
+  burnout and the gas hasn't been touched); logbook "?" explains the
+  columns; circuit entry "?" by DRIVER explains B, C, K.
+- Empty sections: garage.js Parts ("ON YOUR SHELF" only with items), Shelf
+  (`.invempty`: one line and Go to Parts; no filters or bar);
+  circuitui.js `seats(list, max, empty, release, tab)`: one `.seatempty`
+  line with Hire (sets the board's tab, scrolls to `.hireboard`).
+
+**Tested**
+- `qol_over.js` on the 2a build: 33 screens x 2 saves, normal and Large
+  (BIG=1) at 844x390: nothing out of its box (the ladder nodes' corner
+  badges as before), every "?" opens and closes, no page errors.
+- `big_race.js`: a test run in Normal and Large: the dash "?" shows before
+  the gas, its card opens and closes, the burnout runs from the gas pedal
+  (pressed at its on-screen spot), the "?" is gone after.
+- `r2a_shots.js`: legends, empty seats (Hire jumps to the Drag drivers
+  board), the empty Shelf (Go to Parts), lock tags on Packages.
+- Rival snapshot identical; full regression (runbw.sh) on the 2a build.
+- Not testable here: Safari/WebKit (only Chromium is installed); the
+  transform was chosen so touch math doesn't depend on the browser.
+
 ## Build notes, round 1 (Nov 29)
 **Where the code lives**
 - `ui.js`: `UI.info(title, body)` (the "?" button: a 20 px mark with a
@@ -249,6 +368,14 @@ to "43 j..."; "Consistency" was cut short on driver cards (the 9 px floor).
 - forums.forza.net "More menu info for tuning" and the comparison-window
   request; Gran Turismo 6 manual, Car Settings; GT7 tuning guides (search
   summaries).
+- Round 2: Valeska Martins and Ellinor Zetterman, "Deep Dive: Refreshing
+  the Crusader Kings III tutorial mode through optimized UX", Game
+  Developer (curl); Philip Ardeljan, "Tooltips in tooltips" (curl);
+  Acagamic, "Label unfamiliar icons" (curl); publisher accessibility pages
+  for Wild Hearts, Need for Speed Unbound, Dragon Age: The Veilguard
+  (EA), DOOM: The Dark Ages (Bethesda), Hogwarts Legacy (WB) and Unity's
+  accessibility basics (search summaries); PC Gamer and Gamewatcher on
+  CK3's highlighted terms and encyclopedia (search summaries).
 - Blocked to automated readers (not read): uxdesign.cc "How to not
   overwhelm players", Medium "The Acagamic Tip Tuesday #21: Avoid Menu
   Clutter" (both 403). The owner can paste them if wanted.

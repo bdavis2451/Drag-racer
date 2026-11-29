@@ -1187,3 +1187,39 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .calev.haswhy > .grow { flex: 1 1 0; min-width: 0; }
 .calev .calwhy { flex: 1 1 100%; gap: 6px; align-items: center; padding-left: 14px; }
 .workcard .bayjobs { flex: 1 1 160px; }
+/* ---------------------------------------------------------------- QoL round 2a (Nov 29) */
+/* the ladder's codes spelled out under the road */
+.rlegend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 2px; }
+.rlegend .rlg { font-family: 'Press Start 2P', monospace; font-size: 9px; font-weight: normal; color: var(--accent); letter-spacing: .5px; }
+/* the race screen's "?" for the dash lights, beside the cluster, before the burnout */
+.hud .infob.dashq { position: absolute; top: 12px; left: calc(50% + min(21vw, 186px) + 6px); margin: 0; pointer-events: auto; }
+/* an empty shelf: one line and a button */
+.invempty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 10px; }
+/* Team: empty seats as one line with a Hire button */
+.seatempty { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin: 4px 0; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+/* Text size: Large (Settings) draws the whole screen about 15% bigger: the
+   page is laid out in a box 1/1.15 of the screen and scaled up to fill it
+   (a transform, so touch positions line up the same in every browser).
+   Sizes tied to the screen's height or width are divided back down. */
+html.big body { width: calc(100% / 1.15); height: calc(100% / 1.15); transform: scale(1.15); transform-origin: 0 0; }
+html.big .modal .panel { max-height: calc(94vh / 1.15); }
+html.big .citymap { max-width: min(720px, calc((100vh / 1.15 - 150px) * 16 / 9)); }
+html.big .trkmapcol { max-width: min(760px, calc((100vh / 1.15 - 120px) * 600 / 330)); }
+html.big .logwrap { max-height: calc(100vh / 1.15 - 140px); }
+html.big .homeside { max-height: calc(100vh / 1.15 - 80px); }
+html.big .homelist { max-height: calc(46vh / 1.15); }
+html.big .phonelist { max-height: calc(52vh / 1.15); }
+html.big .savebox { max-height: calc(40vh / 1.15); }
+html.big canvas.storehead { height: calc(24vh / 1.15); }
+html.big .bodyhead canvas.preview { max-height: calc(42vh / 1.15); }
+html.big .phonenote { width: min(360px, calc(100vw / 1.15 - 32px)); }
+html.big .tut-card { width: min(460px, calc(100vw / 1.15 - 32px)); }
+/* Large on a phone: the page is laid out about 1/1.15 as wide, so the top
+   bar takes its narrow-screen form (short clock) up to 874 px screens; the
+   Garage build sheet scrolls, with a fade saying there's more below */
+@media (max-width: 874px) {
+  html.big .clockchip .ck-full { display: none; }
+  html.big .clockchip .ck-short { display: inline; }
+  html.big .top .topcar { display: none; }
+}
+html.big .gwrap.hub .gside { padding-bottom: 18px; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }

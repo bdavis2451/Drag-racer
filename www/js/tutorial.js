@@ -56,7 +56,9 @@
     draw.scrolled = false;
     if (r && (r.width === 0 || r.height === 0)) r = null;
     // the spotlight (its shadow dims everything else) or a plain dim
-    if (r) layer.appendChild(h('div', { class: 'tut-ring', style: { left: (r.left - 5) + 'px', top: (r.top - 5) + 'px', width: (r.width + 10) + 'px', height: (r.height + 10) + 'px' } }));
+    // (screen positions back to page positions when Large text scales the page)
+    var k = UI.scale ? UI.scale() : 1;
+    if (r) layer.appendChild(h('div', { class: 'tut-ring', style: { left: (r.left / k - 5) + 'px', top: (r.top / k - 5) + 'px', width: (r.width / k + 10) + 'px', height: (r.height / k + 10) + 'px' } }));
     else layer.appendChild(h('div', { class: 'tut-dim' }));
     var low = r && r.top > window.innerHeight * 0.5;
     var card = h('div', { class: 'tut-card' + (low ? ' attop' : '') },

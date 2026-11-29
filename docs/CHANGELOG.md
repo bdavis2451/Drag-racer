@@ -2,6 +2,34 @@
 
 Short notes for testing, newest first.
 
+## Easier to read, part 2a: code names, empty sections, text size
+
+- **Text size** (Settings, at the top): Normal or **Large**, which draws
+  the whole game about 15% bigger: text, buttons, cards, the race screen.
+  It's kept on the phone, not in the save. On a phone in Large the top bar
+  shows the short clock (FRI 10 AM), and the Garage build sheet scrolls
+  (a fade at its bottom says there's more).
+- **Codes spelled out:**
+  - A legend under each ladder: HU Heads-Up, BKT Bracket, NP No-Prep, ST
+    Street; on the circuit SPR Sprint, SPEC Spec, END Endurance, NGT Night.
+  - Lock tags say "Class 1, section 3" for the drag ladder (they said
+    "C1", which is also circuit class 1); the circuit's still say "Circuit
+    1, section 1".
+  - The race screen has a "?" by the dash until you touch the gas: what
+    LCK, TB, 2ST, NOS, TC and BRK mean.
+  - The logbook's "?" explains its columns (RT, 60', 330', 1/8, 1/4, mph);
+    the circuit entry window's "?" by DRIVER explains B, C and K.
+- **Empty sections tidied:** Parts shows "On your shelf" only when the
+  shelf has something for that slot; an empty Shelf is one line and a "Go
+  to Parts" button (no filters); Team shows empty seats as one line ("2
+  empty seats") with a Hire button that jumps to the right board.
+- **Nothing in play changed;** saves load as they are; rivals unchanged.
+- **Try:** Settings > Text size > Large, then walk the menus and run a
+  test pass (the gas in Slide mode too); the Race > Career legend; Team
+  with an empty seat (Hire); an empty Shelf. **Look out for:** anything
+  cut off or off the screen in Large, a tap that lands in the wrong place
+  in Large, the tutorial's highlight ring in the wrong spot in Large.
+
 ## Easier to read: "?" cards, bigger text, a quieter phone
 
 - **"?" buttons.** The long explanations that sat on screen are now one
