@@ -271,7 +271,7 @@
     c.jobs.forEach(function (j) { uids[j.uid] = 1; });
     c.shop.forEach(function (j) { if (j.until > G.now()) uids[j.uid] = 1; });
     var cards = Object.keys(uids).map(function (uid) { var car = G.state.cars.filter(function (x) { return x.uid === +uid; })[0]; return car && UI.workCard ? h('div', {}, h('div', { class: 'gsmall acc' }, DR.CARS[car.carId].name), UI.workCard(car)) : null; }).filter(Boolean);
-    return cards.length ? h('div', { class: 'col' }, cards) : h('div', { class: 'dim gsmall' }, 'Nothing waiting. When you fit parts you choose: wrench it yourself (free, takes time) or pay the shop.');
+    return cards.length ? h('div', { class: 'col' }, cards) : h('div', { class: 'dim gsmall' }, 'Nothing waiting.');
   }
   UI.benchCard = benchCard;
   function billsCard() {
@@ -279,8 +279,7 @@
     if (!tot) return h('div', { class: 'col' }, UI.owedButtons(), h('div', { class: 'gsmall dim' }, 'Nothing due on the 1st' + (G.couchRent && !G.couchRent() && G.home().id === 'uncle' ? ': Ray\'s couch is free till you\'ve beaten class 2.' : '.')));
     return h('div', { class: 'col' }, UI.owedButtons(),
       h('div', { class: 'gsmall' }, 'Due ' + CAL.fmt(next, { noTime: true }) + ' (' + CAL.dur(next - G.now()) + '): ', h('b', { class: tot > G.state.money ? 'bad' : 'acc' }, DR.money(tot))),
-      b.map(function (x) { return h('div', { class: 'row jobrow' }, h('span', { class: 'grow dim' }, x[0]), h('span', {}, DR.money(x[1]))); }),
-      h('div', { class: 'gsmall dim' }, 'Paid by itself from your cash on the 1st. Short that day and it\'s owed: pay it here any time.'));
+      b.map(function (x) { return h('div', { class: 'row jobrow' }, h('span', { class: 'grow dim' }, x[0]), h('span', {}, DR.money(x[1]))); }));
   }
   UI.Home = function () {
     var hm = G.home(), cv = h('canvas', { class: 'roomcv', width: 320, height: 150 });
@@ -293,8 +292,8 @@
     var side = h('div', { class: 'homeside' },
       h('div', { class: 'pix acc homeclock' }, CAL.fmt(G.now())),
       h('div', { class: 'gsmall dim' }, hm.name + ' • ' + Math.min(G.state.cars.length, hm.bays) + '/' + hm.bays + ' bays' + (hm.rent ? ' • ' + DR.money(hm.rent) + '/mo' : '')),
-      h('div', { class: 'plvl' }, 'GARAGE WORK'), benchCard(),
-      h('div', { class: 'plvl' }, 'BILLS'), billsCard(),
+      h('div', { class: 'plvl' }, 'GARAGE WORK', UI.info('Garage work', ['When you fit parts you choose: wrench it yourself (free, takes time) or pay the shop to do it.', 'Work in progress shows here with the time left.'])), benchCard(),
+      h('div', { class: 'plvl' }, 'BILLS', UI.info('Bills', ['Rent, your tuners\' salaries, car storage and loan payments are due on the 1st of the month.', 'They\'re paid by themselves from your cash on the 1st. Short that day and they\'re owed: pay them here any time.'])), billsCard(),
       h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap', marginTop: '6px' } },
         btn('Sleep / wait', sleepModal, 'small'), btn('Bank', function () { UI.bankModal(); }, 'small'), UI.Calendar ? btn('Calendar', function () { UI.show(UI.Calendar); }, 'small') : null,
         UI.Promoter ? btn('Promoter', function () { UI.show(UI.Promoter); }, 'small') : null,

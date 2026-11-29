@@ -126,7 +126,7 @@
     return h('div', { class: 'screen' }, UI.top('CAR SHOWS', function () { UI.show(UI.Garage); }, btn('Covers ' + covers + '/10', function () { UI.show(UI.Covers); }, 'small blue')),
       h('div', { class: 'content' },
         h('div', { class: 'stagehead' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'YOUR BUILD • ' + (Math.round(stars * 100) / 100) + ' STARS'),
-          h('div', { class: 'dim' }, 'Park at a booth and see who stops to look. The crowd likes stars most, but rare cars, big power, a blower sticking out of the hood and neon at night shows all help.'))),
+          h('div', { class: 'dim' }, UI.brief('Park at a booth and see who stops to look. The crowd likes stars most, but rare cars, big power, a blower sticking out of the hood and neon at night shows all help.', 'Car shows')))),
         grid));
   };
 

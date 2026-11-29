@@ -25,7 +25,7 @@
   };
   TU.JOBS = [
     { id: 'engine', name: 'Engine (dyno)', what: 'Boost and fuel, rev limiter, shift points' },
-    { id: 'chassis', name: 'Chassis (track)', what: 'Tire pressure, front shocks & limiter, instant centre, rear shocks, wheelie bars' },
+    { id: 'chassis', name: 'Chassis (track)', what: 'Tire pressure, front shocks & limiter, instant center, rear shocks, wheelie bars' },
     { id: 'launch', name: 'Launch (track)', what: 'Boost in 1st & 2nd, 2-step rpm, launch throttle, traction control' },
     { id: 'drive', name: 'Drivetrain (track)', what: 'Slider clutch, converter stall, lockup, final drive (last: gear a car once it hooks)' },
     { id: 'nitrous', name: 'Nitrous (track)', what: 'When the nitrous comes in and how fast' }

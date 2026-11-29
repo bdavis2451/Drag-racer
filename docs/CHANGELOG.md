@@ -2,6 +2,44 @@
 
 Short notes for testing, newest first.
 
+## Easier to read: "?" cards, bigger text, a quieter phone
+
+- **"?" buttons.** The long explanations that sat on screen are now one
+  tap away: a small "?" beside a label opens a short card over the screen
+  (tap anywhere to close). On Tune every setting has one (what it does and
+  why); locked settings say what they need in a few words ("🔒 Needs a
+  Standalone ECU") with the full story in the card. Also on the Race
+  ladders (drag and circuit), event cards, Team groups, Packages, the wheel
+  picker, Home (garage work, bills), Calendar, Logbook, Shows, Promoter and
+  the circuit entry window.
+- **What stays on screen** is what you need for the choice: a tire's ideal
+  pressure, the boost range (and where it knocks, when that's inside the
+  range), the section rule on the ladders, the prizes.
+- **"Why? (N notes)"** in a part's window and on Tune: the notes on what
+  limits the build (lean, the transmission, boost creep...) open from that
+  button instead of a list under the risk boxes.
+- **Bigger text and buttons:** the smallest labels (tags, level names,
+  rail labels, chips, table heads) are bigger, body text too; list rows and
+  buttons are taller. The top tabs scroll sideways (the one you're on
+  scrolls into view). Numbers carry their units with a space ("-133 lb", so
+  it no longer reads "1331b").
+- **The phone banner** shows for about 4 seconds below the top bar (never
+  over the tabs or the clock), then slides away; the message stays in the
+  phone.
+- **Writing:** "Shelf" everywhere (no more "inventory"), American spelling
+  (favorite, center, fiberglass, gray, curbs, fulfill).
+- **Fixed on the way:** the Calendar squeezed an event's name to one word a
+  line when a warning sat beside it; the Garage work buttons on Home were
+  cut off at the right, and in the Dyno its job list shrank to "43 j...";
+  driver cards cut "Consistency" short.
+- **Nothing in play changed:** no physics, prices or rules; saves load as
+  they are; rivals unchanged.
+- **Try:** Tune on a built car (tap a few "?"), a part's window with a
+  risk (tap Why?), Race > Career on both ladders, Team, Home and the
+  Calendar on the phone. **Look out for:** text cut off or running out of
+  a box, a "?" that's hard to hit, a card that says something wrong or
+  hides something you need while choosing.
+
 ## Big wheels, a full tire range, and tire height
 
 - **22 and 24 inch wheels** in the Street 5-Spoke (cast: $1,000 a pair for

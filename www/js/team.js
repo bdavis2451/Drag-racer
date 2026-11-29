@@ -24,7 +24,7 @@
   // where the team races: the purpose-built circuit and three night street
   // circuits, Underground style
   T.VENUES = [
-    { id: 'pixel', blurb: 'The purpose-built circuit: kerbs, gravel traps, a long main straight. Daytime racing.' },
+    { id: 'pixel', blurb: 'The purpose-built circuit: curbs, gravel traps, a long main straight. Daytime racing.' },
     { id: 'airfield', blurb: 'Night race at the old airfield: flat out down the runway, a cone hairpin onto the taxiway, round the hangars. Power counts.' },
     { id: 'highway', blurb: 'Route 99 after dark: flat-out freeway sweepers, a tight off-ramp and two city blocks. The fastest, longest lap.' },
     { id: 'canyon', blurb: 'The back road into the hills: narrow, twisty, guard rails and switchbacks. Light, nimble cars shine.' },

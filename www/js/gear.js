@@ -584,7 +584,7 @@
       var pct = room > 0 ? Math.min(100, sum.room / room * 100) : 100;
       body.appendChild(h('div', {}, h('span', { class: 'plvl' }, 'ROOM '), h('span', { class: sum.room > room + 1e-6 ? 'bad' : '' }, cu(sum.room) + ' of ' + cu(room)), h('span', { class: 'gsmall dim' }, ' • ' + sum.lb.toLocaleString() + ' lb'),
         h('div', { class: 'roombar' }, h('span', { style: { width: pct + '%' } }))));
-      if (!items.length) body.appendChild(h('div', { class: 'gsmall dim' }, 'No pit gear yet: Upgrade > Pit & Trailer sells tools, an engine chiller, spares and trailers. Without tools there\'s nothing to fix or swap at the track.'));
+      if (!items.length) body.appendChild(h('div', { class: 'gsmall dim' }, UI.brief('No pit gear yet: Upgrade > Pit & Trailer sells tools, an engine chiller, spares and trailers. Without tools there\'s nothing to fix or swap at the track.', 'Pit gear')));
       if (P.bigEvent(ev)) body.appendChild(h('div', { class: 'gsmall good' }, 'A big event: there\'s a vendor row (parts at shop prices to fit in the pit, nitrous refills).'));
       var list = h('div', { class: 'col loadlist', style: { gap: '2px' } });
       items.forEach(function (x) {
