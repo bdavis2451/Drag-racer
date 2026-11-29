@@ -673,6 +673,8 @@
           S2.dsl ? gst('EXHAUST', Math.round(S2.egtPk / 10) * 10 + ' F', S2.egtPk > 1700 ? 'bad' : S2.egtPk > 1450 ? 'warn' : '') : null,
           gst('BEST 1/8', best.e ? best.e.toFixed(3) + 's' : '—', 'good'),
           gst('BEST 1/4', best.q ? best.q.toFixed(3) + 's' : '—', 'good')].concat(UI.riskBox(S2)).forEach(function (el) { if (el) statInner.appendChild(el); });
+        // (a ride height that puts the tires into the wheel wells)
+        (S2.fitIssues || []).forEach(function (f) { statInner.appendChild(h('div', { class: 'warnbox' }, 'Can\'t race like this: ' + f.text + '.')); });
       }, 120);
     }
     DR.TUNE_DEFS.forEach(function (def) {

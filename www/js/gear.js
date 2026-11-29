@@ -100,6 +100,7 @@
     if (!DR.tireFits(t, w)) return 'The tires don\'t fit those wheels';
     var ax = DR.axleOf(inst, 'wheels');
     if (w.d < DR.minWheel(inst, ax)) return 'The wheels don\'t clear this car\'s brakes';
+    if (DR.heightIssue && DR.heightIssue(inst, ax, t)) return 'Those tires are too tall for this car\'s wheel wells as it sits';
     if (DR.partOptions('rtires', inst).every(function (o) { return o.id !== s.tire; }) && s.tire !== DR.CARS[inst.carId].tire) return 'Those tires don\'t go on this car';
     if (DR.partOptions('wheels', inst).every(function (o) { return o.id !== s.wheel; })) return 'Those wheels don\'t go on this car';
     return '';

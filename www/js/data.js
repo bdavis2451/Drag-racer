@@ -249,27 +249,77 @@ DR.TIRES = {
     pf_295: { name: 'Performance 295/45ZR18', kind: 'Street', lat: 1.00, mu: 1.42, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.361, m: 24, topt: 55, cold: 0.05, price: 900, rim: 18, wmin: 9.5, wmax: 11, sec: 11.6, factory: true },
     lt_265: { name: 'All-season LT265/70R17', kind: 'Street', lat: 0.80, mu: 1.20, optP: 50, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.401, m: 25, topt: 40, cold: 0.03, price: 600, rim: 17, wmin: 7, wmax: 9, sec: 10.4, factory: true },
     as_235: { name: 'All-season P235/75R15', kind: 'Street', lat: 0.82, mu: 1.22, optP: 35, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.367, m: 17, topt: 40, cold: 0.03, price: 300, rim: 15, wmin: 6, wmax: 8, sec: 9.3, factory: true },
+    // ---- the full range (Nov 28, docs/features/big-wheels.md): real sizes,
+    // heights (r), section widths, approved wheel widths and weights from the
+    // makers' spec tables; grip from the type and width, between the tires
+    // above. Street: Yokohama A052 (195/50R15), Falken RT660 (15-16), Nitto NT555 G2 (17-18), Michelin
+    // Pilot Sport 4S (19-21), Nitto Invo (22-24); trucks: Nitto NT420V.
+    st_205: { name: 'Sport 205/50R15', kind: 'Street', lat: 0.86, mu: 1.28, optP: 32, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.293, m: 18, topt: 48, cold: 0.03, price: 400, rim: 15, wmin: 5.5, wmax: 7.5, sec: 8.4 },
+    st_195b: { name: 'Sport 195/50R15', kind: 'Street', lat: 0.88, mu: 1.30, optP: 32, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.287, m: 16, topt: 50, cold: 0.03, price: 350, rim: 15, wmin: 5.5, wmax: 7, sec: 8.0 },
+    st_225b: { name: 'Sport 225/50R16', kind: 'Street', lat: 0.90, mu: 1.35, optP: 32, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.316, m: 23, topt: 50, cold: 0.04, price: 450, rim: 16, wmin: 6, wmax: 8, sec: 9.2 },
+    st_275: { name: 'Performance 275/40R17', kind: 'Street', lat: 1.02, mu: 1.44, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.326, m: 27, topt: 55, cold: 0.05, price: 700, rim: 17, wmin: 9, wmax: 11, sec: 10.9 },
+    st_225c: { name: 'Sport 225/40R18', kind: 'Street', lat: 0.90, mu: 1.35, optP: 32, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.319, m: 22, topt: 50, cold: 0.04, price: 600, rim: 18, wmin: 7.5, wmax: 9, sec: 9.1 },
+    st_285: { name: 'Performance 285/35R18', kind: 'Street', lat: 1.03, mu: 1.45, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.329, m: 28, topt: 55, cold: 0.05, price: 900, rim: 18, wmin: 9.5, wmax: 11, sec: 11.4 },
+    st_245: { name: 'Sport 245/35R19', kind: 'Street', lat: 0.97, mu: 1.40, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.328, m: 22, topt: 52, cold: 0.05, price: 800, rim: 19, wmin: 8, wmax: 9.5, sec: 9.8 },
+    st_295: { name: 'Performance 295/30R19', kind: 'Street', lat: 1.05, mu: 1.47, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.330, m: 26, topt: 55, cold: 0.06, price: 1000, rim: 19, wmin: 10, wmax: 11, sec: 11.9 },
+    st_275b: { name: 'Performance 275/40R20', kind: 'Street', lat: 1.02, mu: 1.44, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.364, m: 29, topt: 55, cold: 0.05, price: 1000, rim: 20, wmin: 9, wmax: 11, sec: 10.9 },
+    st_325: { name: 'Performance 325/25R21', kind: 'Street', lat: 1.08, mu: 1.50, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.348, m: 26, topt: 55, cold: 0.06, price: 1300, rim: 21, wmin: 11.5, wmax: 12.5, sec: 13.2 },
+    st_245b: { name: 'Sport 245/30R22', kind: 'Street', lat: 0.97, mu: 1.40, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.353, m: 24, topt: 52, cold: 0.05, price: 1000, rim: 22, wmin: 8, wmax: 9, sec: 9.6 },
+    st_285b: { name: 'Performance 285/30R22', kind: 'Street', lat: 1.03, mu: 1.45, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.366, m: 30, topt: 55, cold: 0.05, price: 1200, rim: 22, wmin: 9.5, wmax: 10.5, sec: 11.2 },
+    st_275c: { name: 'Performance 275/25R24', kind: 'Street', lat: 1.02, mu: 1.44, optP: 32, slip: 0.12, fall: 0.20, fk: 1.2, r: 0.374, m: 27, topt: 55, cold: 0.05, price: 1300, rim: 24, wmin: 10, wmax: 10, sec: 10.6 },
+    tk_285: { name: 'Truck 285/45R22', kind: 'Street', lat: 0.88, mu: 1.30, optP: 35, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.408, m: 38, topt: 45, cold: 0.03, price: 1000, rim: 22, wmin: 9, wmax: 10.5, sec: 11.2 },
+    tk_305: { name: 'Truck 305/35R24', kind: 'Street', lat: 0.88, mu: 1.30, optP: 35, slip: 0.11, fall: 0.20, fk: 1.2, r: 0.412, m: 43, topt: 45, cold: 0.03, price: 1300, rim: 24, wmin: 10, wmax: 12, sec: 12.3 },
+    // track R-compounds (Nitto NT01, Toyo R888R: made 13-20 in, none bigger;
+    // the 195/50R15 is the R888R)
+    tr_195: { name: 'Track Tire 195/50R15 (R-Compound)', kind: 'Track', lat: 1.05, mu: 1.43, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.288, m: 17, topt: 68, cold: 0.11, price: 850, lvl: 2, rim: 15, wmin: 5.5, wmax: 7, sec: 7.9 },
+    tr_225: { name: 'Track Tire 225/45R16 (R-Compound)', kind: 'Track', lat: 1.07, mu: 1.48, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.304, m: 20, topt: 68, cold: 0.11, price: 1000, lvl: 2, rim: 16, wmin: 7, wmax: 8.5, sec: 8.9 },
+    tr_225b: { name: 'Track Tire 225/45R17 (R-Compound)', kind: 'Track', lat: 1.07, mu: 1.48, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.315, m: 21, topt: 68, cold: 0.11, price: 1100, lvl: 2, rim: 17, wmin: 7, wmax: 8.5, sec: 8.9 },
+    tr_225c: { name: 'Track Tire 225/40R18 (R-Compound)', kind: 'Track', lat: 1.08, mu: 1.49, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.319, m: 22, topt: 68, cold: 0.11, price: 1300, lvl: 2, rim: 18, wmin: 7.5, wmax: 9, sec: 9.1 },
+    tr_275: { name: 'Track Tire 275/35R18 (R-Compound)', kind: 'Track', lat: 1.12, mu: 1.57, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.324, m: 26, topt: 70, cold: 0.12, price: 1500, lvl: 3, rim: 18, wmin: 9, wmax: 11, sec: 10.9 },
+    tr_285: { name: 'Track Tire 285/35R19 (R-Compound)', kind: 'Track', lat: 1.13, mu: 1.58, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.341, m: 28, topt: 70, cold: 0.13, price: 1900, lvl: 3, rim: 19, wmin: 9.5, wmax: 11, sec: 11.4 },
+    tr_325: { name: 'Track Tire 325/30R19 (R-Compound)', kind: 'Track', lat: 1.16, mu: 1.63, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.339, m: 29, topt: 72, cold: 0.14, price: 2100, lvl: 3, rim: 19, wmin: 11, wmax: 12, sec: 13.0 },
+    tr_285b: { name: 'Track Tire 285/35R20 (R-Compound)', kind: 'Track', lat: 1.13, mu: 1.58, optP: 30, slip: 0.10, fall: 0.22, fk: 1.1, r: 0.354, m: 30, topt: 70, cold: 0.13, price: 2100, lvl: 3, rim: 20, wmin: 9.5, wmax: 11, sec: 11.4 },
+    // drag radials (Mickey Thompson ET Street R / S/S; Nitto NT555RII for the
+    // 315/35R20 and the 305/40R22, the only 22 in drag radial made)
+    dr_305s: { name: 'Drag Radial 305/45R17', kind: 'Drag Radial', lat: 0.85, mu: 1.95, optP: 18, slip: 0.13, fall: 0.26, fk: 0.7, r: 0.357, m: 30, topt: 60, cold: 0.15, price: 1150, lvl: 2, rim: 17, wmin: 9.5, wmax: 11.5, sec: 11.7 },
+    dr_285: { name: 'Drag Radial 285/35R19', kind: 'Drag Radial', lat: 0.86, mu: 1.90, optP: 18, slip: 0.13, fall: 0.26, fk: 0.7, r: 0.343, m: 29, topt: 60, cold: 0.15, price: 1500, lvl: 3, rim: 19, wmin: 9.5, wmax: 11, sec: 11.6 },
+    dr_325: { name: 'Drag Radial 325/30R19', kind: 'Drag Radial', lat: 0.86, mu: 2.05, optP: 18, slip: 0.13, fall: 0.26, fk: 0.7, r: 0.343, m: 33, topt: 60, cold: 0.15, price: 1700, lvl: 3, rim: 19, wmin: 11, wmax: 12, sec: 12.9 },
+    dr_315d: { name: 'Drag Radial 315/35R20', kind: 'Drag Radial', lat: 0.86, mu: 2.05, optP: 18, slip: 0.13, fall: 0.26, fk: 0.7, r: 0.364, m: 31, topt: 60, cold: 0.15, price: 1700, lvl: 3, rim: 20, wmin: 10.5, wmax: 12.5, sec: 12.6 },
+    dr_305x: { name: 'Drag Radial 305/40R22', kind: 'Drag Radial', lat: 0.86, mu: 2.00, optP: 18, slip: 0.13, fall: 0.26, fk: 0.7, r: 0.401, m: 35, topt: 60, cold: 0.15, price: 1700, lvl: 3, rim: 22, wmin: 10, wmax: 12, sec: 12.3 },
+    // radial slicks for big-brake cars (M/T Pro Bracket Radial 17, 18, 20 in)
+    rsl_28b: { name: 'Radial Slick 28x10.5R17', kind: 'Radial Slick', lat: 0.78, mu: 2.30, optP: 16, slip: 0.14, fall: 0.27, fk: 0.8, r: 0.356, m: 28, topt: 65, cold: 0.2, price: 2100, lvl: 3, rim: 17, wmin: 9, wmax: 11, sec: 11.7 },
+    rsl_29: { name: 'Radial Slick 29x10.5R18', kind: 'Radial Slick', lat: 0.78, mu: 2.32, optP: 16, slip: 0.14, fall: 0.27, fk: 0.8, r: 0.368, m: 29, topt: 65, cold: 0.2, price: 2400, lvl: 3, rim: 18, wmin: 9, wmax: 11, sec: 11.8 },
+    rsl_29b: { name: 'Radial Slick 29x11.5R20', kind: 'Radial Slick', lat: 0.78, mu: 2.33, optP: 16, slip: 0.14, fall: 0.27, fk: 0.8, r: 0.364, m: 31, topt: 65, cold: 0.2, price: 2600, lvl: 3, rim: 20, wmin: 9, wmax: 11, sec: 12.0 },
+    // short front runners for small cars (M/T ET Front 22.5x4.5-15, 24x4.5-15)
+    fr_22: { name: 'Front Runner 22.5x4.5-15', kind: 'Front Runner', lat: 0.6, mu: 0.9, optP: 30, slip: 0.12, fall: 0.3, fk: 1, r: 0.286, m: 10, topt: 40, cold: 0.05, price: 450, rim: 15, wmin: 3.5, wmax: 5, sec: 5.1, roll: 0.75 },
+    fr_24: { name: 'Front Runner 24x4.5-15', kind: 'Front Runner', lat: 0.6, mu: 0.9, optP: 30, slip: 0.12, fall: 0.3, fk: 1, r: 0.307, m: 10, topt: 40, cold: 0.05, price: 470, rim: 15, wmin: 3.5, wmax: 4, sec: 5.8, roll: 0.75 }
   };
   for (k in add) DR.TIRES[k] = add[k];
-  DR.TIRE_SHOP = ['st_195', 'st_225', 'st_255', 'st_305', 'tr_205', 'tr_255', 'tr_315', 'tr_305', 'rr_slk', 'dr_225', 'dr_245', 'dr_255', 'dr_275s', 'dr_275', 'dr_295', 'dr_305', 'dr_315', 'dr_315b', 'dr_315c', 'dr_305t', 'rsl_28', 'rsl_31', 'sl_24', 'sl_265', 'sl_26', 'sl_28', 'ets_28', 'sl_295', 'sl_31', 'sl_32', 'sl_33', 'sl_36', 'fr_26', 'fr_26b', 'fr_28', 'fr_18'];
+  DR.TIRE_SHOP = ['st_195', 'st_225', 'st_255', 'st_305', 'tr_205', 'tr_255', 'tr_315', 'tr_305', 'rr_slk', 'dr_225', 'dr_245', 'dr_255', 'dr_275s', 'dr_275', 'dr_295', 'dr_305', 'dr_315', 'dr_315b', 'dr_315c', 'dr_305t', 'rsl_28', 'rsl_31', 'sl_24', 'sl_265', 'sl_26', 'sl_28', 'ets_28', 'sl_295', 'sl_31', 'sl_32', 'sl_33', 'sl_36', 'fr_26', 'fr_26b', 'fr_28', 'fr_18',
+    'st_205', 'st_195b', 'st_225b', 'st_275', 'st_225c', 'st_285', 'st_245', 'st_295', 'st_275b', 'st_325', 'st_245b', 'st_285b', 'st_275c', 'tk_285', 'tk_305',
+    'tr_195', 'tr_225', 'tr_225b', 'tr_225c', 'tr_275', 'tr_285', 'tr_325', 'tr_285b', 'dr_305s', 'dr_285', 'dr_325', 'dr_315d', 'dr_305x', 'rsl_28b', 'rsl_29', 'rsl_29b', 'fr_22', 'fr_24'];
   // tire outside diameter (inches) from its rolling radius
   DR.tireOD = function (t) { return Math.round(t.r / 0.0127 * 10) / 10; };
 
   // Wheel styles. k: weight (lb) = k x (0.55 x diameter + 0.9 x width),
   // fitted to retailer weights (a one-piece 15x10 drag wheel ~15 lb, a
   // 15x3.5 runner ~10, a cast 18x8 ~22, a forged 18x9 ~18); a beadlock adds
-  // its ring (+5 lb). Prices per pair.
+  // its ring (+5 lb). Past 18 in a wheel gets heavier faster (Nov 28: a cast
+  // 22x9 is 37-40 lb, a cast 24x10 45-57; a forged 22x9 24-27): +big lb an
+  // inch over 18. Prices per pair; big: the price for the 22s and 24s.
   DR.WHEEL_STYLES = {
-    street: { name: 'Street 5-Spoke', price: 600, k: 1.29, stars: 0.5, desc: 'Cast aluminum: the look, at about factory weight.',
-      sizes: [[15, 7], [15, 8], [16, 7], [16, 8], [17, 8], [17, 9], [17, 10], [18, 8], [18, 9], [18, 10], [19, 9], [19, 10], [20, 9], [20, 10]] },
-    forged: { name: 'Forged Lightweight', price: 1800, k: 1.0, lvl: 2, stars: 0.75, desc: 'Forged: strong and about 4 lb lighter a corner than cast.',
-      sizes: [[17, 8], [17, 9], [17, 10], [18, 8], [18, 9], [18, 10], [18, 11], [19, 9], [19, 10], [19, 11], [20, 9], [20, 10], [20, 11], [21, 12], [21, 13]] },
+    street: { name: 'Street 5-Spoke', price: 600, big: { 22: 1000, 24: 1400 }, k: 1.29, plus: 3.4, stars: 0.5, desc: 'Cast aluminum: the look, at about factory weight (the 22s and 24s weigh a lot more).',
+      sizes: [[15, 7], [15, 8], [16, 7], [16, 8], [17, 8], [17, 9], [17, 10], [18, 8], [18, 9], [18, 10], [19, 9], [19, 10], [20, 9], [20, 10], [22, 9], [22, 10], [24, 10]] },
+    forged: { name: 'Forged Lightweight', price: 1800, big: { 22: 3000, 24: 4000 }, k: 1.0, plus: 1.6, lvl: 2, stars: 0.75, desc: 'Forged: strong and lighter than cast, more so the bigger the wheel.',
+      sizes: [[17, 8], [17, 9], [17, 10], [18, 8], [18, 9], [18, 10], [18, 11], [19, 9], [19, 10], [19, 11], [20, 9], [20, 10], [20, 11], [21, 12], [21, 13], [22, 9], [22, 10], [24, 10]] },
     drag: { name: 'Drag Wheel', price: 900, k: 0.87, stars: 0.5, desc: 'One-piece spun aluminum: light, with skinny front-runner sizes.',
       sizes: [[15, 3.5], [17, 4], [18, 5], [15, 8], [15, 10], [15, 12], [17, 10], [18, 10]] },
     bead: { name: 'Beadlock Drag', price: 2200, k: 0.87, add: 5, bead: true, lvl: 3, stars: 1, desc: 'A ring bolts the tire\'s bead to the wheel: very low tire pressure without the tire spinning on the rim.',
       sizes: [[15, 10], [15, 12], [15, 14], [15, 16], [16, 16], [17, 10], [17, 11], [18, 10]] }
   };
-  DR.wheelLb = function (style, d, w) { var s = DR.WHEEL_STYLES[style]; return Math.round((s.k * (0.55 * d + 0.9 * w) + (s.add || 0)) * 10) / 10; };
+  DR.wheelLb = function (style, d, w) { var s = DR.WHEEL_STYLES[style]; return Math.round((s.k * (0.55 * d + 0.9 * w) + (s.add || 0) + (s.plus || 0) * Math.max(0, d - 18)) * 10) / 10; };
+  // a wheel size's price a pair
+  DR.wheelPrice = function (style, d) { var s = DR.WHEEL_STYLES[style]; return (s.big && s.big[d]) || s.price; };
 
   // Per car (researched Nov 14, docs/features/wheels-tires.md): factory
   // wheel front / rear (diameter x width), factory tire front / rear, the
@@ -321,6 +371,32 @@ DR.TIRES = {
     diesel: ['17x8', '17x8', 'LT265/70R17', 'LT265/70R17', 13.0, [17, 17], [17, 17]],
     promod: ['15x3.5', '15x16', '26x4.0-15', '33x16.5-15', 99, [15, 15], [15, 15]],
     rail: ['17x2.5', '16x16', '22x2.5-17', '36x17-16', 99, [15, 15], [15, 15]]
+  };
+  // The tallest tire (in) each car's stock wheel wells take, front / rear, at
+  // its stock ride height (Nov 28, docs/features/big-wheels.md). Every car
+  // takes its tallest factory or factory-option tire on lowering springs
+  // (the 350Z's 245/40R19 Nismo fronts, the Viper GTS's 275/35R18s, an NA
+  // Miata's 205/50R15 on a Spec Miata kit, an EG Civic's 195/55R15): so the
+  // tallest factory size plus about 1.2-1.5 in. Where owners report more:
+  // a Fox Mustang tops out at a 28 in slick without tubs (yellowbullet,
+  // corral.net, dfwstangs) and runs M/T's 275/60R15 (28.2 in) drag radial;
+  // a 4th-gen F-body, G-body, Nova, Chevelle and 'Cuda take a 28x10.5 or a
+  // 275/60R15 at the back; a stock-tub Tri-Five about 29-31 in; an S550 a
+  // 305/45R17 (28.1); a lowered C1500 keeps ~29 in, a stock K1500 31.6
+  // (Performance Plus Tire); a stock EG Civic rubs on a 205/55R15 (23.9).
+  // A skinny front runner clears 1.5 in more (it misses the inner well at
+  // full lock); mini-tubs add 2 in, full tubs or a one-piece front end any;
+  // raising the car gives 2 in of tire per inch (up to 3 in), lowering takes
+  // 1 in per inch.
+  DR.WELL_HT = {
+    fox: [27.0, 28.5], fox23: [27.0, 28.5], camaro6: [27.0, 28.3], camaro: [27.0, 28.3], camss: [30.0, 30.2],
+    hachi: [23.9, 24.7], supra: [26.5, 27.5], ronin: [24.7, 24.6], bolt: [26.4, 26.1], pip: [24.3, 24.0], kaze: [25.4, 24.6],
+    volta: [26.5, 26.3], cobaltss: [26.6, 26.3], beetle: [26.9, 27.2], mira: [24.3, 24.4], silvia: [26.1, 26.4], s2k: [26.1, 26.4],
+    rx7: [26.5, 26.5], evo: [26.5, 26.8], sti: [26.3, 26.5], r34: [26.9, 27.2], z35: [27.9, 27.9], gtr: [29.2, 29.4],
+    m3: [27.2, 27.5], p911: [26.7, 27.7], lambo: [27.2, 29.5], nova: [27.1, 28.5], chevelle: [27.1, 28.5], charger: [27.1, 29.0],
+    cuda: [26.4, 28.5], belair: [29.0, 29.5], willys: [28.5, 33.0], monte: [27.2, 28.5], gnx: [27.2, 28.5], cobra03: [27.0, 28.0],
+    stang15: [28.3, 29.3], vette5: [27.0, 28.5], z06: [27.0, 28.5], hellcat: [30.0, 30.2], viper: [26.2, 28.6],
+    hauler: [30.5, 31.0], lightning: [29.7, 30.0], diesel: [32.8, 33.0], promod: [99, 99], rail: [99, 99]
   };
   // a factory tire's section width (in) from its size
   DR.sizeSec = function (s) {

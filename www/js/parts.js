@@ -467,8 +467,8 @@
   C.springs = { name: 'Springs', options: [
     // hg: cornering grip on a circuit (body control and camber), x stock
     opt('stock', 'Stock Springs', 0, { sk: 1, adjS: false, hg: 1 }),
-    opt('sp1', 'Lowering Springs', 500, { sk: 1.25, adjS: false, low: 0.03, hg: 1.02 }, 'Drops the car 30 mm and stiffens it. Lower CG, less weight transfer, less travel.'),
-    opt('sp2', 'Adjustable Coilovers', 1800, { sk: 1, adjS: true, ride: [-0.06, 0.03], rate: [0.6, 1.5], hg: 1.04 }, 'Set ride height and spring rate at each end. Good on a circuit too.'),
+    opt('sp1', 'Lowering Springs', 500, { sk: 1.25, adjS: false, low: 0.03, hg: 1.02 }, 'Drops the car 30 mm and stiffens it. Lower CG, less weight transfer, less travel, and less room for tall tires.'),
+    opt('sp2', 'Adjustable Coilovers', 1800, { sk: 1, adjS: true, ride: [-0.06, 0.03], rate: [0.6, 1.5], hg: 1.04 }, 'Set ride height and spring rate at each end (raise it to clear taller tires). Good on a circuit too.'),
     opt('sp3', 'Drag Coilovers', 2600, { sk: 0.9, adjS: true, ride: [-0.06, 0.07], rate: [0.35, 1.8], hg: 0.97, descFwd: 'Wide ride-height and spring range built for launching: on a front-drive car, stiff at the back so it doesn\'t squat and softer up front. Too soft for a road course.' }, 'Wide ride-height and spring range built for launching. Too soft for a road course.')
   ]};
   // z: damping ratio. adjD: 1 = front rebound + rear bump adjustable, 2 = bump
@@ -557,15 +557,15 @@
   // rear wheel tubs: room for wider rear tires
   C.tubs = { name: 'Rear Wheel Wells', options: [
     opt('stock', 'Factory Wheel Wells', 0, { tubW: 0 }),
-    opt('rw1', 'Rolled & Pulled Rear Fenders', 400, { tubW: 0, wellR: 1.2, lvl: 2 }, 'The rear fender lips rolled and the fenders pulled out: about an inch more room for the rear tires.'),
-    opt('tub1', 'Mini-Tubs', 2500, { tubW: 16.5, lvl: 3, onFwd: false }, 'The inner wheel wells cut out and widened about 2-3 inches each side: room for a 315 radial or a 31x13 slick.'),
-    opt('tub2', 'Full Tubs (Back-Half)', 6000, { tubW: 99, lvl: 4, kg: -10, onFwd: false }, 'The rear floor and wells rebuilt around a narrowed rear end: any slick fits. -10 kg.')
+    opt('rw1', 'Rolled & Pulled Rear Fenders', 400, { tubW: 0, wellR: 1.2, lvl: 2 }, 'The rear fender lips rolled and the fenders pulled out: about an inch wider room for the rear tires, and half an inch taller.'),
+    opt('tub1', 'Mini-Tubs', 2500, { tubW: 16.5, lvl: 3, onFwd: false }, 'The inner wheel wells cut out and widened about 2-3 inches each side: room for a 315 radial, and about 2 in taller tires (a 29.5 in slick in a Fox-size car). Taller still takes full tubs.'),
+    opt('tub2', 'Full Tubs (Back-Half)', 6000, { tubW: 99, lvl: 4, kg: -10, onFwd: false }, 'The rear floor and wells rebuilt around a narrowed rear end: any slick fits, as wide and as tall as it comes. -10 kg.')
   ]};
   // front wheel wells on a front-drive car: room for a wider drive tire
   // (wellF: inches over the factory wells; 99: rebuilt, room to 13 in)
   C.fwells = { name: 'Front Wheel Wells', options: [
     opt('stock', 'Factory Fenders', 0, { wellF: 0 }),
-    opt('fw1', 'Rolled & Pulled Fenders', 600, { wellF: 1.2, lvl: 3 }, 'The fender lips rolled and the fenders pulled out: about an inch more room for the front tires (a 26x8.5 slick on a front-drive compact).'),
+    opt('fw1', 'Rolled & Pulled Fenders', 600, { wellF: 1.2, lvl: 3 }, 'The fender lips rolled and the fenders pulled out: about an inch wider and 1.5 in taller room for the front tires (a 26x8.5 slick on a front-drive compact).'),
     opt('fw2', 'Wide One-Piece Front End', 6000, { wellF: 99, lvl: 4, kg: -8, fwdCar: true }, 'A fibreglass one-piece front end (hood, fenders and bumper in one, flipped up for service) with the inner wells rebuilt: room for a 28x10.5 slick. -8 kg.')
   ]};
   C.weight = { name: 'Weight Reduction', options: [
@@ -921,6 +921,57 @@
     var lim = (fwd ? facOf(inst, 'rear').sec + 2 : w[4]) + (tb.wellR || 0);
     return Math.max(Math.round(lim * 10) / 10, tb.tubW || 0);
   };
+  // the ride height at an axle against stock (in): lowering springs' fixed
+  // drop, or the coilovers as tuned
+  DR.rideIn = function (inst, axle) {
+    var sp = DR.getOption('springs', inst), t = inst.tune || {};
+    var v = !sp.adjS ? -(sp.low || 0) : Math.max(sp.ride[0], Math.min(sp.ride[1], ((axle === 'front' ? t.rideF : t.rideR) || 0) / 1000));
+    return v / 0.0254;
+  };
+  // the tallest tire (in) an axle's wells take as the car is built (99: any):
+  // the car's stock wells (DR.WELL_HT), fender work or tubs, and the ride
+  // height: raising gives 2 in of tire per inch (up to 3 in), lowering takes
+  // 1 in per inch (the bump stops, not the ride height, set how far a tire
+  // comes up into the well: a Spec Miata on its lowered kit runs a
+  // 205/50R15); a skinny front runner clears 1.5 in more
+  DR.RAISE_MAX = 3; DR.LOWER_K = 1;
+  DR.tireRoom = function (inst, axle, runner) {
+    var h = DR.WELL_HT[inst.carId], i = axle === 'front' ? 0 : 1;
+    if (!h || h[i] >= 99) return 99;
+    var add = 0;
+    if (axle === 'rear') {
+      var tb = DR.partApplies('tubs', inst) ? DR.getOption('tubs', inst) : {};
+      if (tb.tubW >= 99) return 99;
+      add += tb.tubW ? 2 : tb.wellR ? 0.5 : 0;
+    } else {
+      var fw = DR.partApplies('fwells', inst) ? DR.getOption('fwells', inst).wellF || 0 : 0;
+      if (fw >= 99) return 99;
+      add += fw ? 1.5 : 0;
+    }
+    var ride = DR.rideIn(inst, axle);
+    add += ride > 0 ? Math.min(DR.RAISE_MAX, 2 * ride) : DR.LOWER_K * ride;
+    return Math.round((h[i] + add + (runner ? 1.5 : 0)) * 10) / 10;
+  };
+  // a tire that's too tall for an axle as built: what fixes it ('' if it fits;
+  // the factory tires always fit)
+  DR.heightIssue = function (inst, axle, t) {
+    if (t.factory) return null;
+    var room = DR.tireRoom(inst, axle, t.kind === 'Front Runner'), od = DR.tireOD(t);
+    if (od <= room + 0.05) return null;
+    var AX = axle === 'front' ? 'Front' : 'Rear', fixes = [], cat = null;
+    var sp = DR.getOption('springs', inst), ride = DR.rideIn(inst, axle) * 25.4, need = (od - room) / 2 * 25.4;
+    var up = Math.ceil((ride + need) / 5) * 5, raiseTop = DR.RAISE_MAX / 2 * 25.4 + 0.01;
+    if (sp.adjS) {
+      if (up <= Math.min(sp.ride[1] * 1000, raiseTop)) fixes.push('raise the ' + axle + ' to ' + (up === 0 ? 'stock height' : (up > 0 ? '+' : '') + up + ' mm') + ' (Tune: ' + AX + ' Ride Height)');
+    } else if (up <= raiseTop) fixes.push((sp.low ? 'the lowering springs take ' + Math.round(sp.low * DR.LOWER_K / 0.0254 * 10) / 10 + ' in of it: ' : '') + 'coilovers (Suspension: Springs) let you raise the car');
+    if (axle === 'rear' && DR.partApplies('tubs', inst) && !(DR.getOption('tubs', inst).tubW >= 99)) {
+      var fwdR = DR.driveOf(inst) === 'FWD';
+      if (!fwdR || !DR.getOption('tubs', inst).wellR) { fixes.push((fwdR ? 'rolled fenders' : 'tubs') + ' (Suspension: Rear Wheel Wells)'); cat = 'tubs'; }
+    }
+    if (axle === 'front' && DR.partApplies('fwells', inst) && !(DR.getOption('fwells', inst).wellF > 0)) { fixes.push('fender work (Suspension: Front Wheel Wells)'); cat = 'fwells'; }
+    fixes.push('shorter tires');
+    return { cat: cat, text: AX + ' tires too tall for the wheel wells (' + od + ' in, room for ' + room + ' as the car sits): ' + fixes.slice(0, -1).join(', ') + (fixes.length > 1 ? ' or ' : '') + fixes[fixes.length - 1] };
+  };
   // the tire on a slot -> its data (a factory tire: the car's own, at its
   // real size)
   DR.tireSpec = function (inst, cat, id) {
@@ -960,6 +1011,9 @@
       if (!DR.tireFits(t, wh)) issues.push({ cat: a[2], text: AX + ' tires don\'t fit the ' + AX.toLowerCase() + ' wheels (' + (t.factory ? t.size : t.name) + ' on ' + wh.d + 'x' + wh.w + ')' + (!t.factory && DR.brakeBlock(inst, ax, t.rim) ? ', and ' + DR.brakeText(inst, ax, t.rim) : '') });
       var fender = ax === 'front' && DR.partApplies('fwells', inst), tubOK = DR.partApplies('tubs', inst);
       if (t.sec > DR.wellLimit(inst, ax) + 0.01) issues.push({ cat: ax === 'rear' && tubOK ? 'tubs' : fender ? 'fwells' : a[2], text: AX + ' tires too wide for the wheel wells (' + t.sec + ' in, room for ' + DR.wellLimit(inst, ax) + ')' + (ax === 'rear' && tubOK ? (DR.driveOf(inst) === 'FWD' ? ': fender work fixes it (Suspension: Rear Wheel Wells)' : ': fender work or tubs fix it (Suspension: Rear Wheel Wells)') : fender ? ': fender work fixes it (Suspension: Front Wheel Wells)' : '') });
+      // (and too tall: the wells, the fender work or tubs, the ride height)
+      var hi = DR.heightIssue(inst, ax, t);
+      if (hi) issues.push({ cat: hi.cat || a[2], text: hi.text });
       if (a[1] === 'wheels' && t.kind === 'Front Runner') issues.push({ cat: 'rtires', text: 'Front runners can\'t drive the car' });
     });
     return {
@@ -992,7 +1046,7 @@
       st.sizes.forEach(function (sz) {
         var id = k + sz[0] + 'x' + sz[1];
         if (id !== cur && (sz[0] < min || (drive && sz[1] < 6))) return;
-        list.push({ id: id, name: st.name + ' ' + sz[0] + 'x' + sz[1], price: st.price, lvl: st.lvl, group: st.name, style: k, d: sz[0], w: sz[1], bead: !!st.bead, wm: 0,
+        list.push({ id: id, name: st.name + ' ' + sz[0] + 'x' + sz[1], price: DR.wheelPrice(k, sz[0]), lvl: st.lvl, group: st.name, style: k, d: sz[0], w: sz[1], bead: !!st.bead, wm: 0,
           desc: st.desc + ' ' + DR.wheelLb(k, sz[0], sz[1]) + ' lb each.' + (sz[1] < 6 ? ' A skinny front-runner size.' : '') });
       });
     });
@@ -1581,17 +1635,37 @@
     // wheels; Sport: drag brakes and a bigger radial or a 28x10.5 radial
     // slick; Race: a 28x10.5 slick or radial slick on beadlocks, front
     // runners, mini-tubs if needed; Extreme: a 31x13 slick on beadlocks,
-    // mini-tubs, drag brakes, front runners.
+    // mini-tubs (full tubs where the slick is too tall for them), drag
+    // brakes, front runners. (Nov 28: the wells' height counts too.)
     function tiresPkg() {
       // (the bigger-brake sizes last: they only come in where nothing
       // before them fits)
-      var CAND = [['dr_275s', 'dr_275', 'dr_305', 'dr_255', 'dr_245', 'dr_225', 'dr_315b', 'dr_315c', 'dr_305t'],
-        ['rsl_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_275', 'dr_305', 'dr_255', 'dr_245', 'dr_225', 'dr_315c', 'dr_315b', 'dr_305t'],
-        ['rsl_28', 'ets_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_275', 'dr_305', 'sl_265', 'sl_28', 'sl_26', 'sl_24', 'dr_225', 'dr_315c', 'dr_315b', 'dr_305t'],
-        ['sl_31', 'sl_295', 'rsl_28', 'ets_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_305', 'dr_275', 'sl_26', 'sl_265', 'sl_28', 'sl_24', 'dr_315c', 'dr_315b', 'dr_305t']][tier];
+      // (Nov 28: and the 17-22 in drag radials and radial slicks after them)
+      var CAND = [['dr_275s', 'dr_275', 'dr_305', 'dr_255', 'dr_245', 'dr_225', 'dr_315b', 'dr_315c', 'dr_305t', 'dr_305s', 'dr_325', 'dr_285', 'dr_315d', 'dr_305x'],
+        ['rsl_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_275', 'dr_305', 'dr_255', 'dr_245', 'dr_225', 'dr_315c', 'dr_315b', 'dr_305t', 'rsl_28b', 'rsl_29', 'rsl_29b', 'dr_305s', 'dr_325', 'dr_285', 'dr_315d', 'dr_305x'],
+        ['rsl_28', 'ets_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_275', 'dr_305', 'sl_265', 'sl_28', 'sl_26', 'sl_24', 'dr_225', 'dr_315c', 'dr_315b', 'dr_305t', 'rsl_28b', 'rsl_29', 'rsl_29b', 'dr_305s', 'dr_325', 'dr_285', 'dr_315d', 'dr_305x'],
+        ['sl_31', 'sl_295', 'rsl_28', 'ets_28', 'dr_315', 'dr_295', 'dr_275s', 'dr_305', 'dr_275', 'sl_26', 'sl_265', 'sl_28', 'sl_24', 'dr_315c', 'dr_315b', 'dr_305t', 'rsl_28b', 'rsl_29', 'rsl_29b', 'dr_305s', 'dr_325', 'dr_285', 'dr_315d', 'dr_305x']][tier];
       var axD = DR.axleOf(copy, 'wheels'), axO = axD === 'front' ? 'rear' : 'front';
       var curMu = DR.TIRES[DR.partId('rtires', copy)].mu, awd = DR.driveOf(copy) === 'AWD';
       function ok(cat, id) { var o = DR.getOption(cat, copy, id); return o && o.id === id && unl(cat, o) ? o : null; }
+      // (the tire goes in the axle's wells: width and height)
+      function wellOk(ax, t) { return t.sec <= DR.wellLimit(copy, ax) + 0.01 && !DR.heightIssue(copy, ax, t); }
+      // fender work up front (Race: rolled fenders; Extreme: a front-drive
+      // car's one-piece front end) or tubs at the back (Race: mini-tubs;
+      // Extreme: full tubs) where the wells need it; null: nothing does
+      function wellFix(ax, t) {
+        if (wellOk(ax, t)) return '';
+        if (tier < 2) return null;
+        var cat = ax === 'front' ? 'fwells' : 'tubs', ids = ax === 'front' ? ['fw1', 'fw2'] : ['tub1', 'tub2'], was = copy.parts[cat], got = null;
+        if (ax === 'front' && !DR.partApplies('fwells', copy)) return null;
+        ids.forEach(function (fid, n) {
+          if (got || (n === 1 && tier < 3) || !ok(cat, fid)) return;
+          copy.parts[cat] = fid;
+          if (wellOk(ax, t)) got = fid;
+        });
+        if (was) copy.parts[cat] = was; else delete copy.parts[cat];
+        return got;
+      }
       function wheelFor(t, styles, wcat) {
         for (var i = 0; i < styles.length; i++) {
           var st = DR.WHEEL_STYLES[styles[i]];
@@ -1603,6 +1677,7 @@
         if (styles.indexOf('forged') < 0) return wheelFor(t, ['forged'], wcat);
         return null;
       }
+      function search() {
       var plan = null;
       for (var i = 0; i < CAND.length && !plan; i++) {
         var tid = CAND[i], t = DR.TIRES[tid];
@@ -1618,26 +1693,11 @@
         var wid = wheelFor(t, tier >= 2 ? ['bead', 'drag'] : ['drag', 'street']);
         if (brWas) copy.parts.brakes = brWas; else delete copy.parts.brakes;
         if (!wid) continue;
-        // wells: mini-tubs from Race up (Extreme always), if needed; on a
-        // front-drive car rolled fenders from Race, the one-piece front end
-        // at Extreme
-        var tub = null, fend = null, well = DR.wellLimit(copy, axD);
-        if (t.sec > well + 0.01) {
-          if (axD === 'front') {
-            if (tier < 2 || !DR.partApplies('fwells', copy)) continue;
-            var fwWas = copy.parts.fwells;
-            ['fw1', 'fw2'].forEach(function (fid) {
-              if (fend || (fid === 'fw2' && tier < 3) || !ok('fwells', fid)) return;
-              copy.parts.fwells = fid;
-              if (t.sec <= DR.wellLimit(copy, axD) + 0.01) fend = fid;
-            });
-            if (fwWas) copy.parts.fwells = fwWas; else delete copy.parts.fwells;
-            if (!fend) continue;
-          } else {
-            if (tier < 2 || !ok('tubs', 'tub1') || t.sec > 16.5) continue;
-            tub = 'tub1';
-          }
-        }
+        // wells (width and height): tubs or fender work from Race up (mini-
+        // tubs always at Extreme), if needed
+        var tub = null, fend = null, fx = wellFix(axD, t);
+        if (fx === null) continue;
+        if (fx) { if (axD === 'front') fend = fx; else tub = fx; }
         // AWD: the same tire has to fit the other axle too (its wells, its
         // brakes with the same brake kit)
         var owid = null;
@@ -1645,16 +1705,11 @@
           if (!ok('ftires', tid)) continue;
           // (a front-drive car converted to AWD: fender work up front, as on
           // the front-drive car)
-          if (t.sec > DR.wellLimit(copy, axO) + 0.01) {
-            if (tier < 2 || axO !== 'front' || !DR.partApplies('fwells', copy)) continue;
-            var fwW = copy.parts.fwells;
-            ['fw1', 'fw2'].forEach(function (fid) {
-              if (fend || (fid === 'fw2' && tier < 3) || !ok('fwells', fid)) return;
-              copy.parts.fwells = fid;
-              if (t.sec <= DR.wellLimit(copy, axO) + 0.01) fend = fid;
-            });
-            if (fwW) copy.parts.fwells = fwW; else delete copy.parts.fwells;
-            if (!fend) continue;
+          if (!wellOk(axO, t)) {
+            if (axO !== 'front' || fend) continue;
+            var fxO = wellFix(axO, t);
+            if (!fxO) continue;
+            fend = fxO;
           }
           if (!brk && t.rim < DR.minWheel(copy, axO)) {
             if (tier < 1 || !ok('brakes', 'br1') || DR.CAR_WT[copy.carId][6][axO === 'front' ? 0 : 1] > t.rim) continue;
@@ -1668,6 +1723,19 @@
         if (tier === 3 && axD === 'rear' && !awd && !tub && DR.partId('tubs', copy) === 'stock' && ok('tubs', 'tub1')) tub = 'tub1';
         plan = { tire: tid, wheel: wid, brk: brk, tub: tub, fend: fend, owheel: owid };
       }
+      return plan;
+      }
+      var plan = search();
+      // (Nov 28) the package's own lowering springs come off if they cost the
+      // drive tire (a lower car has less room for a tall one)
+      var lowStep = steps.filter(function (x) { return x.cat === 'springs' && x.opt.low; })[0];
+      if (lowStep) {
+        var spNow = copy.parts.springs, spWas = inst.parts && inst.parts.springs;
+        if (spWas) copy.parts.springs = spWas; else delete copy.parts.springs;
+        var plan2 = search();
+        if (plan2 && (!plan || DR.TIRES[plan2.tire].mu > DR.TIRES[plan.tire].mu + 1e-9)) { plan = plan2; steps.splice(steps.indexOf(lowStep), 1); }
+        else copy.parts.springs = spNow;
+      }
       if (plan) {
         if (plan.brk) fit('brakes', plan.brk);
         if (plan.tub) fit('tubs', plan.tub);
@@ -1679,8 +1747,10 @@
       if (plan && plan.owheel) { fit('fwheels', plan.owheel); fit('ftires', plan.tire); }
       // front runners (not on AWD: both axles drive there)
       if (plan && tier >= 2 && DR.driveOf(copy) !== 'AWD' && DR.tireSpec(copy, 'ftires').kind !== 'Front Runner') {
-        var mO = DR.minWheel(copy, axO), rw = mO <= 15 ? ['drag15x3.5', 'fr_26'] : mO <= 17 ? ['drag17x4', 'fr_26b'] : mO <= 18 ? ['drag18x5', 'fr_18'] : null;
-        if (rw && ok('fwheels', rw[0]) && ok('ftires', rw[1])) { fit('fwheels', rw[0]); fit('ftires', rw[1]); }
+        // (the tallest that clears its wells: short ones for small cars)
+        var mO = DR.minWheel(copy, axO), rws = mO <= 15 ? [['drag15x3.5', 'fr_26'], ['drag15x3.5', 'fr_24'], ['drag15x3.5', 'fr_22']] : mO <= 17 ? [['drag17x4', 'fr_26b']] : mO <= 18 ? [['drag18x5', 'fr_18']] : [];
+        var rw = rws.filter(function (x) { return ok('fwheels', x[0]) && ok('ftires', x[1]) && !DR.heightIssue(copy, axO, DR.TIRES[x[1]]); })[0];
+        if (rw) { fit('fwheels', rw[0]); fit('ftires', rw[1]); }
       }
     }
     var boostPkg = groups.indexOf('power') >= 0;
