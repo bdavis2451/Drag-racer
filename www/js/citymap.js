@@ -22,7 +22,7 @@
     { id: 'docks', name: 'Harbor Docks', x: 205, y: 163, icon: 'anchor', blurb: 'Dusty concrete between the container stacks. Hard to hook, serious money.', dist: 'eighth', grip: 0.8, bets: [2500, 5000, 10000, 25000, 50000], stage: 2 },
     { id: 'runway', name: 'Airfield Runway', x: 442, y: 158, icon: 'plane', blurb: 'A full quarter mile on the old runway, for big-power cars and big bets.', dist: 'quarter', grip: 0.92, bets: [5000, 10000, 25000, 50000, 100000], stage: 3 },
     // circuit venues: where the team races (circuit: the track's id)
-    { id: 'raceway', name: 'Pixel Raceway', x: 332, y: 32, icon: 'flag', circuit: 'pixel', stage: 0, blurb: 'The purpose-built circuit up on the hill north of the bay: kerbs, gravel traps and a long main straight.' },
+    { id: 'raceway', name: 'Pixel Raceway', x: 332, y: 32, icon: 'flag', circuit: 'pixel', stage: 0, blurb: 'The purpose-built circuit up on the hill north of the bay: curbs, gravel traps and a long main straight.' },
     { id: 'c_airfield', name: 'Airfield Circuit', x: 466, y: 180, icon: 'flag', circuit: 'airfield', stage: 0, blurb: 'After dark the old airfield turns into a circuit: down the runway, a cone hairpin onto the taxiway and back round the hangars.' },
     { id: 'c_highway', name: 'Route 99 Loop', x: 376, y: 178, icon: 'flag', circuit: 'highway', stage: 0, blurb: 'The freeway ring at night: flat-out sweepers, a tight off-ramp and two downtown blocks back to the on-ramp.' },
     { id: 'c_downtown', name: 'Downtown Grand Prix', x: 330, y: 158, icon: 'flag', circuit: 'downtown', stage: 0, blurb: 'The city streets closed off for a night: square corners between the towers, neon signs and a long avenue down by the docks.' },

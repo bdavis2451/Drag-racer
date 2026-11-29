@@ -369,12 +369,12 @@
     var dhp = Math.round(S1.peakHp + S1.nosHp - S0.peakHp - S0.nosHp), dlb = Math.round((S1.m - S0.m) * 2.2046);
     var out = [];
     if (cat === 'engine') {   // engine swaps: power change and what the engine itself weighs
-      if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + 'hp'));
-      out.push(h('span', { class: 'dim' }, Math.round(S1.eng.w * 2.2046) + 'lb'));
+      if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + ' hp'));
+      out.push(h('span', { class: 'dim' }, Math.round(S1.eng.w * 2.2046) + ' lb'));
       return h('span', { class: 'gain' }, out);
     }
-    if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + 'hp'));
-    if (dlb) out.push(h('span', { class: dlb < 0 ? 'good' : 'bad' }, (dlb > 0 ? '+' : '') + dlb + 'lb'));
+    if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + ' hp'));
+    if (dlb) out.push(h('span', { class: dlb < 0 ? 'good' : 'bad' }, (dlb > 0 ? '+' : '') + dlb + ' lb'));
     // a gear set: its ratio (a quick-change: adjustable)
     if (cat === 'gears') out.unshift(h('span', { class: 'acc' }, S1.qc ? 'adjustable' : S1.fdSet.toFixed(2) + ':1'));
     // then the limit the part moves: its own rating first (an upgrade that
@@ -528,8 +528,13 @@
     var cur = DR.partId(cat, inst), tcat = cat === 'wheels' ? 'rtires' : 'ftires', t = DR.tireSpec(inst, tcat), ax = DR.axleOf(inst, cat);
     var by = {}, order = [];
     DR.partOptions(cat, inst).forEach(function (o) { if (!o.price || !o.style) return; if (!by[o.style]) { by[o.style] = []; order.push(o.style); } by[o.style].push(o); });
+    // (QoL, Nov 28) one line on screen, the rest behind "?"
+    var dragMin = DR.CAR_WT[inst.carId][6][ax === 'front' ? 0 : 1], dragHelps = DR.partId('brakes', inst) !== 'br1' && dragMin < DR.minWheel(inst, ax);
     var wrap = h('div', { class: 'col' },
-      h('div', { class: 'dim gsmall' }, 'Your ' + ax + ' tires: ' + (t.factory ? 'factory ' + t.size : t.name) + ' (a ' + t.rim + ' in wheel' + (t.factory ? '' : ', ' + t.wmin + '-' + t.wmax + ' in wide') + '). ✓ = they fit. Smallest wheel over your brakes: ' + DR.minWheel(inst, ax) + ' in' + (DR.partId('brakes', inst) !== 'br1' && DR.CAR_WT[inst.carId][6][ax === 'front' ? 0 : 1] < DR.minWheel(inst, ax) ? ' (Lightweight Drag Brakes: ' + DR.CAR_WT[inst.carId][6][ax === 'front' ? 0 : 1] + ' in).' : '.')));
+      h('div', { class: 'dim gsmall' }, '✓ = fits your ' + ax + ' tires. Your brakes take ' + DR.minWheel(inst, ax) + ' in wheels and up.',
+        UI.info('Wheel sizes', ['Your ' + ax + ' tires: ' + (t.factory ? 'factory ' + t.size : t.name) + ', for a ' + t.rim + ' in wheel' + (t.factory ? '' : ' ' + t.wmin + '-' + t.wmax + ' in wide') + '. The sizes they go on are marked ✓. Any other size needs new tires: its window offers ones that fit, to buy together.',
+          'The smallest wheel that clears your ' + ax + ' brakes: ' + DR.minWheel(inst, ax) + ' in.' + (dragHelps ? ' Lightweight Drag Brakes (Brakes) clear ' + dragMin + ' in.' : ''),
+          'Bigger wheels weigh more and take lower-profile tires; tire height and width have to fit the wheel wells (the tire window says how much room there is).'])));
     order.forEach(function (k) {
       var st = DR.WHEEL_STYLES[k], first = by[k][0], lvl = lvlOf(first), locked = !G.partUnlocked(cat, lvl, first.id);
       var chips = h('div', { class: 'wchips' }, by[k].map(function (o) {
@@ -622,15 +627,18 @@
   function pkgGain(inst, plan) {
     var S0 = G.spec(inst), S1 = DR.buildSpec(plan.after), out = [];
     var dhp = Math.round(S1.peakHp + S1.nosHp - S0.peakHp - S0.nosHp), dlb = Math.round((S1.m - S0.m) * 2.2046);
-    if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + 'hp'));
-    if (dlb) out.push(h('span', { class: dlb < 0 ? 'good' : 'bad' }, (dlb > 0 ? '+' : '') + dlb + 'lb'));
+    if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + ' hp'));
+    if (dlb) out.push(h('span', { class: dlb < 0 ? 'good' : 'bad' }, (dlb > 0 ? '+' : '') + dlb + ' lb'));
     var rk = DR.riskMax(S1.risk);
     if (rk > 0.005 && !G.simMode()) out.push(h('span', { class: 'bad' }, '⚠' + Math.round(rk * 100) + '%'));
     return out.length ? h('span', { class: 'gain' }, out) : h('span', { class: 'gain dim' }, 'handling & grip');
   }
   function packagesMain(inst) {
     var main = h('div', { class: 'smain' }, storeHead(),
-      h('div', { class: 'tipline' }, 'Quick upgrades: a matched set of parts in one go, ' + Math.round(DR.PKG_DISCOUNT * 100) + '% off. Parts you already have that are as good or better are skipped; replaced parts go to your inventory.'));
+      h('div', { class: 'tipline' }, 'A matched set of parts in one tap, ' + Math.round(DR.PKG_DISCOUNT * 100) + '% off.',
+        UI.info('Packages', ['A package buys and fits a matched set of parts in one tap, ' + Math.round(DR.PKG_DISCOUNT * 100) + '% off their prices.',
+          'Parts you already have that are as good or better are skipped. Parts it replaces go to your shelf.',
+          'Each tier fits the best parts you have unlocked up to its level; a locked tier shows where it opens. The card shows the gain in power and weight and, if it pushes the car past what its parts hold, the risk.'])));
     pkgGroups().forEach(function (pg, gi) {
       main.appendChild(h('h2', { style: { marginTop: '10px' } }, pg.name));
       var grid = h('div', { class: 'pgrid' });
@@ -744,7 +752,7 @@
       if (cat === 'weight' && DR.getOption('chassis', inst).tube) return UI.toast('A tube chassis is already as light as it gets');
       if (!G.canAfford(andInstall ? total : price)) return UI.toast('Not enough money');
       var item = G.buyPart(cat, id); A.cash();
-      if (andInstall) { var r = G.installPart(inst, item.uid); UI.toast(r.msg); } else UI.toast(opt.name + ' added to your inventory');
+      if (andInstall) { var r = G.installPart(inst, item.uid); UI.toast(r.msg); } else UI.toast(opt.name + ' put on your shelf');
       close(); UI.refresh();
     }
     close = UI.modal(h('div', { class: 'col pmodal l' + lvl },
@@ -764,14 +772,14 @@
         Math.abs(S0.f - S1.f) > 0.002 ? ['Front weight', deltaRow(S0.f * 100, S1.f * 100, '%', 1, true)] : null,
         Math.round(S0.m * 2.2046) !== Math.round(S1.m * 2.2046) ? ['Car weight', deltaRow(S0.m * 2.2046, S1.m * 2.2046, ' lb', 0, true)] : null,
         ['Price', DR.money(price) + (price < opt.price ? ' (sponsor price, list ' + DR.money(opt.price) + ')' : ''), 'good'],
-        owned ? ['In your inventory', '×' + owned, 'acc'] : null
+        owned ? ['On your shelf', '×' + owned, 'acc'] : null
       ]) : h('div', { class: 'warnbox' }, G.partFitIssue({ cat: cat, id: id }, inst)),
       fits ? UI.riskBox(S1) : null,
       wtFitBox(inst, cat, id, S1, function () { close(); }),
       WT_PAIR[cat] ? null : fitDelta(S0, S1),
       cat === 'fi' && DR.FI[id] && DR.FI[id].type === 'turbo' ? UI.turboSheet(inst, id, S0, S1) : null,
       cat === 'engine' && opt.fit && opt.fit.block ? h('div', { class: 'warnbox' }, opt.fit.block + '.') : null,
-      cat === 'engine' ? h('div', { class: 'dim' }, 'Swapping engines moves your current engine and its engine parts to your inventory. The install is paid when the engine goes in.') : null,
+      cat === 'engine' ? h('div', { class: 'dim' }, 'Swapping engines moves your current engine and its engine parts to your shelf. The install is paid when the engine goes in.') : null,
       G.isEngineBound(cat) && cat !== 'engine' ? h('div', { class: 'dim' }, 'Built for your ' + DR.ENGINES[inst.engine].name + '.') : G.isCarBound(cat) ? h('div', { class: 'dim' }, 'Built for your ' + DR.CARS[inst.carId].name + '.') : null,
       opt.tune && opt.tune !== true && !S0.tuned ? h('div', { class: 'warnbox' }, opt.tune === 'soft' ? 'Runs on your stock ECU, but only makes about half its gain until you get an ECU flash (Fuel & Spark > ECU).' :
         cat === 'fi' ? 'Needs an ECU tune: on the stock ECU it can only run about 5 psi. Plan on injectors and a fuel pump too.' : 'Needs an ECU tune (Fuel & Spark > ECU: a flash or a standalone). Without one ' + (cat === 'injectors' ? 'it runs pig-rich and loses power.' : cat === 'fueltype' ? 'it runs lean and can burn a piston.' : 'the stock ECU can\'t run it properly.')) : null,
@@ -922,9 +930,9 @@
             var why = G.removeIssue(inst, bayCat);
             if (why) return UI.toast(why);
             if (fac.cost && !G.canAfford(fac.cost)) return UI.toast('A used factory part costs ' + DR.money(fac.cost));
-            var go = function () { if (!G.removePart(inst, bayCat)) return; A.click(); UI.toast(opt.name + ' moved to your inventory'); UI.refresh(); };
+            var go = function () { if (!G.removePart(inst, bayCat)) return; A.click(); UI.toast(opt.name + ' moved to your shelf'); UI.refresh(); };
             var used = fac.cost ? ' You don\'t have the factory part any more: a used one costs ' + DR.money(fac.cost) + '.' : '';
-            if (bayCat === 'engine') UI.confirm('Pull the ' + opt.name + '? It and its engine parts go to your inventory and the factory engine goes back in.' + used, go, 'Remove');
+            if (bayCat === 'engine') UI.confirm('Pull the ' + opt.name + '? It and its engine parts go to your shelf and the factory engine goes back in.' + used, go, 'Remove');
             else if (used) UI.confirm('Take off the ' + opt.name + '?' + used, go, 'Remove');
             else go();
           }, 'small red');
@@ -973,7 +981,7 @@
     return h('div', { class: 'screen' }, UI.sectionTop('upgrade', 'parts'),
       h('div', { class: 'content splithost' }, h('div', { class: 'split' },
         h('div', { class: 'left bay-left' }, cv,
-          h('div', { class: 'row bay-quick' }, h('span', { class: 'acc' }, Math.round(S.peakHp + S.nosHp) + 'hp'), h('span', {}, UI.kgLb(S.m)), h('span', { class: 'good' }, inst.best && inst.best.q ? '1/4 ' + inst.best.q.toFixed(2) + 's' : 'no 1/4 yet')),
+          h('div', { class: 'row bay-quick' }, h('span', { class: 'acc' }, Math.round(S.peakHp + S.nosHp) + ' hp'), h('span', {}, UI.kgLb(S.m)), h('span', { class: 'good' }, inst.best && inst.best.q ? '1/4 ' + inst.best.q.toFixed(2) + 's' : 'no 1/4 yet')),
           UI.riskBox(S), list),
         h('div', { class: 'right' }, right))));
   };

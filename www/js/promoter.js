@@ -232,7 +232,7 @@
         btn('Get the permit', function () { var w = P.buyPermit(); if (w) return UI.toast(w); UI.refresh(); }, 'small go'));
     return h('div', {},
         h('div', { class: 'trkcard' }, h('div', { class: 'row', style: { gap: '8px' } }, h('div', { class: 'grow' }, h('div', { class: 'pix acc' }, 'Promoter rep ' + Math.round(s.rep) + ' • ' + P.repName(s.rep)),
-          h('div', { class: 'gsmall dim' }, 'Full fields and a profit build it; a flop sinks it. 20 rep opens the airfield and the strip, 50 the Sunday invitational.')),
+          h('div', { class: 'gsmall dim' }, UI.brief('Full fields and a profit build it; a flop sinks it. 20 rep opens the airfield and the strip, 50 the Sunday invitational.', 'Your reputation'))),
           P.permitOk() ? btn('Plan an event', function () { planModal(); }, 'small go') : null), permit),
         h('div', { class: 'plvl secthead' }, 'BOOKED'),
         up.length ? h('div', { class: 'col' }, up.map(function (e) {

@@ -365,7 +365,7 @@
       var sp = c.sponsor[ev.stage];
       if (!sp) return 'Sign a sponsor first';
       var pr = G.contractProgress(ev.stage);
-      if (!pr.done) return 'Fulfil your ' + DR.sponsorById(sp.id).name + ' contract';
+      if (!pr.done) return 'Fulfill your ' + DR.sponsorById(sp.id).name + ' contract';
     }
     if ((ev.type === 'sponsor') && !c.sponsor[ev.stage]) return 'Sign a sponsor first';
     return '';

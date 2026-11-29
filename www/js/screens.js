@@ -362,7 +362,7 @@
     return h('div', { class: 'kings' }, Object.keys(DR.KINGS).map(function (d) {
       var K = DR.KINGS[d], won = G.kingWon(d), lock = G.kingLock(d);
       return h('div', { class: 'kcard' + (won ? ' won' : '') },
-        h('div', { class: 'pix acc' }, K.name), h('div', { class: 'dim gsmall' }, K.blurb),
+        h('div', { class: 'pix acc' }, K.name), h('div', { class: 'dim gsmall' }, UI.brief(K.blurb, K.name)),
         K.ev ? h('div', { class: 'gsmall' }, K.ev.opps[K.ev.opps.length - 1].name + ' • ' + DR.CARS[K.ev.opps[K.ev.opps.length - 1].carId].name) : null,
         // (the count up to what's needed, a tick once it's there)
         d === 'bracket' || d === 'street' ? (function () { var have = G.themeDone(d === 'street' ? 'noprep' : 'bracket'), need = d === 'street' && DR.KingLadders ? DR.KingLadders.NP_OPEN : DR.KING_EVENTS;
@@ -403,11 +403,11 @@
         h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, DR.SECTIONS) / DR.SECTIONS * 100) + '%' } }))));
     var side = h('div', { class: 'rdetail' }, eventCard(selEv, selEv === next), sponsorCard(c));
     setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next. Heads-Up on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights: each runs every week, one entry a week. After the five sections, the King event.')), side);
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights: each every week, one entry a week.', 'After the five sections comes the King event; beating the King opens the next class.']))), side);
   }
   function sponsorCard(c) {
     var sp = c.sponsor[selStage];
-    if (!sp) return h('div', { class: 'spcard empty' }, h('div', { class: 'plvl' }, 'SPONSOR'), h('div', { class: 'dim' }, 'Sponsors pay a signing bonus and a bonus per win. The boss only races sponsored drivers. Fulfil the contract for a big bonus plus a free car and a new garage slot.'),
+    if (!sp) return h('div', { class: 'spcard empty' }, h('div', { class: 'plvl' }, 'SPONSOR'), h('div', { class: 'dim' }, UI.brief('Sponsors pay a signing bonus and a bonus per win. The boss only races sponsored drivers. Fulfill the contract for a big bonus plus a free car and a new garage slot.', 'Sponsors')),
       btn('Choose Sponsor', function () { sponsorPicker(selStage); }, 'small go'));
     var info = DR.sponsorById(sp.id), pr = G.contractProgress(selStage);
     return h('div', { class: 'spcard', style: { borderLeftColor: info.col } },
@@ -446,7 +446,7 @@
         isNext ? h('span', { class: 'enext' }, 'NEXT UP') : null),
       h('div', { class: 'pix small' }, DR.raceDayName(ev)),
       h('div', { class: 'dim gsmall' }, DR.raceDayWhen(ev) + ' • ' + (DR.SURFACES[DR.evCond(ev).surface] || {}).name + ' • ' + (ev.dist > DR.EIGHTH + 1 ? '1/4' : '1/8') + ' mile'),
-      h('div', { class: 'gsmall' }, th.blurb),
+      h('div', { class: 'gsmall' }, UI.brief(th.blurb, th.name || DR.raceDayName(ev))),
       ev.cls ? h('div', { class: 'gsmall acc' }, 'Class rule: ' + DR.CLASSES[ev.cls].rule) : null,
       ev.fmt === 'elim' ? h('div', { class: 'dim gsmall' }, '16 cars: you and ' + opps.length + ' regulars' + (ev.type === 'noprep' ? '' : ' (the quickest, ' + quick.name + ', runs about ' + etOf(quick).toFixed(2) + ' on a prepped 1/4)'))
         : h('div', { class: 'dim gsmall' }, 'Callouts: ' + opps.map(function (o) { return o.name; }).join(' → ')),
@@ -538,7 +538,7 @@
         h('div', { class: 'gsmall' }, 'Contract: ' + req.join(', ') + '.'),
         h('div', { class: 'good gsmall' }, 'Signing ' + DR.money(o.sign) + ' • ' + DR.money(o.stipend) + ' every race day • ' + DR.money(o.perWin) + ' per win • ' + DR.money(o.bonus) + ' and a free car when fulfilled'),
         o.disc || o.fuelDisc ? h('div', { class: 'acc gsmall' }, o.disc ? Math.round(o.disc.pct * 100) + '% off ' + (DR.UNLOCK_NAMES[o.disc.grp] || o.disc.grp).toLowerCase() + ' parts while signed' : Math.round(o.fuelDisc * 100) + '% off race fuel while signed') : null,
-        btn('Sign', function () { G.signSponsor(si, o); A.cash(); close(); UI.toast('Signed with ' + o.name + '! Fulfil the contract to earn a free car.'); UI.refresh(); }, 'small go'));
+        btn('Sign', function () { G.signSponsor(si, o); A.cash(); close(); UI.toast('Signed with ' + o.name + '! Fulfill the contract to earn a free car.'); UI.refresh(); }, 'small go'));
     });
     close = UI.modal([h('h2', {}, 'Class ' + (si + 1) + ' sponsors'), h('p', { class: 'dim' }, 'You can only sign one per class, so choose carefully.'), h('div', { class: 'col' }, rows), btn('Not yet', function () { close(); }, 'small')]);
   }
@@ -681,7 +681,7 @@
       if (def.group !== tuneGroup) return;
       var unlocked = def.show(S);
       if (!unlocked && def.only && !def.only(S)) return;   // (a setting this kind of car never gets)
-      if (!unlocked) { lockedRows.push(h('div', { class: 'tune-row locked' }, h('span', { class: 'lab' }, '🔒 ' + def.label), h('span', { class: 'help' }, def.req))); return; }
+      if (!unlocked) { lockedRows.push(h('div', { class: 'tune-row locked' }, h('span', { class: 'lab' }, '🔒 ' + def.label, UI.info(def.label, [def.req + '.', (S.drive === 'FWD' && def.helpFwd) || def.help])), h('span', { class: 'help' }, def.reqShort || def.req.replace(/^Requires /, 'Needs ')))); return; }
       if (def.key === 'gears') {
         var gg = h('div', { class: 'gear-grid' });
         S.tune.gears.forEach(function (g, gi) {
@@ -690,7 +690,7 @@
           }));
         });
         list.appendChild(h('div', { class: 'tune-row' }, h('div', { class: 'lab' }, h('span', {}, def.label,
-          inst.tune.gears ? h('button', { class: 'treset', title: 'Back to default', onclick: function () { delete inst.tune.gears; DR.syncSetup(inst); G.save(); UI.refresh(); } }, '↺') : null, allSetupsBtn(inst, 'gears', def.label))), gg));
+          inst.tune.gears ? h('button', { class: 'treset', title: 'Back to default', onclick: function () { delete inst.tune.gears; DR.syncSetup(inst); G.save(); UI.refresh(); } }, '↺') : null, allSetupsBtn(inst, 'gears', def.label), def.help ? UI.info(def.label, def.help) : null)), gg));
         return;
       }
       if (def.key === 'gearBoost') {
@@ -701,25 +701,29 @@
           }, function (v) { return v >= S.tune.boost ? 'Full (' + S.tune.boost + ')' : v.toFixed(1) + ' psi'; }));
         });
         list.appendChild(h('div', { class: 'tune-row' }, h('div', { class: 'lab' }, h('span', {}, def.label,
-          inst.tune.gearBoost ? h('button', { class: 'treset', title: 'Back to default', onclick: function () { delete inst.tune.gearBoost; DR.syncSetup(inst); G.save(); UI.refresh(); } }, '↺') : null, allSetupsBtn(inst, 'gearBoost', def.label))), gb,
-          h('div', { class: 'help' }, def.help)));
+          inst.tune.gearBoost ? h('button', { class: 'treset', title: 'Back to default', onclick: function () { delete inst.tune.gearBoost; DR.syncSetup(inst); G.save(); UI.refresh(); } }, '↺') : null, allSetupsBtn(inst, 'gearBoost', def.label), UI.info(def.label, def.help))), gb));
         return;
       }
       var row = slider(def.label, S.tune[def.key], def.min(S), def.max(S), def.step, def.unit, function (v) { inst.tune[def.key] = v; DR.syncSetup(inst); G.save(); recalc(); }, (def.fmt ? function (v) { return def.fmt(v, S); } : null) || (def.key === 'tcSlip' ? function (v) { return v === 0 ? 'OFF' : null; } : null),
         inst.tune[def.key] != null ? function () { delete inst.tune[def.key]; DR.syncSetup(inst); G.save(); UI.refresh(); } : null);
       var ab = allSetupsBtn(inst, def.key, def.label), labSpan = row.querySelector('.lab span');
       if (ab && labSpan) labSpan.appendChild(ab);
-      row.appendChild(h('div', { class: 'help' }, (def.key === 'boost' && S.dsl ? 'On a diesel boost is air: more of it burns the fuel cleaner and cooler (and lets more fuel make power). The head gasket sets the limit: about ' + S.headPsi + ' psi.' : (S.drive === 'FWD' && def.helpFwd) || def.help) + (def.key === 'psi' ? ' Ideal: ' + S.tire.optP + ' psi.' : '') + (def.key === 'boost' && S.knock < 90 ? ' Charge at full boost: ' + Math.round(S.iat) + ' C (' + Math.round(S.iat * 1.8 + 32) + ' F). This engine (' + S.cr + ':1) knocks past about ' + S.knock + ' psi on this fuel (' + S.knockLo + ' at peak torque, ' + S.knockHi + ' up top). Past it the tune pulls timing: each psi adds less and the exhaust runs hotter (engine risk climbs to about 3% a pass where power stops climbing, at about ' + S.knockTop + ' psi), and further it detonates.' + (S.nosKnock ? ' With the nitrous spraying it knocks about ' + S.nosKnock + ' psi sooner (' + DR.knockSafe(S) + ' psi).' : '') : '')));
+      // (QoL, Nov 28) what it does behind "?"; one short line stays where it
+      // helps the choice: the tire's ideal pressure, the boost range
+      var why = [def.key === 'boost' && S.dsl ? 'On a diesel boost is air: more of it burns the fuel cleaner and cooler (and lets more fuel make power). The head gasket sets the limit: about ' + S.headPsi + ' psi.' : (S.drive === 'FWD' && def.helpFwd) || def.help];
+      if (def.key === 'boost' && !S.dsl && S.knock < 90) why.push('Charge at full boost: ' + Math.round(S.iat) + ' C (' + Math.round(S.iat * 1.8 + 32) + ' F). This engine (' + S.cr + ':1) knocks past about ' + S.knock + ' psi on this fuel (' + S.knockLo + ' at peak torque, ' + S.knockHi + ' up top). Past it the tune pulls timing: each psi adds less and the exhaust runs hotter (engine risk climbs to about 3% a pass where power stops climbing, at about ' + S.knockTop + ' psi), and further it detonates.' + (S.nosKnock ? ' With the nitrous spraying it knocks about ' + S.nosKnock + ' psi sooner (' + DR.knockSafe(S) + ' psi).' : ''));
+      if (def.key === 'boost') why.push(h('div', {}, h('div', { class: 'plvl' }, 'RANGE ' + (S.boostMin || 0) + '-' + S.maxBoost + ' PSI: WHY'), DR.boostWhy(S).map(function (l) { return h('p', {}, '• ' + l); })));
+      if (def.key === 'jets' && !G.state.settings.sim) why.push('Best power is right on to a touch rich (about 12.5-12.8:1).' + ((DR.getOption('logger', inst).log || 0) >= 1 ? '' : ' A data logger (Fuel & Spark) adds a wideband for the exact number.') + ' The tuner can jet it for you.');
+      if (labSpan) labSpan.appendChild(UI.info(def.label, why));
+      var short = def.key === 'psi' ? 'Ideal: ' + S.tire.optP + ' psi.' : def.key === 'boost' ? 'Range ' + (S.boostMin || 0) + '-' + S.maxBoost + ' psi' + (S.dsl ? '; the head gasket holds about ' + S.headPsi + ' psi.' : S.knock < S.maxBoost ? '; knocks past about ' + S.knock + ' psi on this fuel.' : '.') : '';
+      if (short) row.appendChild(h('div', { class: 'help' }, short));
       // jets: how the plugs read (any data logger brings a wideband: the
       // exact air/fuel ratio)
       if (def.key === 'jets') {
         var wb = (DR.getOption('logger', inst).log || 0) >= 1, rd = DR.carbRead(S, DR.AMBIENT_C);
         row.appendChild(h('div', { class: 'boostwhy' }, h('div', { class: 'plvl' }, (wb ? 'WIDEBAND' : 'PLUG READING') + ' (' + S.carb.name.toUpperCase() + ')'),
-          h('div', { class: 'help' }, '• Plugs: ' + rd.text + (wb ? '. Wideband: ' + rd.afr + ':1' : '')),
-          G.state.settings.sim ? null : h('div', { class: 'help dim' }, 'Best power is right on to a touch rich (about 12.5-12.8:1).' + (wb ? '' : ' A data logger adds a wideband for the exact number.') + ' The tuner can jet it for you.')));
+          h('div', { class: 'help' }, '• Plugs: ' + rd.text + (wb ? '. Wideband: ' + rd.afr + ':1' : ''))));
       }
-      // what sets the boost range, part by part
-      if (def.key === 'boost') row.appendChild(h('div', { class: 'boostwhy' }, h('div', { class: 'plvl' }, 'RANGE ' + (S.boostMin || 0) + '-' + S.maxBoost + ' PSI: WHY'), DR.boostWhy(S).map(function (l) { return h('div', { class: 'help' }, '• ' + l); })));
       list.appendChild(row);
     });
     if (!list.children.length) list.appendChild(h('div', { class: 'dim' }, lockedRows.length ? 'Nothing to adjust yet: every setting here needs a part first.' : 'Nothing to adjust here yet.'));
@@ -1073,14 +1077,14 @@
           !away && modded(inst) ? btn('Strip parts', function () {
             var sc = G.stripCost(inst);
             if (sc && !G.canAfford(sc)) return UI.toast('Used factory parts to replace the ones you sold cost ' + DR.money(sc));
-            UI.confirm('Take every aftermarket part off the ' + DR.CARS[inst.carId].name + '? They go to your inventory and its factory parts go back in' + (sc ? ' (used ones for those you sold: ' + DR.money(sc) + ')' : '') + '.', function () {
-              var n = G.stripCar(inst); A.click(); UI.toast(n + ' part' + (n === 1 ? '' : 's') + ' moved to your inventory'); UI.refresh();
+            UI.confirm('Take every aftermarket part off the ' + DR.CARS[inst.carId].name + '? They go to your shelf and its factory parts go back in' + (sc ? ' (used ones for those you sold: ' + DR.money(sc) + ')' : '') + '.', function () {
+              var n = G.stripCar(inst); A.click(); UI.toast(n + ' part' + (n === 1 ? '' : 's') + ' moved to your shelf'); UI.refresh();
             }, 'Strip');
           }, 'small') : null,
           !away && G.state.cars.length > 1 ? btn('Sell ' + DR.money(G.carValue(inst)), function () { sellCarModal(inst); }, 'small red') : null)));
     });
     return h('div', { class: 'screen' }, UI.top('MY CARS', function () { UI.show(UI.Garage); }, btn('Dealer ▶', function () { UI.show(UI.Dealer); }, 'small')),
-      h('div', { class: 'content' }, h('div', { class: 'tipline' }, 'Garage slots: ' + G.state.cars.length + ' / ' + G.carSlots() + '. Every sponsor contract you fulfil opens another slot and pays for a car.' + (G.freeCars() ? ' You have ' + G.freeCars() + ' free sponsor car' + (G.freeCars() > 1 ? 's' : '') + ' to pick at the dealer.' : '')), grid));
+      h('div', { class: 'content' }, h('div', { class: 'tipline' }, 'Garage slots: ' + G.state.cars.length + ' / ' + G.carSlots() + '. Every sponsor contract you fulfill opens another slot and pays for a car.' + (G.freeCars() ? ' You have ' + G.freeCars() + ' free sponsor car' + (G.freeCars() > 1 ? 's' : '') + ' to pick at the dealer.' : '')), grid));
   };
 
   function modded(inst) { return inst.engine !== DR.CARS[inst.carId].engine || Object.keys(inst.parts).length > 0; }
@@ -1088,7 +1092,7 @@
   // the parts first and sell the shell (the parts stay yours).
   function sellCarModal(inst) {
     var name = DR.CARS[inst.carId].name, close = UI.modal([h('p', { class: 'pix' }, 'Sell the ' + name + '?'),
-      modded(inst) ? h('p', { class: 'dim' }, 'Sell it as it sits and the parts go with it, or strip the parts to your inventory first and sell the factory car.') : null,
+      modded(inst) ? h('p', { class: 'dim' }, 'Sell it as it sits and the parts go with it, or strip the parts to your shelf first and sell the factory car.') : null,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px', flexWrap: 'wrap', gap: '6px' } },
         btn('Cancel', function () { close(); }),
         modded(inst) ? btn('Strip, then sell' + (G.stripCost(inst) ? ' (-' + DR.money(G.stripCost(inst)) + ')' : ''), function () { close(); var n = G.stripCar(inst), v = G.carValue(inst); G.sellCar(inst.uid); A.cash(); UI.toast('Sold for ' + DR.money(v) + ' • ' + n + ' parts kept'); UI.refresh(); }) : null,

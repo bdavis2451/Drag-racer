@@ -112,7 +112,8 @@
     try { if (A.click) A.click(); } catch (e) { /* ignore */ }
     requestAnimationFrame(function () { el.classList.add('show'); });
     clearTimeout(noteT);
-    noteT = setTimeout(function () { el.classList.remove('show'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400); }, 6500);
+    // (QoL, Nov 28: about 4 s, below the top bar; the message stays in the phone)
+    noteT = setTimeout(function () { el.classList.remove('show'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400); }, 4000);
   }
   // the moments, checked as you go (silent: mark them without texting)
   function checks(silent) {

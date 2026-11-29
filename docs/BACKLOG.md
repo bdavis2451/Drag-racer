@@ -5,6 +5,14 @@ the top of each section.
 
 ## Next up
 
+- **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
+  readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
+  2, once round 1 has been played: the Guide (Help split into topics, with
+  search and a glossary; every "?" links to its topic), full names for codes
+  (HU, BKT, NP, LCH, 2ST, C1-C6...), empty-section cleanup (empty shelf
+  blocks and filters), a text size setting (Normal / Large). Needs its own
+  plan and the owner's OK.
+
 - **Circuit ladder** (`docs/features/circuit-ladder.md`, Nov 26): a fresh
   circuit career in the drag ladder's shape (Sprint, Spec, Endurance, Night
   street; rent or own spec cars; shortened endurance with pit stops and a
@@ -186,6 +194,14 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Decided
+
+- **QoL pass** (Nov 28, `docs/features/qol-pass.md`): round 1 = "?" info
+  buttons (a small card over the screen, tap anywhere to close), bigger
+  text and buttons, the phone banner (about 4 s, below the top bar), the
+  writing pass (Shelf, American spelling, `docs/writing.md`); on screen one
+  short line where it matters for the choice, the rest behind "?". Round 2
+  = the Guide with search, full names for codes, empty sections, a text
+  size setting.
 
 - **Big wheels and a full tire range** (Nov 28, `docs/features/big-wheels.md`):
   owner's choices: 22x9, 22x10 and 24x10 in cast and forged (by-size

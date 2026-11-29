@@ -1,7 +1,10 @@
 # QoL pass: menus, information and writing
 
-Status: **research and audit done Nov 28; owner picked the items (below).
-Round 1 plan sent for OK. No code yet.**
+Status: **Round 1 built and shipped Nov 29** ("?" cards, readable sizes,
+the phone banner, the writing pass; owner's OK on the plan Nov 28). **Round
+2 waits until round 1 has been played:** the Guide with search and a
+glossary, full names for codes, empty-section cleanup, a text size setting
+(its own plan and approval first).
 
 ## Owner's decisions (Nov 28)
 - **Round 1 (now):** "?" info buttons, bigger text and buttons, the phone
@@ -146,6 +149,64 @@ playable, see what we can do."
 size setting (round 2).
 **Saves and rivals:** nothing in play changes (no physics, no prices, no
 rules); saves load as they are; rivals unchanged.
+
+## Build notes, round 1 (Nov 29)
+**Where the code lives**
+- `ui.js`: `UI.info(title, body)` (the "?" button: a 20 px mark with a
+  44 px tap area via `::after`), `UI.infoCard` (the card: `.modal.infomodal`,
+  z-index 60 so it opens over a part window; tap anywhere closes it, the
+  window under it stays), `UI.brief(text, title, max=90)` (first sentence on
+  screen, the whole text behind "?"; returns an array, so use it only as an
+  `h()` child, never in a string), `UI.titled`. `riskBox` notes behind a
+  "Why? (N notes)" button. `sectionTop` scrolls the active tab into view.
+- `screens.js` Tune: every setting's help in its "?" card (boost: the knock
+  and charge-temperature paragraph and the RANGE WHY bullets; jets: the
+  mixture tip, still hidden in Sim mode). On screen only psi ("Ideal: X
+  psi.") and boost ("Range a-b psi", plus "knocks past about N psi" only
+  when N is inside the range; diesel: the head gasket). Locked rows: "🔒
+  label" + "?" (the full requirement and the help) + `def.reqShort` or the
+  requirement with "Requires" -> "Needs". `physics.js` TUNE_DEFS carry
+  `reqShort` for jets, revLimit, gearBoost, fd.
+- Section intros to "?": drag ladder rule (screens.js), circuit ladder rule,
+  circuit event cards, Team group heads (`head(t, sub)` in circuitui.js),
+  circuit races note, test laps note, spec rules, the regulars, circuit
+  entry window (team race and season: prizes on screen, rules in the card),
+  Kings blurbs, sponsor card, Packages tipline and wheel picker
+  (garage.js), Home garage work and bills (home.js), Calendar weekly
+  schedule (schedule.js), Logbook header, Shows, Promoter, Pit gear.
+- `css/style.css` QoL block at the end: 9 px floor for the pixel-font
+  labels, 16 px for small body text, rows 44 px, chips and small buttons 36
+  px, the tab row's fade, the phone banner (top 52 px, 46 px on short
+  screens, right 10 px, slides in from the right), lock tags wrapping inside
+  part/package cards, skill labels 104 px, the work card's long buttons
+  wrapping (`.bayjobs` keeps 160 px), the calendar's warning on its own
+  line (`.calev.haswhy`, `.calwhy`).
+- `phone.js`: banner hides after 4 s; the message stays unread in the phone.
+- Writing: `docs/writing.md` (the style guide); Shelf for inventory in 9
+  messages; favorite, center, fiberglass, gray, curbs, fulfill.
+
+**Fixed on the way (layout bugs on the tester build too):** the Calendar's
+day list squeezed an event's name to one word a line beside a warning; the
+work card's buttons on Home ran off the right; the Dyno's job list shrank
+to "43 j..."; "Consistency" was cut short on driver cards (the 9 px floor).
+
+**Tested**
+- `scrcd/qol_over.js` (new): 33 screens in a new game and a mid-career save
+  with a built car at 844x390: text running out of its box or off screen,
+  every "?" opens and closes. Left: only the ladder nodes' corner ✔/🔒
+  badges sit 4 px over their node (by design, same on the tester build).
+  No page errors.
+- `scrcd/qol_cards.js`: every "?" card on Tune (5 tabs), Team, both
+  ladders, Home, Packages: 131-295 px tall at 390 px high; the longest
+  (Boost Pressure on a blown engine) scrolls a little.
+- `scrcd/qol_banner.js`: the banner sits below the top bar, is gone after
+  4.5 s, the message is kept (phone and 1280x720); Why? opens its card,
+  closing it leaves the part window open.
+- Rivals snapshot identical (`snap_ai.js`); full regression (runbw.sh).
+- Screens looked at against the tester build (8130): Tune (locked and
+  built), Parts (turbo, rear tires, rear wheels), Packages, part window,
+  Home, Garage, Team, Calendar, Logbook, Shelf, Shows, Promoter, Dyno,
+  Dealer, both ladders, Kings, circuit races.
 
 ## Proposals (draft for the owner)
 1. **"?" info buttons:** one standard button beside a setting, a part or a

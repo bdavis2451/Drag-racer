@@ -445,7 +445,7 @@
     function cmp() { return play && play.done ? play.prev : best; }
     function cmpName() { return play && play.done && play.pb ? 'previous best' : 'best lap'; }
     var teleHead = h('div', { class: 'plvl' });
-    function renderTeleHead() { teleHead.textContent = 'TELEMETRY • speed (' + spdU() + ') around the lap' + (cmp() ? ' • grey: ' + cmpName() : ''); }
+    function renderTeleHead() { teleHead.textContent = 'TELEMETRY • speed (' + spdU() + ') around the lap' + (cmp() ? ' • gray: ' + cmpName() : ''); }
 
     var cv = h('canvas', { class: 'trkcv', width: CW, height: CH });
     var hud = h('div', { class: 'trkhud' });
@@ -622,7 +622,7 @@
       h('div', { class: 'trkcard trktele' }, teleHead,
         trace, probeTxt, cornerBox),
       board,
-      h('div', { class: 'gsmall dim trknote' }, 'Laps are driven by the team\'s test driver: the ideal line, braking as late as the tires allow. Same parts and tune as the drag strip - except anti-roll bar balance, tires and brakes matter far more here. No money on the line.'));
+      h('div', { class: 'gsmall dim trknote' }, UI.brief('Laps are driven by the team\'s test driver: the ideal line, braking as late as the tires allow. Same parts and tune as the drag strip - except anti-roll bar balance, tires and brakes matter far more here. No money on the line.', 'Test laps')));
   }
 
   UI.circuitBest = function (inst) { var b = inst && bestOf(inst); return b ? 'Best lap ' + fmtLap(b.t) : 'No lap yet'; };
@@ -777,7 +777,8 @@
       }, 'small ' + (G.canAfford(d.fee) ? 'go' : 'nofit'))));
     });
     var left = T.racesToNewBoard();
-    function head(t, sub) { return h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, t), sub ? h('div', { class: 'dim' }, sub) : null)); }
+    // (QoL, Nov 28) what each group does: behind "?" by its title
+    function head(t, sub) { var nm = t.split(' • ')[0].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }); return h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, t, sub ? UI.info(nm, sub) : null))); }
     return h('div', {},
       head('CIRCUIT DRIVERS • ' + s.drivers.length + ' / ' + T.MAX, 'They race your cars on the circuits. Braking and cornering decide how much of the car\'s limit they use; consistency how steady their laps are. Skills grow as they race, up to their potential (★).'),
       seats(s.drivers, T.MAX, 'Empty seat', T.release),
@@ -854,7 +855,7 @@
           h('td', { class: 'num' }, x.prize ? '+' + DR.money(x.prize) : '—'));
       }))));
     }
-    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time; ⏩ 4× time speeds a race up 4x more (16x), from the race card or while you watch. While a car is at the track it can\'t be drag raced, worked on, shown or sold. Open races pay prize money; the circuit career (Career > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'));
+    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time (⏩ makes it 16x).', UI.info('Circuit races', ['Races run at 4x real time; ⏩ 4× time speeds a race up 4x more (16x), from the race card or while you watch.', 'While a car is at the track it can\'t be drag raced, worked on, shown or sold.', 'Open races pay prize money; the circuit career (Career > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'])));
     return h('div', {}, out);
   }
 
@@ -897,7 +898,7 @@
         h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, CLD.SECTIONS) / CLD.SECTIONS * 100) + '%' } }))));
     setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
     var tip = 'Win ' + CLD.secRule() + ' of a section to open the next' + (CLD.LIVE.endur ? '' : ' (3 of its 4 once Endurance arrives)') + '. Only the win finishes an event; the top five are paid. Sprints' + (CLD.LIVE.spec ? ' and Spec races' : '') + ' run on Sunday race days, Night races on Saturday nights, each once a week. After the five sections, the Championship opens the next class.';
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, tip)), h('div', { class: 'rdetail' }, cEventCard(cSel), cRegulars(si, Math.min(cur, CLD.SECTIONS))));
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, h('div', { class: 'gsmall dim rtip' }, 'Win ' + CLD.secRule() + ' of a section to open the next.', UI.info('The circuit ladder', tip))), h('div', { class: 'rdetail' }, cEventCard(cSel), cRegulars(si, Math.min(cur, CLD.SECTIONS))));
   }
   function gst(k, v, cls) { return h('div', { class: 'gst' }, h('span', { class: 'k' }, k), h('span', { class: 'v' + (cls ? ' ' + cls : '') }, v)); }
   function cEventCard(ev) {
@@ -906,7 +907,7 @@
     return h('div', { class: 'ecard clcard t-c' + ev.theme + (won ? ' won' : '') },
       h('div', { class: 'drow' }, h('span', { class: 'clbadge' + (ev.champ ? '' : ' sm') }, ev.champ ? '🏆' : th.glyph), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, ev.name),
         h('div', { class: 'gsmall dim' }, soon ? 'Coming soon' : tr.name + (tr.theme ? ' (night)' : '') + ' • ' + ev.laps + ' laps • ' + (CLD.FIELD + 1) + ' cars' + (ev.champ ? ' • led by ' + ev.rival.name : ''))), won ? h('span', { class: 'etype good' }, '✔') : null),
-      h('div', { class: 'gsmall' }, soon ? th.soon : ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb),
+      h('div', { class: 'gsmall' }, soon ? th.soon : UI.brief(ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb, ev.name)),
       soon ? null : ev.theme === 'spec' ? gst('CAR', DR.CL.specOf(ev.stage).series + ': ' + DR.CARS[DR.CL.specOf(ev.stage).car].name) : gst('CARS', k.floor ? 'Ideal lap ' + T.fmtLap(k.floor) + ' or slower' : 'Any car'),
       soon || ev.theme !== 'spec' ? null : gst('RENT', DR.money(DR.CL.rentPrice(ev)) + ' (or your own)'),
       soon ? null : gst('ENTRY', DR.money(ev.fee) + ' + wage'),
@@ -940,7 +941,7 @@
   function specRules(si) {
     var sp = DR.CL.specOf(si), close, mine = G.state.cars.filter(function (c) { return c.carId === sp.car; });
     close = UI.modal([h('h2', {}, sp.series + ' rules'),
-      h('div', { class: 'gsmall dim' }, 'Everything else stays as the car came. Always free: data logger, battery, safety gear, ballast, cooling, clutch, engine mounts, paint and looks.'),
+      h('div', { class: 'gsmall dim' }, UI.brief('Everything else stays as the car came. Always free: data logger, battery, safety gear, ballast, cooling, clutch, engine mounts, paint and looks.', 'Spec rules')),
       h('ul', { class: 'gsmall' }, sp.rules.map(function (r) { return h('li', {}, r); })),
       h('div', { class: 'plvl' }, 'YOUR CARS'),
       mine.length ? mine.map(function (c) {
@@ -957,7 +958,7 @@
         return h('tr', {}, h('td', {}, h('span', { class: 'dot', style: { background: e.col } }), e.name, h('div', { class: 'gsmall dim' }, e.team)),
           h('td', { class: 'dim' }, DR.CARS[e.car].name), h('td', { class: 'num dim', title: 'Their car\'s ideal lap at Pixel Raceway' }, TM().fmtLap(e.pace)));
       })),
-      h('div', { class: 'gsmall dim' }, 'Nine of them race each event (the same nine every week); the Championship takes the nine quickest. Lap times: their car\'s ideal lap at Pixel Raceway; the driver adds to it. In Spec events they all race the series car.'));
+      h('div', { class: 'gsmall dim' }, UI.brief('Nine of them race each event (the same nine every week); the Championship takes the nine quickest. Lap times: their car\'s ideal lap at Pixel Raceway; the driver adds to it. In Spec events they all race the series car.', 'The regulars')));
   }
 
   // the Night Series: start a season, or its table and next round
@@ -1068,11 +1069,13 @@
         if (est) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The stop about ' + Math.round(est.t) + ' s: pit lane and the driver change ' + TM().PIT.base + ' s, fuel ' + est.gal.toFixed(1) + ' gal ' + Math.round(est.fuelT) + ' s' + (est.tires ? ', tires +' + est.tires + ' s' : '') + (est.save ? ', your mechanic -' + est.save.toFixed(1) + ' s' : ', no mechanic (Team)') + '. Worn tires cost more the longer the race and the more power.'));
       }
       if (rent) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The rental: the ' + DR.CL.specOf(ev.stage).series + ' car built to the spec, prepped, with tires and fuel. About 1 in 5 of your driver\'s mistakes bends it: ' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each, after the race.'));
-      if (teams) sum.appendChild(h('div', { class: 'gsmall dim' }, 'Your two against two teams of two. Points 25-18-15-12-10-8 for every car; the team with the most wins. Team prizes: ' + [1, 2, 3].map(function (p) { return (p === 1 ? '1st ' : p === 2 ? '2nd ' : '3rd ') + DR.money(T.teamPrize(cls, p, tid)); }).join(' • ') + '. The first car picked goes with the first driver.'));
+      if (teams) sum.appendChild(h('div', { class: 'gsmall dim' }, 'Team prizes: ' + [1, 2, 3].map(function (p) { return (p === 1 ? '1st ' : p === 2 ? '2nd ' : '3rd ') + DR.money(T.teamPrize(cls, p, tid)); }).join(' • ') + '.',
+        UI.info('Team race', ['Your two against two teams of two. Points 25-18-15-12-10-8 for every car; the team with the most wins.', 'The first car picked goes with the first driver.'])));
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + DR.money(ev.cash) + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) { var unl = G.cupUnlocks(ev); sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + DR.money(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return DR.money(DR.CL.purse(ev, p)); }).join(' / ') + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. The field: ' + (ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')); }
       else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes: ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + DR.money(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
-      if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the same car and driver for all four rounds (Airfield, Route 99, Canyon, Downtown). Points 25-18-15-12-10-8; the champion wins ' + DR.money(Math.round(cls.prize[0] * T.TITLE[0] / 50) * 50) + '.'));
+      if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the champion wins ' + DR.money(Math.round(cls.prize[0] * T.TITLE[0] / 50) * 50) + '.',
+        UI.info('The season', ['The same car and driver for all four rounds (Airfield, Route 99, Canyon, Downtown).', 'Points 25-18-15-12-10-8; the most points takes the title and its prize.'])));
     }
     go = btn('Send to the track', function () {
       if (teams ? cars2.length < 2 || drvs2.length < 2 : !selCar) return UI.toast(teams ? 'Pick two cars and two drivers' : 'No car can enter this class');

@@ -23,7 +23,7 @@
     t_budget:    { name: '5057 T3/T4 Turbo',          type: 'turbo', comp: 50, cex: 66,  turb: 57, ar: 0.63, maxBoost: 20, flow: 400,  w: 20, price: 1200,  desc: 'A cheap journal-bearing T3/T4 hybrid. Lazy and runs hot, but it is boost.' },
     t_gt28:      { name: '4847 Turbo',                type: 'turbo', comp: 48, cex: 60,  turb: 47, ar: 0.64, bb: true, maxBoost: 24, flow: 350,  w: 14, price: 2400,  desc: 'A small ball-bearing turbo for small engines: comes in early and answers quickly.' },
     t_small:     { name: '5558 Turbo',                type: 'turbo', comp: 55, cex: 72,  turb: 58, ar: 0.63, bb: true, maxBoost: 28, flow: 550,  w: 17, price: 3400,  desc: 'Quick spool on a four or six, runs out of air on a big engine.' },
-    t_med:       { name: '6266 Turbo',                type: 'turbo', comp: 62, cex: 82,  turb: 66, ar: 0.82, bb: true, maxBoost: 35, flow: 800,  w: 21, price: 4800, lvl: 4, desc: 'The street/strip favourite.' },
+    t_med:       { name: '6266 Turbo',                type: 'turbo', comp: 62, cex: 82,  turb: 66, ar: 0.82, bb: true, maxBoost: 35, flow: 800,  w: 21, price: 4800, lvl: 4, desc: 'The street/strip favorite.' },
     t_67:        { name: '7275 Turbo',                type: 'turbo', comp: 72, cex: 96,  turb: 75, ar: 0.96, bb: true, maxBoost: 40, flow: 1000, w: 24, price: 7000, lvl: 5, desc: 'Radial-tire power with street manners on a V8.' },
     t_large:     { name: '7685 Turbo',                type: 'turbo', comp: 76, cex: 101, turb: 85, ar: 1.00, bb: true, maxBoost: 45, flow: 1250, w: 27, price: 9500, lvl: 5, desc: 'Big power, big lag. Pairs well with a 2-step.' },
     t_huge:      { name: '8891 Turbo',                type: 'turbo', comp: 88, cex: 117, turb: 91, ar: 1.15, maxBoost: 70, flow: 1750, w: 32, price: 16000, lvl: 5, desc: 'Radial-tire monster. Needs revs, a big engine and a 2-step.' },
@@ -490,7 +490,7 @@
     opt('stock', 'Stock Rear Suspension', 0, { as: 0.35, adjA: false }),
     opt('rs0', 'Poly Bushings + Lower Arms', 300, { as: 0.45, adjA: false, onFwd: false }, 'Less axle wrap: the rear plants a little harder.'),
     opt('rs1', 'Traction Bars', 600, { as: 0.6, adjA: false, onFwd: false }, 'Plants the rear tires harder.'),
-    opt('rs2', 'Adjustable Ladder Bars', 2500, { as: 0.75, adjA: true, asMin: 0.3, asMax: 1.3, onFwd: false }, 'Adjustable instant centre (anti-squat).'),
+    opt('rs2', 'Adjustable Ladder Bars', 2500, { as: 0.75, adjA: true, asMin: 0.3, asMax: 1.3, onFwd: false }, 'Adjustable instant center (anti-squat).'),
     opt('rs3', 'Adjustable 4-Link', 5500, { as: 0.85, adjA: true, asMin: 0.2, asMax: 1.6, pro: true, onFwd: false }, 'The ultimate drag suspension.'),
     // front-drive: the rear isn't driven; what matters is that it doesn't
     // squat, so the weight stays on the front tires
@@ -566,7 +566,7 @@
   C.fwells = { name: 'Front Wheel Wells', options: [
     opt('stock', 'Factory Fenders', 0, { wellF: 0 }),
     opt('fw1', 'Rolled & Pulled Fenders', 600, { wellF: 1.2, lvl: 3 }, 'The fender lips rolled and the fenders pulled out: about an inch wider and 1.5 in taller room for the front tires (a 26x8.5 slick on a front-drive compact).'),
-    opt('fw2', 'Wide One-Piece Front End', 6000, { wellF: 99, lvl: 4, kg: -8, fwdCar: true }, 'A fibreglass one-piece front end (hood, fenders and bumper in one, flipped up for service) with the inner wells rebuilt: room for a 28x10.5 slick. -8 kg.')
+    opt('fw2', 'Wide One-Piece Front End', 6000, { wellF: 99, lvl: 4, kg: -8, fwdCar: true }, 'A fiberglass one-piece front end (hood, fenders and bumper in one, flipped up for service) with the inner wells rebuilt: room for a 28x10.5 slick. -8 kg.')
   ]};
   C.weight = { name: 'Weight Reduction', options: [
     opt('stock', 'Stock', 0, { wr: 0 }),
