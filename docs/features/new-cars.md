@@ -137,7 +137,16 @@ Mustang Mach 1 '69, 7 Datsun 240Z '71, 8 Chevrolet C10 '72, 9 Audi S4 '01
   ("looking rough"): flat and boxy next to the AI sheets; an art program
   wouldn't change how the pixels get placed. Kept: carpaint.py (scratchpad)
   for small fixes on generated art.
-- **Plan:** Gemini, our stock_c sheet attached as the style reference,
+- **The Demon drawn properly in code (Nov 30, owner: "go ahead... let you
+  cook"):** `tools/carart/demon.py`. Shape measured off a true side photo
+  (CC BY-SA 4.0, credited in tools/carart/README.md; proportions only),
+  a light model on a curved body surface, the game's glass and trim
+  colours, the Demon's parts; tested in the game with its own wheels beside
+  the Hellcat sprite, in three paints. Result: accurate and clean, close to
+  the sheet art, a little less painterly. Each further car needs a true
+  side-view reference (photo or blueprint) and about 30-60 minutes.
+  Waiting on the owner: this way for the 30, Gemini, or a mix.
+- **Plan (before the trial):** Gemini, our stock_c sheet attached as the style reference,
   **six images of 5 cars each** (one row), magenta #FF00FF background,
   side view facing right. The prompts:
   scratchpad `car_art_prompts.md` (copied into this file below when final).
