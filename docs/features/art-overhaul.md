@@ -1,7 +1,7 @@
 # Art overhaul: realistic pixel-art cars, per-car body kits, game-drawn wheels
 
 Status: **research done, prompts for the first 15 new cars sent Nov 30;
-owner's picks in (below). Waiting on the SRT-4's pictures. No code.**
+owner's picks in (below); realistic style chosen; SRT-4 kits next. No code.**
 
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all
@@ -22,6 +22,21 @@ works well for cosmetic parts."
 - **The 45 existing cars: all of them, after the new 15 work** (stock
   pictures first, which fixes the wheel glitches, kits after).
 - **No quick fix for the wheel glitches now**: wait for the new art.
+- **Style: realistic** (owner, Nov 30, after the SRT-4 test: "I like the
+  realistic models ... it didn't do well with the pixel art"). The game's
+  tool turns the realistic picture into game pixels.
+
+## First picture: SRT-4 stock (Nov 30)
+- 1408x768 JPEG (as attached in the chat), car 1,101 px long. Background
+  not exactly #FF00FF (mean 246,12,239, +-3): key by tolerance.
+- Measured against the real car (length 4,430 mm): wheelbase 677 px =
+  2,723 mm (real 2,667, +2%); tire 156 px = 627 mm (205/50R17: 637);
+  overhangs 868 / 840 mm (real ~930 / 833); height ~1,467 mm (real
+  1,422); both discs level, round. Proportions are right.
+- Preview (scratch `preview_v2.py`): repaints cleanly by hue (blue, red,
+  white); a magenta fringe on the bottom edge to clean up in the real
+  tool; 88 px/m looks much sharper than today's 44 px/m shown 2x (a
+  question for the owner).
 
 ## Research
 - **Google's prompting guides for Gemini's image model** (Google Developers
