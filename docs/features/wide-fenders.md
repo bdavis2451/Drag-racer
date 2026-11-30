@@ -1,6 +1,7 @@
 # Wide Fenders (Body Shop): wider bodywork that makes room for wider tires
 
-Status: **plan written Nov 30, waiting on the owner's picks. No code.**
+Status: **plan approved Nov 30 (every item as proposed). Builds with the
+new car art: it ships when the first new cars do.**
 Part of the art overhaul (`art-overhaul.md`): it ships with the new car
 art, because the part is a picture on each car.
 
@@ -8,6 +9,12 @@ art, because the part is a picture on each car.
 "Yes, go with A here [Wide Fenders as their own Body Shop part], just make
 sure it works with our tire width aspect well. Have it allow wider tires,
 realistically of course. Make sure to research."
+
+Approved (owner, Nov 30): tire room +2 in rear / +1.6 in front; one part,
+$4,500; unlocks with level-3 Suspension in either ladder; the flares as
+their own Gemini edit (prompts updated: `docs/art/gemini_prompts_v2.md`,
+FLARES lines; the tuner race kit lost its flares; no flares picture for
+the Demon).
 
 ## Research (Nov 30)
 How far real kits push the fenders out (per side):
@@ -54,7 +61,7 @@ the widest tire the stock fenders take, rolled):
 - Height: rolled fenders add 0.5 in rear, 1.5 in front; mini-tubs 2 in.
 - Body Shop parts are looks only (stars); none changes the physics.
 
-## The plan (proposed)
+## The plan (approved)
 1. **One new Body Shop part, Wide Fenders, $4,500** (the kit, cutting the
    fenders, paint and fitting). +1 star, like the race-tier parts.
 2. **Tire room:** the widest tire grows **+2.0 in at the rear and +1.6 in

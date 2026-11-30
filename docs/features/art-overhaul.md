@@ -17,7 +17,8 @@ works well for cosmetic parts."
   Gemini chat), as proposed.
 - **Wide fenders: their own Body Shop part**, and "make sure it works with
   our tire width aspect well. Have it allow wider tires, realistically of
-  course. Make sure to research." Plan: `wide-fenders.md`.
+  course. Make sure to research." Plan approved Nov 30: `wide-fenders.md`
+  (the flares get their own Gemini edit per car; prompts updated).
 - **The 45 existing cars: all of them, after the new 15 work** (stock
   pictures first, which fixes the wheel glitches, kits after).
 - **No quick fix for the wheel glitches now**: wait for the new art.

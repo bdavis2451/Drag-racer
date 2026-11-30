@@ -1,11 +1,11 @@
 # Pixel Drag: new car art with Gemini (v2)
 
 ## How it works (the short version)
-- **One Gemini chat per car.** First the stock car, then three edits of that same picture: a Street kit, a Sport kit and a Race kit. Because the kits are edits, the car around them stays the same pixel for pixel. The game can then swap any front bumper, hood or wing on and off cleanly, like Pixel Car Racer's per-car body kits.
+- **One Gemini chat per car.** First the stock car, then four edits of that same picture: a Street kit, a Sport kit, a Race kit and the Wide Fenders. Because the kits are edits, the car around them stays the same pixel for pixel. The game can then swap any front bumper, hood or wing on and off cleanly, like Pixel Car Racer's per-car body kits.
 - **The tires are drawn as flat cyan discs.** The game finds them exactly, cuts them out and puts its own wheels there. No more glitches around the wheels, and any tire size and ride height fits.
 - **The body is painted one solid green.** The game recolors it to any paint; green is used nowhere else on a car, so nothing else gets painted by mistake.
 - **A flat magenta background** that the game cuts away.
-- **Test the first car before doing the rest.** Send me the SRT-4's four pictures; I run them through the game's tools and adjust the prompt if needed, so the other 14 don't waste your daily limit.
+- **Test the first car before doing the rest.** Send me the SRT-4's pictures; I run them through the game's tools and adjust the prompt if needed, so the other 14 don't waste your daily limit.
 
 ## Why it's built this way (from the research)
 - Google's guide for this image model: describe a scene in full sentences rather than a list of keywords, start with a clear verb, say what the picture is for, use camera terms, and say what you want rather than what you don't ("an empty street" instead of "no cars"). For edits: "change only X, keep everything else exactly the same."
@@ -16,7 +16,7 @@
 ## Before you start
 - gemini.google.com, signed in (free), the image model.
 - Choose the **wide 16:9** shape if it asks, and download every image at **full size**.
-- Name the files: `srt4_stock.png`, `srt4_street.png`, `srt4_sport.png`, `srt4_race.png`, and so on (the ids are in each car's block below).
+- Name the files: `srt4_stock.png`, `srt4_street.png`, `srt4_sport.png`, `srt4_race.png`, `srt4_flares.png`, and so on (the ids are in each car's block below).
 
 ---
 
@@ -42,13 +42,17 @@ BACKGROUND: the whole background is one flat, solid magenta, exact hex #FF00FF (
 
 **Style test (on the first car only):** run Prompt 1 twice for the SRT-4: once as written (a realistic picture that the game turns into pixel art), and once with this line added at the end of LIGHTING AND STYLE: `Draw it as detailed, realistic pixel art in the style of a high-end 32-bit racing game sprite, with a thin dark outline and smooth shading.` Send me both and I'll show you how each looks in the game.
 
-## Prompts 2-4: the kits (in the same chat, one at a time)
+**Send me the SRT-4's pictures first** (stock, the style test, the three kits and the flares); I run them through the game's tools and adjust the prompts if needed before you do the other cars.
 
-Start each edit from the **stock** picture, not from the previous kit: attach the downloaded stock picture again, or say "using the first image". Then paste this, with the car's STREET, SPORT or RACE line in the [brackets]:
+## Prompts 2-5: the kits and the Wide Fenders (in the same chat, one at a time)
+
+Start each edit from the **stock** picture, not from the previous kit: attach the downloaded stock picture again, or say "using the first image". Then paste this, with the car's STREET, SPORT, RACE or FLARES line in the [brackets]:
 
 ```
 Using the stock car image, change only these parts: [paste the kit line here]. Keep everything else exactly the same: the same car in the same position and at the same size, the same camera, the same green paint, the same glass, the same cyan wheel discs, the same lighting and the same flat magenta #FF00FF background. Every new painted part is the same bright green as the body; carbon parts are bare black carbon fiber with a subtle weave sheen.
 ```
+
+For the **FLARES** edit, add this sentence at the end: `The flares make the wheel arches wider and a little taller, but the cyan wheel discs stay exactly the same size and in exactly the same place.`
 
 ---
 
@@ -60,17 +64,20 @@ Most cars use one of these three sets; some cars have their own lines below.
 **Tuner set**
 - STREET: a slim front lip under the factory bumper, a rear valance, slim side skirts, a small ducktail spoiler on the trunk or hatch, and a hood with two small heat-extractor vents.
 - SPORT: an aggressive aftermarket front bumper with a deep black splitter, a rear bumper with a black diffuser, sculpted side skirts, a mid-height rear wing on short uprights, and a cowl hood.
-- RACE: a carbon race splitter, a carbon rear diffuser, carbon side blades, a large carbon GT wing on swan-neck mounts, a vented carbon hood, and bolt-on wide fender flares around all four wheels.
+- RACE: a carbon race splitter, a carbon rear diffuser, carbon side blades, a large carbon GT wing on swan-neck mounts, and a vented carbon hood.
+- FLARES: bolt-on wide fender flares (over-fenders) around all four wheel arches, each held on by a row of small exposed bolts, painted the same green as the body.
 
 **Muscle set**
 - STREET: a chin spoiler, a rear valance, rocker extensions, a ducktail spoiler, and a cowl hood.
 - SPORT: a front splitter, a rear diffuser, side skirts, a rear spoiler with a raised wicker bill, and a hood with a raised scoop.
 - RACE: a carbon front splitter, a carbon rear diffuser, carbon side skirts, a tall carbon drag wing on struts, and a carbon hood with a tall forward-facing scoop.
+- FLARES: smooth wide fender flares molded around all four wheel arches, like a factory widebody muscle car's, painted the same green as the body.
 
 **Truck set**
 - STREET: a color-matched front bumper with a small air dam, a smooth color-matched rear roll pan, color-matched rocker panels, a tailgate spoiler lip, and a hood with a power bulge.
 - SPORT: an aftermarket front bumper with a black lower skid plate, a rear roll pan with a black diffuser, black nerf bars along the cab, a spoiler on the bed rails, and a cowl hood.
 - RACE (diesel drag truck): a low carbon front air dam, a carbon rear diffuser, carbon side skirts, a tall carbon wing over the bed, and a carbon hood with a big forward-facing scoop.
+- FLARES: pocket-style truck fender flares around all four wheel arches, black textured plastic with a row of exposed bolt heads.
 
 ### The cars
 
@@ -96,7 +103,7 @@ Most cars use one of these three sets; some cars have their own lines below.
 
 11. **ws6** (muscle set). STOCK: a 2002 Pontiac Firebird Trans Am WS6: the two-door coupe with the Ram Air hood and its twin nostrils, hidden headlights closed, and the rear spoiler.
 
-12. **demon** (muscle set, Demon lines). STOCK: a 2018 Dodge Challenger SRT Demon: the two-door Challenger with the Demon's wide bolt-on fender flares and its huge Air Grabber hood scoop on the front of the hood.
+12. **demon** (muscle set, Demon lines; no FLARES picture: it has them from the factory). STOCK: a 2018 Dodge Challenger SRT Demon: the two-door Challenger with the Demon's wide bolt-on fender flares and its huge Air Grabber hood scoop on the front of the hood.
    - STREET: a chin spoiler, a rear valance, rocker extensions and a ducktail spoiler (keep the Demon hood).
    - SPORT: a front splitter, a rear diffuser, side skirts and a rear spoiler with a raised wicker bill (keep the Demon hood).
    - RACE: a carbon front splitter, a carbon rear diffuser, carbon side skirts, a tall carbon drag wing on struts, and a carbon hood with a tall forward-facing scoop.
@@ -109,6 +116,7 @@ Most cars use one of these three sets; some cars have their own lines below.
    - STREET: a 1969-style front chin spoiler, a 1969-style rear deck spoiler, and a cowl-induction hood.
    - SPORT: a deeper front air dam, a rear spoiler with a raised lip, black rocker trim, and a hood with a raised scoop.
    - RACE (pro street drag): a fiberglass front air dam, a fiberglass rear valance, a tall rear drag wing on struts, and a lift-off fiberglass hood with a tall forward-facing scoop. Racing parts are bare fiberglass painted the same green.
+   - FLARES: wide steel fender flares in the style of 1970 Trans-Am race cars, welded on and smoothed into the body around all four wheel arches, painted the same green as the body.
 
 ---
 
@@ -123,7 +131,7 @@ Create a reference sheet of 8 car wheel rims for a 2D side-view racing game. Eac
 ---
 
 ## The numbers
-- This way: 13 cars x 4 pictures + 2 cup cars + the wheel sheet + the style test = about 56 pictures, plus some redos.
-- Gemini's free limit isn't published (it refills every 5 hours up to a weekly cap; earlier reports said about 20 a day), so plan on 3 or 4 days.
-- **Faster alternative (one picture per car):** ask for all four versions in one picture, in a 2 by 2 grid. That's about 17 pictures, one or two days. The catch: the four cars are each drawn fresh, so the body around a part isn't exactly the same, and mixing parts can leave seams. The edit way is better quality; this is quicker.
+- This way: 13 cars x 4 pictures + 12 flares pictures + 2 cup cars + the wheel sheet + the style test = about 68 pictures, plus some redos.
+- Gemini's free limit isn't published (it refills every 5 hours up to a weekly cap; earlier reports said about 20 a day), so plan on 4 or 5 days.
+- (The one-picture-per-car shortcut is off the table: you chose edits per car for quality.)
 - **Fixing a picture:** "Using this image, change only [the problem], keep everything else exactly the same." For example: "Using this image, make the front wheel disc a perfect flat cyan circle like the rear one."

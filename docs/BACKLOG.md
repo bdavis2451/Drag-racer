@@ -10,8 +10,8 @@ the top of each section.
   stock picture, tires as cyan discs so the game draws all wheels, a rim
   sheet; then the 45 existing cars redone the same way. Prompts for the
   first 15 new cars sent. Owner's picks (Nov 30): edits per car; a Wide
-  Fenders Body Shop part that makes room for wider tires (plan:
-  `docs/features/wide-fenders.md`, waiting on a yes); all 45 old cars
+  Fenders Body Shop part that makes room for wider tires (plan approved
+  Nov 30: `docs/features/wide-fenders.md`; builds with the new art); all 45 old cars
   redone after the new 15 work; no quick wheel-glitch fix before the new
   art. Waiting on the SRT-4's pictures.
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
