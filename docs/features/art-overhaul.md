@@ -38,6 +38,47 @@ works well for cosmetic parts."
   tool; 88 px/m looks much sharper than today's 44 px/m shown 2x (a
   question for the owner).
 
+## PixelLab (owner asked Nov 30: "could we not have it make the car and then the mods and section it all up and make it modular?")
+Owner would pay for a month if it can be used commercially, works well and
+is the final revision.
+- **Plans** (api.pixellab.ai/get-subscriptions, the list the site's pricing
+  loads, Nov 30): Tier 1 Pixel Apprentice $12/mo ($99/yr), Tier 2 Pixel
+  Artisan $24/mo ($220/yr), Tier 3 Pixel Architect $50/mo ($500/yr).
+  Plan cards (site script): free trial 40 fast generations, then 5 a day
+  (store up to 20), images up to 200x200, inpainting, API and MCP access,
+  commercial license; Tier 1 images up to 320x320; Tier 2 images and
+  inpainting up to 512x512, priority queue. Monthly generation counts come
+  from the server; third-party listings say 2,000 (T1) / 5,000 (T2)
+  (respawnstack.com, techbloat.com). Unused generations carry over.
+- **License**: "Use generations commercially in your games and other
+  projects. The user owns the rights to the generations with the exception
+  of using them to train models" (plan card); Terms (updated 2026-10-30)
+  1.3 / 3.3: you own the copyright, commercial and non-commercial use; no
+  tie to an active subscription stated (not said either way after
+  cancelling). Programmatic use only through the official API (2.2).
+- **API** (pixellab.ai/pixellab-api, v2): image-to-pixel-art (output up to
+  320, Pro Flash takes sources up to 2048 px), text-to-image with an init
+  image (Pixflux area 400x400, Bitforge 200x200 with a style image, Pro up
+  to 512), **inpaint with a mask, "preserving every pixel outside it"**
+  (200x200 basic, Pro Flash 256, Pro 512), edit with a text instruction,
+  remove background. Estimated $0.006-0.15 a call. An MCP server for
+  Claude Code (api.pixellab.ai/mcp); here the REST API with the key in the
+  session's secure store is simpler.
+- **Sizes for our cars**: at 44 px/m (today's art grid) a 4.4 m car is
+  195 px, a crew-cab long-bed truck ~300 px, a dragster ~335 px: the trial
+  (200) fits the SRT-4; Tier 2 (512) fits everything. 88 px/m (390-600 px)
+  is past every tool for the long vehicles.
+- **What it changes (proposal)**: (1) the owner makes one Gemini stock
+  picture per car (Gemini knows the real models; free); (2) Claude turns it
+  into real pixel art with PixelLab and makes the per-car parts by
+  inpainting (only the part's area is redrawn, every other pixel stays, so
+  the parts line up exactly: front and rear bumpers, flares, the factory
+  wing taken off); (3) a universal parts set made once (wings, lips,
+  splitters, diffusers, side blades, hood and roof scoops, tips, rims),
+  fitted to each car by the tool, as real universal parts are. About 60
+  Gemini pictures for all 60 cars instead of ~68 for the first 15 alone.
+  Test first on the free trial with the SRT-4 (fits 200x200 at 44 px/m).
+
 ## Research
 - **Google's prompting guides for Gemini's image model** (Google Developers
   blog, "How to prompt Gemini 2.5 Flash Image Generation for the best
