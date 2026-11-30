@@ -5,6 +5,12 @@ the top of each section.
 
 ## Next up
 
+- **Art overhaul** (`docs/features/art-overhaul.md`, Nov 30): realistic
+  pixel-art cars from Gemini, per-car body kits cut from edits of the
+  stock picture, tires as cyan discs so the game draws all wheels, a rim
+  sheet; then the 45 existing cars redone the same way. Prompts for the
+  first 15 new cars sent; waiting on the owner's picks and the first car's
+  pictures.
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
   Euro 6 incl. the 330i and the two factory cup cars, Truck 4 incl. the

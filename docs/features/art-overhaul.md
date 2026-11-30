@@ -1,0 +1,81 @@
+# Art overhaul: realistic pixel-art cars, per-car body kits, game-drawn wheels
+
+Status: **research done, prompts for the first 15 new cars sent Nov 30;
+waiting on the owner's picks (below). No code.**
+
+## Owner (Nov 30)
+"Let's go with Gemini. I'd like to refine our art in general ... update all
+of our older art models so they don't have wheels, that way there isn't any
+art glitches around the wheels ... add decent looking additions for our
+cosmetics, our current ones look rough ... truly realistic looking pixel art
+vehicles, including modifications." And: "if we need to change anything in
+our game to get better quality let's do it ... what do other games do that
+works well for cosmetic parts."
+
+## Research
+- **Google's prompting guides for Gemini's image model** (Google Developers
+  blog, "How to prompt Gemini 2.5 Flash Image Generation for the best
+  results"; Google Cloud blog, "Ultimate prompting guide for Nano Banana"):
+  describe a scene in sentences, not keywords; say what it's for; start
+  with a strong verb; camera terms; positive framing ("empty street", not
+  "no cars"); edits: "change only X ... keep everything else exactly the
+  same, preserving style, lighting and composition"; refine in the same
+  chat; aspect ratios 1:1 to 21:9 (and 4:1, 8:1 on Nano Banana 2); up to 14
+  reference images; web search for real-world accuracy.
+- **Consistency:** the model is built to keep a subject's look across
+  edits (Google blog, Gemini image editing tips); small shifts in scale can
+  still happen (Adobe community report) -> align before cutting.
+- **Sprite work with Gemini** (Ben Hoyle, roboticape.com, Mar 2026): no
+  real transparency (flat chroma color with an exact hex, "no gradient /
+  noise / shadow"); one subject per image is more accurate; cut by content.
+- **Cosmetics in other games:** customizable 2D cars are built as layers,
+  body, wheels, glass and details separate, so parts recolor and swap
+  (pxlcrs.com asset notes; itch.io creators: separate front/rear bumper,
+  hood, spoiler sprites); Pixel Car Racer shows hundreds of per-car kits,
+  hoods and spoilers on the pixel silhouette (only third-party descriptions
+  found; no developer write-up).
+- **Wheels:** rotating a small pixel wheel flickers; games cycle a few
+  pre-drawn spoke frames (PixelJoint forum, OpenGameArt packs). We draw
+  rims large and make the frames from the big picture before shrinking.
+
+## The approach (proposed)
+1. **One Gemini chat per car:** the stock car, then three edits of that
+   same picture (Street, Sport, Race kits, matching the Body Shop's three
+   tiers). Edits keep the car identical, so each kit part is cut out by
+   comparing it with the stock picture and swaps cleanly (mix and match).
+2. **Keys in the picture:** body paint one solid green (#22AA44) -> the
+   paint ramp (repaintable); tires as flat cyan discs (#00FFFF) -> exact
+   wheel centers and sizes, cut out, the game draws its wheels; background
+   flat magenta (#FF00FF); glass light-blue tinted with the interior
+   visible (window tint can darken it).
+3. **Realistic picture -> pixel art by our tool** (scaled to the game's
+   grid, palette reduced, dark outline), or Gemini's own pixel-art style:
+   the style test on the first car decides.
+4. **Cup cars** (911 GT3 Cup, Huracan ST EVO): one picture each (race cars
+   as raced; paint, vinyl and tint only).
+5. **Wheels:** a sheet of 8 rims drawn face-on, turned into a few spoke
+   frames each by our tool; the game keeps drawing the tire.
+
+## What changes in the game (to plan once the first car's pictures are in)
+- carsheet.py v2: single-car pictures; magenta and cyan keys; green paint;
+  glass; aligning the kit edits to the stock picture and cutting the parts
+  by slot (front bumper, rear bumper, skirts, hood, spoiler or wing, fender
+  flares, roof); pixel conversion.
+- cars.js: draw the per-car part sprites instead of the drawn kit shapes;
+  the factory wing as its own layer (an aftermarket spoiler replaces it).
+- Possibly a new Body Shop slot: **wide fenders** (the race kit's flares).
+- Wheels: rim sprites with spoke frames.
+- The 45 existing cars: redone the same way, in batches.
+
+## Prompts
+`docs/art/gemini_prompts_v2.md` (sent to the owner Nov 30); updated once
+the first car is tested.
+
+## Sources
+- developers.googleblog.com/how-to-prompt-gemini-2-5-flash-image-generation-for-the-best-results/
+- cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana
+- blog.google/products/gemini/image-generation-prompting-tips/
+- roboticape.com/2026/03/07/generating-game-sprites-with-gemini-image-generation-nano-banana-pro-lessons-learned/
+- pxlcrs.com/pixel-art-car-vehicle-assets-for-games/ ; itch.io/t/5394095 ; happymod (Pixel Car Racer description, weak source)
+- pixeljoint.com forum (wheel frames) ; opengameart.org/content/pixel-art-jeep
+- community.adobe.com (Nano Banana edit drift report)
