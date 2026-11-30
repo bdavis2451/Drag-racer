@@ -133,11 +133,21 @@ Mustang Mach 1 '69, 7 Datsun 240Z '71, 8 Chevrolet C10 '72, 9 Audi S4 '01
   starting balance) (8frame.co, pixellab.ai, retrodiffusion.ai via
   8frame). Not needed: carsheet.py already turns a pixel-style image into
   game pixels (scaled to the car's real length, palette cleaned).
+- **Claude drawing them in code (sample, Nov 30): rejected by the owner**
+  ("looking rough"): flat and boxy next to the AI sheets; an art program
+  wouldn't change how the pixels get placed. Kept: carpaint.py (scratchpad)
+  for small fixes on generated art.
 - **Plan:** Gemini, our stock_c sheet attached as the style reference,
   **six images of 5 cars each** (one row), magenta #FF00FF background,
   side view facing right. The prompts:
   scratchpad `car_art_prompts.md` (copied into this file below when final).
-- **No wheels (owner, Nov 30):** the cars are drawn with empty wheel
+- **Wheels: drawn after all (Nov 30, from the sample work).** The game
+  already cuts the drawn wheels out of the sheet art and draws its own
+  (the sprites have the wheel circles cut), and carsheet.py finds each
+  wheel from its tire; drawn wheels also help the generator get the stance
+  and proportions right. The prompts ask for factory wheels, fully visible.
+  The earlier no-wheels idea, kept for the record:
+- **No wheels (owner, Nov 30; superseded):** the cars are drawn with empty wheel
   arches; the game draws its own wheels (it already does over the sheet
   cars). Needs a carsheet.py change: find each arch in the body's lower
   outline (fit a circle to the arch edge: the wheel center), place the
