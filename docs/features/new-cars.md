@@ -88,7 +88,8 @@ game already has.
 - **15, then 15:** sheet 1's cars researched, built and to the tester
   first; sheet 2 right after.
 
-## The art (owner): two sheets, like stock_a/b/c
+## The art (owner): two sheets, like stock_a/b/c (revised below: six
+images of 5, no wheels)
 One image per sheet, 1536 x 1024, a solid magenta background (#FF00FF), 15
 stock cars in 5 columns x 3 rows, read left to right, top to bottom. Each a
 side view facing right, factory wheels and trim, one body color per car (any
@@ -109,6 +110,40 @@ Toyota GR Supra '20, 15 Chevrolet Camaro SS 396 '69.
 Mustang Mach 1 '69, 7 Datsun 240Z '71, 8 Chevrolet C10 '72, 9 Audi S4 '01
 (B5), 10 Mercedes-Benz E55 AMG '05 / 11 Audi RS3 '18, 12 GMC Syclone '91,
 13 Chevrolet S-10 '98, 14 Pro Stock Camaro, 15 Radial vs Tire Mustang.
+
+## Making the art (research Nov 30; owner: free, pixel art, done in a session or two)
+- **ChatGPT free:** about 2-3 images a day (OpenAI publishes no number;
+  hypeart.ai, aifreeapi.com, chatgptlimit.com): too slow for 30 cars.
+- **Gemini app, free (Nano Banana 2): the pick.** No fixed daily count
+  since May 2026: compute-based limits refreshing every 5 hours up to a
+  weekly cap (cloudspress.com); earlier about 20 images a day
+  (felloai.com, aifreeapi.com). Strong at real objects and takes a
+  reference image for style. Lessons from a game-sprite project with it
+  (Ben Hoyle, roboticape.com, Mar 2026): no real transparency (use a flat
+  chroma background with an exact hex and "no gradient / noise / shadow"
+  in capitals); grids aren't uniform (cut by content, which carsheet.py
+  does); consistency drops with more items: 3-6 per row, a few per image;
+  expect 1-2 regenerations per sheet.
+- **Microsoft Copilot:** free, about 15 fast images a day then slower,
+  undisclosed (Microsoft Q&A, facebook answers): the back-up.
+- **Perchance:** free, no sign-up, no limit, but general Stable Diffusion:
+  weak at exact car models. Last resort.
+- **PixelLab / Retro Diffusion:** true-pixel tools, but small free
+  allowances (PixelLab 40 then 5 a day, up to 200 x 200; Retro Diffusion a
+  starting balance) (8frame.co, pixellab.ai, retrodiffusion.ai via
+  8frame). Not needed: carsheet.py already turns a pixel-style image into
+  game pixels (scaled to the car's real length, palette cleaned).
+- **Plan:** Gemini, our stock_c sheet attached as the style reference,
+  **six images of 5 cars each** (one row), magenta #FF00FF background,
+  side view facing right. The prompts:
+  scratchpad `car_art_prompts.md` (copied into this file below when final).
+- **No wheels (owner, Nov 30):** the cars are drawn with empty wheel
+  arches; the game draws its own wheels (it already does over the sheet
+  cars). Needs a carsheet.py change: find each arch in the body's lower
+  outline (fit a circle to the arch edge: the wheel center), place the
+  game's wheel there at the factory tire's real size (the ground follows
+  from it), and cut 5-car images (count 5). Also fixes bigger tires
+  showing the drawn tire behind ours.
 
 ## Next
 1. Research sheet 1's 15 cars (sources): weight and balance, power and
