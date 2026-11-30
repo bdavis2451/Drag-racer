@@ -1,7 +1,7 @@
 # Art overhaul: realistic pixel-art cars, per-car body kits, game-drawn wheels
 
 Status: **research done, prompts for the first 15 new cars sent Nov 30;
-waiting on the owner's picks (below). No code.**
+owner's picks in (below). Waiting on the SRT-4's pictures. No code.**
 
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all
@@ -11,6 +11,16 @@ cosmetics, our current ones look rough ... truly realistic looking pixel art
 vehicles, including modifications." And: "if we need to change anything in
 our game to get better quality let's do it ... what do other games do that
 works well for cosmetic parts."
+
+## Decisions (owner, Nov 30)
+- **Kits: edits per car** (stock picture + Street, Sport, Race edits in one
+  Gemini chat), as proposed.
+- **Wide fenders: their own Body Shop part**, and "make sure it works with
+  our tire width aspect well. Have it allow wider tires, realistically of
+  course. Make sure to research." Plan: `wide-fenders.md`.
+- **The 45 existing cars: all of them, after the new 15 work** (stock
+  pictures first, which fixes the wheel glitches, kits after).
+- **No quick fix for the wheel glitches now**: wait for the new art.
 
 ## Research
 - **Google's prompting guides for Gemini's image model** (Google Developers
@@ -63,7 +73,7 @@ works well for cosmetic parts."
   flares, roof); pixel conversion.
 - cars.js: draw the per-car part sprites instead of the drawn kit shapes;
   the factory wing as its own layer (an aftermarket spoiler replaces it).
-- Possibly a new Body Shop slot: **wide fenders** (the race kit's flares).
+- A new Body Shop slot: **Wide Fenders**, with tire room (`wide-fenders.md`).
 - Wheels: rim sprites with spoke frames.
 - The 45 existing cars: redone the same way, in batches.
 
