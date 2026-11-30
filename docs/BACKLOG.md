@@ -5,6 +5,12 @@ the top of each section.
 
 ## Next up
 
+- **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
+  30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
+  Euro 6 incl. the 330i and the two factory cup cars, Truck 4 incl. the
+  Duramax and Power Stroke, Pro Stock + Radial vs Tire). The owner makes
+  the art (sheets like stock_a/b/c); sheet 1 researched and built first.
+  Next: the sheet-1 research and build plan.
 - **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
   readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
   2 OK'd Nov 29: **2a shipped Nov 29** (code names and legends, empty
