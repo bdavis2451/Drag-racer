@@ -79,8 +79,20 @@ works well for cosmetic parts."
 - The 45 existing cars: redone the same way, in batches.
 
 ## Prompts
-`docs/art/gemini_prompts_v2.md` (sent to the owner Nov 30); updated once
-the first car is tested.
+`docs/art/gemini_prompts_v2.md` (sent to the owner Nov 30): the method.
+`docs/art/gemini_car_prompts.md` (Nov 30, owner asked for copy-paste
+prompts, one car at a time): every prompt written out in full per car,
+made by `tools/carart/make_prompts.py`. Kit lines tailored per car: the
+factory wing replaced on the SRT-4, Civic Si, Type R, Eclipse and WS6;
+roof spoilers on the hatchbacks (Mazdaspeed3, Mini); edits say "attach
+the stock picture". Updated once the first car is tested.
+
+The owner asked about connecting Claude to Gemini directly (Nov 30):
+the Gemini API has no free tier for image models (Google AI Studio
+pricing page, Nov 30: Nano Banana 2.1 about $0.034 a 1K picture, $0.05
+2K; Nano Banana Pro about $0.134), so: an API key (paid, ~$5-10 for the
+first 15 cars), driving their browser (free, slow), or attaching the
+pictures in the chat. The owner chose copy-paste prompts, step by step.
 
 ## Sources
 - developers.googleblog.com/how-to-prompt-gemini-2-5-flash-image-generation-for-the-best-results/
