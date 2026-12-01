@@ -2,6 +2,34 @@
 
 Short notes for testing, newest first.
 
+## Drive it yourself: the circuit test drive (3D)
+
+- **Race > Practice > Circuit, Pixel Raceway: Drive a lap ▶.** Your car in
+  low-poly 3D, like an old arcade racer, drawn in the game's big pixels.
+  Same car, parts and tune as the test lap: power, gears, turbo lag,
+  weight, tires, downforce, brakes, the diff. A clean lap lands within a
+  few percent of the ideal lap if you drive it right.
+- **Controls:** ◀ ▶ to steer, GAS and BRAKE on the right. Hold BRAKE when
+  stopped to reverse. **CAM** switches chase / cockpit. **◀◀** (hold)
+  rewinds up to 30 s. **❚❚** is the menu: steering help, ABS, traction
+  control, automatic gears (each on or off; shift buttons appear with
+  manual gears), the racing line (full, braking & turns only, or off), the
+  ghost of the ideal lap, the gap to the ideal lap, engine sound, tilt
+  steering (with Flip tilt), auto-gas, restart, exit.
+- **Laps:** the first lap starts from a standstill; your best clean lap is
+  kept per car and shows on the panel as "Driven best". A lap doesn't
+  count if all four wheels leave the track or if you rewound during it.
+- **Nothing else changed:** the sim test lap, races and rivals are as they
+  were; saves load as they are.
+- **Try:** a few laps in a stock car with everything on, then turn the
+  assists off one by one (ABS off: brake hard while turning; traction
+  control off in a powerful car), cockpit view, rewind, the "Braking &
+  turns" line, tilt (tell me if it steers the wrong way: Flip tilt fixes
+  it). **Look out for:** how it feels on the phone (too twitchy, too
+  slow to turn, buttons in the wrong place or too small), the frame rate,
+  sound, anything that looks wrong on a car's 3D body, a lap that should
+  have counted.
+
 ## The Guide: search, a glossary, and "More in the Guide"
 
 - **Help is now the Guide** (the "?" on the garage, Guide on the title

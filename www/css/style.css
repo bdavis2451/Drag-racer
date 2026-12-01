@@ -1248,3 +1248,50 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .infofoot .infox { margin-top: 0; }
 .gsee .schips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 .gsee .schips .chip { max-width: 100%; white-space: normal; text-align: left; }
+
+/* ---- the test drive (drive3d.js): full screen 3D, drawn small, scaled up with hard pixels */
+.drv { position: fixed; inset: 0; z-index: 9000; background: #000; touch-action: none; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.drvcv, .drvdash { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.drvdash { pointer-events: none; }
+.drvhud { position: absolute; inset: 0; pointer-events: none; color: #fff; text-shadow: 2px 2px 0 #000; }
+.drvtl { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 8px; }
+.drvlap { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--accent); }
+.drvtime { font-family: 'Press Start 2P', monospace; font-size: 22px; color: #ffd84a; margin: 5px 0 3px; }
+.drvtime.bad { color: var(--bad); }
+.drvrows div { font-size: 20px; line-height: 1; }
+.drvrows .k { display: inline-block; width: 52px; color: #b8c0cc; }
+.drvdelta { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 14px; }
+.drvdelta.good { color: var(--good); } .drvdelta.bad { color: var(--bad); }
+.drvmsg { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 12px; opacity: 0; transition: opacity 0.3s; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.55); padding: 8px 12px; border-radius: 6px; }
+.drvmsg.show { opacity: 1; } .drvmsg.good { color: var(--good); } .drvmsg.bad { color: var(--bad); }
+.drvbc { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); text-align: center; }
+.drvspd { font-size: 20px; } .drvspd b { font-family: 'Press Start 2P', monospace; font-size: 22px; }
+.drvgear { font-family: 'Press Start 2P', monospace; font-size: 16px; color: var(--accent); margin: 4px 0; }
+.drvrpm { width: 130px; height: 7px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.3); margin: 0 auto; }
+.drvrpm i { display: block; height: 100%; width: 0; background: var(--good); }
+.drvrpm.red i { background: var(--bad); }
+.drvaid { font-size: 18px; color: #ffb040; min-height: 18px; }
+.drvhud.cockpit .drvspd, .drvhud.cockpit .drvgear, .drvhud.cockpit .drvrpm { display: none; }
+.drvctl { position: absolute; inset: 0; pointer-events: none; }
+.drvsteer { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 14px; display: flex; gap: 14px; }
+.drvpedals { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 14px; display: flex; gap: 12px; align-items: flex-end; }
+.drvshift { display: flex; flex-direction: column; gap: 10px; }
+.drvpad { pointer-events: auto; touch-action: none; width: 86px; height: 86px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.13); border: 2px solid rgba(255, 255, 255, 0.35); color: #fff; font-family: 'Press Start 2P', monospace; font-size: 18px; }
+.drvpad.on { background: rgba(255, 204, 0, 0.42); border-color: var(--accent); }
+.drvpad.gas { width: 78px; height: 124px; font-size: 10px; background: rgba(70, 224, 122, 0.2); }
+.drvpad.brake { width: 86px; height: 98px; font-size: 10px; background: rgba(255, 90, 90, 0.2); }
+.drvpad.gas.on { background: rgba(70, 224, 122, 0.5); } .drvpad.brake.on { background: rgba(255, 90, 90, 0.5); }
+.drvpad.up, .drvpad.dn { width: 58px; height: 54px; font-size: 14px; }
+.drvtop { position: absolute; top: 8px; right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; }
+.drvbtn { font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 9px 11px; background: rgba(0, 0, 0, 0.5); color: #fff; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px; cursor: pointer; }
+.drvmenu { position: absolute; inset: 5% max(6%, env(safe-area-inset-right)) 5% max(6%, env(safe-area-inset-left)); background: rgba(10, 12, 20, 0.95); border: 2px solid var(--accent); border-radius: 10px;
+  padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; z-index: 2; }
+.drvmhead { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--accent); }
+.drvrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.drvrow > .dim { min-width: 92px; }
+.drvrow.end { justify-content: flex-end; margin-top: auto; }
+.drvmenu .chip { font-size: 8px; min-height: 30px; padding: 5px 9px; }
+.drvpad.rw { width: auto; height: auto; padding: 9px 11px; font-size: 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.4); }
+.drvpad.rw.on { background: rgba(255, 204, 0, 0.5); }

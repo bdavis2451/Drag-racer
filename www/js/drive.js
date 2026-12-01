@@ -1,0 +1,471 @@
+// ===========================================================================
+// DRIVE — a car you drive round a circuit in real time (the test drive).
+//
+// The same build as the lap sim (DR.buildSpec, DR.handling), so the same
+// parts and tune: power curve, gears and shift times, turbo spool, weight
+// and balance, each axle's grip with load transfer and load sensitivity,
+// downforce and drag, brakes, the differential. A two-axle ("bicycle")
+// car: each axle's sideways grip comes from its slip angle on a curve that
+// peaks at the same force the lap sim allows that axle, so a clean lap can
+// match the sim's; the drive and brake forces share each axle's grip
+// (friction ellipse).
+//
+// Assists (each can be off): steering help (the front tires never asked
+// for more slip than they grip at, which also catches slides), ABS,
+// traction control, automatic gears.
+//
+// The track: its centreline (every 3 m), width, a wall where the grass
+// ends, the racing line and the lap sim's speeds along it (ghost, line).
+// ===========================================================================
+(function () {
+  var DR = globalThis.DR, G = 9.81, LOAD_N = 0.85, BRAKE_K = 1.1;
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  var D = DR.Drive = DR.Drive || {};
+  D.DT = 1 / 240;          // physics step (s)
+  D.RUNOFF = 14;           // grass beyond the kerb before the wall (m)
+
+  // ---------------------------------------------------------------- track
+  // The track as the car meets it: tangents and left normals of the
+  // centreline, the wall either side (where the grass ends, or halfway to
+  // another part of the track), corners' kerbs, the racing line.
+  var geoCache = {};
+  D.trackGeo = function (track) {
+    if (geoCache[track.id]) return geoCache[track.id];
+    var X = track.cx, Y = track.cy, n = X.length, i, j;
+    var tx = new Float64Array(n), ty = new Float64Array(n), nx = new Float64Array(n), ny = new Float64Array(n), s = new Float64Array(n + 1);
+    for (i = 0; i < n; i++) {
+      var a = (i - 1 + n) % n, b = (i + 1) % n, dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1;
+      tx[i] = dx / l; ty[i] = dy / l; nx[i] = -ty[i]; ny[i] = tx[i];
+      if (i) s[i] = s[i - 1] + Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]);
+    }
+    s[n] = s[n - 1] + Math.hypot(X[0] - X[n - 1], Y[0] - Y[n - 1]);
+    var half = track.half || 6, wallL = new Float64Array(n), wallR = new Float64Array(n);
+    // walls: the grass ends RUNOFF m past the kerb, or halfway to any other
+    // stretch of the track that comes close
+    for (i = 0; i < n; i++) { wallL[i] = half + D.RUNOFF; wallR[i] = half + D.RUNOFF; }
+    var far = Math.ceil(60 / 3);
+    for (i = 0; i < n; i++) {
+      for (j = 0; j < n; j++) {
+        var di = Math.abs(i - j); if (Math.min(di, n - di) < far) continue;
+        var ex = X[j] - X[i], ey = Y[j] - Y[i], d = Math.hypot(ex, ey);
+        if (d > 2 * (half + D.RUNOFF) + 2 * half) continue;
+        var side = ex * nx[i] + ey * ny[i], w = Math.max(half + 1.5, d / 2 - 0.5);
+        if (side > 0) wallL[i] = Math.min(wallL[i], w); else wallR[i] = Math.min(wallR[i], w);
+      }
+    }
+    // smooth the walls a little so they don't jag
+    [wallL, wallR].forEach(function (W) {
+      var c = W.slice();
+      for (i = 0; i < n; i++) { var m = 1e9; for (j = -3; j <= 3; j++) m = Math.min(m, c[(i + j + n) % n]); W[i] = m; }
+    });
+    // the racing line: for each centreline point, the nearest racing-line
+    // point (the lap sim's speeds are per racing-line point)
+    var nL = track.lx.length, toLine = new Int32Array(n), k0 = 0;
+    for (i = 0; i < n; i++) {
+      var best = 1e18, bk = k0;
+      for (j = -40; j <= 40; j++) {
+        var k = ((k0 + j) % nL + nL) % nL, e = Math.pow(track.lx[k] - X[i], 2) + Math.pow(track.ly[k] - Y[i], 2);
+        if (e < best) { best = e; bk = k; }
+      }
+      if (i === 0) { for (k = 0; k < nL; k++) { e = Math.pow(track.lx[k] - X[0], 2) + Math.pow(track.ly[k] - Y[0], 2); if (e < best) { best = e; bk = k; } } }
+      toLine[i] = bk; k0 = bk;
+    }
+    // kerbs: through the corners (racing-line stretches), on both edges
+    var kerb = new Uint8Array(n);
+    (track.corners || []).forEach(function (c) {
+      for (i = 0; i < n; i++) {
+        var sl = track.s[toLine[i]];
+        if (c.s0 <= c.s1 ? sl >= c.s0 - 15 && sl <= c.s1 + 15 : sl >= c.s0 - 15 || sl <= c.s1 + 15) kerb[i] = 1;
+      }
+    });
+    // sector marks as centreline indices
+    var sectors = (track.sectors || []).map(function (sv) {
+      var bi = 0, bd = 1e9;
+      for (i = 0; i < n; i++) { var dd = Math.abs(track.s[toLine[i]] - sv); if (dd < bd) { bd = dd; bi = i; } }
+      return bi;
+    });
+    return (geoCache[track.id] = { track: track, n: n, X: X, Y: Y, tx: tx, ty: ty, nx: nx, ny: ny, s: s, len: s[n], half: half, wallL: wallL, wallR: wallR, toLine: toLine, kerb: kerb, sectors: sectors });
+  };
+  // nearest centreline point to (x, y), searching around a guess
+  D.nearest = function (geo, x, y, guess) {
+    var n = geo.n, best = 1e18, bi = guess || 0, i, k, span = guess == null ? n : 30;
+    for (k = -span; k <= span; k++) {
+      i = guess == null ? (k + span) % n : ((guess + k) % n + n) % n;
+      var dx = geo.X[i] - x, dy = geo.Y[i] - y, e = dx * dx + dy * dy;
+      if (e < best) { best = e; bi = i; }
+      if (guess == null && k + span >= n - 1) break;
+    }
+    return bi;
+  };
+  // offset left of the centreline (m) and the point's distance along it
+  D.offsetAt = function (geo, x, y, i) {
+    var dx = x - geo.X[i], dy = y - geo.Y[i];
+    var along = dx * geo.tx[i] + dy * geo.ty[i];
+    return { d: dx * geo.nx[i] + dy * geo.ny[i], s: (geo.s[i] + along + geo.len) % geo.len };
+  };
+
+  // ---------------------------------------------------------------- car
+  // Everything the drive needs from a build (inst, S = DR.buildSpec).
+  D.carParams = function (inst, S) {
+    S = S || DR.buildSpec(inst);
+    var H = DR.handling(inst, S), car = S.car || DR.CARS[inst.carId];
+    var Gk = DR.CIRCUIT_GRIP || 1;
+    var a = H.L * (1 - H.f), b = H.L * H.f;               // CG to the front / rear axle
+    // where the tire's sideways grip peaks (slip angle, rad): stiff race
+    // tires peak sooner than street tires, drag radials and slicks later
+    function peak(t) { return { Street: 0.12, Track: 0.10, 'Race Slick': 0.085, 'Drag Radial': 0.15, Slick: 0.16, 'ET Street': 0.15 }[t && t.kind] || 0.12; }
+    return {
+      S: S, H: H, inst: inst, name: car.name,
+      m: H.m, f: H.f, L: H.L, a: a, b: b, h: H.h, tw: H.tw, rollF: H.rollF,
+      Iz: H.m * a * b * 1.05,
+      muF: H.muF * Gk, muR: H.muR * Gk, muX: H.muX * Gk,
+      a0F: peak(H.front), a0R: peak(H.rear),
+      cla: H.cla, claF: H.claF, cda: H.cda, crr: H.crr,
+      bcap: H.bcap, bias: H.bias, drive: S.drive,
+      width: H.tw + 0.25, len: car.len || 4.4,
+      steerMax: 0.6
+    };
+  };
+  // wheel force (N) at full throttle in a gear at a road speed (the lap
+  // sim's): -1 past the limiter
+  function driveForce(S, gi, v, boost) {
+    var ratio = S.ratios[gi] * S.fd, rpm = v / S.r * ratio * 60 / (2 * Math.PI);
+    if (rpm > S.red + 1) return -1;
+    rpm = Math.max(rpm, Math.min(S.red - 500, (S.tune && S.tune.launchRpm) || 3000));
+    var b = S.fiType === 'none' ? 0 : Math.min(boost, DR.steadyBoost(S, rpm), S.gearBoost ? S.gearBoost[Math.min(gi, S.gearBoost.length - 1)] : 99);
+    return DR.boostedTorque(S, rpm, b) * ratio * S.eff / S.r;
+  }
+  function bestGear(S, v, boost) {
+    var best = 0, bf = -1;
+    for (var g = 0; g < S.ratios.length; g++) { var f = driveForce(S, g, v, boost); if (f > bf) { bf = f; best = g; } }
+    return best;
+  }
+  function effMass(S, gi) { var ratio = S.ratios[gi] * S.fd; return S.m + (S.Iw + S.Ie * ratio * ratio * S.eff) / (S.r * S.r); }
+  D.rpmOf = function (S, v, gi) { return v / S.r * S.ratios[gi] * S.fd * 60 / (2 * Math.PI); };
+
+  // sideways force share at a slip angle (x = slip / its peak): rises to 1
+  // at the peak, then falls off a little as the tire slides
+  function curve(x) {
+    var ax = Math.abs(x), f = ax <= 1 ? ax * (2 - ax) : 1 - 0.12 * Math.min(1, (ax - 1) / 2);
+    return x < 0 ? -f : f;
+  }
+  D.curve = curve;
+  // an axle's cornering grip (N) at its load N with the car cornering at ay
+  var axleCap = D.axleCap = function (P, N, ay, front, mu) {
+    var share = front ? P.f : 1 - P.f, roll = front ? P.rollF : 1 - P.rollF;
+    var nom = P.m * G * share / 2, dF = P.m * Math.abs(ay) * P.h / P.tw * roll;
+    var inner = Math.max(0, N / 2 - dF), outer = N / 2 + dF;
+    return mu * Math.pow(nom, 1 - LOAD_N) * (Math.pow(inner, LOAD_N) + Math.pow(outer, LOAD_N));
+  };
+
+  // ---------------------------------------------------------------- the run
+  // A car on a track. state is plain numbers (so it can be saved and put
+  // back: a rewind is a copy of it).
+  D.newRun = function (P, geo, opts) {
+    opts = opts || {};
+    var i0 = opts.startIdx != null ? opts.startIdx : 0, S = P.S;
+    var st = {
+      x: geo.X[i0] - geo.tx[i0] * (opts.back || 0), y: geo.Y[i0] - geo.ty[i0] * (opts.back || 0),
+      psi: Math.atan2(geo.ty[i0], geo.tx[i0]), vx: opts.v || 0, vy: 0, r: 0,
+      steer: 0, gear: 0, shiftLeft: 0, boost: S.fiType === 'none' ? 0 : S.boostSet * 0.3,
+      ax: 0, ay: 0, idx: i0, off: 0, sAlong: 0, rpm: S.idle || 900,
+      spinD: 0, lockF: 0, lockR: 0, thr: 0, brk: 0, tcCut: 0, slipR: 0, slipF: 0,
+      surfF: 0, surfR: 0, wall: 0, t: 0
+    };
+    if (st.vx > 1) st.gear = bestGear(S, st.vx, st.boost);
+    return { P: P, geo: geo, st: st };
+  };
+
+  // one physics step. inp: { steer -1..1 (left > 0), thr 0..1, brk 0..1,
+  // shift: +1 / -1 (manual) } ; as: assists { steer, abs, tc, auto }
+  D.step = function (run, inp, as, dt) {
+    var P = run.P, S = P.S, geo = run.geo, st = run.st;
+    dt = dt || D.DT;
+    var v = Math.hypot(st.vx, st.vy), fwd = st.vx >= 0 ? 1 : -1;
+    // ---- where each axle is: the road, a kerb or the grass
+    var cs = Math.cos(st.psi), sn = Math.sin(st.psi);
+    st.idx = D.nearest(geo, st.x, st.y, st.idx);
+    var o = D.offsetAt(geo, st.x, st.y, st.idx);
+    st.off = o.d; st.sAlong = o.s;
+    function surf(px, py) {
+      var j = D.nearest(geo, px, py, st.idx), od = Math.abs(D.offsetAt(geo, px, py, j).d);
+      return od <= geo.half ? 0 : od <= geo.half + 1.2 && geo.kerb[j] ? 1 : 2;
+    }
+    st.surfF = surf(st.x + cs * P.a, st.y + sn * P.a);
+    st.surfR = surf(st.x - cs * P.b, st.y - sn * P.b);
+    var gF = st.surfF === 2 ? 0.55 : 1, gR = st.surfR === 2 ? 0.55 : 1;
+    // ---- steering: the input eases in (buttons are on/off)
+    var want = clamp(inp.steer || 0, -1, 1), rate = Math.abs(want) > Math.abs(st.steer) && want * st.steer >= 0 ? 2.2 + 3 / (1 + v / 10) : 5;
+    if (inp.direct) st.steer = want;          // (the autopilot steers directly)
+    else st.steer += clamp(want - st.steer, -rate * dt, rate * dt);
+    var lock = P.steerMax / (1 + Math.pow(v / 28, 2));
+    var delta = st.steer * lock;
+    // the front tires' direction of travel (relative to the car)
+    var vxs = Math.max(Math.abs(st.vx), 0.5);
+    var betaF = Math.atan2(st.vy + P.a * st.r, vxs), betaR = Math.atan2(st.vy - P.b * st.r, vxs);
+    if (as.steer && v > 3) {
+      // steering help: never more front slip than the tire grips at, and
+      // the steering follows a slide (catches it)
+      var lim = P.a0F * 1.05;
+      delta = clamp(delta, betaF - lim, betaF + lim);
+      if (Math.abs(betaR) > P.a0R * 1.1 && !inp.steer) delta = clamp(betaF, -lock * 1.5, lock * 1.5);
+    }
+    // ---- loads
+    var down = 0.5 * DR.RHO * P.cla * v * v;
+    var dN = P.m * st.ax * P.h / P.L;
+    var Nf = Math.max(0, P.m * G * P.f + down * P.claF - dN), Nr = Math.max(0, P.m * G * (1 - P.f) + down * (1 - P.claF) + dN);
+    var capYF = axleCap(P, Nf, st.ay, true, P.muF) * gF, capYR = axleCap(P, Nr, st.ay, false, P.muR) * gR;
+    // ---- slip angles and the sideways forces they ask for
+    var aF = fwd > 0 ? betaF - delta : -(betaF + delta), aR = fwd > 0 ? betaR : -betaR;
+    st.slipF = aF / P.a0F; st.slipR = aR / P.a0R;
+    var FyF = -capYF * curve(st.slipF), FyR = -capYR * curve(st.slipR);
+    if (fwd < 0) { FyF = -FyF; FyR = -FyR; }
+    // ---- gears
+    var thr = clamp(inp.thr || 0, 0, 1), brk = clamp(inp.brk || 0, 0, 1);
+    var reversing = st.gear < 0;
+    if (!reversing && v < 0.6 && brk > 0.5 && thr < 0.1) { st.revHold = (st.revHold || 0) + dt; if (st.revHold > 0.5) { st.gear = -1; reversing = true; } } else st.revHold = 0;
+    if (reversing && thr > 0.1 && st.vx > -0.5) { st.gear = 0; reversing = false; }
+    if (st.shiftLeft > 0) st.shiftLeft -= dt;
+    var vw = Math.abs(st.vx);
+    if (!reversing) {
+      if (as.auto) {
+        if (st.shiftLeft <= 0) {
+          var fNow = driveForce(S, st.gear, vw, st.boost);
+          if (thr > 0.5) {
+            if (st.gear < S.ratios.length - 1 && (fNow < 0 || driveForce(S, st.gear + 1, vw, st.boost) > fNow * 1.0)) { st.gear++; st.shiftLeft = S.shiftTime; }
+            else if (st.gear > 0 && D.rpmOf(S, vw, st.gear) < (S.idle || 900) * 1.6) st.gear--;
+          } else {
+            var bg = bestGear(S, vw, st.boost);
+            if (bg < st.gear && D.rpmOf(S, vw, bg) < S.red - 250) st.gear = Math.max(bg, st.gear - 1);
+          }
+        }
+      } else if (inp.shift && st.shiftLeft <= 0) {
+        var ng = st.gear + inp.shift;
+        if (ng >= 0 && ng < S.ratios.length && (inp.shift > 0 || D.rpmOf(S, vw, ng) < S.red + 150)) { st.gear = ng; st.shiftLeft = S.shiftTime; }
+      }
+    }
+    // ---- drive force at the wheels (the lap sim's engine and turbo)
+    var Fd = 0, rpm;
+    if (reversing) { Fd = -thr * Math.min(P.m * 2.5, driveForce(S, 0, vw, st.boost)) * (st.vx < -6 ? 0 : 1); rpm = (S.idle || 900) + vw * 120; }
+    else {
+      var fRaw = st.shiftLeft > 0 ? 0 : driveForce(S, st.gear, vw, st.boost);
+      rpm = D.rpmOf(S, vw, st.gear);
+      if (fRaw < 0) { fRaw = 0; rpm = S.red; }                  // on the limiter
+      Fd = thr * fRaw;
+      // engine braking off the throttle
+      if (thr < 0.05 && st.shiftLeft <= 0 && vw > 2) Fd -= 0.012 * P.m * G * Math.min(1, rpm / S.red) * (S.ratios[st.gear] * S.fd / 10);
+    }
+    // turbo: spools on the throttle, falls away off it (the lap sim's)
+    if (S.fiType !== 'none') {
+      var full = S.boostSet, target = full * thr, rpmB = Math.max(rpm, 1500);
+      var tau = target > st.boost ? (S.lag || 0.3) * Math.sqrt((S.spoolHi || 4000) / rpmB) : 0.25 + (S.bovT || 0.15);
+      st.boost += (target - st.boost) * Math.min(1, dt / tau);
+    }
+    // ---- the drive split and each axle's grip along the road
+    var dF = P.drive === 'FWD' ? 1 : P.drive === 'AWD' ? 0.4 : 0;
+    var capXF = P.muX * Nf * gF, capXR = P.muX * Nr * gR;
+    function room(Fy, cap) { var u = cap > 0 ? Fy / cap : 1; return Math.sqrt(Math.max(0, 1 - u * u)); }
+    var FxF = Fd * dF, FxR = Fd * (1 - dF);
+    // traction: a spinning drive axle (no traction control) loses its sideways grip too
+    st.spinD = 0; st.tcCut = 0;
+    function traction(Fx, capX, Fy, capY) {
+      var lim = capX * room(Fy, capY);
+      if (Fx <= lim || Fx <= 0) return [Fx, Fy];
+      if (as.tc) { st.tcCut = Math.max(st.tcCut, 1 - lim / Fx); return [lim, Fy]; }
+      st.spinD = Math.max(st.spinD, Fx / Math.max(1, lim) - 1);
+      var Fk = Math.min(Fx, capX * 0.9);
+      return [Fk, Fy * room(Fk, capX) * 0.75];
+    }
+    var t1 = traction(FxF, capXF, FyF, capYF); FxF = t1[0]; FyF = t1[1];
+    var t2 = traction(FxR, capXR, FyR, capYR); FxR = t2[0]; FyR = t2[1];
+    // ---- brakes: the brakes' own limit, split as the grip lies. The front
+    // tires share their grip: braking takes its part and the steering gets
+    // what's left (hard braking pushes wide). The rear: ABS (with its brake
+    // force distribution) keeps the rear's cornering grip first; without
+    // ABS, braking eats into it and past the limit an axle locks.
+    st.lockF = 0; st.lockR = 0;
+    if (brk > 0 && !reversing && vw > 0.3) {
+      var muBF = P.muF * BRAKE_K * gF, muBR = P.muR * BRAKE_K * gR;
+      var Bmax = (P.bcap * G + 0.5 * down / P.m) * P.m * (P.brkK || 1);
+      var shareF = muBF * Nf / Math.max(1, muBF * Nf + muBR * Nr);
+      if (!as.abs) shareF = clamp(P.f + P.h / P.L * 0.9, 0.5, 0.78);
+      var bF = brk * Bmax * shareF, bR = brk * Bmax * (1 - shareF);
+      var capBF = P.bias * muBF * Nf, capBR = P.bias * muBR * Nr;
+      if (as.abs) {
+        bF = Math.min(bF, capBF * 0.94); FyF *= room(bF, capBF);
+        bR = Math.min(bR, capBR * room(FyR, capYR));
+      } else {
+        if (bF > capBF) { st.lockF = 1; bF = 0.85 * capBF; FyF *= 0.2; } else FyF *= room(bF, capBF);
+        if (bR > capBR) { st.lockR = 1; bR = 0.85 * capBR; FyR *= 0.2; } else FyR *= room(bR, capBR);
+      }
+      FxF -= bF * fwd; FxR -= bR * fwd;
+    }
+    // ---- the car: forces in its own frame
+    var cd = Math.cos(delta), sd = Math.sin(delta);
+    var Fx = FxF * cd - FyF * sd + FxR, Fy = FxF * sd + FyF * cd + FyR;
+    var drag = 0.5 * DR.RHO * P.cda * v * v, roll = P.crr * P.m * G + (st.surfF === 2 ? 0.04 : 0) * P.m * G * P.f + (st.surfR === 2 ? 0.04 : 0) * P.m * G * (1 - P.f);
+    var res = (drag + roll) * (Math.abs(st.vx) > 0.05 ? fwd : 0);
+    if (Math.abs(st.vx) <= 0.05 && Math.abs(Fx) < roll) { Fx = 0; res = 0; }
+    var mEff = reversing ? P.m * 1.05 : brk > 0.05 ? P.m + S.Iw / (S.r * S.r) : effMass(S, Math.max(0, st.gear));
+    var dvx = (Fx - res) / mEff + st.vy * st.r;
+    var dvy = Fy / P.m - st.vx * st.r;
+    var Mz = P.a * (FxF * sd + FyF * cd) - P.b * FyR;
+    st.esc = 0;
+    if (as.steer && v > 6) {
+      // the most yaw the grip allows at this speed, and the rear's slide
+      var rMax = (Math.min(capYF / (P.m * P.f), capYR / (P.m * (1 - P.f))) * 1.2 + 2) / v;
+      var exR = Math.abs(st.r) - rMax, slideR = Math.abs(st.slipR) - 1.3;
+      if (exR > 0 || (slideR > 0 && st.r * st.slipR < 0)) {
+        var corr = P.Iz * (Math.max(0, exR) * 8 + Math.max(0, slideR) * 6) * (st.r > 0 ? -1 : 1);
+        Mz += corr; st.esc = Math.min(1, Math.abs(corr) / (P.Iz * 4));
+      }
+    }
+    var dr = Mz / P.Iz;
+    st.vx += dvx * dt; st.vy += dvy * dt; st.r += dr * dt;
+    // slow: the kinematic car (slip angles mean little at a crawl)
+    var kin = clamp((Math.abs(st.vx) - 1) / 2.5, 0, 1);
+    if (kin < 1) {
+      var beta = Math.atan(P.b / P.L * Math.tan(delta)), rK = st.vx * Math.cos(beta) * Math.tan(delta) / P.L, vyK = st.vx * Math.tan(beta);
+      st.r = kin * st.r + (1 - kin) * rK; st.vy = kin * st.vy + (1 - kin) * vyK;
+    }
+    if (!reversing && st.vx < 0 && thr > 0) st.vx = Math.max(st.vx, 0);
+    if (reversing && st.vx > 0 && thr > 0) st.vx = 0;
+    st.ax = clamp(dvx - st.vy * st.r, -3 * G, 3 * G); st.ay = clamp(dvy + st.vx * st.r, -4 * G, 4 * G);
+    st.psi += st.r * dt;
+    var cs2 = Math.cos(st.psi), sn2 = Math.sin(st.psi);
+    st.x += (st.vx * cs2 - st.vy * sn2) * dt; st.y += (st.vx * sn2 + st.vy * cs2) * dt;
+    // ---- walls: push back out, lose the speed into the wall, scrub along it
+    st.wall = Math.max(0, st.wall - dt);
+    var o2 = D.offsetAt(geo, st.x, st.y, st.idx), hw = P.width / 2, wl = geo.wallL[st.idx], wr = geo.wallR[st.idx];
+    var over = o2.d + hw > wl ? o2.d + hw - wl : o2.d - hw < -wr ? o2.d - hw + wr : 0;
+    if (over) {
+      var Nx = geo.nx[st.idx], Ny = geo.ny[st.idx];
+      st.x -= Nx * over; st.y -= Ny * over;
+      var wx = st.vx * cs2 - st.vy * sn2, wy = st.vx * sn2 + st.vy * cs2, into = (wx * Nx + wy * Ny) * (over > 0 ? 1 : -1);
+      if (into > 0) {
+        var sgn = over > 0 ? 1 : -1;
+        wx -= Nx * sgn * into * 1.15; wy -= Ny * sgn * into * 1.15;
+        var sc = Math.max(0, 1 - 0.35 * into / Math.max(1, Math.hypot(wx, wy)));
+        wx *= sc; wy *= sc; st.r *= 0.5; st.wall = Math.min(1, into / 8);
+        st.vx = wx * cs2 + wy * sn2; st.vy = -wx * sn2 + wy * cs2;
+      }
+    }
+    // ---- what the engine is doing (sound, gauges)
+    var rpmShow = reversing ? rpm : Math.max(S.idle || 900, Math.min(S.red, rpm * (1 + Math.min(0.6, st.spinD * 0.5))));
+    if (!reversing && vw < 3) rpmShow = Math.max(rpmShow, (S.idle || 900) + thr * 2500);
+    st.rpm += (rpmShow - st.rpm) * Math.min(1, dt * 18);
+    st.thr = thr * (1 - st.tcCut); st.brk = brk; st.delta = delta; st.t += dt;
+    return st;
+  };
+
+  // ---------------------------------------------------------------- laps
+  // Lap timing on the centreline: a lap starts and ends at point 0; it
+  // doesn't count if the car goes fully off the track (all four wheels), or
+  // if you rewound during it (tm.rewound).
+  D.newTimer = function (geo) { return { lap: 0, t0: null, last: null, best: null, sec: [], secT: [], lastSec: null, valid: true, prevIdx: null, laps: [] }; };
+  D.timerStep = function (tm, run, now) {
+    var geo = run.geo, st = run.st, n = geo.n, i = st.idx, out = null;
+    if (tm.prevIdx != null) {
+      // crossing the line forwards
+      if (tm.prevIdx > n - 25 && i < 25) {
+        if (tm.t0 != null) {
+          var t = now - tm.t0, lapRec = { t: t, valid: tm.valid, rewound: !!tm.rewound, sec: tm.secT.concat([t]) };
+          tm.laps.push(lapRec); tm.last = lapRec;
+          if (tm.valid && !tm.rewound && (tm.best == null || t < tm.best.t)) tm.best = lapRec;
+          out = lapRec;
+        }
+        tm.t0 = now; tm.lap++; tm.valid = true; tm.rewound = false; tm.secT = []; tm.secNext = 0;
+      } else if (tm.prevIdx < 25 && i > n - 25) tm.t0 = null;     // backwards over the line: no lap
+      // sectors
+      if (tm.t0 != null && tm.secNext < geo.sectors.length) {
+        var sIdx = geo.sectors[tm.secNext];
+        if (tm.prevIdx < sIdx && i >= sIdx && i - tm.prevIdx < 25) { tm.secT.push(now - tm.t0); tm.secNext++; }
+      }
+    }
+    // track limits: the whole car past the edge (+ the kerb where there is one)
+    if (tm.t0 != null && Math.abs(st.off) > geo.half + (geo.kerb[i] ? 1.2 : 0) + run.P.width / 2) tm.valid = false;
+    tm.prevIdx = i;
+    return out;
+  };
+
+  // ---------------------------------------------------------------- ghost
+  // The lap sim's lap as a car going round: time at every racing-line point
+  D.ghostOf = function (track, lap) {
+    var n = track.lx.length, T = new Float64Array(n + 1), ds = track.len / n;
+    for (var i = 0; i < n; i++) T[i + 1] = T[i] + ds * 2 / (lap.v[i] + lap.v[(i + 1) % n]);
+    return { T: T, n: n, track: track, lap: lap };
+  };
+  // where the ghost is t seconds into its lap: x, y, heading, speed
+  D.ghostAt = function (gh, t) {
+    var T = gh.T, n = gh.n, tr = gh.track;
+    t = ((t % T[n]) + T[n]) % T[n];
+    var lo = 0, hi = n;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (T[mid] <= t) lo = mid; else hi = mid; }
+    var f = (t - T[lo]) / Math.max(1e-6, T[lo + 1] - T[lo]), a = lo % n, b = (lo + 1) % n;
+    var x = tr.lx[a] + (tr.lx[b] - tr.lx[a]) * f, y = tr.ly[a] + (tr.ly[b] - tr.ly[a]) * f;
+    var c = (lo + 2) % n, p = (lo - 1 + n) % n;
+    return { x: x, y: y, psi: Math.atan2(tr.ly[c] - tr.ly[p], tr.lx[c] - tr.lx[p]), v: gh.lap.v[a] + (gh.lap.v[b] - gh.lap.v[a]) * f, i: a };
+  };
+
+  // The speeds a driver aims for: the lap sim's, braking a little earlier
+  // (kb: the share of the sim's braking they use; a real driver keeps a
+  // margin)
+  D.aiProfile = function (track, lap, kb) {
+    var n = lap.v.length, ds = track.len / n, v = Float64Array.from(lap.v), dec = new Float64Array(n), i, j;
+    for (i = 0; i < n; i++) { var b = (i + 1) % n; dec[i] = lap.state[i] === 3 ? Math.max(0, (lap.v[i] * lap.v[i] - lap.v[b] * lap.v[b]) / (2 * ds)) : 0; }
+    for (var lp = 0; lp < 2; lp++) for (j = 2 * n - 1; j >= 0; j--) {
+      var a = j % n, c = (j + 1) % n;
+      if (dec[a] > 0) { var vm = Math.sqrt(v[c] * v[c] + 2 * kb * dec[a] * ds); if (vm < v[a]) v[a] = vm; }
+    }
+    return v;
+  };
+
+  // ---------------------------------------------------------------- autopilot
+  // Drives the racing line at the lap sim's speeds (tests the physics; the
+  // rivals' driving later). ap: its memory between steps ({ pace: 0..1 }).
+  // Returns the inputs for this step.
+  D.autopilot = function (run, gh, ap) {
+    var st = run.st, P = run.P, tr = gh.track, n = tr.lx.length, geo = run.geo, ds = tr.len / n;
+    ap = ap || {};
+    var v = Math.hypot(st.vx, st.vy);
+    // the racing-line point nearest the car
+    var li = ap.li != null ? ap.li : geo.toLine[st.idx], best = 1e18, k, j;
+    for (k = -15; k <= 15; k++) { j = ((li + k) % n + n) % n; var e = Math.pow(tr.lx[j] - st.x, 2) + Math.pow(tr.ly[j] - st.y, 2); if (e < best) { best = e; ap.li = j; } }
+    li = ap.li;
+    var j1 = (li + 1) % n, hx = tr.lx[j1] - tr.lx[li], hy = tr.ly[j1] - tr.ly[li], hl = Math.hypot(hx, hy) || 1;
+    hx /= hl; hy /= hl;
+    // cross error (m, left of the line > 0) and course error
+    var ex = st.x - tr.lx[li], ey = st.y - tr.ly[li], cross = -hy * ex + hx * ey;
+    var course = st.psi + Math.atan2(st.vy, Math.max(0.5, Math.abs(st.vx))), he = Math.atan2(hy, hx) - course;
+    while (he > Math.PI) he -= 2 * Math.PI; while (he < -Math.PI) he += 2 * Math.PI;
+    // the curve a little ahead, and corrections back onto the line
+    var look = Math.max(1, Math.round(v * 0.1 / ds)), kk = 0;
+    for (k = 0; k <= look; k++) kk += tr.k[(li + k) % n];
+    kk /= look + 1;
+    var Ld = 8 + 0.5 * v, corr = clamp(2 * he / Ld - 2 * cross / (Ld * Ld), -3 / Math.max(25, v * v), 3 / Math.max(25, v * v)) * (v < 8 ? 3 : 1);
+    var kap = kk + corr;
+    // the front slip that sideways force needs (steady state share)
+    var ay = v * v * kap, down = 0.5 * DR.RHO * P.cla * v * v;
+    var Nf = P.m * G * P.f + down * P.claF - P.m * st.ax * P.h / P.L;
+    var cap = Math.max(1, axleCap(P, Math.max(0, Nf), st.ay, true, P.muF) * (st.surfF === 2 ? 0.55 : 1));
+    var u = clamp(Math.abs(P.m * ay * P.b / P.L) / cap, 0, 1), aReq = P.a0F * (1 - Math.sqrt(1 - u)) * (ay < 0 ? -1 : 1);
+    var betaF = Math.atan2(st.vy + P.a * st.r, Math.max(0.5, Math.abs(st.vx)));
+    var deltaWant = v < 4 ? Math.atan(P.L * kap) : betaF + aReq;
+    var lock = P.steerMax / (1 + Math.pow(v / 28, 2));
+    // speed: its own plan (the sim's speeds, braking a little earlier), a
+    // moment ahead; brake less while turning hard
+    if (!ap.prof || ap.profLap !== gh.lap) { ap.prof = D.aiProfile(tr, gh.lap, ap.kb || 0.92); ap.profLap = gh.lap; }
+    var vT = ap.prof[(li + Math.round(Math.max(1, v * 0.1) / ds)) % n] * (ap.pace || 1);
+    // a margin in the corners (a driver keeps a little in hand) and a lift
+    // when running wide of the line
+    if (Math.abs(kk) > 0.004) vT *= ap.cornerK || 0.985;
+    if (cross * kk < 0 && Math.abs(cross) > 1) vT *= 1 - clamp((Math.abs(cross) - 1) * 0.03, 0, 0.12);
+    var e2 = vT - v;
+    var thr = e2 > 0 ? clamp(0.45 + e2 * 0.9, 0, 1) : clamp(0.3 + e2 * 0.8, 0, 1);
+    var brk = e2 < -0.25 ? clamp(0.25 - e2 * 0.5, 0, 1) : 0;
+    if (brk) brk *= Math.sqrt(Math.max(0.2, 1 - u * u));
+    // pushing wide with the front tires at their limit: ease off the gas
+    if (Math.abs(st.slipF) > 0.95 && cross * kk < 0 && Math.abs(cross) > 0.6) thr *= 0.4;
+    return { steer: clamp(deltaWant / lock, -1, 1), thr: brk > 0 ? 0 : thr, brk: brk, direct: true };
+  };
+})();

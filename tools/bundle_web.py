@@ -18,6 +18,11 @@ css = ':root { color-scheme: dark; }\n' + css
 
 scripts = re.findall(r'<script src="([^"]+)"></script>', html)
 js = '\n'.join(open(os.path.join(ROOT, s)).read() for s in scripts)
+# three.js (the test drive's 3D view): the game loads it the first time you
+# drive; the one-file bundle carries it inline
+three = os.path.join(ROOT, 'lib', 'three.min.js')
+if os.path.exists(three):
+    js = open(three).read() + '\n;\n' + js
 body = re.search(r'<body>(.*?)<script', html, re.S).group(1).strip()
 
 if fragment:

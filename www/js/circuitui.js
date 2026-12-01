@@ -597,6 +597,12 @@
       var running = lap && !play.done;
       runBtn = btn(running ? 'Skip to end' : lap ? 'Run again' : 'Run test lap', function () { if (running) finish(); else start(); }, running ? 'small' : 'small go');
       controls.appendChild(runBtn);
+      // drive it yourself (the test drive: Pixel Raceway for now)
+      if (!running && DR.Drive && DR.Drive.open && TRACK === 'pixel') {
+        var db = DR.Drive.bestDriven(inst, TRACK);
+        controls.appendChild(btn('Drive a lap ▶', function () { DR.Drive.open(inst, TRACK); }, 'small go', { title: 'Drive the car yourself in 3D' }));
+        if (db) controls.appendChild(h('span', { class: 'gsmall' }, 'Driven best ' + fmtLap(db.t)));
+      }
       if (!running) controls.appendChild(btn(inst.ctune ? 'Test day ⚙' : 'Test day', function () { DR.Tuner.openCircuit(inst); }, 'small', { title: inst.ctune ? 'Circuit races use the setup from ' + inst.ctune.by + '\'s test day (' + fmtLap(inst.ctune.lap) + '). This test lap runs your own Tune settings.' : 'Book a tuner and a driver to set the car up for circuit races' }));
       controls.appendChild(h('span', { class: 'gsmall dim' }, 'Replay'));
       [[1, '1x'], [4, '4x'], [0, 'Instant']].forEach(function (o) {

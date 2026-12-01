@@ -1,6 +1,7 @@
 # Drivable circuit races
 
-Status: **step 1 (test drive) approved Dec 1, building.**
+Status: **step 1 (the test drive) built and shipped to the tester Dec 1.
+Next: the tester's feel notes, then step 2 (racing).**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with
@@ -125,13 +126,18 @@ detailed models.
   racing line on the road with a choice like Forza's: **the full line, or
   braking and turns only** (or off).
 - Asked: "how difficult would it be to add Forza's rewind feature?"
-  (answered with a proposal, waiting on a yes).
+  Proposal (hold a button to wind back up to 30 s, as often as you like; a
+  lap you rewound in doesn't count as your best): **add it now** (owner,
+  Dec 1). Whether races allow it: decided with step 2.
+- **Track limits** (a rule the build needed, asked Dec 1): **keep it**: a
+  lap doesn't count if the whole car leaves the track (all four wheels
+  past the kerb).
 
 ## Step 1 plan: the test drive (approved Dec 1)
 **What's in it**
-1. **Where**: the car's circuit panel in the Garage (where "Run test lap"
-   and "Test day" are): a new **Drive a lap** button opens the 3D test
-   drive on the track picked there.
+1. **Where**: Race > Practice > Circuit (the test lap panel, where "Run
+   test lap" and "Test day" are): a new **Drive a lap** button opens the
+   3D test drive on the track picked there (Pixel Raceway only).
 2. **The view**: low-poly 3D, flat-shaded, drawn at about 400x225 and
    scaled up with hard pixels; sky and fog; the road with curbs at the
    corners, grass, walls, a grandstand, the pit building, the start gantry
@@ -167,6 +173,91 @@ dashboards, Body Shop parts on the 3D car (only the wing), replays.
 **Saves and rivals**: saves only gain the driven best laps and the
 control and assist settings. Rivals, the lap sim and race results don't
 change (rival snapshot identical).
+
+## Step 1 build notes (Dec 1)
+**Code**
+- `www/js/drive.js` (`DR.Drive`): the real-time car. `D.carParams(inst,
+  S)` from `DR.buildSpec` / `DR.handling` (the lap sim's grip numbers times
+  `DR.CIRCUIT_GRIP`); `D.step(run, inp, assists, dt)` at 240 Hz: a
+  two-axle car, each axle's sideways force from its slip angle on a curve
+  peaking at exactly the force `DR.latLimit`'s axle limit allows (same load
+  transfer and load sensitivity), drive force from the lap sim's engine,
+  gears, shift times and turbo spool, longitudinal load transfer,
+  downforce, drag. Grip sharing: the front gives braking its share and
+  steering what's left; the rear keeps cornering first with ABS (brake
+  force distribution), without ABS braking eats it and an axle can lock;
+  a drive axle without traction control spins and loses sideways grip.
+  Steering help: the front never asked past its peak slip, steering
+  follows a slide, plus a stability yaw moment when the yaw rate passes
+  what the grip carries or the rear slides. Grass 55% grip and extra
+  drag; tyre-barrier walls (push out, lose the speed into the wall, scrub
+  along it). Reverse: hold brake when stopped. `D.trackGeo` (normals,
+  walls halfway to other parts of the track, kerbs at the corners, sector
+  marks, centreline -> racing-line map), `D.newTimer` / `D.timerStep`
+  (laps at centreline point 0, sectors, track limits, rewound laps),
+  `D.ghostOf` / `D.ghostAt` (the lap sim's lap as a car), `D.aiProfile` +
+  `D.autopilot` (drives the racing line at the sim's speeds, braking at
+  92%, 1.5% margin in corners, lifts when running wide; the test tool now,
+  the rivals' driver in step 2).
+- `www/js/drive3d.js`: the screen (a full-screen overlay). three.js r160
+  (`www/lib/three.min.js`, MIT, its deprecation warning line taken out;
+  loaded the first time you drive; the one-file bundle carries it inline,
+  `tools/bundle_web.py`). Drawn at 240 px tall and scaled up with hard
+  pixels; flat-shaded vertex colours, fog, horizon hills outside the fog.
+  The track built by code from the centreline: road in alternating shades,
+  white edge lines, red-white kerbs, chequered start, tyre-barrier walls,
+  start gantry, a stepped grandstand with a crowd, pit buildings, 340
+  trees clear of the track. The car built from its side-view sprite
+  (repainted green to tell paint from glass): body top found from the
+  bottom up so a wing above a gap is separate, thin posts filtered out, 30
+  slices with the greenhouse narrower, glass where the sprite has glass,
+  tail-light panel, plate, bumper, headlights and grille, a wing with end
+  plates and posts; wheels that turn and steer. Ghost: the same body,
+  see-through. Racing line: full, or braking and turns only (plus 24 m
+  before each braking zone), coloured by the sim (green gas, yellow
+  limit, red braking). Cameras: chase (trails the heading) and cockpit
+  (A-pillars, dash with a rev bar, speed and gear, a steering wheel that
+  turns). HUD: lap, time (red when the lap won't count), last, best,
+  ideal, the live gap to the ideal lap, speed, gear, revs, TC / STAB /
+  LOCK / SPIN / GRASS. Controls: steering buttons, gas, brake, shift
+  buttons when the gears are manual, ◀◀ rewind, CAM, ❚❚ menu; tilt by
+  gravity along the phone (iOS motion permission, "Flip tilt");
+  keyboard; game controllers (left stick, triggers, bumpers to shift, Y
+  camera, B rewind, Start menu). Rewind: a snapshot every 1/30 s, 900
+  kept, holding winds back at 2x. Engine sound: the game's engine voice.
+  Pauses (menu) when the app goes to the background.
+- Saves: `G.state.settings.drive` (camera, assists, line, ghost, gap,
+  sound, controls, auto-gas, flip tilt, rewind), `G.state.circuit.drive
+  [track][uid]` = { t, sec, sim, name } (the best clean driven lap).
+- `circuitui.js`: the Drive a lap button and "Driven best" on the test lap
+  panel (Pixel Raceway). `guide.js`: two paragraphs in Test laps.
+  `style.css`: `.drv*`.
+
+**Tested**
+- Physics vs the lap sim (`scratchpad/drv`): skidpad 0.94-1.04 of
+  `DR.latLimit` (6 cars); braking 30-0 m/s within 1-3% (ABS); the
+  autopilot's clean laps of Pixel Raceway 3.0-5.3% slower than the sim's
+  for 15 stock cars (FWD, RWD, AWD, the 911, Lamborghini, GT-R, AE86...)
+  plus the Ram diesel (4.1%), the Viper with factory downforce, a Fox on
+  race slicks with a wing, a 20 psi Supra. Extreme drag builds on front
+  runners push wide (real power understeer; the sim is optimistic there).
+- In headless Chromium at 844x390: open from the panel, two full laps (a
+  standing lap, then a flying lap saved as best, shown on the panel after
+  exit), touch pads (two fingers at once), manual gears, the menu, exit,
+  Large text, rewind (2 s held = 4.1 s back; the rewound lap not saved,
+  the next clean lap saved), ten cars' models incl. trucks, the dragster
+  and the Pro Mod; ~60 fps even on software GL; the one-file bundle opens
+  the drive. No page errors anywhere.
+- Rival snapshot identical; the full regression (Node, 17 browser tests,
+  soaks, the race test, the circuit tests) passed with 0 errors.
+- Not testable here: tilt on a real iPhone (the sign may need "Flip tilt"),
+  touch feel, frame rate on the tester's phone.
+
+**Known / follow-ups**
+- The dragster's and Pro Mod's bodies come out boxy (their wing struts
+  read as body); every car's model gets a polish in step 5.
+- The autopilot is 3-5% off the sim: fine for testing; for rivals in step
+  2 their pace gets set so their times match their sim times.
 
 ## Steps (smallest first)
 1. **Test drive**: one track (Pixel Raceway), your own car, cockpit and

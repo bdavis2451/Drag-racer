@@ -8,8 +8,13 @@ the top of each section.
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new
   cars, with the new art once the PixelLab subscription starts), play it
   through, re-adjust the career for the new cars, then expand. Meanwhile:
-  **drivable circuit races** (research and plan,
-  `docs/features/drivable-circuit.md`).
+  **drivable circuit races** (`docs/features/drivable-circuit.md`): step 1,
+  the test drive at Pixel Raceway, shipped Dec 1 (3D, real handling from
+  the build, assists, racing line, ghost, rewind). Next: the tester's feel
+  notes, then step 2 (rivals on track and races; whether races allow
+  rewind is decided then), step 3 (all five tracks and night lighting),
+  step 4 (every event type), step 5 (polish: every car's model, incl. the
+  boxy dragster and Pro Mod, dashboards, mirrors).
 
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
