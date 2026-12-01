@@ -5,21 +5,18 @@ the top of each section.
 
 ## Next up
 
-- **Art overhaul** (`docs/features/art-overhaul.md`, Nov 30): realistic
-  pixel-art cars from Gemini, per-car body kits cut from edits of the
-  stock picture, tires as cyan discs so the game draws all wheels, a rim
-  sheet; then the 45 existing cars redone the same way. Prompts for the
-  first 15 new cars sent. Owner's picks (Nov 30): edits per car; a Wide
-  Fenders Body Shop part that makes room for wider tires (plan approved
-  Nov 30: `docs/features/wide-fenders.md`; builds with the new art); all 45 old cars
-  redone after the new 15 work; no quick wheel-glitch fix before the new
-  art. Waiting on the SRT-4's pictures.
+- **The owner's order (Dec 1):** flesh out the car list fully (the 30 new
+  cars, with the new art once the PixelLab subscription starts), play it
+  through, re-adjust the career for the new cars, then expand. Meanwhile:
+  **drivable circuit races** (research and plan,
+  `docs/features/drivable-circuit.md`).
+
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
   Euro 6 incl. the 330i and the two factory cup cars, Truck 4 incl. the
-  Duramax and Power Stroke, Pro Stock + Radial vs Tire). The owner makes
-  the art (sheets like stock_a/b/c); sheet 1 researched and built first.
-  Next: the sheet-1 research and build plan.
+  Duramax and Power Stroke, Pro Stock + Radial vs Tire). Art: the new
+  pipeline (art overhaul, parked until the PixelLab subscription). Next:
+  the sheet-1 research and build plan.
 - **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
   readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
   2 OK'd Nov 29: **2a shipped Nov 29** (code names and legends, empty
@@ -121,6 +118,17 @@ to answer later.
   top of stages 5-6).
 
 ## Parked ideas
+
+- **Art overhaul, parked Dec 1** (`docs/features/art-overhaul.md`, "How to
+  pick it back up"): realistic cars from Gemini (one stock picture per car,
+  tires as cyan discs so the game draws every wheel, green paint key),
+  turned into pixel art and cut into modular parts with PixelLab (inpainting
+  keeps every other pixel, so parts line up) plus a universal parts set
+  (wings, lips, splitters, diffusers, side blades, scoops, tips, rims).
+  Waiting on the owner buying PixelLab (Tier 2, $24 a month; commercial use
+  allowed, you own the images). Wide Fenders (approved Nov 30,
+  `docs/features/wide-fenders.md`) ships with it. Decided: realistic style;
+  all 45 old cars redone after the new 15; no quick wheel-glitch fix.
 
 - **A BMW 330i (E46)** for Touring's Spec E46 events (owner, Nov 27): the
   real series races the 330i/330Ci (225 whp cap, 2,850 lb with driver);

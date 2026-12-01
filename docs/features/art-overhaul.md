@@ -1,7 +1,27 @@
 # Art overhaul: realistic pixel-art cars, per-car body kits, game-drawn wheels
 
-Status: **research done, prompts for the first 15 new cars sent Nov 30;
-owner's picks in (below); realistic style chosen; SRT-4 kits next. No code.**
+Status: **parked Dec 1** (owner: "let's hold off for now ... I will get us
+the subscription at some point"). No code. Everything needed to pick it
+back up is below.
+
+## How to pick it back up
+1. The owner buys PixelLab (Tier 2, $24 for a month: images and edits up
+   to 512 px) and saves the API key through the session's secure key form
+   (host api.pixellab.ai, Bearer). Optional first: a free-trial test on the
+   SRT-4 (40 fast generations, 200x200, fits the SRT-4 at 44 px/m).
+2. Test on the SRT-4 (`srt4_stock.png` from Gemini is done, Nov 30, in the
+   session's uploads; the owner keeps the original): PixelLab
+   image-to-pixel-art, then parts by inpainting (a bumper, the flares, the
+   factory wing taken off), shown repainted in the game.
+3. If it looks right: the owner makes one Gemini stock picture per car
+   (`docs/art/gemini_car_prompts.md`, the Stock prompts only); Claude makes
+   the universal parts set and the per-car parts through the API.
+4. carsheet.py v2 and the game changes (below), the 15 new cars, then the
+   45 old ones.
+- Waiting on the owner if PixelLab is dropped: the SRT-4 kit prompts
+  (Gemini edits per car, the earlier plan) are ready in the same file.
+- Open: 88 vs 44 px per metre (PixelLab's sizes favor 44, today's grid);
+  the owner hadn't answered.
 
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all
