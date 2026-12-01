@@ -23,6 +23,21 @@
   var D = DR.Drive = DR.Drive || {};
   D.DT = 1 / 240;          // physics step (s)
   D.RUNOFF = 14;           // grass beyond the kerb before the wall (m)
+  // what's beside the road, per circuit: how far past the road edge the
+  // walls stand (run; in the corners runCo on the outside, runCi on the
+  // inside), the grip of the ground between (the road is 1) and kerbs.
+  // Pixel Raceway: grass and tyre walls. The street circuits (step 3):
+  // the airfield's open apron with tyre stacks in the corners; the
+  // freeway's concrete barriers past the shoulder; the canyon's guard rail
+  // and rock past a gravel shoulder; downtown's concrete walls, with
+  // run-off and tyre walls on the outside of the corners.
+  D.SIDES = {
+    pixel: { run: 14, grip: 0.55, kerb: true },
+    airfield: { run: 12, runCo: 5, runCi: 3, grip: 0.9 },
+    highway: { run: 1.6, grip: 0.95 },
+    canyon: { run: 1.2, grip: 0.6 },
+    downtown: { run: 1.2, runCo: 5, runCi: 1.2, grip: 0.9, kerb: true }
+  };
 
   // ---------------------------------------------------------------- track
   // The track as the car meets it: tangents and left normals of the
@@ -39,25 +54,7 @@
       if (i) s[i] = s[i - 1] + Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]);
     }
     s[n] = s[n - 1] + Math.hypot(X[0] - X[n - 1], Y[0] - Y[n - 1]);
-    var half = track.half || 6, wallL = new Float64Array(n), wallR = new Float64Array(n);
-    // walls: the grass ends RUNOFF m past the kerb, or halfway to any other
-    // stretch of the track that comes close
-    for (i = 0; i < n; i++) { wallL[i] = half + D.RUNOFF; wallR[i] = half + D.RUNOFF; }
-    var far = Math.ceil(60 / 3);
-    for (i = 0; i < n; i++) {
-      for (j = 0; j < n; j++) {
-        var di = Math.abs(i - j); if (Math.min(di, n - di) < far) continue;
-        var ex = X[j] - X[i], ey = Y[j] - Y[i], d = Math.hypot(ex, ey);
-        if (d > 2 * (half + D.RUNOFF) + 2 * half) continue;
-        var side = ex * nx[i] + ey * ny[i], w = Math.max(half + 1.5, d / 2 - 0.5);
-        if (side > 0) wallL[i] = Math.min(wallL[i], w); else wallR[i] = Math.min(wallR[i], w);
-      }
-    }
-    // smooth the walls a little so they don't jag
-    [wallL, wallR].forEach(function (W) {
-      var c = W.slice();
-      for (i = 0; i < n; i++) { var m = 1e9; for (j = -3; j <= 3; j++) m = Math.min(m, c[(i + j + n) % n]); W[i] = m; }
-    });
+    var half = track.half || 6, wallL = new Float64Array(n), wallR = new Float64Array(n), SD = D.SIDES[track.theme || 'pixel'] || D.SIDES.pixel;
     // the racing line: for each centreline point, the nearest racing-line
     // point (the lap sim's speeds are per racing-line point)
     var nL = track.lx.length, toLine = new Int32Array(n), k0 = 0;
@@ -70,13 +67,39 @@
       if (i === 0) { for (k = 0; k < nL; k++) { e = Math.pow(track.lx[k] - X[0], 2) + Math.pow(track.ly[k] - Y[0], 2); if (e < best) { best = e; bk = k; } } }
       toLine[i] = bk; k0 = bk;
     }
-    // kerbs: through the corners (racing-line stretches), on both edges
-    var kerb = new Uint8Array(n);
+    // the corners (racing-line stretches, 15 m either side): kerbs on both
+    // edges where the circuit has them; zone: +1 a left-hander, -1 right
+    var kerb = new Uint8Array(n), zone = new Int8Array(n);
     (track.corners || []).forEach(function (c) {
+      var mid = c.s0 <= c.s1 ? (c.s0 + c.s1) / 2 : (c.s0 + c.s1 + track.len) / 2 % track.len, km = 0, bd = 1e9;
+      for (i = 0; i < nL; i++) { var dd = Math.abs(track.s[i] - mid); if (dd < bd) { bd = dd; km = track.k[i]; } }
       for (i = 0; i < n; i++) {
         var sl = track.s[toLine[i]];
-        if (c.s0 <= c.s1 ? sl >= c.s0 - 15 && sl <= c.s1 + 15 : sl >= c.s0 - 15 || sl <= c.s1 + 15) kerb[i] = 1;
+        if (c.s0 <= c.s1 ? sl >= c.s0 - 15 && sl <= c.s1 + 15 : sl >= c.s0 - 15 || sl <= c.s1 + 15) { if (SD.kerb) kerb[i] = 1; zone[i] = km >= 0 ? 1 : -1; }
       }
+    });
+    // walls: per the circuit (D.SIDES), or halfway to any other stretch of
+    // the track that comes close
+    var runMax = Math.max(SD.run, SD.runCo || 0, SD.runCi || 0);
+    for (i = 0; i < n; i++) {
+      var inL = zone[i] > 0, inR = zone[i] < 0;
+      wallL[i] = half + (zone[i] && SD.runCo != null ? (inL ? SD.runCi : SD.runCo) : SD.run);
+      wallR[i] = half + (zone[i] && SD.runCo != null ? (inR ? SD.runCi : SD.runCo) : SD.run);
+    }
+    var far = Math.ceil(60 / 3);
+    for (i = 0; i < n; i++) {
+      for (j = 0; j < n; j++) {
+        var di = Math.abs(i - j); if (Math.min(di, n - di) < far) continue;
+        var ex = X[j] - X[i], ey = Y[j] - Y[i], d = Math.hypot(ex, ey);
+        if (d > 2 * (half + runMax) + 2 * half) continue;
+        var side = ex * nx[i] + ey * ny[i], w = Math.max(half + Math.min(1.5, SD.run), d / 2 - 0.5);
+        if (side > 0) wallL[i] = Math.min(wallL[i], w); else wallR[i] = Math.min(wallR[i], w);
+      }
+    }
+    // smooth the walls a little so they don't jag
+    [wallL, wallR].forEach(function (W) {
+      var c = W.slice();
+      for (i = 0; i < n; i++) { var m = 1e9; for (j = -3; j <= 3; j++) m = Math.min(m, c[(i + j + n) % n]); W[i] = m; }
     });
     // sector marks as centreline indices
     var sectors = (track.sectors || []).map(function (sv) {
@@ -84,7 +107,7 @@
       for (i = 0; i < n; i++) { var dd = Math.abs(track.s[toLine[i]] - sv); if (dd < bd) { bd = dd; bi = i; } }
       return bi;
     });
-    return (geoCache[track.id] = { track: track, n: n, X: X, Y: Y, tx: tx, ty: ty, nx: nx, ny: ny, s: s, len: s[n], half: half, wallL: wallL, wallR: wallR, toLine: toLine, kerb: kerb, sectors: sectors });
+    return (geoCache[track.id] = { track: track, n: n, X: X, Y: Y, tx: tx, ty: ty, nx: nx, ny: ny, s: s, len: s[n], half: half, wallL: wallL, wallR: wallR, toLine: toLine, kerb: kerb, zone: zone, offGrip: SD.grip, sides: SD, sectors: sectors });
   };
   // nearest centreline point to (x, y), searching around a guess
   D.nearest = function (geo, x, y, guess) {
@@ -196,7 +219,7 @@
     }
     st.surfF = surf(st.x + cs * P.a, st.y + sn * P.a);
     st.surfR = surf(st.x - cs * P.b, st.y - sn * P.b);
-    var gF = st.surfF === 2 ? 0.55 : 1, gR = st.surfR === 2 ? 0.55 : 1;
+    var gF = st.surfF === 2 ? geo.offGrip : 1, gR = st.surfR === 2 ? geo.offGrip : 1;
     // ---- steering: the input eases in (buttons are on/off)
     var want = clamp(inp.steer || 0, -1, 1), rate = Math.abs(want) > Math.abs(st.steer) && want * st.steer >= 0 ? 2.2 + 3 / (1 + v / 10) : 5;
     if (inp.direct) st.steer = want;          // (the autopilot steers directly)
@@ -358,22 +381,14 @@
     st.psi += st.r * dt;
     var cs2 = Math.cos(st.psi), sn2 = Math.sin(st.psi);
     st.x += (st.vx * cs2 - st.vy * sn2) * dt; st.y += (st.vx * sn2 + st.vy * cs2) * dt;
-    // ---- walls: push back out, lose the speed into the wall, scrub along it
+    // ---- walls: a cushioned hit at the car's corner that's in the wall (a
+    // stiff spring, 8 Hz, that gives back a quarter on the way out: a
+    // head-on hit bounces you back a little), friction along the wall (a
+    // scrape costs speed: sliding along a wall is never quicker than taking
+    // the corner), and the knock turns the car about that corner. Never
+    // deeper than 25 cm.
     st.wall = Math.max(0, st.wall - dt);
-    var o2 = D.offsetAt(geo, st.x, st.y, st.idx), hw = P.width / 2, wl = geo.wallL[st.idx], wr = geo.wallR[st.idx];
-    var over = o2.d + hw > wl ? o2.d + hw - wl : o2.d - hw < -wr ? o2.d - hw + wr : 0;
-    if (over) {
-      var Nx = geo.nx[st.idx], Ny = geo.ny[st.idx];
-      st.x -= Nx * over; st.y -= Ny * over;
-      var wx = st.vx * cs2 - st.vy * sn2, wy = st.vx * sn2 + st.vy * cs2, into = (wx * Nx + wy * Ny) * (over > 0 ? 1 : -1);
-      if (into > 0) {
-        var sgn = over > 0 ? 1 : -1;
-        wx -= Nx * sgn * into * 1.15; wy -= Ny * sgn * into * 1.15;
-        var sc = Math.max(0, 1 - 0.35 * into / Math.max(1, Math.hypot(wx, wy)));
-        wx *= sc; wy *= sc; st.r *= 0.5; st.wall = Math.min(1, into / 8);
-        st.vx = wx * cs2 + wy * sn2; st.vy = -wx * sn2 + wy * cs2;
-      }
-    }
+    D.wallHit(run, cs2, sn2, dt);
     // ---- what the engine is doing (sound, gauges)
     var rpmShow = reversing ? rpm : Math.max(S.idle || 900, Math.min(S.red, rpm * (1 + Math.min(0.6, st.spinD * 0.5))));
     if (!reversing && vw < 3) rpmShow = Math.max(rpmShow, (S.idle || 900) + thr * 2500);
@@ -451,6 +466,36 @@
     var Q = Object.assign({}, P), k2 = k * k;
     Q.muF *= k2; Q.muR *= k2; Q.muX *= k2; Q.pk = (P.pk || 1) * k2; Q.bcap *= k2;
     return Q;
+  };
+
+  // ---------------------------------------------------------------- walls
+  var WALL = D.WALL = { hz: 8, zeta: 0.25, d0: 0.04, back: 0.25, mu: 0.35, rot: 0.6, maxPen: 0.25 };
+  D.wallHit = function (run, cs2, sn2, dt) {
+    var P = run.P, st = run.st, geo = run.geo, i = st.idx, Nx = geo.nx[i], Ny = geo.ny[i];
+    var hl = P.len / 2, hw = P.width / 2, wl = geo.wallL[i], wr = geo.wallR[i], best = null, off = D.offsetAt(geo, st.x, st.y, i).d;
+    // the corners' offsets across the road (left > 0)
+    [[hl, hw], [hl, -hw], [-hl, -hw], [-hl, hw]].forEach(function (c) {
+      var px = cs2 * c[0] - sn2 * c[1], py = sn2 * c[0] + cs2 * c[1], d = off + px * Nx + py * Ny;
+      var pen = d > wl ? d - wl : d < -wr ? -wr - d : 0;
+      if (pen > 0 && (!best || pen > best.pen)) best = { pen: pen, rx: px, ry: py, s: d > 0 ? 1 : -1 };
+    });
+    if (!best) return;
+    // n: out of the wall, back toward the road; t: along it
+    var nx = -best.s * Nx, ny = -best.s * Ny, tx = -ny, ty = nx;
+    var wx = st.vx * cs2 - st.vy * sn2, wy = st.vx * sn2 + st.vy * cs2;
+    var vx = wx - st.r * best.ry, vy = wy + st.r * best.rx, vn = vx * nx + vy * ny, vt = vx * tx + vy * ty;
+    var I = P.Iz / WALL.rot, rn = best.rx * ny - best.ry * nx, rt = best.rx * ty - best.ry * tx;
+    var mN = 1 / (1 / P.m + rn * rn / I), mT = 1 / (1 / P.m + rt * rt / I), w0 = 2 * Math.PI * WALL.hz;
+    var Fn = mN * w0 * w0 * best.pen * (vn > 0 ? WALL.back * WALL.back : 1) - 2 * WALL.zeta * mN * w0 * vn * Math.min(1, best.pen / WALL.d0);
+    var Jn = Math.max(0, Fn) * dt, Jt = clamp(-mT * vt, -WALL.mu * Jn, WALL.mu * Jn);
+    var Jx = nx * Jn + tx * Jt, Jy = ny * Jn + ty * Jt;
+    wx += Jx / P.m; wy += Jy / P.m;
+    st.vx = wx * cs2 + wy * sn2; st.vy = -wx * sn2 + wy * cs2;
+    st.r += (best.rx * Jy - best.ry * Jx) / I;
+    if (best.pen > WALL.maxPen) { st.x += nx * (best.pen - WALL.maxPen); st.y += ny * (best.pen - WALL.maxPen); }
+    // how hard (0..1, ~10 g = 1): the sound and the camera use it
+    st.wall = Math.max(st.wall, Math.min(1, Jn / P.m / dt / 98));
+    st.bump = Math.max(st.bump || 0, Math.min(1, Jn / P.m / dt / 98));
   };
 
   // ---------------------------------------------------------------- contact
@@ -652,7 +697,7 @@
     // the front slip that sideways force needs (steady state share)
     var ay = v * v * kap, down = 0.5 * DR.RHO * P.cla * v * v;
     var Nf = P.m * G * P.f + down * P.claF - P.m * st.ax * P.h / P.L;
-    var cap = Math.max(1, axleCap(P, Math.max(0, Nf), st.ay, true, P.muF) * (st.surfF === 2 ? 0.55 : 1));
+    var cap = Math.max(1, axleCap(P, Math.max(0, Nf), st.ay, true, P.muF) * (st.surfF === 2 ? geo.offGrip : 1));
     var u = clamp(Math.abs(P.m * ay * P.b / P.L) / cap, 0, 1), aReq = P.a0F * (1 - Math.sqrt(1 - u)) * (ay < 0 ? -1 : 1);
     var betaF = Math.atan2(st.vy + P.a * st.r, Math.max(0.5, Math.abs(st.vx)));
     var comp = P.us * (st.fyF || 0) / (P.m * G * P.f);

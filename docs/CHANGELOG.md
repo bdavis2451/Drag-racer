@@ -2,6 +2,33 @@
 
 Short notes for testing, newest first.
 
+## The street circuits in 3D, at night, and Night races you can drive
+
+- **All four street circuits are drivable**, at night: Bayview Airfield
+  (runway lights, cones, hangars, the tower), the Route 99 Loop (orange
+  freeway lamps, concrete barriers, sign gantries, the city blocks),
+  Canyon Run (no street lights at all: guard rails, rock faces, your
+  headlights) and the Downtown Grand Prix (floodlights, towers with lit
+  windows, neon signs, the docks).
+- **Drive a lap ▶ at every track** (Race > Practice > Circuit, pick the
+  venue). Your best lap there sets your grid slot for that track.
+- **Night races: "You: drive it yourself"** on the career's Night events,
+  like the Sprints.
+- **Headlights on every car**, glowing tail lights that brighten on the
+  brakes, lamps with pools of light on the road.
+- **Walls are close on the street circuits**, and hitting one is now
+  cushioned (everywhere, Pixel Raceway too): a scrape costs speed and you
+  slide along it, a hard hit bounces you off. Bouncing off walls is never
+  quicker than braking.
+- **Brighter night** in the ❚❚ menu if it's too dark on your screen.
+- Fixed: Canyon Run's road had a kink near the finish line (it never
+  affected lap times; in 3D it would have put a hidden wall there).
+- **Try:** a lap of each circuit in chase and cockpit view; Canyon Run
+  with only headlights; scrape a wall, then hit one hard; a Night race
+  from the back of the grid; Brighter night on and off. **Look out for:**
+  too dark or too bright anywhere, walls you hit but can't see (or see
+  but drive through), rivals stuck on walls, slowdowns on the phone.
+
 ## Which races you can drive yourself
 
 - Night, Spec and Endurance entry screens now show a greyed-out "You:

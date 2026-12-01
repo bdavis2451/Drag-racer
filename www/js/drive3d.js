@@ -15,7 +15,7 @@
   var THREE = null;
 
   // ---------------------------------------------------------------- settings
-  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false };
+  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false, brightNight: false };
   function cfg() {
     var s = G.state.settings;
     if (!s.drive) s.drive = {};
@@ -70,6 +70,8 @@
   function shade(hex, k) { var c = new THREE.Color(hex); c.multiplyScalar(k); return c; }
   // track (x, y) -> world [X, Y up, Z]
   function W(x, y, up) { return [x, up || 0, -y]; }
+  // shared with the night circuits (drive3dworld.js)
+  D.G3 = { Pile: Pile, W: W, C: C, shade: shade };
 
   // ---------------------------------------------------------------- the track
   function buildTrack(scene, geo, track, lap) {
@@ -380,7 +382,11 @@
         grp.add(piv); wheels.push({ piv: piv, spin: spin, front: i === 1, r: wl.r });
       });
     });
-    return { grp: grp, wheels: wheels, height: Math.max.apply(null, sl.map(function (s) { return s.top; })), shape: sh };
+    // where the lamps are (car-local: x forward, z to the right): the night
+    // circuits light them
+    var fr = sl[N], bk = sl[0], hy = sh.headY != null ? sh.headY : fr.bot + (fr.belt - fr.bot) * 0.55, ty = sh.tailY != null ? sh.tailY : bk.bot + (bk.belt - bk.bot) * 0.7;
+    var lamps = { head: [[fr.x + 0.03, hy, -fr.w * 0.7], [fr.x + 0.03, hy, fr.w * 0.7]], tail: [[bk.x - 0.03, ty, -bk.w * 0.71], [bk.x - 0.03, ty, bk.w * 0.71]], front: fr.x };
+    return { grp: grp, wheels: wheels, height: Math.max.apply(null, sl.map(function (s) { return s.top; })), shape: sh, lamps: lamps };
   }
 
   // ---------------------------------------------------------------- open
@@ -411,14 +417,20 @@
     var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false });
     renderer.setPixelRatio(1);
     var scene = new THREE.Scene(), sky = 0x6fa8e0;
-    scene.background = new THREE.Color(sky);
-    scene.fog = new THREE.Fog(sky, 220, 1100);
-    scene.add(new THREE.HemisphereLight(0xdfeaff, 0x40602a, 1.3));
-    var sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-300, 500, 200); scene.add(sun);
-    buildTrack(scene, geo, track, lap);
+    // the street circuits are at night (drive3dworld.js): sky, fog, lights,
+    // lamps, headlights and their scenery; Pixel Raceway by day
+    var world = track.theme && D.world ? D.world(scene, geo, track, { bright: !!set.brightNight }) : null;
+    if (!world) {
+      scene.background = new THREE.Color(sky);
+      scene.fog = new THREE.Fog(sky, 220, 1100);
+      scene.add(new THREE.HemisphereLight(0xdfeaff, 0x40602a, 1.3));
+      var sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-300, 500, 200); scene.add(sun);
+      buildTrack(scene, geo, track, lap);
+    }
     var lines = { full: lineMesh(track, lap, 'full'), brake: lineMesh(track, lap, 'brake') };
     scene.add(lines.full); scene.add(lines.brake);
     var car = carMesh(inst, P, paintHex, false); scene.add(car.grp);
+    if (world) world.addCar(car, true);
     var ghost = carMesh(inst, P, paintHex, true); scene.add(ghost.grp);
     // ---- a race: the field's other cars, each made to run its race pace
     var others = [], youIdx = -1, LAPS = race ? (race.selfLaps || race.laps) : 0, AIAS = { steer: true, abs: true, tc: true, auto: true };
@@ -435,6 +447,7 @@
         var k = clamp(lap2.time / base * 1.04, 0.8, 1.35);
         var lapK = { v: Array.prototype.map.call(lap2.v, function (x) { return x * k; }), state: lap2.state, time: lap2.time / k, H: lap2.H };
         var m = carMesh(ai, P2, e.col || '#888888', false); scene.add(m.grp);
+        if (world) world.addCar(m, false);
         others.push({ e: e, fi: fi, P: D.scaleCar(P2, k), gh: D.ghostOf(track, lapK), ap: { pace: 1 }, mesh: m, tm: null, run: null, cross: [], finT: null, ai: true, name: e.name });
       });
       ghost.grp.visible = false;
@@ -664,7 +677,7 @@
           } }, race && !done ? 'Retire' : 'Exit'),
           h('button', { class: 'btn small go', onclick: function () { closeMenu(); } }, 'Drive')));
         function tog(label, k, tip) {
-          return h('button', { class: 'btn chip' + (s[k] ? ' on' : ''), title: tip || '', onclick: function () { s[k] = !s[k]; G.save(); if (k === 'auto' || k === 'autoGas') buildControls(); if (k === 'rewind') buildTop(); render(); } }, label);
+          return h('button', { class: 'btn chip' + (s[k] ? ' on' : ''), title: tip || '', onclick: function () { s[k] = !s[k]; G.save(); if (k === 'auto' || k === 'autoGas') buildControls(); if (k === 'rewind') buildTop(); if (k === 'brightNight' && world) world.setBright(s[k]); render(); } }, label);
         }
         function pick(label, k, opts) {
           return h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, label), opts.map(function (o) {
@@ -684,7 +697,10 @@
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
           tog('Press harder lower on the pedal', 'pedalPress', 'Gas and brake: the top of the pedal is light, the bottom full')));
-        menu.appendChild(pick('Camera', 'cam', [['chase', 'Chase'], ['cockpit', 'Cockpit']]));
+        var camRow = pick('Camera', 'cam', [['chase', 'Chase'], ['cockpit', 'Cockpit']]);
+        // at night: a brighter night, for a bright room or a dimmed screen
+        if (world) camRow.appendChild(tog('Brighter night', 'brightNight', 'Lighter sky and lights, for a bright room or a dimmed screen'));
+        menu.appendChild(camRow);
         menu.appendChild(h('div', { class: 'gsmall dim' }, 'Keys: arrows or WASD, Q / E to shift, R rewind, C camera, Esc menu. Game controllers work too.'));
       }
       render();
@@ -849,6 +865,8 @@
         g2.rotation.z = clamp(-os.ax / 9.81 * 0.02, -0.04, 0.04); g2.rotation.x = clamp(os.ay / 9.81 * 0.025, -0.05, 0.05);
         o.mesh.wheels.forEach(function (w) { if (w.front) w.piv.rotation.y = os.delta || 0; w.spin.rotation.z -= os.vx / w.r * dt; });
       });
+      // the night: headlights on the road, lamps glowing (brakes brighten the tails)
+      if (world) world.update(dt, [st.brk || 0].concat(others.map(function (o) { return o.run.st.brk || 0; })), s.cam === 'cockpit');
       // the ghost: the sim's lap, timed from your lap's start (practice only)
       var showG = !race && s.ghost && tm.t0 != null;
       ghost.grp.visible = showG;

@@ -17,12 +17,15 @@ the top of each section.
   positions, bump contact without damage, rewind, results paid through
   the career); **car contact reworked Dec 1** (real-sized shapes, soft
   bumpers, a thud and shake, rivals leave room alongside:
-  `docs/features/car-contact.md`). Waiting on the owner: confirm the step 2 calls (no wage or
+  `docs/features/car-contact.md`); **step 3 shipped Dec 1: the four street
+  circuits in 3D at night, Night events drivable, soft wall hits**
+  (`docs/features/street-circuits-3d.md`). Waiting on the owner: confirm the step 2 calls (no wage or
   license for you; your best driven lap sets the grid; retire or closing
   the game = last; Restart restarts the race; stuck rivals put back) and
   whether "You" should be pre-picked on a Sprint's entry screen. Next:
-  the tester's racing notes, step 3 (all five tracks and night lighting),
-  step 4 (every event type), step 5 (polish: every car's model, incl. the
+  the tester's notes on the night circuits, step 4 (every event type: Spec,
+  Endurance, the Championship, the Circuit King, open races, the Night
+  Series), step 5 (polish: every car's model, incl. the
   boxy dragster and Pro Mod, dashboards, mirrors).
 
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov

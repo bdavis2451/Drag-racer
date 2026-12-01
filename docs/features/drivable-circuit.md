@@ -1,8 +1,10 @@
 # Drivable circuit races
 
 Status: **step 1 (the test drive) and round 2 shipped Dec 1; step 2
-(drive the career's Sprint races yourself, rivals on track) shipped Dec 1.
-Next: the tester's notes on racing, then step 3 (all five tracks).**
+(drive the career's Sprint races yourself, rivals on track) shipped Dec 1;
+step 3 (the four street circuits at night, Night events drivable) shipped
+Dec 1 (`docs/features/street-circuits-3d.md`). Next: the tester's notes,
+then step 4 (every event type).**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with

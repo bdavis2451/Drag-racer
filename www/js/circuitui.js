@@ -597,8 +597,8 @@
       var running = lap && !play.done;
       runBtn = btn(running ? 'Skip to end' : lap ? 'Run again' : 'Run test lap', function () { if (running) finish(); else start(); }, running ? 'small' : 'small go');
       controls.appendChild(runBtn);
-      // drive it yourself (the test drive: Pixel Raceway for now)
-      if (!running && DR.Drive && DR.Drive.open && TRACK === 'pixel') {
+      // drive it yourself (the test drive, at every track)
+      if (!running && DR.Drive && DR.Drive.open) {
         var db = DR.Drive.bestDriven(inst, TRACK);
         controls.appendChild(btn('Drive a lap ▶', function () { DR.Drive.open(inst, TRACK); }, 'small go', { title: 'Drive the car yourself in 3D' }));
         if (db) controls.appendChild(h('span', { class: 'gsmall' }, 'Driven best ' + fmtLap(db.t)));
@@ -1009,8 +1009,9 @@
     return h('div', {}, out);
   }
 
-  // a race you can drive yourself in 3D (drive3d.js): Sprints at Pixel Raceway
-  function selfOk(ev, tid) { return !!(ev && ev.theme === 'sprint' && tid === 'pixel' && DR.Drive && DR.Drive.race); }
+  // a race you can drive yourself in 3D (drive3d.js): the Sprints at Pixel
+  // Raceway and the Night races on the street circuits (drive3dworld.js)
+  function selfOk(ev, tid) { return !!(ev && DR.Drive && DR.Drive.race && (ev.theme === 'sprint' && tid === 'pixel' || ev.theme === 'night' && DR.TRACKS[tid] && DR.TRACKS[tid].theme && DR.Drive.world)); }
   // pick a car and a driver for a class (a team race: two of each)
   function entryModal(cls, tid, series, teams, ev) {
     var T = TM(), s = T.state(), selCar = null, selDrv = null, close, cars2 = [], drvs2 = [];
@@ -1061,9 +1062,9 @@
         helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
       // a career race you can't drive yet: say so, so it doesn't look missing
       else if (ev && ev.cl && !selfOk(ev, tid)) {
-        var later = ev.king ? 'The Circuit King race comes' : ({ night: 'Night races', spec: 'Spec races', endur: 'Endurance races', champ: 'Championships' }[ev.theme] || 'These races') + ' come';
-        drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast('Driving it yourself: the Sprints at Pixel Raceway for now. ' + later + ' later.'); } },
-          helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later • the Sprints for now')));
+        var later = ev.king ? 'The Circuit King race comes' : ({ spec: 'Spec races', endur: 'Endurance races', champ: 'Championships' }[ev.theme] || 'These races') + ' come';
+        drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast('Driving it yourself: the Sprints and Night races for now. ' + later + ' later.'); } },
+          helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later • Sprints and Night races for now')));
       }
       s.drivers.forEach(function (d) {
         var busy = T.driverBusy(d.id), on = teams || endur ? drvs2.indexOf(d.id) >= 0 : selDrv === d.id, lok = licOk(d);
