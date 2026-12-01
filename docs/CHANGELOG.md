@@ -2,6 +2,22 @@
 
 Short notes for testing, newest first.
 
+## Drive more races yourself: Championships, open races, the Night Series, team races
+
+- **The career's Championships** are drivable, like the Sprints.
+- **Open class races** (Race > Events > Circuit) at all five tracks: You is
+  picked first on the entry screen.
+- **The Night Series**: start a season with You as the driver and every
+  round is yours ("Drive round 2: Route 99 Loop ▶" on the season card).
+  Points and standings as before.
+- **Team races** (invites): you drive one car, your hired driver drives the
+  other, on track with you; every car still scores for the team.
+- Still to come: Spec races (next), then Endurance and the Circuit King.
+- **Try:** an open race downtown; a Night Series season; a team race
+  (watch your team-mate). **Look out for:** the wrong car being yours in a
+  team race, points or prize money that don't add up, a season round that
+  won't start.
+
 ## Rivals drive cleaner; you're picked first on races you can drive
 
 - **Rivals brake a little earlier and carry a little less speed into the

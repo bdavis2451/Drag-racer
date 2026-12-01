@@ -3,8 +3,10 @@
 Status: **step 1 (the test drive) and round 2 shipped Dec 1; step 2
 (drive the career's Sprint races yourself, rivals on track) shipped Dec 1;
 step 3 (the four street circuits at night, Night events drivable) shipped
-Dec 1 (`docs/features/street-circuits-3d.md`). Next: the tester's notes,
-then step 4 (every event type).**
+Dec 1 (`docs/features/street-circuits-3d.md`); step 4a (the Championships,
+open races, the Night Series, team races) shipped Dec 1
+(`docs/features/drive-every-event.md`). Next: 4b (Spec races), 4c
+(Endurance and the Circuit King).**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with
@@ -342,7 +344,7 @@ it turns the button into "Drive the race ▶". The event card's DRIVER line
 says "or drive it yourself". The 3D view loads (and WebGL is checked)
 before the entry is made, so a phone that can't show it pays nothing.
 
-**Decisions made while building (for the owner to confirm)**
+**Decisions made while building (confirmed by the owner, Dec 1)**
 - You need no wage and no license (team.js `T.YOU`, license 'full').
 - Your grid slot: your best driven lap at the track (the test drive's
   saved best), or the ideal lap + 4% if you haven't driven one.

@@ -19,19 +19,23 @@ the top of each section.
   bumpers, a thud and shake, rivals leave room alongside:
   `docs/features/car-contact.md`); **step 3 shipped Dec 1: the four street
   circuits in 3D at night, Night events drivable, soft wall hits**
-  (`docs/features/street-circuits-3d.md`). Waiting on the owner: confirm the step 2 calls (no wage or
-  license for you; your best driven lap sets the grid; retire or closing
-  the game = last; Restart restarts the race; stuck rivals put back).
+  (`docs/features/street-circuits-3d.md`). Confirmed by the owner (Dec 1):
+  the step 2 calls (no wage or license for you; your best driven lap sets
+  the grid; retire or closing the game = last; Restart restarts the race;
+  stuck rivals put back).
   Decided Dec 1: "You" is picked first on drivable races' entry screens;
   rivals brake earlier (fixes the 911 / Lamborghini / Viper wall touches),
   their pace re-measured so they still run their planned times.
-  Proposal (found in the re-check, pre-existing): top-class rivals scaled
-  up a lot (k 1.2-1.3) run 3-7% slower than planned; a k-dependent
-  correction would fix it. Next:
-  the tester's notes on the night circuits, step 4 (every event type: Spec,
-  Endurance, the Championship, the Circuit King, open races, the Night
-  Series), step 5 (polish: every car's model, incl. the
-  boxy dragster and Pro Mod, dashboards, mirrors).
+  Found in the re-check (pre-existing): top-class rivals scaled up a lot
+  (k 1.2-1.3) run 3-7% slower than planned. Owner (Dec 1): fix it
+  (building with 4b). **Step 4a shipped Dec 1** (Championships, open
+  races, the Night Series, team races: `docs/features/drive-every-event.md`).
+  Next: 4b (Spec races: your spec car, rentals bent by your real hits,
+  rewind takes the damage back), 4c (Endurance and the Circuit King: press
+  PIT, all automatic; your co-driver's stint fast-forwarded). Then step 5
+  (polish: every car's model, incl. the boxy dragster and Pro Mod,
+  dashboards, mirrors). The tester's notes on the night circuits come first
+  whenever they arrive.
 
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,

@@ -999,19 +999,29 @@
       h('div', { class: 'efoot' },
         btn('Retire', function () { UI.confirm('Retire from this season? Points so far are lost.', function () { var w = T.quitSeries(); if (w) UI.toast(w); UI.refresh(); }, 'Retire'); }, 'small red'),
         live ? btn('Watch round ' + (se.round + 1), function () { UI.watchRace = live.id; UI.refresh(); }, 'small go') :
-          btn('Run round ' + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name, function (e) {
+          btn((se.drv === 'you' ? 'Drive round ' : 'Run round ') + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name + (se.drv === 'you' ? ' ▶' : ''), function (e) {
             var b = e.currentTarget;
             gateC('series', 'A Night Series round', function () {
               b.classList.add('busy'); b.textContent = 'Qualifying…';
-              setTimeout(function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } UI.watchRace = res.race.id; UI.refresh(); }, 30);
+              // your season (you drive it): the 3D view loads first, then the round
+              var go2 = function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
+              if (se.drv === 'you' && DR.Drive && DR.Drive.load) DR.Drive.load(function () { setTimeout(go2, 30); }, function () { UI.refresh(); });
+              else setTimeout(go2, 30);
             });
           }, 'small go'))));
     return h('div', {}, out);
   }
 
-  // a race you can drive yourself in 3D (drive3d.js): the Sprints at Pixel
-  // Raceway and the Night races on the street circuits (drive3dworld.js)
-  function selfOk(ev, tid) { return !!(ev && DR.Drive && DR.Drive.race && (ev.theme === 'sprint' && tid === 'pixel' || ev.theme === 'night' && DR.TRACKS[tid] && DR.TRACKS[tid].theme && DR.Drive.world)); }
+  // a race you can drive yourself in 3D (drive3d.js, drive3dworld.js): the
+  // career's Sprints, Night races and Championships; open class races, the
+  // Night Series and team races at any track (step 4a). Spec, Endurance and
+  // the Circuit King: later (4b, 4c).
+  function selfOk(ev, tid) {
+    if (!(DR.Drive && DR.Drive.race)) return false;
+    var trackOk = tid === 'pixel' || !!(DR.TRACKS[tid] && DR.TRACKS[tid].theme && DR.Drive.world);
+    if (!ev) return trackOk;
+    return trackOk && (ev.theme === 'sprint' || ev.theme === 'night' || ev.theme === 'champ');
+  }
   // pick a car and a driver for a class (a team race: two of each)
   function entryModal(cls, tid, series, teams, ev) {
     var T = TM(), s = T.state(), selCar = null, selDrv = null, close, cars2 = [], drvs2 = [];
@@ -1021,13 +1031,14 @@
     var canSelf = selfOk(ev, tid) && !T.driverBusy('you');
     if (!s.drivers.length && !canSelf) return UI.toast('Hire a driver first (Team, on the garage)');
     if (!free.length && !canSelf) return UI.toast('All your drivers are racing');
-    if (teams && free.length < 2) return UI.toast('A team race needs two free drivers (Team, on the garage)');
+    if (teams && free.length + (canSelf ? 1 : 0) < 2) return UI.toast('A team race needs two free drivers (Team, on the garage)');
     // an endurance race (and the Circuit King): one car, two drivers, your
     // stop lap and tires
     var endur = ev && ev.theme === 'endur' && DR.CL, rg = endur ? DR.CL.stopRange(ev.laps) : null, stopLap = endur ? Math.round(ev.laps / 2) : 0, tiresOn = endur ? ev.laps >= 24 : false;
     if (endur && free.length < 2) return UI.toast('An endurance race needs two free drivers (Team, on the garage)');
     if (teams && G.state.cars.filter(function (c) { return !T.carAway(c.uid) && !c.damage; }).length < 2) return UI.toast('A team race needs two cars');
     // two of each for a team race: a tap adds, a second tap takes it off
+    function selfPicked() { return canSelf && !endur && (teams ? drvs2.indexOf('you') >= 0 : selDrv === 'you'); }
     function pick2(list, id) { var i = list.indexOf(id); if (i >= 0) list.splice(i, 1); else { list.push(id); if (list.length > 2) list.shift(); } }
     function status(inst) {
       if (T.carAway(inst.uid)) return 'At the track';
@@ -1056,17 +1067,17 @@
       if (spec && !selCar && !render.did) selCar = 'rent';
       free.forEach(function (d) { if (teams) { if (drvs2.length < 2 && !render.did) drvs2.push(d.id); } else if (endur) { if (drvs2.length < 2 && !render.did && licOk(d)) drvs2.push(d.id); } else if (!selDrv && licOk(d)) selDrv = d.id; });
       // a race you can drive: you're picked first (owner, Dec 1); a hired
-      // driver is one tap away
-      if (canSelf && !render.did) selDrv = 'you';
+      // driver is one tap away (a team race: you and your first free driver)
+      if (canSelf && !render.did) { if (teams) { drvs2.unshift('you'); if (drvs2.length > 2) drvs2.pop(); } else selDrv = 'you'; }
       render.did = true;
       // you: drive the race yourself in 3D
-      if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + (selDrv === 'you' ? ' on' : ''), onclick: function () { selDrv = 'you'; render(); } },
+      if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + ((teams ? drvs2.indexOf('you') >= 0 : selDrv === 'you') ? ' on' : ''), onclick: function () { if (teams) pick2(drvs2, 'you'); else selDrv = 'you'; render(); } },
         helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
       // a career race you can't drive yet: say so, so it doesn't look missing
       else if (ev && ev.cl && !selfOk(ev, tid)) {
-        var later = ev.king ? 'The Circuit King race comes' : ({ spec: 'Spec races', endur: 'Endurance races', champ: 'Championships' }[ev.theme] || 'These races') + ' come';
-        drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast('Driving it yourself: the Sprints and Night races for now. ' + later + ' later.'); } },
-          helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later • Sprints and Night races for now')));
+        var later = ev.king ? 'Driving the Circuit King race yourself comes after the Spec races' : ev.theme === 'spec' ? 'Driving Spec races yourself comes next' : ev.theme === 'endur' ? 'Driving Endurance races yourself comes after the Spec races' : 'Driving this race yourself comes later';
+        drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast(later + '.'); } },
+          helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later')));
       }
       s.drivers.forEach(function (d) {
         var busy = T.driverBusy(d.id), on = teams || endur ? drvs2.indexOf(d.id) >= 0 : selDrv === d.id, lok = licOk(d);
@@ -1078,7 +1089,7 @@
       var mech = endur && T.mechanic ? T.mechanic() : null, mw = mech ? T.mechWage(mech) : 0;
       var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + (d ? d.wage : 0); }, 0), fees = (ev ? ev.fee : cls.fee) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
       sum.innerHTML = '';
-      if (go && !go.classList.contains('busy')) go.textContent = canSelf && selDrv === 'you' ? 'Drive the race ▶' : 'Send to the track';
+      if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? 'Drive the race ▶' : 'Send to the track';
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
       // the tires it will race on (its rating is on new ones)
       (teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : []).forEach(function (uid) {
@@ -1109,13 +1120,13 @@
       if (endur && drvs2.length < 2) return UI.toast('Pick two drivers for the car: the first starts');
       if (!teams && !endur && !selDrv) return UI.toast(ev ? 'None of your free drivers has the license for this class (Team: the drivers\' school)' : 'Pick a driver');
       go.classList.add('busy'); go.textContent = 'Qualifying…';
-      var self = selDrv === 'you' && canSelf && !teams && !endur && !series;
+      var self = selfPicked();
       // driving it yourself: the 3D view loads first (no entry if it can't)
       if (self) { go.textContent = 'Loading…'; DR.Drive.load(function () { setTimeout(enterIt, 30); }, function () { go.classList.remove('busy'); go.textContent = 'Drive the race ▶'; }); }
       else setTimeout(enterIt, 30);
       function enterIt() {
         if (self) go.textContent = 'Qualifying…';
-        var res = series ? T.startSeries(cls.id, selCar, selDrv) : endur ? T.enter(cls.id, selCar, drvs2[0], tid, { ev: ev, endur: { drv2: drvs2[1], stop: stopLap, tires: tiresOn } }) : ev ? T.enter(cls.id, selCar === 'rent' ? null : selCar, selDrv, tid, { ev: ev, rent: selCar === 'rent', self: self }) : teams ? T.enter(cls.id, cars2[0], drvs2[0], tid, { mate: { uid: cars2[1], drv: drvs2[1] } }) : T.enter(cls.id, selCar, selDrv, tid);
+        var res = series ? T.startSeries(cls.id, selCar, selDrv) : endur ? T.enter(cls.id, selCar, drvs2[0], tid, { ev: ev, endur: { drv2: drvs2[1], stop: stopLap, tires: tiresOn } }) : ev ? T.enter(cls.id, selCar === 'rent' ? null : selCar, selDrv, tid, { ev: ev, rent: selCar === 'rent', self: self }) : teams ? T.enter(cls.id, cars2[0], drvs2[0], tid, { mate: { uid: cars2[1], drv: drvs2[1] }, self: self }) : T.enter(cls.id, selCar, selDrv, tid, { self: self });
         if (!res.race) { go.classList.remove('busy'); go.textContent = self ? 'Drive the race ▶' : 'Send to the track'; return UI.toast(res.msg); }
         if (teams && s.invite) s.invite = null;
         if (res.race.self) { close(); A.cash && A.cash(); UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); DR.Drive.race(res.race); return; }

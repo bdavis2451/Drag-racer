@@ -446,7 +446,11 @@
     // qualifying: one flying lap each (you, driving yourself: your best
     // driven lap here, or the ideal lap + 4% if you haven't driven one)
     field.forEach(function (e) { e.q = e.base * (1 + gauss() * e.f.sd) + (Math.random() < e.f.err * 0.5 ? rnd(0.5, 2.5) : 0); });
-    if (opts.self) { var yb = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(inst, tid) : null; field[0].q = yb ? yb.t : ideal * 1.04; }
+    if (opts.self) {
+      // you: the car you drive (a team race: either of your two)
+      var yi = Math.max(0, mine.map(function (mm) { return mm.drv; }).indexOf('you')), yb = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid) : null;
+      field[yi].q = yb ? yb.t : (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * 1.04;
+    }
     var order = field.slice().sort(function (a, b) { return a.q - b.q; });
     order.forEach(function (e, gi) { e.grid = gi + 1; e.cum = []; e.laps = []; e.best = 1e9; e.err = 0; });
     var prev = order.map(function (e) { return 0; });
@@ -530,7 +534,7 @@
         // a team race: the team's points decide it, each driver learns from their own finish
         var tt = T.teamTable(r), tp = tt.findIndex(function (x) { return x.you; }) + 1, mine = tt[tp - 1];
         pos = tp; prize = T.teamPrize(cls, tp, r.track); grew = {};
-        r.field.forEach(function (e, i) { if (!e.you) return; var dd = T.driver(e.drv); if (dd) { var g = learn(dd, i + 1, e); Object.keys(g).forEach(function (k) { grew[k] = (grew[k] || 0) + g[k]; }); } });
+        r.field.forEach(function (e, i) { if (!e.you) return; var dd = T.driver(e.drv); if (dd && !dd.you) { var g = learn(dd, i + 1, e); Object.keys(g).forEach(function (k) { grew[k] = (grew[k] || 0) + g[k]; }); } });
         if (prize) G.earn(prize);
         line = 'Team race, ' + cls.name + ' at ' + DR.TRACKS[r.track || T.TRACK].name + ': your team ' + ['won', 'came 2nd', 'came 3rd'][tp - 1] + ' on ' + mine.pts + ' points (' + mine.rows.map(function (e) { return e.name.split(' ')[0] + ' P' + (r.field.indexOf(e) + 1); }).join(', ') + ')' + (prize ? ': +' + DR.money(prize) : '');
         d = { name: mine.rows.map(function (e) { return e.name.split(' ')[0]; }).join(' & ') };
@@ -567,7 +571,8 @@
   // drive). null: you retired (closed the game mid-race): last.
   T.selfResult = function (r, order) {
     if (!r || r.done) return;
-    var you = r.field.filter(function (e) { return e.you; })[0], rest = r.field.filter(function (e) { return !e.you; });
+    // you: the car you drove (a team race has two of yours)
+    var you = r.field.filter(function (e) { return e.drv === 'you'; })[0] || r.field.filter(function (e) { return e.you; })[0], rest = r.field.filter(function (e) { return e !== you; });
     if (!order) {
       r.field = rest.concat([you]); r.result = { dnf: true };
     } else {
@@ -645,7 +650,7 @@
     var s = st(), se = s.series;
     if (!se || se.done) return { msg: 'No season running' };
     if (T.active().some(function (r) { return r.series != null; })) return { msg: 'This round is still running' };
-    return T.enter(se.cls, se.car, se.drv, T.SERIES[se.round], { field: se.field, series: se.round });
+    return T.enter(se.cls, se.car, se.drv, T.SERIES[se.round], { field: se.field, series: se.round, self: se.drv === 'you' });
   };
   T.quitSeries = function () { var s = st(); if (s.series && !T.active().some(function (r) { return r.series != null; })) { s.series = null; G.save(); return ''; } return 'Wait for this round to finish'; };
   // the season table: [{ name, team, pts, you }], leader first

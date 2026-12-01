@@ -398,7 +398,9 @@
 
   // a career race you drive (team.js T.enter with { self: true })
   D.race = function (r) {
-    var TM = DR.Team, own = G.state.cars.filter(function (c) { return c.uid === r.car; })[0] || r.rentInst;
+    // the car you drive (a team race: the one you picked to drive)
+    var ye = r.field.filter(function (e) { return e.drv === 'you'; })[0], yuid = ye && ye.uid != null ? ye.uid : r.car;
+    var TM = DR.Team, own = G.state.cars.filter(function (c) { return c.uid === yuid; })[0] || r.rentInst;
     if (!own) return;
     var inst = TM && TM.circuitCar ? TM.circuitCar(own) : own;
     D.liveRace = r.id;
@@ -436,7 +438,8 @@
     var others = [], youIdx = -1, LAPS = race ? (race.selfLaps || race.laps) : 0, AIAS = { steer: true, abs: true, tc: true, auto: true };
     if (race) {
       race.field.forEach(function (e, fi) {
-        if (e.you) { youIdx = fi; return; }
+        // you (your team-mate's car, in a team race, drives as a rival does)
+        if (e.drv === 'you' || (e.you && !race.field.some(function (x) { return x.drv === 'you'; }))) { youIdx = fi; return; }
         var ai = { carId: e.car, engine: DR.CARS[e.car].engine, parts: {}, tune: {}, color: e.col, uid: 'ai' + fi };
         var S2 = DR.buildSpec(ai), lap2 = DR.lapSim(ai, track, S2), P2 = D.carParams(ai, S2);
         // its race pace: its laps as the race was planned (not the start lap)
