@@ -1,6 +1,15 @@
 # Drivable circuit races
 
-Status: **research and talk (Dec 1). No code, no plan approved yet.**
+Status: **direction chosen (Dec 1); step-1 plan (test drive) written,
+waiting on the owner's picks. No code.**
+
+## Decisions (owner, Dec 1)
+- **Look: low-poly 3D** (like Winning Run), drawn at low resolution with
+  hard pixels.
+- **Cameras: cockpit and chase**, switchable.
+- **Drive or sim, per race**: both stay.
+- **Default controls: on-screen steering with gas and brake pedals** (no
+  auto-gas by default; tilt and auto-gas stay as options in Settings).
 
 ## Owner (Dec 1)
 "I want to make the circuit races drivable." With a picture of Namco's
@@ -108,6 +117,47 @@ detailed models.
 - **Driving stays optional**: each circuit race can be driven or simmed as
   now (endurance's long stints, the hired co-driver).
 
+## Step 1 plan: the test drive (proposed Dec 1, waiting on the owner)
+**What's in it**
+1. **Where**: the car's circuit panel in the Garage (where "Run test lap"
+   and "Test day" are): a new **Drive a lap** button opens the 3D test
+   drive on the track picked there.
+2. **The view**: low-poly 3D, flat-shaded, drawn at about 400x225 and
+   scaled up with hard pixels; sky and fog; the road with curbs at the
+   corners, grass, walls, a grandstand, the pit building, the start gantry
+   and trees. **Cockpit** (a simple dashboard: speed, revs, gear) and
+   **chase** views, a button to switch.
+3. **Your car**: built by code from its data (body from its side outline,
+   its width and track, wheels, its paint; a wing if it has one).
+4. **Handling**: real-time physics from your build (the same numbers as
+   the drag strip and the lap sim: power curve, gears and shifts, turbo
+   lag, weight and balance, tires, downforce and drag, brakes, the
+   differential, sway bars). Checked by a self-driving test car: a clean
+   lap within a few percent of the sim's lap, for front-, rear- and
+   all-wheel drive, a diesel truck and a car with downforce.
+5. **Assists** (each can be turned off): steering help (less steering
+   lock as speed grows, help catching a slide), ABS, traction control,
+   automatic gears (shift buttons when off).
+6. **Controls**: on-screen steering buttons, gas and brake pedals; tilt
+   and auto-gas in Settings; keyboard and game controllers.
+7. **On the screen**: lap time, last and best lap, speed, gear; your best
+   driven lap saved per car and track, shown next to the sim's lap.
+8. **Engine sound**: the game's engine sound follows your revs.
+9. **Off the road**: grass is slippery and slows you; walls stop you and
+   you slide along them. No damage yet.
+
+**Where the code goes**: a new `js/drive3d.js` (the view, the track and
+car models) and `js/drive.js` (the physics, assists, controls); three.js
+r160 (MIT) in `www/lib/`, loaded the first time you drive.
+
+**Left out of step 1**: rivals and races, damage, tire wear and heat,
+fuel, the pit lane, night lighting, mirrors, elevation, per-car
+dashboards, Body Shop parts on the 3D car (only the wing), replays.
+
+**Saves and rivals**: saves only gain the driven best laps and the
+control and assist settings. Rivals, the lap sim and race results don't
+change (rival snapshot identical).
+
 ## Steps (smallest first)
 1. **Test drive**: one track (Pixel Raceway), your own car, cockpit and
    chase cameras, the real handling from your build, a lap timer, touch,
@@ -128,12 +178,6 @@ iPhone, and fitting it into every circuit event. It's the biggest feature
 the game has had (bigger than the circuit ladder's three builds), but
 nothing in it is out of reach: step 1 alone shows whether it's fun.
 
-## Open questions (for the owner)
-- The look: A (recommended), or B-D?
-- Cameras: cockpit and chase (switchable), or one?
-- Drive or sim: both, per race?
-- Controls default: on-screen steering + pedals, tilt as an option, auto-gas
-  as an assist?
 
 ## Sources
 - en.wikipedia.org/wiki/Winning_Run ; en.wikipedia.org/wiki/Namco_System_21 ;
