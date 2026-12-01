@@ -35,14 +35,22 @@
   function fmtD(d) { return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2); }
 
   // ---------------------------------------------------------------- three.js
-  function loadThree(cb) {
+  function loadThree(cb, fail) {
     if (globalThis.THREE) { THREE = globalThis.THREE; return cb(); }
     var sc = document.createElement('script');
     sc.src = 'lib/three.min.js';
     sc.onload = function () { THREE = globalThis.THREE; cb(); };
-    sc.onerror = function () { UI.toast('The 3D view didn\'t load. Check the connection and try again.'); };
+    sc.onerror = function () { UI.toast('The 3D view didn\'t load. Check the connection and try again.'); if (fail) fail(); };
     document.head.appendChild(sc);
   }
+  // ready to drive? (the 3D view loaded and the browser can draw it):
+  // checked before a race is entered, so a failure costs nothing
+  D.load = function (cb, fail) {
+    var ok = false;
+    try { var c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { ok = false; }
+    if (!ok) { UI.toast('This browser can\'t show the 3D view.'); if (fail) fail(); return; }
+    loadThree(cb, fail);
+  };
   // a pile of flat-coloured triangles -> one mesh
   function Pile() { this.p = []; this.c = []; }
   Pile.prototype.tri = function (a, b, c, col) {
@@ -382,7 +390,16 @@
     loadThree(function () { try { start(inst, trackId || 'pixel'); } catch (e) { console.error(e); UI.toast('The test drive couldn\'t start.'); } });
   };
 
-  function start(inst, trackId) {
+  // a career race you drive (team.js T.enter with { self: true })
+  D.race = function (r) {
+    var TM = DR.Team, own = G.state.cars.filter(function (c) { return c.uid === r.car; })[0] || r.rentInst;
+    if (!own) return;
+    var inst = TM && TM.circuitCar ? TM.circuitCar(own) : own;
+    D.liveRace = r.id;
+    loadThree(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } });
+  };
+
+  function start(inst, trackId, race) {
     var track = DR.TRACKS[trackId], S = G.spec(inst), lap = DR.lapSim(inst, track, S);
     var P = D.carParams(inst, S), geo = D.trackGeo(track), gh = D.ghostOf(track, lap), set = cfg();
     var paintHex = DR.carLook(inst).color || '#c03030';
@@ -403,6 +420,25 @@
     scene.add(lines.full); scene.add(lines.brake);
     var car = carMesh(inst, P, paintHex, false); scene.add(car.grp);
     var ghost = carMesh(inst, P, paintHex, true); scene.add(ghost.grp);
+    // ---- a race: the field's other cars, each made to run its race pace
+    var others = [], youIdx = -1, LAPS = race ? (race.selfLaps || race.laps) : 0, AIAS = { steer: true, abs: true, tc: true, auto: true };
+    if (race) {
+      race.field.forEach(function (e, fi) {
+        if (e.you) { youIdx = fi; return; }
+        var ai = { carId: e.car, engine: DR.CARS[e.car].engine, parts: {}, tune: {}, color: e.col, uid: 'ai' + fi };
+        var S2 = DR.buildSpec(ai), lap2 = DR.lapSim(ai, track, S2), P2 = D.carParams(ai, S2);
+        // its race pace: its laps as the race was planned (not the start lap)
+        var lts = []; for (var q = 1; q < (e.cum || []).length; q++) lts.push(e.cum[q] - e.cum[q - 1]);
+        lts.sort(function (a, b) { return a - b; });
+        var base = lts.length ? lts[lts.length >> 1] : lap2.time;
+        // (the autopilot runs ~4% off the lap it's given)
+        var k = clamp(lap2.time / base * 1.04, 0.8, 1.35);
+        var lapK = { v: Array.prototype.map.call(lap2.v, function (x) { return x * k; }), state: lap2.state, time: lap2.time / k, H: lap2.H };
+        var m = carMesh(ai, P2, e.col || '#888888', false); scene.add(m.grp);
+        others.push({ e: e, fi: fi, P: D.scaleCar(P2, k), gh: D.ghostOf(track, lapK), ap: { pace: 1 }, mesh: m, tm: null, run: null, cross: [], finT: null, ai: true, name: e.name });
+      });
+      ghost.grp.visible = false;
+    }
     var cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 4000);
     // internal resolution: 240 px tall, as wide as the screen's shape
     var IH = 240, IW = 427;
@@ -421,9 +457,10 @@
     var hLap = h('div', { class: 'drvlap' }), hTime = h('div', { class: 'drvtime' }), hRows = h('div', { class: 'drvrows' });
     var hDelta = h('div', { class: 'drvdelta' }), hMsg = h('div', { class: 'drvmsg' });
     var hSpd = h('div', { class: 'drvspd' }), hGear = h('div', { class: 'drvgear' }), hRpm = h('div', { class: 'drvrpm' }, h('i'));
-    var hAid = h('div', { class: 'drvaid' });
+    var hAid = h('div', { class: 'drvaid' }), hPos = h('div', { class: 'drvpos' }), hLights = h('div', { class: 'drvlights' });
     hud.appendChild(h('div', { class: 'drvtl' }, hLap, hTime, hRows));
     hud.appendChild(hDelta); hud.appendChild(hMsg);
+    if (race) { hud.appendChild(hPos); hud.appendChild(hLights); }
     hud.appendChild(h('div', { class: 'drvbc' }, hSpd, hGear, hRpm, hAid));
     root.appendChild(hud);
     var paused = false, menu = null;
@@ -513,22 +550,37 @@
 
     // ---- the run
     var run, tm, simT, acc = 0, msgT = 0, shiftReq = 0, lastBtn = {}, padPrev = {};
-    var startIdx = geo.n - 3;
+    var startIdx = geo.n - 3, phase = race ? 'grid' : 'drive', count = 0, youCross = [], youFin = null, results = null;
+    // a grid slot: two by two, staggered, behind the line (pole on the left)
+    function gridRun(Pc, g) {
+      var row = Math.floor((g - 1) / 2), side = (g - 1) % 2 ? -1 : 1, back = 9 + row * 9 + ((g - 1) % 2) * 4.5;
+      var i = ((geo.n - Math.round(back / 3)) % geo.n + geo.n) % geo.n, off = side * Math.min(2.6, geo.half - 2);
+      var r = D.newRun(Pc, geo, { startIdx: i, v: 0 });
+      r.st.x += geo.nx[i] * off; r.st.y += geo.ny[i] * off;
+      return r;
+    }
     function restart() {
-      run = D.newRun(P, geo, { startIdx: startIdx, v: 0 });
+      if (race) {
+        run = gridRun(P, race.field[youIdx].grid || race.field.length);
+        others.forEach(function (o) { o.run = gridRun(o.P, o.e.grid || 2); o.tm = D.newTimer(geo); o.cross = []; o.finT = null; o.ap = { pace: 1 }; });
+        phase = 'grid'; count = 3.6; youCross = []; youFin = null; results = null;
+      } else run = D.newRun(P, geo, { startIdx: startIdx, v: 0 });
       tm = D.newTimer(geo); simT = 0; acc = 0;
       camState = null; hist = []; histAcc = 0;
     }
     // ---- rewind: the car and the lap clock 30 times a second, 30 s back
     var hist = [], histAcc = 0, REW_N = 900, rewinding = false;
+    function tmSnap(t) { return { lap: t.lap, t0: t.t0, last: t.last, best: t.best, valid: t.valid, rewound: t.rewound, secT: t.secT.slice(), secNext: t.secNext, prevIdx: t.prevIdx, n: t.laps.length }; }
+    function tmRestore(tm2, t) { tm2.lap = t.lap; tm2.t0 = t.t0; tm2.last = t.last; tm2.best = t.best; tm2.valid = t.valid; tm2.rewound = t.rewound; tm2.secT = t.secT.slice(); tm2.secNext = t.secNext; tm2.prevIdx = t.prevIdx; tm2.laps.length = t.n; }
     function snap() {
-      return { st: Object.assign({}, run.st), simT: simT,
-        tm: { lap: tm.lap, t0: tm.t0, last: tm.last, best: tm.best, valid: tm.valid, rewound: tm.rewound, secT: tm.secT.slice(), secNext: tm.secNext, prevIdx: tm.prevIdx, n: tm.laps.length } };
+      return { st: Object.assign({}, run.st), simT: simT, tm: tmSnap(tm), youCross: youCross.slice(),
+        others: others.map(function (o) { return { st: Object.assign({}, o.run.st), tm: tmSnap(o.tm), cross: o.cross.slice(), finT: o.finT, off: o.ap.off, offT: o.ap.offT, li: o.ap.li }; }) };
     }
     function restore(sn) {
       run.st = Object.assign({}, sn.st); simT = sn.simT;
-      var t = sn.tm; tm.lap = t.lap; tm.t0 = t.t0; tm.last = t.last; tm.best = t.best; tm.valid = t.valid; tm.secT = t.secT.slice(); tm.secNext = t.secNext; tm.prevIdx = t.prevIdx; tm.laps.length = t.n;
+      tmRestore(tm, sn.tm); youCross = sn.youCross.slice();
       tm.rewound = true;                       // this lap won't count as your best
+      (sn.others || []).forEach(function (x, i) { var o = others[i]; o.run.st = Object.assign({}, x.st); tmRestore(o.tm, x.tm); o.cross = x.cross.slice(); o.finT = x.finT; o.ap.off = x.off; o.ap.offT = x.offT; o.ap.li = x.li; o.ap.vCap = null; });
       camState = null;                         // the chase camera stays behind the car
     }
     var camState = null;
@@ -536,6 +588,7 @@
     var best = D.bestDriven(inst, trackId);
     function flash(t, cls) { hMsg.textContent = t; hMsg.className = 'drvmsg show ' + (cls || ''); msgT = 2.5; }
     function onLapDone(L) {
+      if (race) { flash('Lap ' + fmt(L.t), ''); return; }
       var rec = drvRecs(trackId), old = rec[inst.uid];
       if (!L.valid) { flash('Lap ' + fmt(L.t) + ' doesn\'t count: off the track', 'bad'); return; }
       if (L.rewound) { flash('Lap ' + fmt(L.t) + ': rewound, so it doesn\'t count', ''); return; }
@@ -588,9 +641,28 @@
       paused = true;
       Object.keys(held).forEach(function (k) { held[k] = 0; }); Object.keys(keys).forEach(function (k) { keys[k] = 0; });
       menu = h('div', { class: 'drvmenu' });
+      var asking = false;
       function render() {
         var s = cfg();
         menu.innerHTML = '';
+        // retiring: asked here (a game dialog would open behind this screen)
+        if (asking) {
+          menu.appendChild(h('div', { class: 'drvmhead' }, 'Retire from the race?'));
+          menu.appendChild(h('div', { class: 'gsmall' }, 'You\'ll be classified last.'));
+          menu.appendChild(h('div', { class: 'drvrow' },
+            h('button', { class: 'btn small go', onclick: function () { asking = false; render(); } }, 'Keep racing'),
+            h('button', { class: 'btn small', onclick: function () { submit(true); close(); } }, 'Retire')));
+          return;
+        }
+        // the buttons first, so they show without scrolling on a phone
+        var done = race && race.result;
+        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (race ? 'RACE • ' : 'TEST DRIVE • ') + track.name),
+          done ? null : h('button', { class: 'btn small', onclick: function () { restart(); closeMenu(); } }, 'Restart'),
+          h('button', { class: 'btn small', onclick: function () {
+            if (!race || race.result) { close(); return; }
+            asking = true; render();
+          } }, race && !done ? 'Retire' : 'Exit'),
+          h('button', { class: 'btn small go', onclick: function () { closeMenu(); } }, 'Drive')));
         function tog(label, k, tip) {
           return h('button', { class: 'btn chip' + (s[k] ? ' on' : ''), title: tip || '', onclick: function () { s[k] = !s[k]; G.save(); if (k === 'auto' || k === 'autoGas') buildControls(); if (k === 'rewind') buildTop(); render(); } }, label);
         }
@@ -602,7 +674,6 @@
             } }, o[1]);
           }));
         }
-        menu.appendChild(h('div', { class: 'drvmhead' }, 'TEST DRIVE • ' + track.name));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Assists'),
           tog('Steering help', 'steerHelp', 'Less steering lock as speed grows, and help catching a slide'), tog('ABS', 'abs'), tog('Traction control', 'tc'), tog('Automatic gears', 'auto'),
           tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds; a lap you rewind in doesn\'t count as your best')));
@@ -615,10 +686,6 @@
           tog('Press harder lower on the pedal', 'pedalPress', 'Gas and brake: the top of the pedal is light, the bottom full')));
         menu.appendChild(pick('Camera', 'cam', [['chase', 'Chase'], ['cockpit', 'Cockpit']]));
         menu.appendChild(h('div', { class: 'gsmall dim' }, 'Keys: arrows or WASD, Q / E to shift, R rewind, C camera, Esc menu. Game controllers work too.'));
-        menu.appendChild(h('div', { class: 'drvrow end' },
-          h('button', { class: 'btn small', onclick: function () { restart(); closeMenu(); } }, 'Restart'),
-          h('button', { class: 'btn small', onclick: function () { close(); } }, 'Exit'),
-          h('button', { class: 'btn small go', onclick: function () { closeMenu(); } }, 'Drive')));
       }
       render();
       root.appendChild(menu);
@@ -639,6 +706,71 @@
     }
     soundSet(set.sound);
 
+    // ---- the race: the other cars, positions, the finish
+    function progOf(r, t) { return (t.lap - 1) * geo.len + (r.st.sAlong || 0) + (t.lap === 0 ? 0 : 0); }
+    function raceCars() {
+      var list = [{ run: run, ap: null, prog: progOf(run, tm), ai: false, you: true }];
+      others.forEach(function (o) { list.push({ run: o.run, ap: o.ap, gh: o.gh, prog: progOf(o.run, o.tm), ai: true, o: o }); });
+      return list;
+    }
+    function stepOthers() {
+      others.forEach(function (o) {
+        if (o.finT != null) o.ap.pace = 0.85;                       // a cool-down lap after the flag
+        if (simT > 10) D.recover(o.run, o.gh, o.ap, D.DT);      // (not in the scrum off the line)
+        var ip = D.autopilot(o.run, o.gh, o.ap);
+        D.step(o.run, ip, AIAS, D.DT);
+        D.timerStep(o.tm, o.run, simT);
+        if (o.tm.lap > o.cross.length) {
+          o.cross.push(simT);
+          // each lap a little different (the driver's consistency)
+          o.ap.pace = 1 + (Math.random() - 0.5) * 0.012;
+          if (o.cross.length > LAPS && o.finT == null) o.finT = simT;
+        }
+      });
+      D.collide([run].concat(others.map(function (o) { return o.run; })));
+    }
+    // the running order: finished cars by their time, then by distance
+    function order() {
+      var rows = [{ you: true, fin: youFin, prog: progOf(run, tm), name: 'You', i: youIdx, cross: youCross }];
+      others.forEach(function (o) { rows.push({ you: false, fin: o.finT, prog: progOf(o.run, o.tm), name: o.name, i: o.fi, cross: o.cross, o: o }); });
+      rows.sort(function (a, b) { if (a.fin != null && b.fin != null) return a.fin - b.fin; if (a.fin != null) return -1; if (b.fin != null) return 1; return b.prog - a.prog; });
+      return rows;
+    }
+    // your flag: the rest finish their race (quickly, off screen), then the results
+    function finishRace() {
+      phase = 'done';
+      for (var t = 0; t < 240 * 200 && others.some(function (o) { return o.finT == null; }); t++) { simT += D.DT; D.traffic(raceCars(), geo.half, D.DT); stepOthers(); }
+      results = order();
+      // the result is saved now (a reload on the results screen keeps it);
+      // it pays out once you leave (team.js skips the live race)
+      submit(false);
+      showResults();
+    }
+    function lapTimes(cross) { var out = []; for (var q = 1; q < cross.length; q++) out.push(cross[q] - cross[q - 1]); return out; }
+    function showResults() {
+      var rows = results, lead = rows[0].fin;
+      var box = h('div', { class: 'drvmenu drvres' });
+      var pos = rows.findIndex(function (r) { return r.you; }) + 1;
+      box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? 'YOU WON! ' : 'P' + pos + ' • ') + (race.ev && G.cupEvent ? '' : '') + track.name));
+      box.appendChild(h('table', { class: 'trktab' }, rows.map(function (r, i) {
+        var best = Math.min.apply(null, lapTimes(r.cross).concat([1e9]));
+        return h('tr', { class: r.you ? 'me' : '' }, h('td', { class: 'acc' }, 'P' + (i + 1)), h('td', {}, r.name),
+          h('td', { class: 'dim' }, r.you ? DR.CARS[inst.carId].name : DR.CARS[r.o.e.car].name),
+          h('td', { class: 'num' }, r.fin == null ? '—' : i === 0 ? fmt(r.fin) : '+' + (r.fin - lead).toFixed(2)),
+          h('td', { class: 'num dim' }, best < 1e9 ? fmt(best) : ''));
+      })));
+      box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { submit(false); close(); } }, 'Continue')));
+      root.appendChild(box);
+      soundSet(false);
+    }
+    // the result back to the race (team.js pays it out and moves the career on)
+    function submit(retired) {
+      if (!race || race.done || race.result) return;
+      if (retired) { DR.Team.selfResult(race, null); return; }
+      var out = results.map(function (r) { var lt = lapTimes(r.cross); return { i: r.i, cum: r.cross.slice(1).map(function (t) { return +(t).toFixed(3); }), best: lt.length ? +Math.min.apply(null, lt).toFixed(3) : undefined }; });
+      DR.Team.selfResult(race, out);
+    }
+
     // ---- the frame
     var alive = true, last = performance.now(), raf = 0;
     function frame(now) {
@@ -651,7 +783,7 @@
         var lst = run.st, lv = Math.hypot(lst.vx, lst.vy), lli = geo.toLine[lst.idx];
         recolorLine(s.line === 'full' ? lines.full : lines.brake, track, lap, lli, lv, DR.brakeLimit(lap.H, lv) * (s.abs ? 0.95 : 0.85));
       }
-      var wantRew = s.rewind && !paused && (held.rewind || keys.r || padRewind);
+      var wantRew = s.rewind && !paused && (!race || phase === 'race') && (held.rewind || keys.r || padRewind);
       if (wantRew && hist.length) {
         // winding back at twice real time
         var k = Math.max(1, Math.round(dt * 60)), sn = null;
@@ -662,11 +794,23 @@
       } else if (!paused) {
         if (rewinding) { rewinding = false; last = now; }
         var inp = inputs(), as = { steer: s.steerHelp, abs: s.abs, tc: s.tc, auto: s.auto };
-        acc += dt * (D.debugSpeed || 1);
+        if (race && phase === 'grid') {
+          // the start lights: everyone waits on the grid
+          count -= dt * (D.debugSpeed || 1);
+          if (count <= 0) { phase = 'race'; simT = 0; flash('GO!', 'good'); }
+          acc = 0;
+        } else if (race && phase === 'done') acc = 0;
+        else acc += dt * (D.debugSpeed || 1);
+        if (race && phase === 'race') D.traffic(raceCars(), geo.half, dt * (D.debugSpeed || 1));
         while (acc >= D.DT) {
           inp.shift = shiftReq; shiftReq = 0;
           D.step(run, inp, as, D.DT); simT += D.DT; acc -= D.DT;
           var L = D.timerStep(tm, run, simT);
+          if (race) {
+            if (tm.lap > youCross.length) youCross.push(simT);
+            stepOthers();
+            if (youCross.length > LAPS && phase === 'race') { youFin = simT; finishRace(); break; }
+          }
           if (L) onLapDone(L);
           inp.shift = 0;
           histAcc += D.DT;
@@ -693,8 +837,14 @@
         if (w.front) w.piv.rotation.y = st.delta || 0;
         w.spin.rotation.z -= st.vx / w.r * dt;
       });
-      // the ghost: the sim's lap, timed from your lap's start
-      var showG = s.ghost && tm.t0 != null;
+      others.forEach(function (o) {
+        var os = o.run.st, g2 = o.mesh.grp;
+        g2.position.set(os.x, 0, -os.y); g2.rotation.set(0, os.psi, 0);
+        g2.rotation.z = clamp(-os.ax / 9.81 * 0.02, -0.04, 0.04); g2.rotation.x = clamp(os.ay / 9.81 * 0.025, -0.05, 0.05);
+        o.mesh.wheels.forEach(function (w) { if (w.front) w.piv.rotation.y = os.delta || 0; w.spin.rotation.z -= os.vx / w.r * dt; });
+      });
+      // the ghost: the sim's lap, timed from your lap's start (practice only)
+      var showG = !race && s.ghost && tm.t0 != null;
       ghost.grp.visible = showG;
       if (showG) {
         var g = D.ghostAt(gh, simT - tm.t0);
@@ -757,16 +907,33 @@
     }
     // the readouts
     function hudUpdate(dt) {
-      var st = run.st, s = cfg(), lt = tm.t0 != null ? simT - tm.t0 : null;
+      var st = run.st, s = cfg(), lt = tm.t0 != null ? simT - tm.t0 : null, rows;
+      if (race) {
+        var ord = order(), myPos = ord.findIndex(function (r) { return r.you; }) + 1;
+        hPos.innerHTML = ''; hPos.appendChild(h('b', {}, 'P' + myPos)); hPos.appendChild(document.createTextNode('/' + ord.length));
+        hLap.textContent = phase === 'grid' ? 'GRID' : 'LAP ' + Math.min(LAPS, Math.max(1, tm.lap)) + '/' + LAPS;
+        hTime.textContent = fmt(phase === 'grid' ? 0 : youFin || simT);
+        hTime.classList.remove('bad');
+        var lts = lapTimes(youCross);
+        rows = [['LAST', lts.length ? fmt(lts[lts.length - 1]) : '-:--.--'], ['BEST', lts.length ? fmt(Math.min.apply(null, lts)) : '-:--.--']];
+        // the cars just ahead and behind
+        var me = ord[myPos - 1];
+        if (myPos > 1) rows.push(['AHEAD', ord[myPos - 2].name.split(' ')[0]]);
+        if (myPos < ord.length) rows.push(['BEHIND', ord[myPos].name.split(' ')[0]]);
+        // start lights: red one by one, then out for GO
+        if (phase === 'grid') { var on = Math.min(3, Math.max(0, Math.floor(4 - count))); hLights.innerHTML = ''; for (var li2 = 0; li2 < 3; li2++) hLights.appendChild(h('i', { class: li2 < on ? 'on' : '' })); hLights.style.display = ''; }
+        else hLights.style.display = 'none';
+      } else {
       hLap.textContent = tm.t0 == null ? 'OUT LAP' : 'LAP ' + tm.lap;
       hTime.textContent = fmt(lt);
       hTime.classList.toggle('bad', tm.t0 != null && !tm.valid);
-      var rows = [['LAST', tm.last ? fmt(tm.last.t) + (tm.last.valid ? '' : '*') : '-:--.--'], ['BEST', best ? fmt(best.t) : '-:--.--']];
+      rows = [['LAST', tm.last ? fmt(tm.last.t) + (tm.last.valid ? '' : '*') : '-:--.--'], ['BEST', best ? fmt(best.t) : '-:--.--']];
       if (s.best) rows.push(['IDEAL', fmt(lap.time)]);
+      }
       hRows.innerHTML = '';
       rows.forEach(function (r) { hRows.appendChild(h('div', {}, h('span', { class: 'k' }, r[0]), h('span', {}, r[1]))); });
       // live gap to the ideal lap (the sim's) at this point of the track
-      if (s.best && lt != null && lt > 1) {
+      if (!race && s.best && lt != null && lt > 1) {
         var li = geo.toLine[st.idx], d = lt - gh.T[li];
         hDelta.textContent = fmtD(d); hDelta.className = 'drvdelta ' + (d <= 0 ? 'good' : 'bad');
       } else hDelta.textContent = '';
@@ -787,6 +954,7 @@
     document.addEventListener('visibilitychange', onVis);
     function close() {
       alive = false; cancelAnimationFrame(raf);
+      if (race) D.liveRace = null;
       soundSet(false);
       window.removeEventListener('resize', resize); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
       window.removeEventListener('devicemotion', onTilt); document.removeEventListener('visibilitychange', onVis);
@@ -794,11 +962,13 @@
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (e) { /* fine */ }
       root.remove();
+      // a race you drove pays out now (team.js)
+      if (race && DR.Team && DR.Team.report) DR.Team.report();
       UI.refresh();
     }
     D.close = close;
     D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
-    D.debug = { run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
+    D.debug = { others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }
 })();

@@ -219,7 +219,9 @@
     s.drivers = s.drivers.filter(function (d) { return d.id !== id; }); G.save();
     return '';
   };
-  T.driver = function (id) { return st().drivers.filter(function (d) { return d.id === id; })[0]; };
+  // you, driving it yourself (a drivable race): no wage, no license
+  T.YOU = { id: 'you', name: 'You', brk: 70, cor: 70, con: 70, wage: 0, pot: 0, col: '#ffcc00', lic: 'full', you: true };
+  T.driver = function (id) { return id === 'you' ? T.YOU : st().drivers.filter(function (d) { return d.id === id; })[0]; };
   // how a driver's skills turn into the share of the car's limits they use
   T.factors = function (d) {
     return { lat: 0.88 + 0.12 * d.cor / 100, brk: 0.70 + 0.30 * d.brk / 100,
@@ -441,8 +443,10 @@
       }
       field.push(ae);
     });
-    // qualifying: one flying lap each
+    // qualifying: one flying lap each (you, driving yourself: your best
+    // driven lap here, or the ideal lap + 4% if you haven't driven one)
     field.forEach(function (e) { e.q = e.base * (1 + gauss() * e.f.sd) + (Math.random() < e.f.err * 0.5 ? rnd(0.5, 2.5) : 0); });
+    if (opts.self) { var yb = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(inst, tid) : null; field[0].q = yb ? yb.t : ideal * 1.04; }
     var order = field.slice().sort(function (a, b) { return a.q - b.q; });
     order.forEach(function (e, gi) { e.grid = gi + 1; e.cum = []; e.laps = []; e.best = 1e9; e.err = 0; });
     var prev = order.map(function (e) { return 0; });
@@ -483,6 +487,9 @@
         if (e.stop) { x.stop = e.stop; x.stopT = e.stopT; x.newT = e.newT || undefined; x.gal = e.gal; x.d2 = e.d2; x.drv2 = e.drv2; }
         return x; }),
       ideal: ideal, base: you.time, snd: snd };
+    // driven yourself: the race happens on screen (drive3d.js), its result
+    // comes back through T.selfResult
+    if (opts.self) { r.self = true; r.end = 1e12; r.selfLaps = laps; }
     s.races.push(r);
     // the race distance comes off your car's tires
     mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, laps * tr.len / 1000); });
@@ -514,6 +521,7 @@
     var s = G.state && G.state.team; if (!s || !s.races) return [];
     var msgs = [];
     s.races.forEach(function (r) {
+      if (r.self && !r.done) { if (DR.Drive && DR.Drive.liveRace === r.id) return; if (!r.result) T.selfResult(r, null); }
       if (r.done || T.clock(r) < r.end) return;
       r.done = true;
       var cls = T.classById(r.cls), you = r.field.filter(function (e) { return e.you; })[0], pos = r.field.indexOf(you) + 1, prize = T.prize(cls, pos, r.track);
@@ -531,11 +539,11 @@
         var cr = r.ev && G.cupFinish ? G.cupFinish(r.ev, pos, r) : null;
         if (cr) prize = cr.cash;
         if (prize) G.earn(prize);
-        grew = d ? learn(d, pos, you) : null;
+        grew = d && !d.you ? learn(d, pos, you) : null;
         // an endurance race: the second driver learns from it too
         var dB = r.endur && r.drvs ? T.driver(r.drvs[1]) : null;
         if (dB) { var gB = learn(dB, pos, you); grew = grew || {}; Object.keys(gB).forEach(function (k) { grew[k] = (grew[k] || 0) + gB[k]; }); d = { name: (d ? d.name.split(' ')[0] : '?') + ' & ' + dB.name.split(' ')[0], id: d && d.id }; }
-        line = (d ? d.name : 'Your driver') + ' finished P' + pos + ' in ' + (cr ? cr.name : 'the ' + cls.name) + ' at ' + DR.TRACKS[r.track || T.TRACK].name + (car ? ' (' + DR.CARS[car.carId].name + ')' : '') + (prize ? ': +' + DR.money(prize) : '') + (cr && cr.note ? ' • ' + cr.note : '');
+        line = (r.self ? (r.result && r.result.dnf ? 'You retired: P' : 'You finished P') : (d ? d.name : 'Your driver') + ' finished P') + pos + ' in ' + (cr ? cr.name : 'the ' + cls.name) + ' at ' + DR.TRACKS[r.track || T.TRACK].name + (car ? ' (' + DR.CARS[car.carId].name + ')' : '') + (prize ? ': +' + DR.money(prize) : '') + (cr && cr.note ? ' • ' + cr.note : '');
       }
       // open class races pay prize money; the career's circuit races open parts and cars
       var unl = cr ? cr.unlocks : [];
@@ -553,6 +561,21 @@
     if (fin.length > 3) s.races = s.races.filter(function (r) { return !r.done || fin.indexOf(r) >= fin.length - 3; });
     if (msgs.length) G.save();
     return msgs;
+  };
+  // A race you drove: its finishing order (ids in r.field order: you are
+  // the entry with .you; order: [{ i, t, laps }] fastest first, from the
+  // drive). null: you retired (closed the game mid-race): last.
+  T.selfResult = function (r, order) {
+    if (!r || r.done) return;
+    var you = r.field.filter(function (e) { return e.you; })[0], rest = r.field.filter(function (e) { return !e.you; });
+    if (!order) {
+      r.field = rest.concat([you]); r.result = { dnf: true };
+    } else {
+      r.field = order.map(function (o) { var e = r.field[o.i]; if (o.cum) e.cum = o.cum; if (o.best) e.best = o.best; return e; });
+      r.result = { dnf: !!order.dnf };
+    }
+    r.end = 0;
+    G.save();
   };
   // night street circuits pay a bonus on every prize
   T.NIGHT_BONUS = 1.25;

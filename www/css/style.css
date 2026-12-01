@@ -1289,6 +1289,7 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvmenu { position: absolute; inset: 5% max(6%, env(safe-area-inset-right)) 5% max(6%, env(safe-area-inset-left)); background: rgba(10, 12, 20, 0.95); border: 2px solid var(--accent); border-radius: 10px;
   padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; z-index: 2; }
 .drvmhead { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--accent); }
+.drvmtop .drvmhead { flex: 1 1 auto; }
 .drvrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .drvrow > .dim { min-width: 92px; }
 .drvrow.end { justify-content: flex-end; margin-top: auto; }
@@ -1299,3 +1300,9 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvslbar { display: none; position: absolute; bottom: 40px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.22); border: 2px solid rgba(255, 255, 255, 0.4); }
 .drvslbar i { position: absolute; top: -8px; width: 18px; height: 22px; border-radius: 4px; background: var(--accent); }
 .drvpad.gas.on, .drvpad.brake.on { background-image: linear-gradient(to top, rgba(255, 255, 255, 0.28) var(--p, 100%), transparent var(--p, 100%)); }
+.drvpos { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 14px; color: #fff; }
+.drvpos b { font-size: 26px; color: #ffd84a; }
+.drvlights { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; padding: 10px 14px; background: rgba(0, 0, 0, 0.6); border-radius: 10px; }
+.drvlights i { width: 26px; height: 26px; border-radius: 50%; background: #3a1010; border: 2px solid #000; }
+.drvlights i.on { background: #ff2a1e; box-shadow: 0 0 10px #ff2a1e; }
+.drvres table { width: 100%; }

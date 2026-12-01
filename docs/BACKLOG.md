@@ -10,9 +10,16 @@ the top of each section.
   through, re-adjust the career for the new cars, then expand. Meanwhile:
   **drivable circuit races** (`docs/features/drivable-circuit.md`): step 1,
   the test drive at Pixel Raceway, shipped Dec 1 (3D, real handling from
-  the build, assists, racing line, ghost, rewind). Next: the tester's feel
-  notes, then step 2 (rivals on track and races; whether races allow
-  rewind is decided then), step 3 (all five tracks and night lighting),
+  the build, assists, racing line, ghost, rewind); round 2 (grip shared
+  between braking and turning, car shapes, line by your speed, Slide
+  steering, pedal pressure) shipped Dec 1; **step 2 shipped Dec 1: drive
+  the career's Sprint races yourself** (10-car grid, start lights,
+  positions, bump contact without damage, rewind, results paid through
+  the career). Waiting on the owner: confirm the step 2 calls (no wage or
+  license for you; your best driven lap sets the grid; retire or closing
+  the game = last; Restart restarts the race; stuck rivals put back) and
+  whether "You" should be pre-picked on a Sprint's entry screen. Next:
+  the tester's racing notes, step 3 (all five tracks and night lighting),
   step 4 (every event type), step 5 (polish: every car's model, incl. the
   boxy dragster and Pro Mod, dashboards, mirrors).
 

@@ -2,6 +2,32 @@
 
 Short notes for testing, newest first.
 
+## Race them yourself: drive the circuit Sprints in 3D
+
+- **Career → Circuit → any Sprint → Enter → "You: drive it yourself" →
+  Drive the race ▶.** You race the nine regulars on Pixel Raceway in 3D,
+  in your own car. No wage and no license needed for you; your hired
+  drivers can still be sent instead (they're still the one picked first).
+- **Your grid slot** comes from your best lap in that car on the test
+  track (Drive a lap). No lap yet: you start where an ideal lap + 4% puts
+  you. Drive a quick test lap first to start further up.
+- **The start:** a two-by-two grid and three red lights; go on green.
+  On screen: your position, the lap, and who's just ahead and behind.
+- **Rivals** drive the same physics as you, at the pace the career gives
+  them, and pass where there's room (not into the hairpins). Bumping is
+  allowed and does no damage. A rival that gets stuck is put back on the
+  track.
+- **Rewind** (hold ◀◀) works in races and winds back the whole field.
+- **❚❚ menu:** Restart (the whole race, from the grid), Retire (you're
+  classified last), Drive (back to it). The buttons are at the top now.
+- **The result** is saved the moment you cross the line and paid when you
+  tap Continue: the purse, the event win and its unlocks, like a hired
+  driver's race. Closing the game mid-race counts as retiring.
+- **Try:** a Club Sprint from the back (no test lap) and from pole (after
+  a good test lap); overtaking into the first hairpin; rewinding after a
+  bump; Retire. **Look out for:** rivals too quick or too slow, rivals
+  piling up in a corner, a race that doesn't pay or doesn't count.
+
 ## Test drive, round 2: handling, car shapes, the racing line, controls
 
 - **Braking in a corner no longer pushes you wide.** The tires now share

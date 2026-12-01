@@ -259,7 +259,7 @@
       var fRaw = st.shiftLeft > 0 ? 0 : driveForce(S, st.gear, vw, st.boost);
       rpm = D.rpmOf(S, vw, st.gear);
       if (fRaw < 0) { fRaw = 0; rpm = S.red; }                  // on the limiter
-      Fd = thr * fRaw;
+      Fd = thr * fRaw * (P.pk || 1);
       // engine braking off the throttle
       if (thr < 0.05 && st.shiftLeft <= 0 && vw > 2) Fd -= 0.012 * P.m * G * Math.min(1, rpm / S.red) * (S.ratios[st.gear] * S.fd / 10);
     }
@@ -302,7 +302,10 @@
       var u = Math.abs(Dx) / cap, held = brake ? as.abs : (as.tc && Dx > 0);
       // traction control, and ABS's brake force distribution at the rear,
       // keep the cornering grip first: only the slip that's left over
-      var keep = held && (!brake || !front), sxMax = keep ? Math.sqrt(Math.max(brake ? 0.03 : 0.06, 1 - asa * asa)) : 1;
+      // (at a crawl the slip angles mean little: pulling away with the wheel
+      // turned isn't cornering, so it doesn't cut the drive)
+      var aK = asa * clamp((Math.abs(st.vx) - 1) / 3, 0, 1);
+      var keep = held && (!brake || !front), sxMax = keep ? Math.sqrt(Math.max(brake ? 0.03 : 0.06, 1 - aK * aK)) : 1;
       var fPk = along(sxMax, asa), sx;
       if (u <= fPk) { var lo = 0, hi = sxMax; for (var it = 0; it < 14; it++) { var mid = (lo + hi) / 2; if (along(mid, asa) < u) lo = mid; else hi = mid; } sx = (lo + hi) / 2; }
       else if (held) { sx = sxMax; if (!brake) st.tcCut = Math.max(st.tcCut, 1 - fPk / u); }
@@ -314,7 +317,10 @@
       if (asa < 1e-6) Fy = 0;
       return [Fx, Fy];
     }
-    var rF = axle(DxF, capXF, capBF, st.slipF, capYF, true), rR = axle(DxR, capXR, capBR, st.slipR, capYR, false);
+    // (at a crawl the tires push sideways only as the car moves: no
+    // sideways force from a standstill with the wheel turned)
+    var lowK = clamp((Math.abs(st.vx) - 1) / 2.5, 0, 1);
+    var rF = axle(DxF, capXF, capBF, st.slipF * lowK, capYF, true), rR = axle(DxR, capXR, capBR, st.slipR * lowK, capYR, false);
     var FxF = rF[0], FxR = rR[0];
     FyF = rF[1]; FyR = rR[1];
     st.fyF = FyF * (fwd < 0 ? -1 : 1);
@@ -438,6 +444,110 @@
     return v;
   };
 
+  // A car made to run a pace: grip, power and brakes scaled together (a
+  // rival's car "modified as it has to be" to run its race pace; k > 1
+  // quicker). Lap time goes about as 1/k.
+  D.scaleCar = function (P, k) {
+    var Q = Object.assign({}, P), k2 = k * k;
+    Q.muF *= k2; Q.muR *= k2; Q.muX *= k2; Q.pk = (P.pk || 1) * k2; Q.bcap *= k2;
+    return Q;
+  };
+
+  // ---------------------------------------------------------------- contact
+  // Cars touching: each car is two circles (front and rear) as wide as the
+  // car; overlapping circles push the cars apart and trade the speed along
+  // the line between them (a bump, no damage).
+  D.collide = function (runs) {
+    function pts(r) {
+      var st = r.st, P = r.P, c = Math.cos(st.psi), s2 = Math.sin(st.psi), d = (P.len || 4.4) * 0.3;
+      return [[st.x + c * d, st.y + s2 * d], [st.x - c * d, st.y - s2 * d]];
+    }
+    function wv(st) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); return [st.vx * c - st.vy * s2, st.vx * s2 + st.vy * c]; }
+    function setV(st, w) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); st.vx = w[0] * c + w[1] * s2; st.vy = -w[0] * s2 + w[1] * c; }
+    var hit = false;
+    for (var i = 0; i < runs.length; i++) for (var j = i + 1; j < runs.length; j++) {
+      var A = runs[i], B = runs[j];
+      if (Math.abs(A.st.x - B.st.x) > 8 || Math.abs(A.st.y - B.st.y) > 8) continue;
+      var pa = pts(A), pb = pts(B), rad = (A.P.width + B.P.width) / 4 + 0.08;
+      for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
+        var dx = pb[b][0] - pa[a][0], dy = pb[b][1] - pa[a][1], d = Math.hypot(dx, dy);
+        if (d >= rad || d < 1e-6) continue;
+        var nx = dx / d, ny = dy / d, over = rad - d, ma = A.P.m, mb = B.P.m, fa = mb / (ma + mb), fb = ma / (ma + mb);
+        A.st.x -= nx * over * fa; A.st.y -= ny * over * fa; B.st.x += nx * over * fb; B.st.y += ny * over * fb;
+        var va = wv(A.st), vb = wv(B.st), rel = (vb[0] - va[0]) * nx + (vb[1] - va[1]) * ny;
+        if (rel < 0) {
+          var jimp = -(1 + 0.25) * rel / (1 / ma + 1 / mb);
+          va[0] -= jimp / ma * nx; va[1] -= jimp / ma * ny; vb[0] += jimp / mb * nx; vb[1] += jimp / mb * ny;
+          setV(A.st, va); setV(B.st, vb);
+          // a knock turns the cars a little
+          A.st.r *= 0.85; B.st.r *= 0.85;
+          A.st.bump = Math.min(1, -rel / 6); B.st.bump = Math.min(1, -rel / 6);
+          hit = true;
+        }
+      }
+    }
+    return hit;
+  };
+  // Traffic, for the cars the autopilot drives: a slower car ahead within
+  // reach: pull out to the side with more room and pass; no room: sit
+  // behind it at its speed. cars: [{ run, ap, prog, ai }] (prog: metres
+  // raced). half: half the track width.
+  D.traffic = function (cars, half, dt) {
+    // where the racing line is across the road (m left of the centre), at a
+    // car: st.off is measured from the centre, ap.off from the racing line
+    function lineC(run) { var st = run.st, geo = run.geo, tr = geo.track, k = geo.toLine[st.idx]; return D.offsetAt(geo, tr.lx[k], tr.ly[k], st.idx).d; }
+    cars.forEach(function (c) {
+      if (!c.ai) return;
+      var me = c.run.st, v = Math.hypot(me.vx, me.vy), best = null;
+      cars.forEach(function (o) {
+        if (o === c) return;
+        var gap = o.prog - c.prog;
+        if (gap <= 0 || gap > 32) return;
+        var dl = (o.run.st.off || 0) - (me.off || 0);
+        if (Math.abs(dl) > 3.2) return;
+        if (!best || gap < best.gap) best = { o: o, gap: gap, dl: dl };
+      });
+      var ap = c.ap, room = Math.max(0, half - 1.6);
+      ap.offT = ap.offT || 0;
+      // a tight corner within the next ~80 m: no pulling out to pass
+      var tight = false, gh = c.gh;
+      if (gh && ap.li != null) { var tr = gh.track, nL = tr.k.length; for (var q = 0; q < 27; q++) if (Math.abs(tr.k[(ap.li + q) % nL]) > 0.012) { tight = true; break; } }
+      if (best) {
+        var ov = Math.hypot(best.o.run.st.vx, best.o.run.st.vy), theirOff = best.o.run.st.off || 0, theirLine = theirOff - lineC(best.o.run);
+        if (v > ov + 0.3 || best.gap < 10) {
+          // the side with more road beside the car ahead (picked across the
+          // road, then followed beside the racing line)
+          var side = theirOff > 0 ? -1 : 1, want = theirOff + side * 3.3;
+          if (Math.abs(want) > room) { side = -side; want = theirOff + side * 3.3; }
+          if (!tight || Math.abs(ap.offT) > 0.5) ap.offT = Math.abs(want) <= room ? theirLine + side * 3.3 : 0;
+        }
+        if (tight && Math.abs(ap.offT - theirLine) > 2.5) ap.offT *= Math.max(0, 1 - dt * 0.8);
+        // no way past yet: hold its speed
+        ap.vCap = best.gap < 9 && Math.abs(ap.offT - theirLine) < 2.5 ? ov * (best.gap < 6 ? 0.95 : 1) : null;
+      } else { ap.offT *= Math.max(0, 1 - dt * 0.6); ap.vCap = null; }
+      ap.off = (ap.off || 0) + clamp(ap.offT - (ap.off || 0), -1.6 * dt, 1.6 * dt);
+    });
+  };
+
+  // A driven car that's stuck (against a wall, spun, facing the wrong way)
+  // goes back on the racing line where it was, at a crawl, after a few
+  // seconds: what arcade racers do for their rivals. Returns true when it
+  // put the car back.
+  D.recover = function (run, gh, ap, dt) {
+    var st = run.st, tr = gh.track, n = tr.lx.length, v = Math.hypot(st.vx, st.vy), li = ap.li != null ? ap.li : run.geo.toLine[st.idx];
+    var j1 = (li + 1) % n, hd = Math.atan2(tr.ly[j1] - tr.ly[li], tr.lx[j1] - tr.lx[li]), e = st.psi - hd;
+    while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+    var bad = v < 1.5 || Math.abs(e) > 1.9;
+    ap.stuck = bad ? (ap.stuck || 0) + dt : 0;
+    if (ap.stuck < 3.5) return false;
+    var k = (li - 2 + n) % n, k2 = (k + 1) % n;
+    st.x = tr.lx[k]; st.y = tr.ly[k]; st.psi = Math.atan2(tr.ly[k2] - tr.ly[k], tr.lx[k2] - tr.lx[k]);
+    st.vx = Math.min(12, gh.lap.v[k] * 0.5); st.vy = 0; st.r = 0; st.ax = 0; st.ay = 0; st.steer = 0;
+    st.idx = D.nearest(run.geo, st.x, st.y, st.idx); st.gear = 0; st.shiftLeft = 0;
+    ap.li = k; ap.off = 0; ap.offT = 0; ap.vCap = null; ap.stuck = 0;
+    return true;
+  };
+
   // ---------------------------------------------------------------- autopilot
   // Drives the racing line at the lap sim's speeds (tests the physics; the
   // rivals' driving later). ap: its memory between steps ({ pace: 0..1 }).
@@ -453,7 +563,8 @@
     var j1 = (li + 1) % n, hx = tr.lx[j1] - tr.lx[li], hy = tr.ly[j1] - tr.ly[li], hl = Math.hypot(hx, hy) || 1;
     hx /= hl; hy /= hl;
     // cross error (m, left of the line > 0) and course error
-    var ex = st.x - tr.lx[li], ey = st.y - tr.ly[li], cross = -hy * ex + hx * ey;
+    // (ap.off: a lane beside the line, to pass or make room; m left of it)
+    var ex = st.x - tr.lx[li], ey = st.y - tr.ly[li], cross = -hy * ex + hx * ey - (ap.off || 0);
     var course = st.psi + Math.atan2(st.vy, Math.max(0.5, Math.abs(st.vx))), he = Math.atan2(hy, hx) - course;
     while (he > Math.PI) he -= 2 * Math.PI; while (he < -Math.PI) he += 2 * Math.PI;
     // the curve a little ahead, and corrections back onto the line
@@ -480,12 +591,15 @@
     if (Math.abs(kk) > 0.004) vT *= ap.cornerK || 0.985;
     if (cross * kk < 0 && Math.abs(cross) > 1) vT *= 1 - clamp((Math.abs(cross) - 1) * 0.03, 0, 0.12);
     if (Math.abs(cross) > 1.5) vT *= 1 - clamp((Math.abs(cross) - 1.5) * 0.04, 0, 0.15);
+    // off the line in a corner: a little slower; stuck behind a car: its speed
+    if (ap.off && Math.abs(kk) > 0.004) vT *= 1 - 0.012 * Math.abs(ap.off);
+    if (ap.vCap != null) vT = Math.min(vT, ap.vCap);
     var e2 = vT - v;
     var thr = e2 > 0 ? clamp(0.45 + e2 * 0.9, 0, 1) : clamp(0.3 + e2 * 0.8, 0, 1);
     var brk = e2 < -0.25 ? clamp(0.25 - e2 * 0.5, 0, 1) : 0;
     if (brk) brk *= Math.sqrt(Math.max(0.2, 1 - u * u));
     // pushing wide with the front tires at their limit: ease off the gas
-    if (Math.abs(st.slipF) > 0.95 && cross * kk < 0 && Math.abs(cross) > 0.6) thr *= 0.4;
+    if (v > 4 && Math.abs(st.slipF) > 0.95 && cross * kk < 0 && Math.abs(cross) > 0.6) thr *= 0.4;
     return { steer: clamp(deltaWant / lock, -1, 1), thr: brk > 0 ? 0 : thr, brk: brk, direct: true };
   };
 })();

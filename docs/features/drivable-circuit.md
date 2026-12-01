@@ -1,7 +1,8 @@
 # Drivable circuit races
 
-Status: **step 1 (the test drive) built and shipped to the tester Dec 1.
-Next: the tester's feel notes, then step 2 (racing).**
+Status: **step 1 (the test drive) and round 2 shipped Dec 1; step 2
+(drive the career's Sprint races yourself, rivals on track) shipped Dec 1.
+Next: the tester's notes on racing, then step 3 (all five tracks).**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with
@@ -328,6 +329,68 @@ pictures (Meshy: commercial use on paid plans / CC BY on free; Tripo:
 paid for commercial; Hunyuan3D: open weights, licence excludes the EU, UK,
 South Korea) would need cleanup and a paint material per car. Doable with
 the art overhaul; the code-built models stay until then.
+
+## Step 2 build notes (Dec 1): drive the Sprint races yourself
+Scope as answered: the career's Sprint events (every class's Sprints are
+at Pixel Raceway), bump contact with no damage, rewind allowed in races.
+
+**Where it lives**: the Sprint's entry screen (Career → Circuit → a Sprint
+→ Enter) lists "You: drive it yourself" above the hired drivers; picking
+it turns the button into "Drive the race ▶". The event card's DRIVER line
+says "or drive it yourself". The 3D view loads (and WebGL is checked)
+before the entry is made, so a phone that can't show it pays nothing.
+
+**Decisions made while building (for the owner to confirm)**
+- You need no wage and no license (team.js `T.YOU`, license 'full').
+- Your grid slot: your best driven lap at the track (the test drive's
+  saved best), or the ideal lap + 4% if you haven't driven one.
+- Retire (race menu) or closing the game mid-race: classified last, no
+  refund of the entry. The result is saved the moment you cross the line,
+  so a reload on the results screen keeps it; it pays out when you leave
+  the results.
+- Stuck rivals (under 1.5 m/s for 3.5 s, or facing the wrong way, after
+  the first 10 s) are put back on the racing line.
+- Restart (race menu) restarts the whole race from the grid (like Forza's
+  single-player restart); not offered after the finish.
+- Your hired driver stays the pre-picked driver on the entry screen (the
+  old flow unchanged); "You" is one tap. Question for the owner: should
+  "You" be pre-picked instead?
+
+**How it works (code)**
+- team.js: `T.enter(..., { self: true })` qualifies the field as before
+  (your lap from the drive), marks the race `self` with `end = 1e12` so
+  the clock never finishes it; `T.tick` skips it while `DR.Drive.liveRace`
+  is this race, and retires it (`T.selfResult(r, null)`) if the game
+  comes back without it live. `T.selfResult(r, order)` puts the driven
+  order (and lap times) into `r.field`; the payout, unlocks and history
+  run through the normal finish (`G.cupFinish`), with "You finished P1"
+  in the line. Drivers' learning skips you.
+- drive.js: `D.scaleCar` (a rival's grip, power and brakes scaled by k²
+  so its autopilot lap matches its planned lap), `D.traffic` (pass or
+  hold: a faster car closing picks a side, a slower one holds its line;
+  no passing into tight corners, |k| > 0.012 within ~80 m), `D.collide`
+  (two circles per car, impulse with restitution 0.25: bumps, no
+  damage), `D.recover`. Grip at crawl speed fades in from 1 to 3.5 m/s
+  (the slip angles there meant nothing and held the front-drive cars on
+  the grid).
+- drive3d.js: the grid (two by two, 9 m rows, staggered), a 3-light start,
+  positions (P x/N), laps, gaps ahead and behind, rewind of the whole
+  field, the finish (the rest of the field simmed to the flag, up to
+  200 s), the results table, the in-menu Retire question. Rivals' pace:
+  `k = clamp(lap2/base * 1.04, 0.8, 1.35)` from the race's planned lap
+  times, ±0.6% a lap, 85% after the flag.
+
+**Tests (scratchpad drv/)**: t12 (node, 10-car races, every car finishes,
+rare hairpin recoveries), web10 (a 5-lap race on autopilot: grid,
+lights, positions, results, Continue pays $300, the event won, the
+unlock, the car back), web11 (tap-through entry: card, You, $30 with no
+wage; Retire: last, the car freed; reload mid-race: retired last;
+reload on the results: P1 kept and paid), web3 (the test drive still
+saves its best), the rival snapshot identical, the full regression.
+
+**Known / follow-ups**
+- Rivals sometimes tangle at the first and East hairpins and get put back.
+- Rival models: the same code-built shapes (pickups, dragster boxy): step 5.
 
 ## Steps (smallest first)
 1. **Test drive**: one track (Pixel Raceway), your own car, cockpit and
