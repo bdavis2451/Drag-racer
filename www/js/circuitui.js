@@ -1059,6 +1059,12 @@
       // you: drive the race yourself in 3D
       if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + (selDrv === 'you' ? ' on' : ''), onclick: function () { selDrv = 'you'; render(); } },
         helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
+      // a career race you can't drive yet: say so, so it doesn't look missing
+      else if (ev && ev.cl && !selfOk(ev, tid)) {
+        var later = ev.king ? 'The Circuit King race comes' : ({ night: 'Night races', spec: 'Spec races', endur: 'Endurance races', champ: 'Championships' }[ev.theme] || 'These races') + ' come';
+        drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast('Driving it yourself: the Sprints at Pixel Raceway for now. ' + later + ' later.'); } },
+          helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later • the Sprints for now')));
+      }
       s.drivers.forEach(function (d) {
         var busy = T.driverBusy(d.id), on = teams || endur ? drvs2.indexOf(d.id) >= 0 : selDrv === d.id, lok = licOk(d);
         drvBox.appendChild(h('div', { class: 'entrow' + (on ? ' on' : '') + (busy || !lok ? ' off' : ''), onclick: function () { if (busy) return UI.toast(d.name + (d.school ? ' is at the drivers\' school' : ' is racing')); if (!lok) return UI.toast(DR.CL.licWhy(d, ev.stage)); if (teams || endur) pick2(drvs2, d.id); else selDrv = d.id; render(); } },

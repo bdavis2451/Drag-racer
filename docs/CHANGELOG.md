@@ -2,6 +2,13 @@
 
 Short notes for testing, newest first.
 
+## Which races you can drive yourself
+
+- Night, Spec and Endurance entry screens now show a greyed-out "You:
+  drive it yourself: coming later" row (tap it for why), so it doesn't
+  look missing. Driving yourself is the Sprints at Pixel Raceway for now;
+  the street circuits and the other event types come in the next steps.
+
 ## Racing: smoother bumping, rivals give you room
 
 - **Cars touch where they look like they touch.** Before, a car's contact

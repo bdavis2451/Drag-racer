@@ -393,6 +393,12 @@ race seems very rough")**: see `docs/features/car-contact.md` (real-sized
 boxes, soft bumpers, thud and shake, rivals leave room alongside, rivals'
 passing lanes kept on the road).
 
+**Not drivable yet, said so (Dec 1)**: the tester read the missing "You"
+row on a Night event's entry screen as a bug. Career events you can't
+drive yet now show a greyed "You: drive it yourself: coming later" row
+(circuitui.js `entryModal`, `selfOk`); tapping it names the Sprints at
+Pixel Raceway and says which kind comes later.
+
 **Known / follow-ups**
 - Rivals sometimes tangle at the first and East hairpins and get put back.
 - Rival models: the same code-built shapes (pickups, dragster boxy): step 5.
