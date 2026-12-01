@@ -1,7 +1,6 @@
 # Drivable circuit races
 
-Status: **direction chosen (Dec 1); step-1 plan (test drive) written,
-waiting on the owner's picks. No code.**
+Status: **step 1 (test drive) approved Dec 1, building.**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with
@@ -117,7 +116,18 @@ detailed models.
 - **Driving stays optional**: each circuit race can be driven or simmed as
   now (endurance's long stints, the hired co-driver).
 
-## Step 1 plan: the test drive (proposed Dec 1, waiting on the owner)
+## Step 1 answers (owner, Dec 1): approved, building
+- **Pixel Raceway only.**
+- **Assists: every one can be turned on or off**; on at first: steering
+  help, ABS, traction control, automatic gears.
+- **Extras, all optional** (a switch each): engine sound, best lap vs the
+  sim, the ghost of the sim's lap (in practice only, never in races), the
+  racing line on the road with a choice like Forza's: **the full line, or
+  braking and turns only** (or off).
+- Asked: "how difficult would it be to add Forza's rewind feature?"
+  (answered with a proposal, waiting on a yes).
+
+## Step 1 plan: the test drive (approved Dec 1)
 **What's in it**
 1. **Where**: the car's circuit panel in the Garage (where "Run test lap"
    and "Test day" are): a new **Drive a lap** button opens the 3D test
@@ -135,9 +145,9 @@ detailed models.
    differential, sway bars). Checked by a self-driving test car: a clean
    lap within a few percent of the sim's lap, for front-, rear- and
    all-wheel drive, a diesel truck and a car with downforce.
-5. **Assists** (each can be turned off): steering help (less steering
-   lock as speed grows, help catching a slide), ABS, traction control,
-   automatic gears (shift buttons when off).
+5. **Assists** (each on or off): steering help (less steering lock as
+   speed grows, help catching a slide), ABS, traction control, automatic
+   gears (shift buttons when off).
 6. **Controls**: on-screen steering buttons, gas and brake pedals; tilt
    and auto-gas in Settings; keyboard and game controllers.
 7. **On the screen**: lap time, last and best lap, speed, gear; your best
