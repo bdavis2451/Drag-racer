@@ -2,6 +2,28 @@
 
 Short notes for testing, newest first.
 
+## Racing: smoother bumping, rivals give you room
+
+- **Cars touch where they look like they touch.** Before, a car's contact
+  shape was half its size, so cars sank deep into each other (up to a
+  car's width) before anything happened, then got kicked apart in one
+  frame. Now contact uses each car's real length and width.
+- **Bumps are cushioned like real bumpers:** the push builds up over
+  about a tenth of a second, the cars barely bounce, and sides slide along
+  each other. A knock on a corner turns the car a little. Your car and the
+  rivals react by their real weights.
+- **A thud** you can hear (louder the harder the hit) and a small camera
+  shake on big hits.
+- **Rivals leave room when you're alongside** instead of turning in on
+  you at corners. If they're squeezed against the edge and not ahead of
+  you, they back off and tuck in behind.
+- **Fixed:** rivals passing in a fast corner could run wide off the road.
+- **Try:** nudge a rival from behind; lean on one down the straight; go
+  alongside into a corner and see if they leave room; rewind after a
+  hit. **Look out for:** bumps that still feel harsh or too soft, cars
+  passing through each other, a rival that won't leave room or brakes
+  oddly beside you.
+
 ## Race them yourself: drive the circuit Sprints in 3D
 
 - **Career → Circuit → any Sprint → Enter → "You: drive it yourself" →

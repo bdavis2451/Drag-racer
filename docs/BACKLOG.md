@@ -15,7 +15,9 @@ the top of each section.
   steering, pedal pressure) shipped Dec 1; **step 2 shipped Dec 1: drive
   the career's Sprint races yourself** (10-car grid, start lights,
   positions, bump contact without damage, rewind, results paid through
-  the career). Waiting on the owner: confirm the step 2 calls (no wage or
+  the career); **car contact reworked Dec 1** (real-sized shapes, soft
+  bumpers, a thud and shake, rivals leave room alongside:
+  `docs/features/car-contact.md`). Waiting on the owner: confirm the step 2 calls (no wage or
   license for you; your best driven lap sets the grid; retire or closing
   the game = last; Restart restarts the race; stuck rivals put back) and
   whether "You" should be pre-picked on a Sprint's entry screen. Next:

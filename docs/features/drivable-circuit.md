@@ -388,6 +388,11 @@ wage; Retire: last, the car freed; reload mid-race: retired last;
 reload on the results: P1 kept and paid), web3 (the test drive still
 saves its best), the rival snapshot identical, the full regression.
 
+**Car contact reworked (Dec 1, owner: "the bumping into other cars in
+race seems very rough")**: see `docs/features/car-contact.md` (real-sized
+boxes, soft bumpers, thud and shake, rivals leave room alongside, rivals'
+passing lanes kept on the road).
+
 **Known / follow-ups**
 - Rivals sometimes tangle at the first and East hairpins and get put back.
 - Rival models: the same code-built shapes (pickups, dragster boxy): step 5.

@@ -454,38 +454,82 @@
   };
 
   // ---------------------------------------------------------------- contact
-  // Cars touching: each car is two circles (front and rear) as wide as the
-  // car; overlapping circles push the cars apart and trade the speed along
-  // the line between them (a bump, no damage).
-  D.collide = function (runs) {
-    function pts(r) {
-      var st = r.st, P = r.P, c = Math.cos(st.psi), s2 = Math.sin(st.psi), d = (P.len || 4.4) * 0.3;
-      return [[st.x + c * d, st.y + s2 * d], [st.x - c * d, st.y - s2 * d]];
-    }
-    function wv(st) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); return [st.vx * c - st.vy * s2, st.vx * s2 + st.vy * c]; }
-    function setV(st, w) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); st.vx = w[0] * c + w[1] * s2; st.vy = -w[0] * s2 + w[1] * c; }
-    var hit = false;
-    for (var i = 0; i < runs.length; i++) for (var j = i + 1; j < runs.length; j++) {
-      var A = runs[i], B = runs[j];
-      if (Math.abs(A.st.x - B.st.x) > 8 || Math.abs(A.st.y - B.st.y) > 8) continue;
-      var pa = pts(A), pb = pts(B), rad = (A.P.width + B.P.width) / 4 + 0.08;
-      for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
-        var dx = pb[b][0] - pa[a][0], dy = pb[b][1] - pa[a][1], d = Math.hypot(dx, dy);
-        if (d >= rad || d < 1e-6) continue;
-        var nx = dx / d, ny = dy / d, over = rad - d, ma = A.P.m, mb = B.P.m, fa = mb / (ma + mb), fb = ma / (ma + mb);
-        A.st.x -= nx * over * fa; A.st.y -= ny * over * fa; B.st.x += nx * over * fb; B.st.y += ny * over * fb;
-        var va = wv(A.st), vb = wv(B.st), rel = (vb[0] - va[0]) * nx + (vb[1] - va[1]) * ny;
-        if (rel < 0) {
-          var jimp = -(1 + 0.25) * rel / (1 / ma + 1 / mb);
-          va[0] -= jimp / ma * nx; va[1] -= jimp / ma * ny; vb[0] += jimp / mb * nx; vb[1] += jimp / mb * ny;
-          setV(A.st, va); setV(B.st, vb);
-          // a knock turns the cars a little
-          A.st.r *= 0.85; B.st.r *= 0.85;
-          A.st.bump = Math.min(1, -rel / 6); B.st.bump = Math.min(1, -rel / 6);
-          hit = true;
-        }
+  // Cars touching (a bump, no damage). Each car is a box its own length and
+  // width. Overlapping boxes push apart like bumpers: a spring that squashes
+  // over ~80-100 ms (6 Hz), damping that builds as it squashes, and less
+  // push on the way out than on the way in (a bumper's hysteresis), so the
+  // cars part at about a fifth of the speed they met (real low-speed hits:
+  // 90-124 ms, restitution 0.3-0.5; less bounce here so cars don't
+  // ping-pong). Side friction is low: cars slide along each other. An
+  // off-centre knock turns the car, at half a real car's response. Never
+  // deeper than 30 cm. A car put back on the track (D.recover) passes
+  // through others until it's clear of them.
+  var BUMP = D.BUMP = { hz: 6, zeta: 0.2, d0: 0.05, back: 0.2, mu: 0.15, rot: 0.5, maxPen: 0.3 };
+  function boxPts(st, P) {
+    var c = Math.cos(st.psi), s2 = Math.sin(st.psi), hl = P.len / 2, hw = P.width / 2;
+    return [[hl, hw], [hl, -hw], [-hl, -hw], [-hl, hw]].map(function (p) { return [st.x + c * p[0] - s2 * p[1], st.y + s2 * p[0] + c * p[1]]; });
+  }
+  function inBox(px, py, st, P) {
+    var c = Math.cos(st.psi), s2 = Math.sin(st.psi), dx = px - st.x, dy = py - st.y;
+    return Math.abs(dx * c + dy * s2) <= P.len / 2 && Math.abs(-dx * s2 + dy * c) <= P.width / 2;
+  }
+  // two boxes: how deep they overlap (m) and the push direction (A to B), or null
+  function boxSat(a, PA, b, PB, ca, cb) {
+    var best = null, angs = [a.psi, a.psi + Math.PI / 2, b.psi, b.psi + Math.PI / 2];
+    for (var k = 0; k < 4; k++) {
+      var ax = Math.cos(angs[k]), ay = Math.sin(angs[k]), a0 = 1e18, a1 = -1e18, b0 = 1e18, b1 = -1e18;
+      for (var q = 0; q < 4; q++) {
+        var pa = ca[q][0] * ax + ca[q][1] * ay, pb = cb[q][0] * ax + cb[q][1] * ay;
+        if (pa < a0) a0 = pa; if (pa > a1) a1 = pa; if (pb < b0) b0 = pb; if (pb > b1) b1 = pb;
       }
+      var o = Math.min(a1, b1) - Math.max(a0, b0);
+      if (o <= 0) return null;
+      if (!best || o < best.d) { var sg = (b.x - a.x) * ax + (b.y - a.y) * ay >= 0 ? 1 : -1; best = { d: o, nx: ax * sg, ny: ay * sg }; }
     }
+    return best;
+  }
+  D.carsOverlap = function (A, B) { return boxSat(A.st, A.P, B.st, B.P, boxPts(A.st, A.P), boxPts(B.st, B.P)); };
+  D.collide = function (runs) {
+    function wv(st) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); return [st.vx * c - st.vy * s2, st.vx * s2 + st.vy * c]; }
+    function addW(st, dx, dy) { var c = Math.cos(st.psi), s2 = Math.sin(st.psi); st.vx += dx * c + dy * s2; st.vy += -dx * s2 + dy * c; }
+    var hit = false, dt = D.DT, i, j;
+    for (i = 0; i < runs.length; i++) runs[i].st.ghostOn = false;
+    for (i = 0; i < runs.length; i++) for (j = i + 1; j < runs.length; j++) {
+      var A = runs[i], B = runs[j], a = A.st, b = B.st;
+      if (Math.abs(a.x - b.x) > 10 || Math.abs(a.y - b.y) > 10) continue;
+      var ca = boxPts(a, A.P), cb = boxPts(b, B.P), ov = boxSat(a, A.P, b, B.P, ca, cb);
+      if (!ov) continue;
+      if (a.ghost > 0 || b.ghost > 0) { if (a.ghost > 0) a.ghostOn = true; if (b.ghost > 0) b.ghostOn = true; continue; }
+      hit = true;
+      // where they touch: the corners inside the other car, else halfway
+      var cx = 0, cy = 0, np = 0;
+      for (var q = 0; q < 4; q++) {
+        if (inBox(ca[q][0], ca[q][1], b, B.P)) { cx += ca[q][0]; cy += ca[q][1]; np++; }
+        if (inBox(cb[q][0], cb[q][1], a, A.P)) { cx += cb[q][0]; cy += cb[q][1]; np++; }
+      }
+      if (np) { cx /= np; cy /= np; } else { cx = (a.x + b.x) / 2; cy = (a.y + b.y) / 2; }
+      var nx = ov.nx, ny = ov.ny, tx = -ny, ty = nx;
+      var ma = A.P.m, mb = B.P.m, Ia = A.P.Iz / BUMP.rot, Ib = B.P.Iz / BUMP.rot;
+      var rax = cx - a.x, ray = cy - a.y, rbx = cx - b.x, rby = cy - b.y, wa = wv(a), wb = wv(b);
+      // each car's speed at that point, and the two apart (vn > 0: parting)
+      var rx = (wb[0] - b.r * rby) - (wa[0] - a.r * ray), ry = (wb[1] + b.r * rbx) - (wa[1] + a.r * rax);
+      var vn = rx * nx + ry * ny, vt = rx * tx + ry * ty;
+      var ran = rax * ny - ray * nx, rbn = rbx * ny - rby * nx, rat = rax * ty - ray * tx, rbt = rbx * ty - rby * tx;
+      var mN = 1 / (1 / ma + 1 / mb + ran * ran / Ia + rbn * rbn / Ib), mT = 1 / (1 / ma + 1 / mb + rat * rat / Ia + rbt * rbt / Ib);
+      var w0 = 2 * Math.PI * BUMP.hz, Fn = mN * w0 * w0 * ov.d * (vn > 0 ? BUMP.back * BUMP.back : 1) - 2 * BUMP.zeta * mN * w0 * vn * Math.min(1, ov.d / BUMP.d0);
+      var Jn = Math.max(0, Fn) * dt, Jt = clamp(-mT * vt * 0.5, -BUMP.mu * Jn, BUMP.mu * Jn);
+      var Jx = nx * Jn + tx * Jt, Jy = ny * Jn + ty * Jt;
+      addW(a, -Jx / ma, -Jy / ma); addW(b, Jx / mb, Jy / mb);
+      a.r -= (rax * Jy - ray * Jx) / Ia; b.r += (rbx * Jy - rby * Jx) / Ib;
+      if (ov.d > BUMP.maxPen) {
+        var e = ov.d - BUMP.maxPen, fa = mb / (ma + mb), fb = ma / (ma + mb);
+        a.x -= nx * e * fa; a.y -= ny * e * fa; b.x += nx * e * fb; b.y += ny * e * fb;
+      }
+      // how hard (0..1, ~10 g = 1): the sound and the camera use it
+      a.bump = Math.max(a.bump || 0, Math.min(1, Jn / ma / dt / 98)); b.bump = Math.max(b.bump || 0, Math.min(1, Jn / mb / dt / 98));
+    }
+    // a ghost (just put back) counts down once it's clear of everyone
+    for (i = 0; i < runs.length; i++) { var g = runs[i].st; if (g.ghost > 0 && !g.ghostOn) g.ghost = Math.max(0, g.ghost - dt); }
     return hit;
   };
   // Traffic, for the cars the autopilot drives: a slower car ahead within
@@ -526,8 +570,39 @@
         ap.vCap = best.gap < 9 && Math.abs(ap.offT - theirLine) < 2.5 ? ov * (best.gap < 6 ? 0.95 : 1) : null;
       } else { ap.offT *= Math.max(0, 1 - dt * 0.6); ap.vCap = null; }
       ap.off = (ap.off || 0) + clamp(ap.offT - (ap.off || 0), -1.6 * dt, 1.6 * dt);
+      // a lane is kept beside the racing line, which swings across the road
+      // through the corners: never a lane off the road
+      if (ap.off || ap.offT) {
+        var lcE = lineC(c.run), edgeE = half - c.run.P.width / 2 - 0.2;
+        ap.off = clamp(ap.off, -edgeE - lcE, edgeE - lcE); ap.offT = clamp(ap.offT, -edgeE - lcE, edgeE - lcE);
+      }
+      if (D.ROOM && c.yields !== false) room4(c, ap, me);
     });
+    // A car alongside (the bodies overlap lengthwise): keep to my side of
+    // it with a gap between us, even where my racing line crosses its path
+    // (racing AI: "allow a reasonable amount of space between any car in
+    // front or that happens to be alongside"). No room left against the
+    // edge and not ahead of it: back off and tuck in behind.
+    function room4(c, ap, me) {
+      var P = c.run.P, lo = -1e9, hi = 1e9, level = null;
+      cars.forEach(function (o) {
+        if (o === c || o.run.st.ghost > 0) return;
+        var gap = o.prog - c.prog;
+        if (Math.abs(gap) > (P.len + o.run.P.len) / 2 - 0.3) return;
+        var oo = o.run.st.off || 0, dl = oo - (me.off || 0), need = (P.width + o.run.P.width) / 2 + 0.5;
+        if (Math.abs(dl) > need + 2) return;
+        if (dl > 0) hi = Math.min(hi, oo - need); else lo = Math.max(lo, oo + need);
+        if (gap > -0.3 * P.len && (!level || gap > level.gap)) level = { o: o, gap: gap };
+      });
+      if (lo < -1e8 && hi > 1e8) return;
+      var edge = half - P.width / 2 + 0.3;
+      lo = Math.max(lo, -edge); hi = Math.min(hi, edge);
+      var lc = lineC(c.run);
+      if (lo <= hi) { ap.off = clamp(ap.off || 0, lo - lc, hi - lc); ap.offT = clamp(ap.offT || 0, lo - lc, hi - lc); }
+      else if (level) { var lv = Math.hypot(level.o.run.st.vx, level.o.run.st.vy) - 1.5; ap.vCap = ap.vCap == null ? lv : Math.min(ap.vCap, lv); }
+    }
   };
+  D.ROOM = true;
 
   // A driven car that's stuck (against a wall, spun, facing the wrong way)
   // goes back on the racing line where it was, at a crawl, after a few
@@ -545,6 +620,7 @@
     st.vx = Math.min(12, gh.lap.v[k] * 0.5); st.vy = 0; st.r = 0; st.ax = 0; st.ay = 0; st.steer = 0;
     st.idx = D.nearest(run.geo, st.x, st.y, st.idx); st.gear = 0; st.shiftLeft = 0;
     ap.li = k; ap.off = 0; ap.offT = 0; ap.vCap = null; ap.stuck = 0;
+    st.ghost = 1;                                              // through others till clear
     return true;
   };
 

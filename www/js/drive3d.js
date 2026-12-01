@@ -826,6 +826,12 @@
       drawDash();
     }
     // the car, its wheels, the ghost and the camera
+    // the bump sound: a low thud, with a clack on a hard hit
+    var fx3 = { prev: 0, pk: 0, shake: 0 };
+    function thud(b) {
+      if (!A || !A.burst || !A.ctx) return;
+      try { A.burst(0.18, 90 + 70 * b, 0.8, 0.3 + 0.7 * b, 'lowpass'); if (b > 0.3) A.burst(0.06, 700 + 300 * b, 1.5, 0.25 * b, 'bandpass'); } catch (e) { /* no sound */ }
+    }
     function place(dt) {
       var st = run.st, s = cfg();
       car.grp.position.set(st.x, 0, -st.y);
@@ -850,12 +856,20 @@
         var g = D.ghostAt(gh, simT - tm.t0);
         ghost.grp.position.set(g.x, 0.01, -g.y); ghost.grp.rotation.set(0, g.psi, 0);
       }
+      // a bump: a thud scaled to how hard it was, and a small shake on a big one
+      var bmp = rewinding || paused ? 0 : st.bump || 0;
+      st.bump = 0;
+      if (bmp > 0.04 && (fx3.prev < 0.02 || bmp > fx3.pk * 1.6)) { fx3.pk = bmp; if (s.sound && G.state.settings.sound) thud(bmp); }
+      fx3.prev = bmp; fx3.pk *= Math.exp(-dt * 3);
+      if (bmp > 0.25) fx3.shake = Math.max(fx3.shake, bmp);
+      fx3.shake *= Math.exp(-dt * 9);
+      var shA = fx3.shake > 0.01 ? 0.22 * fx3.shake : 0, shX = (Math.random() - 0.5) * shA, shY = (Math.random() - 0.5) * shA, shZ = (Math.random() - 0.5) * shA;
       // cameras
       var fx = Math.cos(st.psi), fy = Math.sin(st.psi);
       if (s.cam === 'cockpit') {
         var eye = 1.05, back = -0.25;
         cam.fov = 64;
-        cam.position.set(st.x + fx * back - fy * 0.0, eye, -(st.y + fy * back));
+        cam.position.set(st.x + fx * back - fy * 0.0 + shX * 0.5, eye + shY * 0.5, -(st.y + fy * back) + shZ * 0.5);
         var look = { x: st.x + fx * 20, y: st.y + fy * 20 };
         cam.lookAt(look.x, eye - 0.35, -look.y);
         camState = null;
@@ -868,7 +882,7 @@
         camState.h += dh * Math.min(1, dt * 4.5);
         var cx = st.x - Math.cos(camState.h) * 7.6, cy = st.y - Math.sin(camState.h) * 7.6;
         camState.x += (cx - camState.x) * Math.min(1, dt * 10); camState.y += (cy - camState.y) * Math.min(1, dt * 10);
-        cam.position.set(camState.x, 2.6, -camState.y);
+        cam.position.set(camState.x + shX, 2.6 + shY, -camState.y + shZ);
         cam.lookAt(st.x + fx * 8, 0.75, -(st.y + fy * 8));
       }
       cam.updateProjectionMatrix();
