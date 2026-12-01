@@ -233,7 +233,9 @@
     var res = enter0.call(this, clsId, uid, drvId, tid, o);
     if (res.race && rent) {
       var r = res.race, you = r.field.filter(function (e) { return e.you; })[0], rnd = rng(hash(r.id + ':' + (G.state.money || 0))), n = 0;
-      for (var i = 0; i < (you ? you.err : 0); i++) if (rnd() < CLD.DMG_P) n++;
+      // a hired driver's mistakes may bend it; driving it yourself (drive3d.js),
+      // your own hard hits do, counted on track
+      if (!opts.self) for (var i = 0; i < (you ? you.err : 0); i++) if (rnd() < CLD.DMG_P) n++;
       G.pay(rent); r.cost += rent;
       r.rent = { price: rent, dmg: n, carId: o.rentInst.carId };
       G.save();

@@ -402,6 +402,10 @@
     var ye = r.field.filter(function (e) { return e.drv === 'you'; })[0], yuid = ye && ye.uid != null ? ye.uid : r.car;
     var TM = DR.Team, own = G.state.cars.filter(function (c) { return c.uid === yuid; })[0] || r.rentInst;
     if (!own) return;
+    // a Spec race in your own car: the car as it races there (the series'
+    // power cap); a rental is already the series car
+    var evo = r.ev && DR.CL && DR.CL.ev ? DR.CL.ev(r.ev) : null;
+    if (evo && evo.theme === 'spec' && !r.rentInst && DR.CL.specRaceCar) own = DR.CL.specRaceCar(own, evo.stage);
     var inst = TM && TM.circuitCar ? TM.circuitCar(own) : own;
     D.liveRace = r.id;
     loadThree(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } });
@@ -575,11 +579,15 @@
       r.st.x += geo.nx[i] * off; r.st.y += geo.ny[i] * off;
       return r;
     }
+    // a rented Spec car (cspec.js): each hard hit (a big thud, ~8 g) bends
+    // it, billed with the race; kept in the rewind snapshots, so rewinding
+    // past a hit takes it back
+    var RENT_HARD = 0.8, rent = { on: !!(race && race.rent), hits: 0, inHit: false, calm: 0, undone: false, each: race && race.rent && DR.CL ? Math.round(race.rent.price * DR.CL.DMG_K / 10) * 10 : 0 };
     function restart() {
       if (race) {
         run = gridRun(P, race.field[youIdx].grid || race.field.length);
         others.forEach(function (o) { o.run = gridRun(o.P, o.e.grid || 2); o.tm = D.newTimer(geo); o.cross = []; o.finT = null; o.ap = { pace: 1 }; });
-        phase = 'grid'; count = 3.6; youCross = []; youFin = null; results = null;
+        phase = 'grid'; count = 3.6; youCross = []; youFin = null; results = null; rent.hits = 0; rent.inHit = false;
       } else run = D.newRun(P, geo, { startIdx: startIdx, v: 0 });
       tm = D.newTimer(geo); simT = 0; acc = 0;
       camState = null; hist = []; histAcc = 0;
@@ -589,11 +597,12 @@
     function tmSnap(t) { return { lap: t.lap, t0: t.t0, last: t.last, best: t.best, valid: t.valid, rewound: t.rewound, secT: t.secT.slice(), secNext: t.secNext, prevIdx: t.prevIdx, n: t.laps.length }; }
     function tmRestore(tm2, t) { tm2.lap = t.lap; tm2.t0 = t.t0; tm2.last = t.last; tm2.best = t.best; tm2.valid = t.valid; tm2.rewound = t.rewound; tm2.secT = t.secT.slice(); tm2.secNext = t.secNext; tm2.prevIdx = t.prevIdx; tm2.laps.length = t.n; }
     function snap() {
-      return { st: Object.assign({}, run.st), simT: simT, tm: tmSnap(tm), youCross: youCross.slice(),
+      return { st: Object.assign({}, run.st), simT: simT, tm: tmSnap(tm), youCross: youCross.slice(), dmg: rent.hits,
         others: others.map(function (o) { return { st: Object.assign({}, o.run.st), tm: tmSnap(o.tm), cross: o.cross.slice(), finT: o.finT, off: o.ap.off, offT: o.ap.offT, li: o.ap.li }; }) };
     }
     function restore(sn) {
       run.st = Object.assign({}, sn.st); simT = sn.simT;
+      if (rent.on && sn.dmg != null && sn.dmg < rent.hits) { rent.hits = sn.dmg; rent.undone = true; }
       tmRestore(tm, sn.tm); youCross = sn.youCross.slice();
       tm.rewound = true;                       // this lap won't count as your best
       (sn.others || []).forEach(function (x, i) { var o = others[i]; o.run.st = Object.assign({}, x.st); tmRestore(o.tm, x.tm); o.cross = x.cross.slice(); o.finT = x.finT; o.ap.off = x.off; o.ap.offT = x.offT; o.ap.li = x.li; o.ap.vCap = null; });
@@ -778,6 +787,7 @@
           h('td', { class: 'num' }, r.fin == null ? '—' : i === 0 ? fmt(r.fin) : '+' + (r.fin - lead).toFixed(2)),
           h('td', { class: 'num dim' }, best < 1e9 ? fmt(best) : ''));
       })));
+      if (rent.on) box.appendChild(h('div', { class: 'gsmall ' + (rent.hits ? 'bad' : 'good') }, rent.hits ? 'Rental bent ' + rent.hits + (rent.hits > 1 ? ' times' : ' time') + ': −' + DR.money(rent.hits * rent.each) + ', charged with the race' : 'The rental comes back without a scratch'));
       box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { submit(false); close(); } }, 'Continue')));
       root.appendChild(box);
       soundSet(false);
@@ -785,6 +795,7 @@
     // the result back to the race (team.js pays it out and moves the career on)
     function submit(retired) {
       if (!race || race.done || race.result) return;
+      if (race.rent) race.rent.dmg = rent.hits;          // a rental: bent by your hard hits (cspec.js bills them)
       if (retired) { DR.Team.selfResult(race, null); return; }
       var out = results.map(function (r) { var lt = lapTimes(r.cross); return { i: r.i, cum: r.cross.slice(1).map(function (t) { return +(t).toFixed(3); }), best: lt.length ? +Math.min.apply(null, lt).toFixed(3) : undefined }; });
       DR.Team.selfResult(race, out);
@@ -879,6 +890,11 @@
       }
       // a bump: a thud scaled to how hard it was, and a small shake on a big one
       var bmp = rewinding || paused ? 0 : st.bump || 0;
+      if (rent.on && phase === 'race') {
+        if (bmp >= RENT_HARD && !rent.inHit) { rent.hits++; rent.inHit = true; flash('Rental bent: −' + DR.money(rent.each), 'bad'); }
+        if (bmp < 0.1) { rent.calm += dt; if (rent.calm > 0.4) rent.inHit = false; } else rent.calm = 0;
+      }
+      if (rent.undone && !rewinding) { rent.undone = false; flash('Rewound: rental damage undone', 'good'); }
       st.bump = 0;
       if (bmp > 0.04 && (fx3.prev < 0.02 || bmp > fx3.pk * 1.6)) { fx3.pk = bmp; if (s.sound && G.state.settings.sound) thud(bmp); }
       fx3.prev = bmp; fx3.pk *= Math.exp(-dt * 3);
@@ -1003,7 +1019,7 @@
     }
     D.close = close;
     D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
-    D.debug = { others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
+    D.debug = { rent: function () { return rent; }, others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }
 })();

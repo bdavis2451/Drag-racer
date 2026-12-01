@@ -1013,14 +1013,14 @@
   }
 
   // a race you can drive yourself in 3D (drive3d.js, drive3dworld.js): the
-  // career's Sprints, Night races and Championships; open class races, the
-  // Night Series and team races at any track (step 4a). Spec, Endurance and
-  // the Circuit King: later (4b, 4c).
+  // career's Sprints, Night races, Championships and Spec races; open class
+  // races, the Night Series and team races at any track (steps 4a, 4b).
+  // Endurance and the Circuit King: later (4c).
   function selfOk(ev, tid) {
     if (!(DR.Drive && DR.Drive.race)) return false;
     var trackOk = tid === 'pixel' || !!(DR.TRACKS[tid] && DR.TRACKS[tid].theme && DR.Drive.world);
     if (!ev) return trackOk;
-    return trackOk && (ev.theme === 'sprint' || ev.theme === 'night' || ev.theme === 'champ');
+    return trackOk && (ev.theme === 'sprint' || ev.theme === 'night' || ev.theme === 'champ' || ev.theme === 'spec');
   }
   // pick a car and a driver for a class (a team race: two of each)
   function entryModal(cls, tid, series, teams, ev) {
@@ -1054,6 +1054,9 @@
     function licOk(d) { return d.you || !ev || !DR.CL || !DR.CL.licOk || DR.CL.licOk(d, ev.stage); }
     function render() {
       carBox.innerHTML = ''; drvBox.innerHTML = '';
+      // a Spec race: your own car if one's built to the spec, else the rental
+      // (picked before the rows are drawn, so the picked one shows)
+      if (spec && !selCar && !render.did) { var own0 = G.state.cars.filter(function (c) { return !status(c); })[0]; selCar = own0 ? own0.uid : 'rent'; }
       if (spec) carBox.appendChild(h('div', { class: 'entrow' + (selCar === 'rent' ? ' on' : ''), onclick: function () { selCar = 'rent'; render(); } },
         h('span', { class: 'grow' }, 'Rent the series car: ' + DR.CARS[DR.CL.specOf(ev.stage).car].name), h('span', { class: 'dim' }, 'built to the spec, prepped'), h('span', { class: 'acc' }, DR.money(rentP))));
       G.state.cars.forEach(function (inst) {
@@ -1072,10 +1075,10 @@
       render.did = true;
       // you: drive the race yourself in 3D
       if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + ((teams ? drvs2.indexOf('you') >= 0 : selDrv === 'you') ? ' on' : ''), onclick: function () { if (teams) pick2(drvs2, 'you'); else selDrv = 'you'; render(); } },
-        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
+        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, spec && selCar === 'rent' ? 'in 3D • a hard hit bends the rental: −' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each' : 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
       // a career race you can't drive yet: say so, so it doesn't look missing
       else if (ev && ev.cl && !selfOk(ev, tid)) {
-        var later = ev.king ? 'Driving the Circuit King race yourself comes after the Spec races' : ev.theme === 'spec' ? 'Driving Spec races yourself comes next' : ev.theme === 'endur' ? 'Driving Endurance races yourself comes after the Spec races' : 'Driving this race yourself comes later';
+        var later = ev.king ? 'Driving the Circuit King race yourself comes with the Endurance races, next' : ev.theme === 'endur' ? 'Driving Endurance races yourself comes next' : 'Driving this race yourself comes later';
         drvBox.appendChild(h('div', { class: 'entrow off', onclick: function () { UI.toast(later + '.'); } },
           helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, 'coming later')));
       }

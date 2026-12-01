@@ -1,6 +1,6 @@
 # Drivable circuits, step 4: drive every event type
 
-Status: **approved Dec 1; 4a built and shipped Dec 1; next 4b (Spec).**
+Status: **approved Dec 1; 4a and 4b (Spec races) built and shipped Dec 1; next 4c (Endurance and the Circuit King).**
 Part of the drivable circuit races (`docs/features/drivable-circuit.md`).
 
 ## What's drivable now, and what isn't
@@ -125,6 +125,38 @@ win"), a Night Series season by taps (round 1 driven and won: 25 points,
 $2,500; the card then offers "Drive round 2: Route 99 Loop ▶"), a team
 race (Danny drove the other car on track: P4 and P5, the team 3rd on 22
 points; an earlier run P2 and P5, 2nd on 28); no errors.
+
+## 4b build notes (Dec 1)
+- `circuitui.js`: `selfOk` adds Spec races. The You row on a rental shows
+  what a hard hit costs. Fixed on the way (an old display bug from C2):
+  the rental was picked by default but its row only lit up after a tap;
+  the default is now picked before the rows are drawn.
+- `cspec.js`: driving a rental yourself skips the random roll of a hired
+  driver's mistakes; `r.rent.dmg` is set from your hits at the finish and
+  billed by `G.cupFinish` as before (25% of the rental each).
+- `drive3d.js`: your own car in a Spec race is `CL.specRaceCar` (the
+  series' power cap); a rental is `r.rentInst`. A hard hit (the bump from
+  a wall or another car at ~8 g, `RENT_HARD` 0.8; scrapes and rubbing
+  don't count, one count per hit) bends the rental: "Rental bent: −$110"
+  flashes; the count is in every rewind snapshot, so rewinding past a hit
+  takes it back ("Rewound: rental damage undone"); Restart clears it; the
+  results show the bill.
+
+**Also in this build (owner's yes): top-class rivals' pace.** `D.scaleCar`
+now scales a rival's car consistently: grip and brakes x k^2, the gearing
+stretched by k (before, a car scaled up hit its rev limiter short of the
+speed its race needed), the engine's force x k^3, shifts k times quicker.
+Rivals' laps vs their planned laps (scratchpad drv/t43, k 0.9-1.3, Pixel,
+the freeway, downtown): most within ±1.5% (were +3 to +12% at k 1.2-1.3:
+the Chevelle on the freeway +11.8% -> +0.3%); left: the 911 at k 1.3 (an
+extreme the career doesn't field) +3-6%.
+
+**Tests (scratchpad drv/web32)**: the Spec event card ("or drive it
+yourself"), the entry by taps (the rental lit, You picked, the hit cost
+shown), a rental race (a forced hard hit, rewound away: 0; another kept:
+1; billed $110 at the finish with "bent the rental" in the history), your
+own spec-built Miata raced (no rental, no bill); t24 10-car races with the
+new scaling.
 
 ## Sources
 - pca.org 2014 PCA Club Racing ENDURO PROTOCOLS ; files.constantcontact.com

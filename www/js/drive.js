@@ -470,12 +470,18 @@
     return v;
   };
 
-  // A car made to run a pace: grip, power and brakes scaled together (a
-  // rival's car "modified as it has to be" to run its race pace; k > 1
-  // quicker). Lap time goes about as 1/k.
+  // A car made to run a pace: everything scaled so the lap runs k times
+  // quicker (a rival's car "modified as it has to be" to run its race pace;
+  // k > 1 quicker): grip and brakes x k^2, the gearing stretched by k (the
+  // engine turns at the same rpm at k times the speed: before, a car scaled
+  // up hit its rev limiter short of the speed its race needed, Dec 1), the
+  // engine's force x k^3 (x k^2 at the wheels through the longer gearing),
+  // shifts k times quicker.
   D.scaleCar = function (P, k) {
     var Q = Object.assign({}, P), k2 = k * k;
-    Q.muF *= k2; Q.muR *= k2; Q.muX *= k2; Q.pk = (P.pk || 1) * k2; Q.bcap *= k2;
+    Q.muF *= k2; Q.muR *= k2; Q.muX *= k2; Q.bcap *= k2;
+    Q.S = Object.assign({}, P.S, { fd: P.S.fd / k, shiftTime: (P.S.shiftTime || 0) / k });
+    Q.pk = (P.pk || 1) * k2 * k;
     return Q;
   };
 

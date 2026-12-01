@@ -27,11 +27,11 @@ the top of each section.
   rivals brake earlier (fixes the 911 / Lamborghini / Viper wall touches),
   their pace re-measured so they still run their planned times.
   Found in the re-check (pre-existing): top-class rivals scaled up a lot
-  (k 1.2-1.3) run 3-7% slower than planned. Owner (Dec 1): fix it
-  (building with 4b). **Step 4a shipped Dec 1** (Championships, open
+  (k 1.2-1.3) ran 3-12% slower than planned. Owner (Dec 1): fix it; fixed
+  with 4b (consistent scaling: gearing stretched with the speed). **Step 4a shipped Dec 1** (Championships, open
   races, the Night Series, team races: `docs/features/drive-every-event.md`).
-  Next: 4b (Spec races: your spec car, rentals bent by your real hits,
-  rewind takes the damage back), 4c (Endurance and the Circuit King: press
+  **Step 4b shipped Dec 1** (Spec races: your spec car, rentals bent by
+  your real hits, rewind takes the damage back). Next: 4c (Endurance and the Circuit King: press
   PIT, all automatic; your co-driver's stint fast-forwarded). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first

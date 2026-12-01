@@ -2,6 +2,24 @@
 
 Short notes for testing, newest first.
 
+## Spec races you can drive; top-class rivals at their proper pace
+
+- **Spec races are drivable**: in your own car built to the spec, or in the
+  rented series car. In a rental, a hard hit on a wall or another car (a
+  big thud) bends it: "Rental bent" flashes and a quarter of the rental fee
+  is charged after the race. **Rewind before the hit and it's undone.**
+  Scrapes and rubbing don't count.
+- **Top-class rivals now run their planned pace.** Rivals whose cars were
+  scaled up a lot (the fast classes) were running 3-12% slow; fixed (their
+  gearing now stretches with the extra speed), so fast-class races are as
+  hard as the career means them to be.
+- Fixed: on a Spec race's entry screen the rental was picked but didn't
+  show as picked until you tapped it.
+- **Try:** a Spec race in the rental: bump a wall hard, rewind, then finish
+  clean; a race in a fast class (GT, GT Pro, Unlimited). **Look out for:**
+  a bill for hits you rewound away, light scrapes being charged, fast-class
+  rivals now too quick.
+
 ## Drive more races yourself: Championships, open races, the Night Series, team races
 
 - **The career's Championships** are drivable, like the Sprints.
