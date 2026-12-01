@@ -197,9 +197,25 @@ web21 (a full Night race at Bayview Airfield: results, P2 paid $180),
 web22 (Night race grids and starts on all four, retire), rival snapshot.
 
 **Known / follow-ups**
-- The 911, Lamborghini and Viper autopilots touch the walls a few times a
-  race on the freeway and downtown (they were already the autopilot's
-  least tidy cars).
+- ~~The 911, Lamborghini and Viper touch the walls~~ Fixed Dec 1 (owner's
+  yes): the autopilot braked too late (911 / Lamborghini: still braking
+  hard as they turned in, the rear let go and they slid wide; Viper: full
+  throttle on the exit, the rear stepped out). Rivals now brake earlier
+  and carry a little less into the corners (`D.AI_KB` 0.92 -> 0.86,
+  `D.AI_CORNER` 0.985 -> 0.975), which is also quicker: every car is now
+  2.1-5.3% off the sim (mean 3.5%; was 3.5-7.8%), street circuit wall
+  touches 33 -> 14 for all cars over 3 laps, the 911 / Lamborghini / Viper
+  0-1. Tried and dropped: easing gas and brakes in a slide (more touches,
+  slower), gentler braking at the front's limit (no change), rivals
+  learning problem corners (slower, the Chevelle's scrape stayed).
+  Rival pace re-measured: `D.AI_GAP` per track (1.031-1.038, was 1.04).
+- Left: the Chevelle and the Cuda (heavy, front-engined) scrape the
+  freeway's outside barrier lightly once a lap in one fast sweeper.
+- Found in the pace re-check (pre-existing, not new): rivals scaled up a
+  lot (k 1.2-1.3, the top classes) run 3-7% slower than their planned
+  laps (the Chevelle 12% on the freeway); up to k 1.1 they're within
+  about 2%. The old code did the same (slightly worse). A k-dependent
+  correction would fix it: a proposal for the owner.
 - No knockable cones (owner: no); no hills (the tracks are flat).
 
 ## Sources

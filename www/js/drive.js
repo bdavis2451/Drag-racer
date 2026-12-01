@@ -449,6 +449,17 @@
   // The speeds a driver aims for: the lap sim's, braking a little earlier
   // (kb: the share of the sim's braking they use; a real driver keeps a
   // margin)
+  // The rivals' (and the test driver's) braking: the share of the sim's
+  // braking they use and their margin in the corners. Braking a little
+  // early and carrying a little less speed in is quicker in 3D than braking
+  // late and sliding wide (Dec 1: 0.92 / 0.985 had the 911, Lamborghini and
+  // Viper sliding into the street circuits' walls; 0.86 / 0.975 is 0.1-3%
+  // quicker for every car tested, with no wall touches).
+  D.AI_KB = 0.86; D.AI_CORNER = 0.975;
+  // how far off the sim's lap the autopilot runs with those (Dec 1: every
+  // car that can race a circuit, 3 laps on each track; mean gap per track):
+  // a rival's car is scaled by this so it runs the lap times its race plans
+  D.AI_GAP = { pixel: 1.036, airfield: 1.034, highway: 1.031, canyon: 1.036, downtown: 1.038, any: 1.035 };
   D.aiProfile = function (track, lap, kb) {
     var n = lap.v.length, ds = track.len / n, v = Float64Array.from(lap.v), dec = new Float64Array(n), i, j;
     for (i = 0; i < n; i++) { var b = (i + 1) % n; dec[i] = lap.state[i] === 3 ? Math.max(0, (lap.v[i] * lap.v[i] - lap.v[b] * lap.v[b]) / (2 * ds)) : 0; }
@@ -705,11 +716,11 @@
     var lock = P.steerMax / (1 + Math.pow(v / 28, 2));
     // speed: its own plan (the sim's speeds, braking a little earlier), a
     // moment ahead; brake less while turning hard
-    if (!ap.prof || ap.profLap !== gh.lap) { ap.prof = D.aiProfile(tr, gh.lap, ap.kb || 0.92); ap.profLap = gh.lap; }
+    if (!ap.prof || ap.profLap !== gh.lap) { ap.prof = D.aiProfile(tr, gh.lap, ap.kb || D.AI_KB); ap.profLap = gh.lap; }
     var vT = ap.prof[(li + Math.round(Math.max(1, v * 0.1) / ds)) % n] * (ap.pace || 1);
     // a margin in the corners (a driver keeps a little in hand) and a lift
     // when running wide of the line
-    if (Math.abs(kk) > 0.004) vT *= ap.cornerK || 0.985;
+    if (Math.abs(kk) > 0.004) vT *= ap.cornerK || D.AI_CORNER;
     if (cross * kk < 0 && Math.abs(cross) > 1) vT *= 1 - clamp((Math.abs(cross) - 1) * 0.03, 0, 0.12);
     if (Math.abs(cross) > 1.5) vT *= 1 - clamp((Math.abs(cross) - 1.5) * 0.04, 0, 0.15);
     // off the line in a corner: a little slower; stuck behind a car: its speed

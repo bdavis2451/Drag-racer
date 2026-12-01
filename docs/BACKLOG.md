@@ -21,8 +21,13 @@ the top of each section.
   circuits in 3D at night, Night events drivable, soft wall hits**
   (`docs/features/street-circuits-3d.md`). Waiting on the owner: confirm the step 2 calls (no wage or
   license for you; your best driven lap sets the grid; retire or closing
-  the game = last; Restart restarts the race; stuck rivals put back) and
-  whether "You" should be pre-picked on a Sprint's entry screen. Next:
+  the game = last; Restart restarts the race; stuck rivals put back).
+  Decided Dec 1: "You" is picked first on drivable races' entry screens;
+  rivals brake earlier (fixes the 911 / Lamborghini / Viper wall touches),
+  their pace re-measured so they still run their planned times.
+  Proposal (found in the re-check, pre-existing): top-class rivals scaled
+  up a lot (k 1.2-1.3) run 3-7% slower than planned; a k-dependent
+  correction would fix it. Next:
   the tester's notes on the night circuits, step 4 (every event type: Spec,
   Endurance, the Championship, the Circuit King, open races, the Night
   Series), step 5 (polish: every car's model, incl. the

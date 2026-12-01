@@ -354,9 +354,9 @@ before the entry is made, so a phone that can't show it pays nothing.
   the first 10 s) are put back on the racing line.
 - Restart (race menu) restarts the whole race from the grid (like Forza's
   single-player restart); not offered after the finish.
-- Your hired driver stays the pre-picked driver on the entry screen (the
-  old flow unchanged); "You" is one tap. Question for the owner: should
-  "You" be pre-picked instead?
+- ~~Your hired driver stays the pre-picked driver~~ Owner (Dec 1): **"You"
+  is picked first** on a drivable race's entry screen; a hired driver is
+  one tap away.
 
 **How it works (code)**
 - team.js: `T.enter(..., { self: true })` qualifies the field as before

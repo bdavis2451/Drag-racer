@@ -443,8 +443,8 @@
         var lts = []; for (var q = 1; q < (e.cum || []).length; q++) lts.push(e.cum[q] - e.cum[q - 1]);
         lts.sort(function (a, b) { return a - b; });
         var base = lts.length ? lts[lts.length >> 1] : lap2.time;
-        // (the autopilot runs ~4% off the lap it's given)
-        var k = clamp(lap2.time / base * 1.04, 0.8, 1.35);
+        // (the autopilot runs ~3.5% off the lap it's given: D.AI_GAP, per track)
+        var k = clamp(lap2.time / base * (D.AI_GAP[trackId] || D.AI_GAP.any), 0.8, 1.35);
         var lapK = { v: Array.prototype.map.call(lap2.v, function (x) { return x * k; }), state: lap2.state, time: lap2.time / k, H: lap2.H };
         var m = carMesh(ai, P2, e.col || '#888888', false); scene.add(m.grp);
         if (world) world.addCar(m, false);

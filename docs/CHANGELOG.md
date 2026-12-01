@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+## Rivals drive cleaner; you're picked first on races you can drive
+
+- **Rivals brake a little earlier and carry a little less speed into the
+  corners.** The 911, Lamborghini and Viper no longer slide into the
+  street circuits' walls (a couple of light scrapes left for the heavy
+  Chevelle and Cuda on the freeway). It's also quicker for them, so their
+  pace was re-measured: rivals still run the lap times their race plans.
+- **"You: drive it yourself" is picked first** on Sprint and Night race
+  entry screens; tap a hired driver to send them instead.
+- **Try:** a Night race on the Route 99 Loop and downtown with a fast
+  class; watch the rivals through the off-ramp corners. **Look out for:**
+  rivals hitting walls, rivals much quicker or slower than before.
+
 ## The street circuits in 3D, at night, and Night races you can drive
 
 - **All four street circuits are drivable**, at night: Bayview Airfield

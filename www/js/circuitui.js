@@ -1055,7 +1055,9 @@
       });
       if (spec && !selCar && !render.did) selCar = 'rent';
       free.forEach(function (d) { if (teams) { if (drvs2.length < 2 && !render.did) drvs2.push(d.id); } else if (endur) { if (drvs2.length < 2 && !render.did && licOk(d)) drvs2.push(d.id); } else if (!selDrv && licOk(d)) selDrv = d.id; });
-      if (canSelf && !selDrv && !render.did) selDrv = 'you';
+      // a race you can drive: you're picked first (owner, Dec 1); a hired
+      // driver is one tap away
+      if (canSelf && !render.did) selDrv = 'you';
       render.did = true;
       // you: drive the race yourself in 3D
       if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + (selDrv === 'you' ? ' on' : ''), onclick: function () { selDrv = 'you'; render(); } },
