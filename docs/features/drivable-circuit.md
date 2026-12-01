@@ -259,6 +259,76 @@ change (rival snapshot identical).
 - The autopilot is 3-5% off the sim: fine for testing; for rivals in step
   2 their pace gets set so their times match their sim times.
 
+## Round 2 (owner, Dec 1 night): handling, models, line, controls
+Owner: "they have an odd flat portion near the top ... test the build
+thoroughly as is, test oversteer, understeer ... when braking, the car
+understeers hard. how can we fix this? ... can we make it so that the
+racing line turns green when you are at the appropriate speed for the
+turn ... can we use full 3d models easily in the future?" Then: research
+phone input, apply it, and go ahead with step 2 once the base is solid.
+Answers (Dec 1): Slide steering as an option (buttons stay default);
+pedal pressure by finger height optional, off by default ("maintain some
+fun need for speed arcady feel and make sure our single button presses
+function well"); step 2 straight into the career's Sprint events; bump
+contact, no damage, rewind allowed in all races.
+
+**Tests as shipped (scratchpad drv/t9, t10)**: mid-corner at 64% of the
+limit (60 m radius), wheel held: full ABS braking dropped the path
+curvature to ~1/3 (the front kept ~35% of its steering grip: the
+understeer the owner felt); 60% braking without ABS spun every RWD/AWD car;
+full gas without TC spun RWD cars abruptly; below the limit every car was
+dead neutral (0.0-0.1 deg extra steering up to 0.7 g; real road cars run
+~2-3 deg/g of understeer).
+
+**Changes (drive.js)**: combined slip per axle (the longitudinal slip a
+drive or brake force needs and the slip angle make one slip; the tire
+curve gives the force, split along and across in proportion). ABS holds
+the front at peak slip (~70% steering kept at full braking on the limit);
+traction control and ABS's rear brake distribution keep the cornering grip
+first; without them a wheel spins or locks progressively (sliding share
+grows with the excess). Without ABS a fixed split set so the fronts lock
+first. Compliance understeer per layout (FWD 3.5, front-engine 2.5, AWD
+2.8, mid 1.5, rear 1.2 deg/g; race cars 40%), steering help and the
+autopilot account for it. Button steering finer near centre (input^1.3);
+analog inputs (slide, tilt, a stick) follow the hand faster. After: ABS
+braking mid-corner tightens the line a little (trail-brake rotation),
+no spins with assists on; no ABS: fronts lock, car goes straight; TC holds
+the line under power; ~2.5 deg/g progressive understeer. Calibration:
+skidpad 0.91-1.06 of the sim's limit, braking within 1-4%, autopilot laps
+3.5-4.6% off the ideal for 13 of 15 cars (911 6%, Lamborghini 7.8% with
+one off: the autopilot's skill, tuned with step 2).
+
+**Models (drive3d.js)**: the sprite's glass and interior layer (drawn
+under the body, whose windows are cut out) is merged before reading the
+outline: the "flat portion" was the whole greenhouse read as a wing.
+Paint vs glass by hue (green test paint, blue-tinted glass); wings only
+at the back; crowned roofs and hoods. Left for the polish step: open
+pickup beds, dragster and Pro Mod.
+
+**Racing line by your speed** (Forza): the next ~420 m recoloured each
+frame from the speed you need there (the ideal lap's x 0.98) and the
+braking it would take from your speed: green under 30% of your braking,
+yellow under 70%, red above; behind and further on, the ideal lap's
+colours.
+
+**Controls**: Slide steering (left 46% of the screen, 10% of the screen's
+width each way = full lock, a bar shows where your finger is); pedal
+pressure by finger height (35% at the top, 100% at the bottom; off by
+default). Research: GBA/DS racers steer on the d-pad with a timed ramp
+(Ridge Racer DS: "turns just the right amount for the length of time you
+hold"); GRID Autosport mobile: Wheel Touch (touch the left side, rotate),
+Arrow Touch, Tilt, an analog Throttle Slider, a mirrored layout
+(Feral FAQ; PocketGamer: "nigh on perfect").
+
+**Full 3D models later** (research): three.js loads glTF with its
+GLTFLoader (an ES module: bundle it into a plain script with esbuild).
+Models: CC0 packs (Kenney Car Kit: 40+ cars, glTF, CC0) are generic cars,
+not our real models; AI image-to-3D from the art overhaul's Gemini
+pictures (Meshy: commercial use on paid plans / CC BY on free; Tripo:
+paid for commercial; Hunyuan3D: open weights, licence excludes the EU, UK,
+South Korea) would need cleanup and a paint material per car. Doable with
+the art overhaul; the code-built models stay until then.
+
 ## Steps (smallest first)
 1. **Test drive**: one track (Pixel Raceway), your own car, cockpit and
    chase cameras, the real handling from your build, a lap timer, touch,

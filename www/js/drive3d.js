@@ -15,7 +15,7 @@
   var THREE = null;
 
   // ---------------------------------------------------------------- settings
-  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true };
+  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false };
   function cfg() {
     var s = G.state.settings;
     if (!s.drive) s.drive = {};
@@ -179,7 +179,7 @@
   // at the grip limit, red braking. mode 'brake': only the braking zones
   // and the corners
   function lineMesh(track, lap, mode) {
-    var n = track.lx.length, pile = new Pile(), i, j, w = 0.35;
+    var n = track.lx.length, pile = new Pile(), i, j, w = 0.35, seg = new Int32Array(n).fill(-1), k = 0;
     var show = new Uint8Array(n);
     for (i = 0; i < n; i++) show[i] = mode === 'full' || lap.state[i] !== 1 ? 1 : 0;
     if (mode !== 'full') for (i = 0; i < n; i++) if (lap.state[i] === 3) for (j = 1; j <= 8; j++) show[(i - j + n) % n] = 1;
@@ -190,9 +190,40 @@
       var dx = track.lx[j] - track.lx[i], dy = track.ly[j] - track.ly[i], l = Math.hypot(dx, dy) || 1, ox = -dy / l * w, oy = dx / l * w;
       var col = lap.state[i] === 3 ? red : lap.state[i] === 2 ? yel : green;
       pile.quad(W(track.lx[i] + ox, track.ly[i] + oy, 0.04), W(track.lx[j] + ox, track.ly[j] + oy, 0.04), W(track.lx[j] - ox, track.ly[j] - oy, 0.04), W(track.lx[i] - ox, track.ly[i] - oy, 0.04), col);
+      seg[i] = k++;
     }
     var m = pile.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+    m.userData.seg = seg;
     return m;
+  }
+  // Colour the line ahead by your speed, as Forza does: green where you can
+  // take it at this speed, yellow where you'll need to lift or brake
+  // lightly, red where you need to brake hard now. Further on (and behind)
+  // it keeps the ideal lap's colours.
+  var LC = null;
+  function recolorLine(m, track, lap, li, v, aBrk) {
+    if (!LC) LC = { g: C('#3ad05a'), y: C('#f0c830'), r: C('#e83a30') };
+    var seg = m.userData.seg, col = m.geometry.attributes.color, arr = col.array, n = track.lx.length, ds = track.len / n;
+    var last = m.userData.last || {};
+    for (var k = 0; k < 140; k++) {
+      var i = (li + k) % n, sI = seg[i];
+      if (sI < 0) continue;
+      var d = Math.max(1, k * ds), vReq = lap.v[i] * 0.98, c;
+      if (v <= vReq + 0.4) c = LC.g;
+      else { var a = (v * v - vReq * vReq) / (2 * d); c = a < 0.3 * aBrk ? LC.g : a < 0.7 * aBrk ? LC.y : LC.r; }
+      if (last[sI] === c) continue;
+      last[sI] = c;
+      for (var q = 0; q < 6; q++) { var o = (sI * 6 + q) * 3; arr[o] = c.r; arr[o + 1] = c.g; arr[o + 2] = c.b; }
+      col.needsUpdate = true;
+    }
+    // what fell behind goes back to the ideal lap's colours
+    var bk = (li - 1 + n) % n, sB = seg[bk];
+    if (sB >= 0 && last[sB]) {
+      var c0 = lap.state[bk] === 3 ? LC.r : lap.state[bk] === 2 ? LC.y : LC.g;
+      for (q = 0; q < 6; q++) { o = (sB * 6 + q) * 3; arr[o] = c0.r; arr[o + 1] = c0.g; arr[o + 2] = c0.b; }
+      delete last[sB]; col.needsUpdate = true;
+    }
+    m.userData.last = last;
   }
 
   // ---------------------------------------------------------------- the car
@@ -201,13 +232,21 @@
   // +Y up, +Z to the right; the origin at the centre of gravity.
   function carShape(inst, P) {
     var look = Object.assign({}, DR.carLook(inst), { color: '#00c000', stripe: '', vis: null });
-    var spr = DR.carSprite(look), R = spr.raw || spr, cv = spr.canvas;
-    var W2 = cv.width, H2 = cv.height, data = cv.getContext('2d').getImageData(0, 0, W2, H2).data;
+    var spr = DR.carSprite(look), R = spr.raw || spr;
+    // the sprite comes in two layers: the glass and interior under the
+    // body (whose windows are cut out); put them together
+    var cv = document.createElement('canvas'); cv.width = spr.canvas.width; cv.height = spr.canvas.height;
+    var cx2 = cv.getContext('2d');
+    if (spr.under) cx2.drawImage(spr.under, 0, 0);
+    cx2.drawImage(spr.canvas, 0, 0);
+    var W2 = cv.width, H2 = cv.height, data = cx2.getImageData(0, 0, W2, H2).data;
     var x0 = Math.round(R.padL), x1 = Math.round(R.padL + R.lenPx), gy = R.groundY;
     var mpp = (look.len || P.len) / Math.max(1, x1 - x0);
     function px(x, y) { var i = (y * W2 + x) * 4; return [data[i], data[i + 1], data[i + 2], data[i + 3]]; }
-    function paint(c) { return c[3] > 0 && c[1] > c[0] + 35 && c[1] > c[2] + 35; }
-    function glass(c) { return c[3] > 0 && !paint(c) && c[2] >= c[0] - 4 && c[0] + c[1] + c[2] < 560; }
+    // (the sprite is painted green for this: any green shade is paint; the
+    // game's glass and interior are blue-tinted)
+    function paint(c) { return c[3] > 0 && c[1] > 18 && c[1] > c[0] * 1.25 && c[1] > c[2] * 1.25; }
+    function glass(c) { return c[3] > 0 && !paint(c) && c[2] > c[1] + 6 && c[2] > c[0] + 6; }
     var cols = [], beltS = [], botS = [], yMax = Math.min(H2, Math.ceil(gy) + 1);
     for (var x = x0; x < x1; x++) {
       var top = -1, bot = -1, gTop = -1, gBot = -1, red = 0, ry = 0, bright = 0, by = 0, y, c;
@@ -233,7 +272,7 @@
     var tops = cols.map(function (c2) { return c2.top; });
     cols.forEach(function (c2, i) { var win = []; for (var k = -3; k <= 3; k++) { var t = tops[i + k]; if (t != null && t >= 0) win.push(t); } win.sort(function (p, q) { return p - q; }); if (win.length) c2.top = Math.max(c2.top, win[win.length >> 1]); });
     // a wing: pixels above the body over a run of columns
-    var wc = cols.filter(function (c2) { return c2.wTop >= 0; });
+    var wc = cols.filter(function (c2) { return c2.wTop >= 0 && c2.x < x0 + (x1 - x0) * 0.4; });
     var wing = wc.length > (x1 - x0) * 0.04 ? { x0: wc[0].x, x1: wc[wc.length - 1].x, top: wc.map(function (c2) { return c2.wTop; }).sort(function (p, q) { return p - q; })[wc.length >> 1], bot: wc.map(function (c2) { return c2.wBot; }).sort(function (p, q) { return p - q; })[wc.length >> 1] } : null;
     function med(a, d) { if (!a.length) return d; a = a.slice().sort(function (p, q) { return p - q; }); return a[a.length >> 1]; }
     var belt = med(beltS, gy - (gy - Math.min.apply(null, cols.map(function (c2) { return c2.top < 0 ? 1e9 : c2.top; }))) * 0.55);
@@ -274,7 +313,10 @@
         pile.quad(V(a, sd, 1), V(b, sd, 1), V(b, sd, 2), V(a, sd, 2), a.g && b.g ? glassC : paintC);
       });
       var steep = Math.abs(b.top - a.top) / Math.max(0.01, Math.abs(b.x - a.x)) > 0.3 && (a.g || b.g);
-      pile.quad(V(a, -1, 2), V(b, -1, 2), V(b, 1, 2), V(a, 1, 2), steep ? glassC : paintC);
+      // the top with a slight crown (roofs and hoods aren't flat)
+      var ca = [a.x, a.top + (a.g ? 0.045 : 0.03), 0], cb = [b.x, b.top + (b.g ? 0.045 : 0.03), 0];
+      pile.quad(V(a, -1, 2), V(b, -1, 2), cb, ca, steep ? glassC : paintC);
+      pile.quad(ca, cb, V(b, 1, 2), V(a, 1, 2), steep ? glassC : paintC);
       pile.quad(V(a, -1, 0), V(b, -1, 0), V(b, 1, 0), V(a, 1, 0), dark);
     }
     // the ends
@@ -388,8 +430,16 @@
     var keys = {}, held = {};
     function pad(cls, label, k) {
       var el = h('div', { class: 'drvpad ' + cls }, label), ids = {};
-      function on(e) { e.preventDefault(); ids[e.pointerId] = 1; held[k] = 1; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }
+      // gas and brake can press harder the lower the finger sits (an option)
+      function press(e) {
+        if ((k !== 'gas' && k !== 'brake') || !cfg().pedalPress) return 1;
+        var r = el.getBoundingClientRect(), f = clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1);
+        return 0.35 + 0.65 * f;
+      }
+      function on(e) { e.preventDefault(); ids[e.pointerId] = 1; held[k] = press(e); el.style.setProperty('--p', Math.round(held[k] * 100) + '%'); el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }
+      function move(e) { if (ids[e.pointerId]) { held[k] = press(e); el.style.setProperty('--p', Math.round(held[k] * 100) + '%'); } }
       function off(e) { delete ids[e.pointerId]; if (!Object.keys(ids).length) { held[k] = 0; el.classList.remove('on'); } }
+      el.addEventListener('pointermove', move);
       el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off);
       el.addEventListener('lostpointercapture', off);
       return el;
@@ -398,12 +448,27 @@
     function buildControls() {
       ctl.innerHTML = '';
       var s = cfg();
-      if (s.controls !== 'tilt') ctl.appendChild(h('div', { class: 'drvsteer' }, pad('left', '◀', 'left'), pad('right', '▶', 'right')));
+      if (s.controls === 'buttons') ctl.appendChild(h('div', { class: 'drvsteer' }, pad('left', '◀', 'left'), pad('right', '▶', 'right')));
+      if (s.controls === 'slide') ctl.appendChild(slideZone());
       var pedals = h('div', { class: 'drvpedals' });
       if (!s.auto) pedals.appendChild(h('div', { class: 'drvshift' }, pad('up', '▲', 'up'), pad('dn', '▼', 'dn')));
       pedals.appendChild(pad('brake', 'BRAKE', 'brake'));
       if (!s.autoGas) pedals.appendChild(pad('gas', 'GAS', 'gas'));
       ctl.appendChild(pedals);
+    }
+    // Slide steering: touch anywhere on the left and slide; the further from
+    // where you touched, the more it steers (GRID Autosport's touch wheel)
+    var slide = 0;
+    function slideZone() {
+      var z = h('div', { class: 'drvslide' }), bar = h('div', { class: 'drvslbar' }, h('i')), id = null, x0 = 0;
+      z.appendChild(bar);
+      function span() { return Math.max(40, (root.clientWidth || innerWidth) * 0.1); }
+      function show(x) { var r = z.getBoundingClientRect(), sp = span(); bar.style.display = 'block'; bar.style.left = (x0 - r.left - sp) + 'px'; bar.style.width = 2 * sp + 'px'; bar.firstChild.style.left = (clamp(x - x0, -sp, sp) + sp - 9) + 'px'; }
+      z.addEventListener('pointerdown', function (e) { e.preventDefault(); id = e.pointerId; x0 = e.clientX; slide = 0; show(x0); try { z.setPointerCapture(id); } catch (x) { /* fine */ } });
+      z.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; slide = clamp((x0 - e.clientX) / span(), -1, 1); show(e.clientX); });
+      function up(e) { if (e.pointerId !== id) return; id = null; slide = 0; bar.style.display = 'none'; }
+      z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up); z.addEventListener('lostpointercapture', up);
+      return z;
     }
     buildControls();
     root.appendChild(ctl);
@@ -497,12 +562,14 @@
       if (D.debugAuto) return D.autopilot(run, gh, apMem);
       var L = held.left || keys.arrowleft || keys.a, Rr = held.right || keys.arrowright || keys.d;
       steer = (L ? 1 : 0) - (Rr ? 1 : 0);
-      if (s.controls === 'tilt') steer = -tilt;
-      thr = held.gas || keys.arrowup || keys.w ? 1 : 0;
-      brk = held.brake || keys.arrowdown || keys.s || keys[' '] ? 1 : 0;
+      var analog = false;
+      if (s.controls === 'tilt') { steer = -tilt; analog = true; }
+      if (s.controls === 'slide') { steer = slide; analog = true; }
+      thr = Math.max(held.gas || 0, keys.arrowup || keys.w ? 1 : 0);
+      brk = Math.max(held.brake || 0, keys.arrowdown || keys.s || keys[' '] ? 1 : 0);
       var gp = gamepad();
       if (gp) {
-        if (gp.steer) steer = gp.steer; thr = Math.max(thr, gp.thr); brk = Math.max(brk, gp.brk);
+        if (gp.steer) { steer = gp.steer; analog = true; } thr = Math.max(thr, gp.thr); brk = Math.max(brk, gp.brk);
         if (gp.up && !padPrev.up) shiftReq = 1; if (gp.dn && !padPrev.dn) shiftReq = -1;
         if (gp.cam && !padPrev.cam) s.cam = s.cam === 'chase' ? 'cockpit' : 'chase';
         if (gp.menu && !padPrev.menu) openMenu();
@@ -512,13 +579,14 @@
       if (held.up && !lastBtn.up) shiftReq = 1; if (held.dn && !lastBtn.dn) shiftReq = -1;
       lastBtn = { up: held.up, dn: held.dn };
       if (s.autoGas && !brk) thr = 1;
-      return { steer: steer, thr: thr, brk: brk, shift: 0 };
+      return { steer: steer, thr: thr, brk: brk, shift: 0, analog: analog };
     }
 
     // ---- the menu (pauses)
     function openMenu() {
       if (menu) return;
-      paused = true; held = {}; keys = {};
+      paused = true;
+      Object.keys(held).forEach(function (k) { held[k] = 0; }); Object.keys(keys).forEach(function (k) { keys[k] = 0; });
       menu = h('div', { class: 'drvmenu' });
       function render() {
         var s = cfg();
@@ -541,9 +609,10 @@
         menu.appendChild(pick('Racing line', 'line', [['full', 'Full'], ['brake', 'Braking & turns'], ['off', 'Off']]));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Show'),
           tog('Ghost (the ideal lap)', 'ghost'), tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound')));
-        menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['tilt', 'Tilt']]),
+        menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
-        menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Gas'), tog('Auto-gas (brake to slow)', 'autoGas')));
+        menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
+          tog('Press harder lower on the pedal', 'pedalPress', 'Gas and brake: the top of the pedal is light, the bottom full')));
         menu.appendChild(pick('Camera', 'cam', [['chase', 'Chase'], ['cockpit', 'Cockpit']]));
         menu.appendChild(h('div', { class: 'gsmall dim' }, 'Keys: arrows or WASD, Q / E to shift, R rewind, C camera, Esc menu. Game controllers work too.'));
         menu.appendChild(h('div', { class: 'drvrow end' },
@@ -578,6 +647,10 @@
       var dt = Math.min(0.1, (now - last) / 1000); last = now;
       var s = cfg();
       lines.full.visible = s.line === 'full'; lines.brake.visible = s.line === 'brake';
+      if (s.line !== 'off') {
+        var lst = run.st, lv = Math.hypot(lst.vx, lst.vy), lli = geo.toLine[lst.idx];
+        recolorLine(s.line === 'full' ? lines.full : lines.brake, track, lap, lli, lv, DR.brakeLimit(lap.H, lv) * (s.abs ? 0.95 : 0.85));
+      }
       var wantRew = s.rewind && !paused && (held.rewind || keys.r || padRewind);
       if (wantRew && hist.length) {
         // winding back at twice real time
@@ -724,6 +797,7 @@
       UI.refresh();
     }
     D.close = close;
+    D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
     D.debug = { run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }

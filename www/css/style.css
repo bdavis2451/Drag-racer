@@ -1295,3 +1295,7 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvmenu .chip { font-size: 8px; min-height: 30px; padding: 5px 9px; }
 .drvpad.rw { width: auto; height: auto; padding: 9px 11px; font-size: 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.4); }
 .drvpad.rw.on { background: rgba(255, 204, 0, 0.5); }
+.drvslide { position: absolute; left: 0; bottom: 0; width: 46%; height: 72%; pointer-events: auto; touch-action: none; }
+.drvslbar { display: none; position: absolute; bottom: 40px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.22); border: 2px solid rgba(255, 255, 255, 0.4); }
+.drvslbar i { position: absolute; top: -8px; width: 18px; height: 22px; border-radius: 4px; background: var(--accent); }
+.drvpad.gas.on, .drvpad.brake.on { background-image: linear-gradient(to top, rgba(255, 255, 255, 0.28) var(--p, 100%), transparent var(--p, 100%)); }

@@ -122,6 +122,9 @@
       a0F: peak(H.front), a0R: peak(H.rear),
       cla: H.cla, claF: H.claF, cda: H.cda, crr: H.crr,
       bcap: H.bcap, bias: H.bias, drive: S.drive,
+      // gentle understeer below the limit (compliance and roll steer), road
+      // wheel degrees per g: front-drive most, mid- and rear-engined least
+      us: (S.drive === 'FWD' ? 3.5 : car.ep === 'mid' ? 1.5 : car.ep === 'rear' ? 1.2 : S.drive === 'AWD' ? 2.8 : 2.5) * (car.race ? 0.4 : 1) * Math.PI / 180,
       width: H.tw + 0.25, len: car.len || 4.4,
       steerMax: 0.6
     };
@@ -197,18 +200,23 @@
     // ---- steering: the input eases in (buttons are on/off)
     var want = clamp(inp.steer || 0, -1, 1), rate = Math.abs(want) > Math.abs(st.steer) && want * st.steer >= 0 ? 2.2 + 3 / (1 + v / 10) : 5;
     if (inp.direct) st.steer = want;          // (the autopilot steers directly)
+    else if (inp.analog) st.steer += clamp(want - st.steer, -9 * dt, 9 * dt);   // slide, tilt, a stick: follows the hand
     else st.steer += clamp(want - st.steer, -rate * dt, rate * dt);
     var lock = P.steerMax / (1 + Math.pow(v / 28, 2));
-    var delta = st.steer * lock;
+    // a little finer near the centre, so a tap is a small correction
+    var delta = inp.direct ? st.steer * lock : (st.steer < 0 ? -1 : 1) * Math.pow(Math.abs(st.steer), 1.3) * lock;
     // the front tires' direction of travel (relative to the car)
     var vxs = Math.max(Math.abs(st.vx), 0.5);
     var betaF = Math.atan2(st.vy + P.a * st.r, vxs), betaR = Math.atan2(st.vy - P.b * st.r, vxs);
+    // compliance: the front's sideways force eases the steering a little
+    // (the gentle understeer every road car has below the limit)
+    var comp = P.us * (st.fyF || 0) / (P.m * G * P.f) * (v > 2 ? 1 : 0);
     if (as.steer && v > 3) {
       // steering help: never more front slip than the tire grips at, and
       // the steering follows a slide (catches it)
       var lim = P.a0F * 1.05;
-      delta = clamp(delta, betaF - lim, betaF + lim);
-      if (Math.abs(betaR) > P.a0R * 1.1 && !inp.steer) delta = clamp(betaF, -lock * 1.5, lock * 1.5);
+      delta = clamp(delta, betaF + comp - lim, betaF + comp + lim);
+      if (Math.abs(betaR) > P.a0R * 1.1 && !inp.steer) delta = clamp(betaF + comp, -lock * 1.5, lock * 1.5);
     }
     // ---- loads
     var down = 0.5 * DR.RHO * P.cla * v * v;
@@ -216,7 +224,7 @@
     var Nf = Math.max(0, P.m * G * P.f + down * P.claF - dN), Nr = Math.max(0, P.m * G * (1 - P.f) + down * (1 - P.claF) + dN);
     var capYF = axleCap(P, Nf, st.ay, true, P.muF) * gF, capYR = axleCap(P, Nr, st.ay, false, P.muR) * gR;
     // ---- slip angles and the sideways forces they ask for
-    var aF = fwd > 0 ? betaF - delta : -(betaF + delta), aR = fwd > 0 ? betaR : -betaR;
+    var aF = fwd > 0 ? betaF - delta + comp : -(betaF + delta), aR = fwd > 0 ? betaR : -betaR;
     st.slipF = aF / P.a0F; st.slipR = aR / P.a0R;
     var FyF = -capYF * curve(st.slipF), FyR = -capYR * curve(st.slipR);
     if (fwd < 0) { FyF = -FyF; FyR = -FyR; }
@@ -261,45 +269,55 @@
       var tau = target > st.boost ? (S.lag || 0.3) * Math.sqrt((S.spoolHi || 4000) / rpmB) : 0.25 + (S.bovT || 0.15);
       st.boost += (target - st.boost) * Math.min(1, dt / tau);
     }
-    // ---- the drive split and each axle's grip along the road
+    // ---- each axle's grip, shared between along and across (combined
+    // slip): the slip the wheel needs for its drive or brake force, with its
+    // sideways slip, makes one slip; the force is the tire curve at that
+    // slip, split along and across in proportion. ABS and traction control
+    // hold the wheel at its peak slip (a real ABS: braking hard in a corner
+    // keeps ~70% of the steering grip); without them a wheel spins or locks
+    // past it and the sideways grip falls away as it does.
     var dF = P.drive === 'FWD' ? 1 : P.drive === 'AWD' ? 0.4 : 0;
     var capXF = P.muX * Nf * gF, capXR = P.muX * Nr * gR;
-    function room(Fy, cap) { var u = cap > 0 ? Fy / cap : 1; return Math.sqrt(Math.max(0, 1 - u * u)); }
-    var FxF = Fd * dF, FxR = Fd * (1 - dF);
-    // traction: a spinning drive axle (no traction control) loses its sideways grip too
-    st.spinD = 0; st.tcCut = 0;
-    function traction(Fx, capX, Fy, capY) {
-      var lim = capX * room(Fy, capY);
-      if (Fx <= lim || Fx <= 0) return [Fx, Fy];
-      if (as.tc) { st.tcCut = Math.max(st.tcCut, 1 - lim / Fx); return [lim, Fy]; }
-      st.spinD = Math.max(st.spinD, Fx / Math.max(1, lim) - 1);
-      var Fk = Math.min(Fx, capX * 0.9);
-      return [Fk, Fy * room(Fk, capX) * 0.75];
-    }
-    var t1 = traction(FxF, capXF, FyF, capYF); FxF = t1[0]; FyF = t1[1];
-    var t2 = traction(FxR, capXR, FyR, capYR); FxR = t2[0]; FyR = t2[1];
-    // ---- brakes: the brakes' own limit, split as the grip lies. The front
-    // tires share their grip: braking takes its part and the steering gets
-    // what's left (hard braking pushes wide). The rear: ABS (with its brake
-    // force distribution) keeps the rear's cornering grip first; without
-    // ABS, braking eats into it and past the limit an axle locks.
-    st.lockF = 0; st.lockR = 0;
+    var muBF = P.muF * BRAKE_K * gF, muBR = P.muR * BRAKE_K * gR;
+    var capBF = P.bias * muBF * Nf, capBR = P.bias * muBR * Nr;
+    var DxF = Fd * dF, DxR = Fd * (1 - dF);
+    st.lockF = 0; st.lockR = 0; st.spinD = 0; st.tcCut = 0;
     if (brk > 0 && !reversing && vw > 0.3) {
-      var muBF = P.muF * BRAKE_K * gF, muBR = P.muR * BRAKE_K * gR;
+      // the brakes' own limit, split as the grip lies with ABS (its brake
+      // force distribution); a fixed front-biased split without
       var Bmax = (P.bcap * G + 0.5 * down / P.m) * P.m * (P.brkK || 1);
       var shareF = muBF * Nf / Math.max(1, muBF * Nf + muBR * Nr);
-      if (!as.abs) shareF = clamp(P.f + P.h / P.L * 0.9, 0.5, 0.78);
-      var bF = brk * Bmax * shareF, bR = brk * Bmax * (1 - shareF);
-      var capBF = P.bias * muBF * Nf, capBR = P.bias * muBR * Nr;
-      if (as.abs) {
-        bF = Math.min(bF, capBF * 0.94); FyF *= room(bF, capBF);
-        bR = Math.min(bR, capBR * room(FyR, capYR));
-      } else {
-        if (bF > capBF) { st.lockF = 1; bF = 0.85 * capBF; FyF *= 0.2; } else FyF *= room(bF, capBF);
-        if (bR > capBR) { st.lockR = 1; bR = 0.85 * capBR; FyR *= 0.2; } else FyR *= room(bR, capBR);
-      }
-      FxF -= bF * fwd; FxR -= bR * fwd;
+      // (without ABS a fixed split, set so the fronts lock first, as real
+      // brake proportioning is)
+      if (!as.abs) shareF = clamp(P.f + P.h / P.L * 1.3, 0.55, 0.84);
+      DxF -= brk * Bmax * shareF * fwd; DxR -= brk * Bmax * (1 - shareF) * fwd;
     }
+    // the force along at longitudinal slip sx with sideways slip sa (both
+    // as shares of their peak slip), as a share of the grip
+    function along(sx, sa) { var s2 = Math.sqrt(sx * sx + sa * sa); return s2 > 1e-9 ? curve(s2) * sx / s2 : 0; }
+    function axle(Dx, capD, capB, sa, capY, front) {
+      var brake = Dx * fwd < 0, cap = brake ? capB : capD, asa = Math.abs(sa);
+      var FyPure = -capY * curve(sa) * (fwd < 0 ? -1 : 1);
+      if (cap <= 1 || Math.abs(Dx) < 1) return [Dx, FyPure];
+      var u = Math.abs(Dx) / cap, held = brake ? as.abs : (as.tc && Dx > 0);
+      // traction control, and ABS's brake force distribution at the rear,
+      // keep the cornering grip first: only the slip that's left over
+      var keep = held && (!brake || !front), sxMax = keep ? Math.sqrt(Math.max(brake ? 0.03 : 0.06, 1 - asa * asa)) : 1;
+      var fPk = along(sxMax, asa), sx;
+      if (u <= fPk) { var lo = 0, hi = sxMax; for (var it = 0; it < 14; it++) { var mid = (lo + hi) / 2; if (along(mid, asa) < u) lo = mid; else hi = mid; } sx = (lo + hi) / 2; }
+      else if (held) { sx = sxMax; if (!brake) st.tcCut = Math.max(st.tcCut, 1 - fPk / u); }
+      else sx = Math.min(8, sxMax + 5 * (u / Math.max(0.05, fPk) - 1));      // spinning or locking
+      var s2 = Math.sqrt(sx * sx + asa * asa), f = curve(s2);
+      if (!held && sx > 1.05) { if (brake) { if (front) st.lockF = 1; else st.lockR = 1; } else st.spinD = Math.max(st.spinD, sx - 1); }
+      var Fx = (Dx < 0 ? -1 : 1) * cap * f * sx / s2;
+      var Fy = s2 > 1e-9 ? FyPure / Math.max(1e-9, curve(asa)) * f * asa / s2 : FyPure;
+      if (asa < 1e-6) Fy = 0;
+      return [Fx, Fy];
+    }
+    var rF = axle(DxF, capXF, capBF, st.slipF, capYF, true), rR = axle(DxR, capXR, capBR, st.slipR, capYR, false);
+    var FxF = rF[0], FxR = rR[0];
+    FyF = rF[1]; FyR = rR[1];
+    st.fyF = FyF * (fwd < 0 ? -1 : 1);
     // ---- the car: forces in its own frame
     var cd = Math.cos(delta), sd = Math.sin(delta);
     var Fx = FxF * cd - FyF * sd + FxR, Fy = FxF * sd + FyF * cd + FyR;
@@ -442,7 +460,7 @@
     var look = Math.max(1, Math.round(v * 0.1 / ds)), kk = 0;
     for (k = 0; k <= look; k++) kk += tr.k[(li + k) % n];
     kk /= look + 1;
-    var Ld = 8 + 0.5 * v, corr = clamp(2 * he / Ld - 2 * cross / (Ld * Ld), -3 / Math.max(25, v * v), 3 / Math.max(25, v * v)) * (v < 8 ? 3 : 1);
+    var Ld = 8 + 0.5 * v, cl = (Math.abs(cross) > 1.5 ? 7 : 4) / Math.max(25, v * v), corr = clamp(2 * he / Ld - 2 * cross / (Ld * Ld), -cl, cl) * (v < 8 ? 3 : 1);
     var kap = kk + corr;
     // the front slip that sideways force needs (steady state share)
     var ay = v * v * kap, down = 0.5 * DR.RHO * P.cla * v * v;
@@ -450,7 +468,8 @@
     var cap = Math.max(1, axleCap(P, Math.max(0, Nf), st.ay, true, P.muF) * (st.surfF === 2 ? 0.55 : 1));
     var u = clamp(Math.abs(P.m * ay * P.b / P.L) / cap, 0, 1), aReq = P.a0F * (1 - Math.sqrt(1 - u)) * (ay < 0 ? -1 : 1);
     var betaF = Math.atan2(st.vy + P.a * st.r, Math.max(0.5, Math.abs(st.vx)));
-    var deltaWant = v < 4 ? Math.atan(P.L * kap) : betaF + aReq;
+    var comp = P.us * (st.fyF || 0) / (P.m * G * P.f);
+    var deltaWant = v < 4 ? Math.atan(P.L * kap) : betaF + comp + aReq;
     var lock = P.steerMax / (1 + Math.pow(v / 28, 2));
     // speed: its own plan (the sim's speeds, braking a little earlier), a
     // moment ahead; brake less while turning hard
@@ -460,6 +479,7 @@
     // when running wide of the line
     if (Math.abs(kk) > 0.004) vT *= ap.cornerK || 0.985;
     if (cross * kk < 0 && Math.abs(cross) > 1) vT *= 1 - clamp((Math.abs(cross) - 1) * 0.03, 0, 0.12);
+    if (Math.abs(cross) > 1.5) vT *= 1 - clamp((Math.abs(cross) - 1.5) * 0.04, 0, 0.15);
     var e2 = vT - v;
     var thr = e2 > 0 ? clamp(0.45 + e2 * 0.9, 0, 1) : clamp(0.3 + e2 * 0.8, 0, 1);
     var brk = e2 < -0.25 ? clamp(0.25 - e2 * 0.5, 0, 1) : 0;

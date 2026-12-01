@@ -2,6 +2,34 @@
 
 Short notes for testing, newest first.
 
+## Test drive, round 2: handling, car shapes, the racing line, controls
+
+- **Braking in a corner no longer pushes you wide.** The tires now share
+  their grip between braking, power and turning the way real ones do. With
+  ABS on, hard braking while turning keeps most of the steering, and the
+  car tightens its line a little. ABS off: brake too hard and the fronts
+  lock and the car goes straight. Traction control now keeps the tail in
+  line under power; with it off, a big rear-drive car can still spin if
+  you floor it mid-corner.
+- **Cars understeer gently before the limit**, like real road cars (front
+  drive most, mid- and rear-engined least), so you feel the grip running
+  out instead of it going all at once.
+- **Car shapes fixed:** the flat black slab over the roof is gone (the
+  windows were being read as a wing). Cabins, glass and roofs are right,
+  and roofs and hoods have a slight crown.
+- **The racing line reacts to your speed**, like Forza: ahead of you it's
+  green where your speed is fine, yellow where you'll need to lift, red
+  where you need to brake now.
+- **Controls:** a tap on ◀ ▶ is now a small correction (holding still
+  turns fully). New in the ❚❚ menu: **Slide** steering (touch the left
+  side and slide; the further you slide, the more you steer) and **Press
+  harder lower on the pedal** (off by default: the top of GAS or BRAKE is
+  light, the bottom full).
+- **Try:** brake hard into the hairpins with ABS on and off; trail off the
+  brake as you turn in; Slide steering; the line going red on the long
+  straight. **Look out for:** anything that now feels too loose or too
+  stable, a car that looks wrong in 3D.
+
 ## Drive it yourself: the circuit test drive (3D)
 
 - **Race > Practice > Circuit, Pixel Raceway: Drive a lap ▶.** Your car in
