@@ -44,7 +44,10 @@ the top of each section.
   entry screen shows where your car stands, harder pays more (Easy −20%,
   Hard +25%): **shipped Dec 2** (in Settings); (4) nitrous on circuits
   (owner, Dec 2): plan approved (Unlimited only, an ARM button, the bottle
-  runs down, a 15 lb bottle; `docs/features/circuit-nitrous.md`): next;
+  runs down, a 15 lb bottle; `docs/features/circuit-nitrous.md`): **a rough
+  version shipped Dec 2** (owner: rough, easy to retune; follow-ups in its
+  build notes: the test lap with a bottle, 15 lb pit spares, rationing per
+  straight; retune with the career's race lengths);
   (5) the owner's screenshot (Dec 2): flat out on a night circuit's
   straight, the line showed a short red stretch where there's no braking:
   **fixed Dec 2** (the ideal lap's full-throttle points stay green;

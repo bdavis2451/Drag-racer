@@ -672,7 +672,7 @@
       if (item.cat === 'converter' || item.cat === 'transbrake') return 'Needs an automatic';
       if (item.cat === 'ic' || item.cat === 'launch') return 'Needs a turbo or supercharger';
       if (item.cat === 'wastegate' || item.cat === 'bov') return 'Needs a turbo';
-      if (item.cat === 'nosctrl' || item.cat === 'nosheat') return 'Needs a nitrous kit';
+      if (item.cat === 'nosctrl' || item.cat === 'nosheat' || item.cat === 'nosbottle') return 'Needs a nitrous kit';
       if (item.cat === 'headers') return 'A turbo car takes a turbo manifold instead (Power Adders)';
       if (item.cat === 'injectors' || item.cat === 'ecu' || item.cat === 'throttle') return 'This engine is carbureted: it needs a Multiport EFI Manifold first (Intake Manifold)';
       if (item.cat === 'carb') return DR.hasMpi(inst) ? 'This engine runs port fuel injection now (Multiport EFI Manifold)' : 'Only for an engine that came with a carburetor';
@@ -697,7 +697,7 @@
   // keep: not pump gas, an empty nitrous slot, the factory weight or layout,
   // or the block (studs, girdles and sleeves go on the same block); a
   // factory turbo's bits only when the engine came boosted.
-  var NO_PART = { logger: 1, align: 1, wmi: 1, safety: 1, weight: 1, layout: 1, fueltype: 1, launch: 1, nitrous: 1, nosctrl: 1, nosheat: 1, transbrake: 1, wheeliebar: 1, aero: 1, chassis: 1, block: 1, tubs: 1 };
+  var NO_PART = { logger: 1, align: 1, wmi: 1, safety: 1, weight: 1, layout: 1, fueltype: 1, launch: 1, nitrous: 1, nosctrl: 1, nosheat: 1, nosbottle: 1, transbrake: 1, wheeliebar: 1, aero: 1, chassis: 1, block: 1, tubs: 1 };
   var FI_PARTS = { fi: 1, ic: 1, wastegate: 1, bov: 1 };
   G.stockIsPart = function (cat, inst) {
     if (cat === 'engine') return true;
@@ -1029,7 +1029,7 @@
     heat.eng = eng * 0.35;
     if (S.nosHp && sim.nosT > 0.5) {
       var heater = DR.getOption('nosheat', inst).nosk >= 1;
-      heat.nosP = Math.max(0.7, heat.nosP - (heater ? 0.015 : 0.07) * Math.min(1.5, sim.nosT / 5));
+      heat.nosP = Math.max(0.7, heat.nosP - (heater ? 0.015 : 0.07) * Math.min(1.5, sim.nosT / 5) * (S.nosLb >= 15 && DR.CNOS ? DR.CNOS.bigDrop : 1));
       heat.nosP = Math.min(1, heat.nosP + (1 - heat.nosP) * (heater ? 0.8 : 0.3));
     }
   };

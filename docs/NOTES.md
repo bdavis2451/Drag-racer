@@ -13,7 +13,8 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   before publishing: `docs/features/dev-helpers.md`). Owner (night): the
   career is next: shorter circuit races, an easier first class; research
   and 16 questions in `docs/features/career-rework.md`, waiting on the
-  owner. Nitrous: build a rough, easily retuned version meanwhile. Next: **circuit nitrous** (plan approved,
+  owner. Nitrous: a rough version shipped the same night (`DR.CNOS` in
+  circuit.js holds every number; retune after the career rework). Next: **circuit nitrous** (plan approved,
   `docs/features/circuit-nitrous.md`), then step 5 polish (car models,
   dashboards, mirrors), the tester's notes whenever they come, new cars
   (waiting on the PixelLab subscription).

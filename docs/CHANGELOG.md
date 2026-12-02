@@ -2,6 +2,31 @@
 
 Short notes for testing, newest first.
 
+## Nitrous on the circuit (a rough first version)
+
+- **Nitrous now works on a circuit, in the Unlimited races only** (the
+  career's Unlimited class, the Circuit King and the Unlimited GP).
+  Everywhere else the bottle stays shut, and the entry screen says so.
+- **Tap ARM** (top of the screen, by PIT) and it sprays whenever you're
+  flat out above 3,000 rpm; it stops when you lift, brake or shift. The
+  dash shows the bottle left (blue when armed, bright while spraying).
+- **The bottle runs down fast:** a 150 shot empties a 10 lb bottle in
+  about a lap and a half of spraying everywhere, so save it for the long
+  straights. It's full at the start of every race and every Drive a lap;
+  the endurance stop swaps in a full one; the power fades as it runs low
+  (the Bottle Heater keeps it strong longer).
+- **New part: a 15 lb bottle** (Power Adders, with a nitrous kit, $376):
+  lasts half as long again, and at the strip it loses less pressure each
+  pass.
+- A best lap set spraying (Drive a lap) is marked N2O; in classes where
+  the bottle's shut your grid slot uses your best lap without it. Hired
+  drivers ration the bottle over the race.
+- **Try:** an Unlimited GP with a nitrous car: ARM it, see how long it
+  lasts and where it helps most; Drive a lap with and without it.
+  **Look out for:** the car getting loose when it sprays, the bottle
+  running out too soon or lasting too long, the ARM button where it
+  shouldn't be. The numbers are easy to change.
+
 ## Which build you have, and a bug report button
 
 - **The last line of Settings shows the build**: its date and a short

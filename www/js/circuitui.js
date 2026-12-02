@@ -429,7 +429,9 @@
     else if (fig.limit === 'rear') out.push('Oversteer: the rear lets go first. ' + (o('sway').adjR ? 'Move Anti-Roll Bar Balance toward the front (+) in Tuning.' : 'Adjustable anti-roll bars let you move the balance.'));
     var d = Math.abs(S.tune.psi - S.tire.optP) / S.tire.optP;
     if (d > 0.18) out.push('Tire pressure is ' + (S.tune.psi < S.tire.optP ? 'low' : 'high') + ' for corners (best near ' + S.tire.optP + ' psi): the drag launch setting costs grip here.');
-    if (S.peakHp + S.nosHp > S.coolHp * 1.05) out.push('Cooling: ' + Math.round(S.peakHp + S.nosHp) + ' hp is more than the radiator was built for (about ' + Math.round(S.coolHp) + '): it will run hot and lose pace over a long race. A bigger radiator and oil cooler fix it.');
+    // (nitrous: only in the Unlimited races, for the share of the race it sprays)
+    var hotHp = S.peakHp + (S.nosHp && DR.Team && DR.Team.nosRace ? S.nosHp * (DR.Team.nosRace(inst, TRACK, DR.Team.classById('O').laps, 1).spray || 0) : 0);
+    if (hotHp > S.coolHp * 1.05) out.push('Cooling: ' + Math.round(hotHp) + ' hp is more than the radiator was built for (about ' + Math.round(S.coolHp) + '): it will run hot and lose pace over a long race. A bigger radiator and oil cooler fix it.');
     if (!out.length) out.push('A balanced build. More grip (tires, suspension, downforce) or power is what makes it faster now.');
     return out;
   }
@@ -472,7 +474,9 @@
         h('div', { class: 'trklap ' + (done ? 'acc' : 'dim') }, done ? fmtLap(lap.time) : best ? fmtLap(best.t) : '-:--.--'),
         h('div', { class: 'gsmall dim' }, done ? (play.pb ? 'New best for this car!' : best ? 'Best ' + fmtLap(best.t) + ' (' + fmtD(lap.time - best.t) + ')' : '') : best ? 'Best lap for this car' : 'No lap yet: run one to see the time'),
         h('div', { class: 'trksecs' }, [0, 1, 2].map(sector)),
-        done ? h('div', { class: 'gst' }, h('span', { class: 'k' }, 'TOP SPEED'), h('span', { class: 'v' }, spd(lap.top) + ' ' + spdU())) : null));
+        done ? h('div', { class: 'gst' }, h('span', { class: 'k' }, 'TOP SPEED'), h('span', { class: 'v' }, spd(lap.top) + ' ' + spdU())) : null,
+        // nitrous: a lap with a full bottle (it opens only in the Unlimited races)
+        (function () { var nz = S.nosHp && TM().nosGain ? TM().nosGain(inst, TRACK) : null; return nz && nz.lb > 0 ? gstx('WITH N2O', fmtLap(nz.lap) + ' (' + fmtD(-nz.dt) + ')', 'A lap spraying the nitrous on every straight, with a full ' + nz.cap + ' lb bottle. Nitrous is allowed only in the Unlimited races; the bottle lasts about ' + (nz.cap / nz.lb).toFixed(1) + ' laps like this.') : null; })()));
       var balTxt = fig.limit === 'front' ? 'Understeer' : fig.limit === 'rear' ? 'Oversteer' : 'Neutral';
       var bf = kmh() ? Math.round(fig.brake70 * 0.3048) + ' m' : Math.round(fig.brake70) + ' ft';
       side.appendChild(h('div', { class: 'trkcard' },
@@ -601,7 +605,7 @@
       if (!running && DR.Drive && DR.Drive.open) {
         var db = DR.Drive.bestDriven(inst, TRACK);
         controls.appendChild(btn('Drive a lap ▶', function () { DR.Drive.open(inst, TRACK); }, 'small go', { title: 'Drive the car yourself in 3D' }));
-        if (db) controls.appendChild(h('span', { class: 'gsmall' }, 'Driven best ' + fmtLap(db.t)));
+        if (db) controls.appendChild(h('span', { class: 'gsmall' }, 'Driven best ' + fmtLap(db.t) + (db.nos ? ' N2O' + (db.clean ? ', ' + fmtLap(db.clean.t) + ' without' : '') : '')));
       }
       if (!running) controls.appendChild(btn(inst.ctune ? 'Test day ⚙' : 'Test day', function () { DR.Tuner.openCircuit(inst); }, 'small', { title: inst.ctune ? 'Circuit races use the setup from ' + inst.ctune.by + '\'s test day (' + fmtLap(inst.ctune.lap) + '). This test lap runs your own Tune settings.' : 'Book a tuner and a driver to set the car up for circuit races' }));
       controls.appendChild(h('span', { class: 'gsmall dim' }, 'Replay'));
@@ -1061,11 +1065,14 @@
         h('span', { class: 'grow' }, 'Rent the series car: ' + DR.CARS[DR.CL.specOf(ev.stage).car].name), h('span', { class: 'dim' }, 'built to the spec, prepped'), h('span', { class: 'acc' }, DR.money(rentP))));
       G.state.cars.forEach(function (inst) {
         var why = status(inst), lap = T.idealLap(inst);
+        // nitrous where the class opens the bottle: the rating with it,
+        // rationed over the race (the stop swaps it)
+        var nzR = T.nosOpen(cls, ev) && G.spec(inst).nosHp ? T.nosRace(inst, T.TRACK, ev ? ev.laps : cls.laps, endur ? 2 : 1) : null;
         if (teams) { if (!why && cars2.length < 2 && !render.did) cars2.push(inst.uid); }
         else if (!selCar && !why && !render.did) selCar = inst.uid;
         var on = teams ? cars2.indexOf(inst.uid) >= 0 : selCar === inst.uid;
         carBox.appendChild(h('div', { class: 'entrow' + (on ? ' on' : '') + (why ? ' off' : ''), onclick: function () { if (why) return UI.toast(why === 'Can\'t run' ? DR.noRunText(G.spec(inst)) : why === 'Too quick' || why === 'Can\'t turn' || why === 'Not to spec' || why === 'Not the series car' ? T.eligible(inst, cls, ev) : why); if (teams) pick2(cars2, inst.uid); else selCar = inst.uid; render(); } },
-          h('span', { class: 'grow' }, DR.CARS[inst.carId].name), inst.ctune && inst.ctune.set ? h('span', { class: 'acc', title: 'Circuit setup by ' + inst.ctune.by }, '⚙') : null, h('span', { class: 'dim' }, 'rating ' + T.fmtLap(lap)), why ? h('span', { class: 'bad' }, why) : null));
+          h('span', { class: 'grow' }, DR.CARS[inst.carId].name), inst.ctune && inst.ctune.set ? h('span', { class: 'acc', title: 'Circuit setup by ' + inst.ctune.by }, '⚙') : null, h('span', { class: 'dim' }, 'rating ' + T.fmtLap(lap) + (nzR && nzR.dt >= 0.05 ? ' • N2O ' + T.fmtLap(lap - nzR.dt) : '')), why ? h('span', { class: 'bad' }, why) : null));
       });
       if (spec && !selCar && !render.did) selCar = 'rent';
       free.forEach(function (d) { if (teams) { if (drvs2.length < 2 && !render.did) drvs2.push(d.id); } else if (endur) { if (drvs2.length < 2 && !render.did && licOk(d)) drvs2.push(d.id); } else if (!selDrv && licOk(d)) selDrv = d.id; });
@@ -1119,16 +1126,24 @@
       else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes' + ptag + ': ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + pz(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
       if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the champion wins ' + DR.money(Math.round(cls.prize[0] * T.TITLE[0] / 50) * 50) + '.',
         UI.info('The season', ['The same car and driver for all four rounds (Airfield, Route 99, Canyon, Downtown).', 'Points 25-18-15-12-10-8; the most points takes the title and its prize.'])));
+      // nitrous: allowed here (Unlimited) or the bottle stays shut
+      (function () {
+        var uids = teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : [], nosCars = G.state.cars.filter(function (c) { return uids.indexOf(c.uid) >= 0 && G.spec(c).nosHp; });
+        if (!nosCars.length) return;
+        if (!T.nosOpen(cls, ev)) return sum.appendChild(h('div', { class: 'gsmall dim' }, 'Nitrous isn\'t allowed in ' + (spec ? 'a spec race' : cls.name) + ': the bottle stays shut.'));
+        var g = T.nosGain(nosCars[0], tid), per = g && g.lb > 0 ? g.cap / g.lb : 0;
+        sum.appendChild(h('div', { class: 'gsmall' }, 'Nitrous is allowed here. ' + (selfPicked() ? 'Tap ARM in the race and it sprays whenever you\'re flat out' : 'Your driver rations the bottle over the race') + (per ? '; a full bottle lasts about ' + per.toFixed(1) + ' laps of spraying here' : '') + (endur ? ' (the stop swaps it)' : '') + '.'));
+      })();
       // driving it yourself: where your car stands against this field, at
       // the difficulty set in Settings (the car you drive in a team race)
       if (selfPicked()) {
         var yc = teams ? cars2[drvs2.indexOf('you')] : selCar, yi = yc === 'rent' ? DR.CL.rentInst(ev) : G.state.cars.filter(function (c) { return c.uid === yc; })[0];
         if (yi && spec && yc !== 'rent') yi = DR.CL.specRaceCar(yi, ev.stage);
         if (yi && !T.eligible(yi, cls, ev)) {
-          var dd = T.diff(), fl = ev && DR.CL && DR.CL.field ? DR.CL.field(ev) : null, one = fl && fl.length === 1, fp = T.fieldPace(cls, yi, tid, fl, ev), id0 = T.idealLap(yi, tid), bd = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(yi, tid) : null, gap = id0 - fp.lo;
+          var dd = T.diff(), fl = ev && DR.CL && DR.CL.field ? DR.CL.field(ev) : null, one = fl && fl.length === 1, fp = T.fieldPace(cls, yi, tid, fl, ev), id0 = T.idealLap(yi, tid), bd = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(yi, tid, !T.nosOpen(cls, ev)) : null, gap = id0 - fp.lo;
           sum.appendChild(h('div', { class: 'gsmall' }, h('b', {}, 'Where you stand'), ' (' + dd.name + '): ' + (one ? 'your rival runs about ' + T.fmtLap(fp.lo) : 'the rivals run about ' + T.fmtLap(fp.lo) + ' to ' + T.fmtLap(fp.hi)) + ' a lap here. ' +
             (gap >= 0.05 ? (one ? 'That\'s ' : 'The quickest is ') + gap.toFixed(1) + ' s a lap quicker than your car\'s ideal lap (' + T.fmtLap(id0) + ')' : gap <= -0.05 ? 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') is ' + (-gap).toFixed(1) + ' s quicker than ' + (one ? 'theirs' : 'the quickest') : 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') matches ' + (one ? 'theirs' : 'the quickest')) +
-            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) : '') + '.',
+            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) + (bd.nos ? ' (N2O)' : '') : '') + '.',
             UI.info('Where you stand', ['The rivals\' race pace here: their cars and drivers on a clean lap. The start, cold tires and their mistakes cost them more.', 'Your car\'s ideal lap is a perfect lap; most drivers run a few percent off it.', 'Difficulty (Settings): Easy, ' + T.DIFF.easy.txt + '; Normal, ' + T.DIFF.normal.txt + '; Hard, ' + T.DIFF.hard.txt + '. Only in the races you drive.'])));
         }
       }

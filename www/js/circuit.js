@@ -147,6 +147,28 @@
   };
 
   // ---------------------------------------------------------------- drive
+  // ---------------------------------------------------------------- nitrous
+  // Nitrous on a circuit (docs/features/circuit-nitrous.md, a rough first
+  // version, Dec 2): every number in one place, to retune once the career's
+  // race lengths are settled. A bottle sprays while you're flat out above
+  // `rpm`, and runs down at `use` lb a second per rated hp of the shot.
+  DR.CNOS = {
+    classes: { O: 1, unl: 1 },   // where the bottle opens: the open Unlimited GP and the career's Unlimited class (not its spec races)
+    lb: 10,                      // the bottle that comes with a kit (lb); the 15 lb bottle is a part (nosLb)
+    use: 0.0008,                 // lb per second per hp of the rated shot (0.8 lb per 10 s per 100 hp)
+    full: 0.6, heaterFull: 0.8,  // full power for this share of the bottle (with the Bottle Heater: longer)...
+    fadeTo: 0.7,                 // ...then fading to this share of the shot as it empties
+    thr: 0.95, rpm: 3000,        // it sprays at this much gas and above these rpm (and stops on a lift, the brake or a shift)
+    ration: 1.25,                // a driver rationing it (long straights first) gains this much more per lb than spraying everywhere
+    avgK: 0.95,                  // the shot's average power over a whole bottle (for the race model)
+    bigDrop: 0.67                // drag strip: a 15 lb bottle loses this share of a 10 lb one's pressure per pass
+  };
+  // the shot's power share at a bottle level (lbFrac: the share left)
+  DR.cnosPower = function (lbFrac, heater) {
+    var C = DR.CNOS, used = 1 - lbFrac, full = heater ? C.heaterFull : C.full;
+    return used <= full ? 1 : 1 - (1 - C.fadeTo) * Math.min(1, (used - full) / (1 - full));
+  };
+
   // Wheel force (N) at full throttle with a given boost, in a gear, at a
   // road speed; 0 past the rev limiter.
   function driveForce(S, gi, v, boost) {
@@ -170,7 +192,10 @@
   // Returns the lap: time, sector times, and per-point speed, gear, throttle/
   // brake/corner state and g's.
   // drv (optional): a driver short of the ideal, { lat, brk }: how much of
-  // the car's cornering and braking limit they use (1 = all of it)
+  // the car's cornering and braking limit they use (1 = all of it); nos:
+  // spraying the nitrous at full throttle all lap (the shot at full power;
+  // the lap's nosT, seconds sprayed, and nosLb, the bottle it takes, come
+  // back with the lap)
   DR.lapSim = function (inst, track, S, drv) {
     S = S || DR.buildSpec(inst);
     // on the circuit, not the skidpad (see DR.CIRCUIT_GRIP)
@@ -212,6 +237,7 @@
     var v = new Float64Array(n), gear = new Int8Array(n), thr = new Float32Array(n), state = new Int8Array(n), boostA = new Float32Array(n), axA = new Float32Array(n);
     var full = S.fiType === 'none' ? 0 : S.boostSet;
     var cur = Math.min(vb[0], 20), g = bestGear(S, cur, full).g, shiftLeft = 0, boost = full * 0.5, t = 0, prevSt = 1;
+    var nosW = drv && drv.nos && S.nosHp ? S.nosHp * DR.HP * (S.eff || 0.85) : 0, nosT = 0;
     var tsec = [], secIdx = 0, sectors = (track.sectors || []).slice();
     for (var lap = 0; lap < 2; lap++) {
       if (lap === 1) { t = 0; tsec = []; secIdx = 0; }
@@ -226,6 +252,8 @@
         } else g = bestGear(S, vNow, boost).g;
         var F = shiftLeft > 0 ? 0 : driveForce(S, g, vNow, boost);
         if (F < 0) F = 0;
+        var spray = nosW && F > 0 && prevSt === 1 && vNow / S.r * S.ratios[g] * S.fd * 60 / (2 * Math.PI) >= DR.CNOS.rpm;
+        if (spray) F += nosW / Math.max(vNow, 4);
         // traction: the drive axle's grip, less what the cornering uses
         var axleN = H.drive === 'FWD' ? mg * H.f : H.drive === 'AWD' ? mg : mg * (1 - H.f);
         var down = 0.5 * DR.RHO * H.cla * vNow * vNow;
@@ -242,6 +270,7 @@
         } else st = 1;
         var dt = 2 * ds / (vNow + vNext);
         t += dt;
+        if (spray && lap === 1) nosT += dt;
         if (shiftLeft > 0) shiftLeft -= dt;
         // turbo: spools while on the throttle, falls away when off it
         var target = st === 1 ? full : st === 2 ? full * 0.55 : 0;
@@ -275,6 +304,7 @@
     }
     var fig = DR.handlingFigures(inst, S);
     return { time: t, splits: splits, v: v, gear: gear, state: state, thr: thr, boost: boostA, ax: axA, top: top, topAt: topAt, latPeak: ayPk / G, brakePeak: brPk / G,
+      nosT: nosT, nosLb: nosT * DR.CNOS.use * (S.nosRated || S.nosHp || 0),
       corners: corners, skidpad: fig.skidpad, balance: fig.balance, limit: fig.limit, brake70: fig.brake70, H: H };
   };
 

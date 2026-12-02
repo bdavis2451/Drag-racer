@@ -1272,6 +1272,10 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvrpm i { display: block; height: 100%; width: 0; background: var(--good); }
 .drvrpm.red i { background: var(--bad); }
 .drvaid { font-size: 18px; color: #ffb040; min-height: 18px; }
+/* the nitrous bottle left; armed: blue; spraying: bright */
+.drvnos { font-size: 16px; color: rgba(255, 255, 255, 0.55); }
+.drvnos.armed { color: #7fd8ff; }
+.drvnos.on { color: #fff; text-shadow: 0 0 6px #3cb8ff, 0 0 2px #3cb8ff; }
 .drvhud.cockpit .drvspd, .drvhud.cockpit .drvgear, .drvhud.cockpit .drvrpm { display: none; }
 .drvctl { position: absolute; inset: 0; pointer-events: none; }
 .drvsteer { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 14px; display: flex; gap: 14px; }
@@ -1288,6 +1292,8 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvbtn { font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 9px 11px; background: rgba(0, 0, 0, 0.5); color: #fff; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px; cursor: pointer; }
 .drvbtn.on { background: rgba(255, 204, 0, 0.55); border-color: var(--accent); }
 .drvbtn.pit { color: #ffd84a; }
+.drvbtn.nos { color: #7fd8ff; }
+.drvbtn.nos.on { background: rgba(40, 150, 220, 0.55); border-color: #7fd8ff; color: #fff; }
 /* an endurance race: the stop panel, your co-driver's stint */
 .drvpitbox { display: none; position: absolute; top: 22%; left: 50%; transform: translateX(-50%); min-width: 240px; background: rgba(10, 12, 20, 0.88); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-size: 12px; text-align: center; line-height: 1.6; pointer-events: none; z-index: 3; }
 .drvpitbox .acc { font-family: 'Press Start 2P', monospace; font-size: 14px; margin-top: 4px; }

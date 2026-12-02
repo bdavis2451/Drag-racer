@@ -1,9 +1,10 @@
 # Nitrous in circuit races
 
-Status: **plan approved Dec 2 (every item, plus a 15 lb bottle). No code
-yet: builds after 4c and difficulty.**
-Owner (Dec 2): "can we look into how nitrous is used in circuit races?"
-(Research now, alongside 4c and difficulty; the build order doesn't change.)
+Status: **a rough first version built Dec 2 (night)** at the owner's word:
+"go ahead and add a rough version of the nos update if you feel it could be
+adjusted easy enough later to better suit our needs". Every number is in
+one table (`DR.CNOS`, circuit.js) to retune once the career rework settles
+race lengths (`career-rework.md`). Shipped to the tester.
 
 ## What the game does now (measured, scratchpad nos/p1.js)
 On a circuit, nitrous adds **no power**: neither the lap model
@@ -181,6 +182,65 @@ Rivals: unchanged.
   (Recommended)"**.
 - Source for the weights: americanmuscle / extremeterrain NX 15 lb listing
   "18.5 LBS Empty, 33.5 LBS Full"; NX 11100 10 lb 15.4 lb (tacticalsurplususa).
+
+## Build notes (Dec 2, rough version)
+- **The numbers:** `DR.CNOS` (circuit.js): where it opens (classes `O`
+  and `unl`, never a spec race), the 10 lb bottle, use 0.0008 lb/s per
+  rated hp, full power for 60% (heater: 80%) fading to 70%, sprays at gas
+  95%+ above 3,000 rpm, rationing 1.25x as effective, average power 0.95
+  over a bottle (race model), the 15 lb bottle's pressure drop 0.67x on
+  the strip. `DR.cnosPower(lbFrac, heater)`.
+- **Lap model** (`DR.lapSim`, `drv.nos`): sprays at every full-throttle
+  point above the rpm; returns `nosT` (s sprayed) and `nosLb` (lb a lap).
+  Mustang '89 with a 150 shot at Pixel: −3.0 s a lap, 65 s of spraying,
+  7.8 lb a lap (a 10 lb bottle: 1.3 laps; 15 lb: 1.9).
+- **3D** (`drive.js` `D.nosSetup`, `D.step`): the shot's power at the
+  wheels while armed and flat out; the Progressive Controller's ramp; the
+  bottle in `run.st` (rewind restores it). Checked against the lap model:
+  driven flat out on the nitrous lap's speeds, −3.35 s a lap (model −2.97);
+  it used 4.9 lb a lap (a real driver isn't at 95% gas everywhere; the
+  race model's 7.8 is the cautious side).
+- **Races** (`drive3d.js`): a full bottle at every (re)start where the
+  race is open (`race.nos`, set by `T.enter`) and in every Drive a lap;
+  ARM by PIT (N on a keyboard); the dash shows "N2O 85%" (blue armed,
+  bright spraying); "The nitrous bottle's empty"; the endurance stop swaps
+  in a full one. Your co-driver doesn't spray in 3D: their car is scaled
+  to their planned laps, which already include rationed nitrous.
+- **Race model** (`team.js`): `T.nosOpen(cls, ev)`, `T.nosGain(inst,
+  tid)` (cached), `T.nosRace(inst, tid, laps, bottles)`: your cars' (and
+  your hired drivers') planned laps gain the rationed share (a 150 shot
+  over a 12-lap Unlimited GP at Pixel: −0.38 s a lap; 36 laps with the
+  stop's second bottle: −0.25); heat and tire wear count nitrous for the
+  share of the race it sprays (shut classes: none; before: all of it).
+- **Best laps** (Drive a lap): a lap that sprayed is marked N2O (record
+  `nos`), and the best lap without it is kept (`clean`); `D.bestDriven(
+  inst, track, clean)`; the grid in a shut class uses the clean lap; the
+  HUD's LAST/BEST rows, the test tab and Where you stand show N2O. Old
+  records have no `nos`: clean.
+- **Screens:** the entry screen's car rows show "rating 1:47.25 • N2O
+  1:46.87" where it's open; a note: "Nitrous is allowed here. Tap ARM..."
+  or "Nitrous isn't allowed in Club Cup: the bottle stays shut."; the test
+  lap card's WITH N2O line (a full bottle, one lap); the circuit car
+  screen's cooling note counts the spray share; each kit's shop text says
+  "On a circuit: allowed only in the Unlimited races, where you tap ARM";
+  the Guide (Nitrous; drive-yourself).
+- **The 15 lb bottle:** `C.nosbottle` (Power Adders, after the Bottle
+  Heater; only with a kit): 10 lb (stock) or 15 lb ($376, +4 kg);
+  `S.nosLb`, `S.nosHeater`; fitting time, pit room, "needs a nitrous kit"
+  as the heater. Strip: the pressure drop per pass x0.67 (`game.js`,
+  `ladder.js`).
+- **Rough-version differences from the plan (follow-ups):** (1) Run test
+  lap stays without nitrous (its records are the car's rating reference);
+  a WITH N2O line shows the full-bottle lap instead. (2) The pit's spare
+  bottles stay "10 lb" for a car with the 15 lb bottle. (3) The race
+  model's rationing is a fixed factor (1.25), not a per-straight plan.
+  (4) The 3D drive's spray time per lap is lower than the model's (a
+  driver lifts), so the model's bottle estimate is cautious.
+- **Tested:** the lap model and 3D numbers (scratchpad nos2/n1.js); a
+  browser run (nos2/web60.js): spec, open/shut, planning, entry screens,
+  Drive a lap with ARM (the bottle drains; an N2O best and a clean best
+  saved), ARM only in the open race, the shop's 15 lb bottle; rivals'
+  snapshot identical.
 
 ## Sources
 - globaltimeattack.com/rules/unlimited/ , /street/ , /enthusiast/

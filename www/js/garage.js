@@ -102,6 +102,7 @@
         r(7, 6, 10, 11, M2); r(7, 6, 10, 1, M1); r(9, 3, 6, 3, ac); r(10, 17, 4, 4, M3); r(8, 21, 8, 2, M4);
         x.fillStyle = 'rgba(220,230,240,.6)'; x.fillRect(18, 9, 2, 1); x.fillRect(20, 7, 2, 1); x.fillRect(19, 12, 3, 1); break;
       case 'nosheat':
+      case 'nosbottle':
         r(8, 6, 8, 16, ac); r(8, 6, 2, 16, DR.shadeHex(ac, 0.35)); r(9, 4, 6, 2, ac); r(10, 1, 4, 3, M2);
         r(7, 10, 10, 6, '#3a3e47'); r(7, 12, 10, 1, '#ff5a2a'); r(7, 14, 10, 1, '#ff5a2a'); break;
       case 'rearend':

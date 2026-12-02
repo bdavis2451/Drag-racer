@@ -29,7 +29,9 @@
     c.drive = c.drive || {};
     return c.drive[trackId] || (c.drive[trackId] = {});
   }
-  D.bestDriven = function (inst, trackId) { return inst && drvRecs(trackId)[inst.uid] || null; };
+  // (clean: your best lap without nitrous, for a class where the bottle's
+  // shut; records from before nitrous had none, so they're clean)
+  D.bestDriven = function (inst, trackId, clean) { var r = inst && drvRecs(trackId)[inst.uid] || null; return clean && r && r.nos ? r.clean || null : r; };
   function kmh() { return G.state.settings.units === 'kmh'; }
   function spd(ms) { return Math.round(Math.abs(ms) * (kmh() ? 3.6 : 2.23694)); }
   function fmt(t) { if (t == null) return '-:--.--'; var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
@@ -547,11 +549,11 @@
     var hLap = h('div', { class: 'drvlap' }), hTime = h('div', { class: 'drvtime' }), hRows = h('div', { class: 'drvrows' });
     var hDelta = h('div', { class: 'drvdelta' }), hMsg = h('div', { class: 'drvmsg' });
     var hSpd = h('div', { class: 'drvspd' }), hGear = h('div', { class: 'drvgear' }), hRpm = h('div', { class: 'drvrpm' }, h('i'));
-    var hAid = h('div', { class: 'drvaid' }), hPos = h('div', { class: 'drvpos' }), hLights = h('div', { class: 'drvlights' });
+    var hAid = h('div', { class: 'drvaid' }), hPos = h('div', { class: 'drvpos' }), hLights = h('div', { class: 'drvlights' }), hNos = h('div', { class: 'drvnos' });
     hud.appendChild(h('div', { class: 'drvtl' }, hLap, hTime, hRows));
     hud.appendChild(hDelta); hud.appendChild(hMsg);
     if (race) { hud.appendChild(hPos); hud.appendChild(hLights); }
-    hud.appendChild(h('div', { class: 'drvbc' }, hSpd, hGear, hRpm, hAid));
+    hud.appendChild(h('div', { class: 'drvbc' }, hSpd, hGear, hRpm, hAid, hNos));
     root.appendChild(hud);
     var hPit = h('div', { class: 'drvpitbox' }), hCo = h('div', { class: 'drvco' });
     if (en) { root.appendChild(hPit); root.appendChild(hCo); }
@@ -583,6 +585,7 @@
       if (was === 1 && run.st.pitPh === 2) {
         // the driver change: the second stint's driver takes the car
         en.stint = 2; run.P = stintP(); en.ap = { pace: 1 }; hist = [];
+        if (run.nos) { run.st.nosLb = run.nos.cap; run.st.nosLvl = 0; run.nos.armed = false; nosWasEmpty = false; }
         if (youDriving()) { en.skip = false; en.ff = 1; }
         buildCo();
       }
@@ -645,9 +648,20 @@
         if (en.armed && youCross.length - 1 >= LAPS - 2) return flash('Box this lap: your stop', '');
         en.armed = !en.armed; flash(en.armed ? 'Pit this lap' : 'Pit cancelled', ''); buildTop();
       } }, en.armed ? 'PIT ✓' : 'PIT'));
+      // nitrous: ARM, and it sprays whenever you're flat out
+      if (run && run.nos && youDriving()) topBtns.appendChild(h('button', { class: 'drvbtn nos' + (run.nos.armed ? ' on' : ''), onclick: function () { nosToggle(); } }, run.nos.armed ? 'N2O ✓' : 'ARM'));
       topBtns.appendChild(h('button', { class: 'drvbtn', onclick: function () { var s = cfg(); s.cam = s.cam === 'chase' ? 'cockpit' : 'chase'; G.save(); } }, 'CAM'));
       topBtns.appendChild(h('button', { class: 'drvbtn', onclick: function () { openMenu(); } }, '❚❚'));
     }
+    function nosToggle() {
+      if (!run || !run.nos || !youDriving()) return;
+      run.nos.armed = !run.nos.armed;
+      flash(run.nos.armed ? (run.st.nosLb > 0 ? 'Nitrous armed: flat out to spray' : 'The bottle\'s empty') : 'Nitrous off', '');
+      buildTop();
+    }
+    // (your co-driver doesn't spray here: their car runs their planned
+    // laps, and the race model's plan already has their rationed nitrous
+    // in it; the stop swaps the bottle either way)
     buildTop();
     root.appendChild(topBtns);
 
@@ -672,6 +686,7 @@
       var k = e.key.toLowerCase(), down = e.type === 'keydown';
       if (down && (k === 'escape' || k === 'p')) { if (menu) closeMenu(); else openMenu(); e.preventDefault(); return; }
       if (down && k === 'c') { var s = cfg(); s.cam = s.cam === 'chase' ? 'cockpit' : 'chase'; }
+      if (down && k === 'n' && !e.repeat) nosToggle();
       if (down && (k === 'e' || k === 'x') && !e.repeat) shiftReq = 1;
       if (down && (k === 'q' || k === 'z') && !e.repeat) shiftReq = -1;
       keys[k] = down ? 1 : 0;
@@ -680,7 +695,7 @@
     window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKey);
 
     // ---- the run
-    var run, tm, simT, acc = 0, msgT = 0, shiftReq = 0, lastBtn = {}, padPrev = {};
+    var run, tm, simT, acc = 0, msgT = 0, shiftReq = 0, lastBtn = {}, padPrev = {}, nosLapSeen = 0, nosWasEmpty = false;
     var startIdx = geo.n - 3, phase = race ? 'grid' : 'drive', count = 0, youCross = [], youFin = null, results = null;
     // a grid slot: two by two, staggered, behind the line (pole on the left)
     function gridRun(Pc, g) {
@@ -703,7 +718,12 @@
       } else run = D.newRun(P, geo, { startIdx: startIdx, v: 0 });
       tm = D.newTimer(geo); simT = 0; acc = 0;
       camState = null; hist = []; histAcc = 0;
-      if (en && typeof buildCo === 'function') { buildTop(); buildCo(); }
+      // nitrous: a full bottle, where it's open (a race in an Unlimited
+      // class; Drive a lap, any car with a kit)
+      D.nosSetup(run, race ? !!race.nos : true);
+      nosLapSeen = 0; nosWasEmpty = false;
+      buildTop();
+      if (en && typeof buildCo === 'function') buildCo();
     }
     // ---- rewind: the car and the lap clock 30 times a second, 30 s back
     var hist = [], histAcc = 0, REW_N = 900, rewinding = false;
@@ -730,11 +750,16 @@
       var rec = drvRecs(trackId), old = rec[inst.uid];
       if (!L.valid) { flash('Lap ' + fmt(L.t) + ' doesn\'t count: off the track', 'bad'); return; }
       if (L.rewound) { flash('Lap ' + fmt(L.t) + ': rewound, so it doesn\'t count', ''); return; }
+      // a lap where you sprayed nitrous is marked N2O; the best lap without
+      // it is kept too (a class where the bottle's shut grids you on that)
+      var cl0 = old ? (old.nos ? old.clean || null : { t: old.t, sec: old.sec }) : null, cl = cl0;
+      if (!L.nos && (!cl || L.t < cl.t)) cl = { t: L.t, sec: L.sec };
       if (!old || L.t < old.t) {
-        rec[inst.uid] = { t: L.t, sec: L.sec, sim: lap.time, name: DR.CARS[inst.carId].name };
+        rec[inst.uid] = { t: L.t, sec: L.sec, sim: lap.time, name: DR.CARS[inst.carId].name, nos: L.nos || undefined, clean: L.nos && cl ? cl : undefined };
         best = rec[inst.uid]; G.save();
-        flash('New best ' + fmt(L.t) + (old ? ' (' + fmtD(L.t - old.t) + ')' : ''), 'good');
-      } else flash('Lap ' + fmt(L.t), '');
+        flash('New best ' + fmt(L.t) + (L.nos ? ' N2O' : '') + (old ? ' (' + fmtD(L.t - old.t) + ')' : ''), 'good');
+      } else if (old.nos && cl !== cl0) { old.clean = cl; G.save(); flash('Best without nitrous ' + fmt(L.t), 'good'); }
+      else flash('Lap ' + fmt(L.t) + (L.nos ? ' N2O' : ''), '');
     }
 
     // ---- inputs
@@ -997,11 +1022,13 @@
           inp.shift = shiftReq; shiftReq = 0;
           if (run.st.pitPh) yourPitStep();
           else if (youDriving()) D.step(run, inp, as, D.DT);
-          else D.step(run, D.autopilot(run, en.co[en.stint - 1].gh, en.ap), AIAS, D.DT);
+          else { if (run.nos) run.nos.armed = false; D.step(run, D.autopilot(run, en.co[en.stint - 1].gh, en.ap), AIAS, D.DT); }
           simT += D.DT; acc -= D.DT;
           if (en && race && phase === 'race' && !youDriving() && (nStep & 3) === 0 && (en.skip || en.ff > 1)) D.traffic(raceCars(), geo.half, D.DT * 4);
           if (en && phase === 'race') yourStopCheck();
           var L = D.timerStep(tm, run, simT);
+          if (tm.lap !== nosLapSeen) { if (L) L.nos = !!run.st.nosLap; run.st.nosLap = false; nosLapSeen = tm.lap; }
+          if (run.nos && youDriving() && !nosWasEmpty && run.st.nosLb <= 0) { nosWasEmpty = true; flash('The nitrous bottle\'s empty', ''); }
           if (race) {
             if (tm.lap > youCross.length) youCross.push(simT);
             stepOthers();
@@ -1160,7 +1187,7 @@
       hLap.textContent = tm.t0 == null ? 'OUT LAP' : 'LAP ' + tm.lap;
       hTime.textContent = fmt(lt);
       hTime.classList.toggle('bad', tm.t0 != null && !tm.valid);
-      rows = [['LAST', tm.last ? fmt(tm.last.t) + (tm.last.valid ? '' : '*') : '-:--.--'], ['BEST', best ? fmt(best.t) : '-:--.--']];
+      rows = [['LAST', tm.last ? fmt(tm.last.t) + (tm.last.valid ? '' : '*') + (tm.last.nos ? ' N2O' : '') : '-:--.--'], ['BEST', best ? fmt(best.t) + (best.nos ? ' N2O' : '') : '-:--.--']];
       if (s.best) rows.push(['IDEAL', fmt(lap.time)]);
       }
       hRows.innerHTML = '';
@@ -1180,6 +1207,9 @@
       if (st.lockF || st.lockR) aids.push('LOCK'); if (st.spinD > 0.1) aids.push('SPIN');
       if (st.surfF === 2 || st.surfR === 2) aids.push('GRASS');
       hAid.textContent = aids.join(' ');
+      // nitrous: the bottle left; the light on when armed, bright spraying
+      if (run.nos && youDriving()) { hNos.textContent = 'N2O ' + Math.round(100 * st.nosLb / run.nos.cap) + '%'; hNos.className = 'drvnos' + (st.nosOn ? ' on' : run.nos.armed ? ' armed' : ''); }
+      else hNos.textContent = '';
       hud.classList.toggle('cockpit', s.cam === 'cockpit');
       if (msgT > 0) { msgT -= dt; if (msgT <= 0) hMsg.className = 'drvmsg'; }
     }

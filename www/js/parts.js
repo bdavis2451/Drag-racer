@@ -350,6 +350,8 @@
     opt('n400', '400 Shot Fogger', 4500, { lvl: 4, nos: 400, nosFuel: 'own' }, 'Comes with its own fuel pump and lines.'),
     opt('n650', '650 Shot Dual-Stage Fogger', 8000, { lvl: 5, nos: 650, nosFuel: 'own' }, 'Pro nitrous with its own fuel system. Spray it carefully!')
   ]};
+  // on a circuit: only the Unlimited races open the bottle (circuit-nitrous.md)
+  C.nitrous.options.forEach(function (o) { if (o.nos) o.desc += (o.desc ? ' ' : '') + 'On a circuit: allowed only in the Unlimited races, where you tap ARM to spray.'; });
   C.nosctrl = { name: 'Nitrous Controller', needsNos: true, options: [
     opt('stock', 'On/Off Solenoid', 0, { prog: 0 }),
     opt('p1', 'Progressive Controller', 1200, { prog: 1 }, 'Auto-activates after a delay and ramps the shot in to save the tires.')
@@ -358,6 +360,12 @@
   C.nosheat = { name: 'Bottle Heater', needsNos: true, options: [
     opt('stock', 'No Bottle Heater', 0, { nosk: 0.88 }, 'Bottle pressure drops: about 88% of the rated shot.'),
     opt('nh1', 'Bottle Heater + Blanket', 400, { nosk: 1 }, 'Holds 950 psi for the full shot.')
+  ]};
+  // the bottle: a 15 lb lasts half as long again (circuit) and loses less
+  // pressure per pass (strip); ~4 kg more full (NX: 33.5 lb vs ~25 lb)
+  C.nosbottle = { name: 'Nitrous Bottle', needsNos: true, options: [
+    opt('stock', '10 lb Bottle', 0, { nosLb: 10, kg: 0 }, 'The bottle that comes with the kit.'),
+    opt('nb15', '15 lb Bottle', 376, { nosLb: 15, kg: 4 }, 'Half as much again: lasts 50% longer on a circuit and loses less pressure on each pass at the strip. About 4 kg more when full.')
   ]};
   C.clutch = { name: 'Clutch', needsClutch: true, options: [
     opt('stock', 'Stock Clutch', 0, { cap: 0, engage: 0.32 }, 'Slips under big power.'),
@@ -711,7 +719,7 @@
     { id: 'top',    name: 'Top End',       icon: 'heads',   unlock: 'engine', cats: ['heads', 'cams', 'valvetrain', 'headstud'] },
     { id: 'bottom', name: 'Bottom End',    icon: 'pistons', unlock: 'engine', cats: ['pistons', 'rods', 'crank', 'block', 'oiling'] },
     { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'ecu', 'logger'] },
-    { id: 'power',  name: 'Power Adders',  icon: 'fi',      cats: ['fi', 'tmanifold', 'downpipe', 'theat', 'ic', 'wastegate', 'bov', 'wmi', 'launch', 'nitrous', 'nosctrl', 'nosheat'] },
+    { id: 'power',  name: 'Power Adders',  icon: 'fi',      cats: ['fi', 'tmanifold', 'downpipe', 'theat', 'ic', 'wastegate', 'bov', 'wmi', 'launch', 'nitrous', 'nosctrl', 'nosheat', 'nosbottle'] },
     { id: 'drive',  name: 'Drivetrain',    icon: 'trans',   cats: ['trans', 'clutch', 'converter', 'transbrake', 'shifter', 'valvebody', 'flywheel', 'driveshaft', 'diff', 'gears', 'rearend', 'mounts', 'layout'] },
     { id: 'susp',   name: 'Suspension',    icon: 'springs', cats: ['springs', 'shocks', 'sway', 'rearsusp', 'frontsusp', 'chassis', 'tubs', 'fwells', 'wheeliebar', 'aero'] },
     { id: 'tires',  name: 'Wheels & Tires',icon: 'rtires',  cats: ['wheels', 'rtires', 'fwheels', 'ftires', 'brakes'] },

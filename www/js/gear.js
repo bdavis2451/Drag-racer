@@ -195,7 +195,7 @@
   // Tools: one level (the best that fits is picked first).
   var PART_ROOM = { trans: [6, 150], clutch: [1.5, 40], converter: [2, 40], flywheel: [1, 30], gears: [1, 35], diff: [1, 30], driveshaft: [3, 30],
     headers: [3, 35], exhaust: [4, 40], intake: [2, 25], throttle: [0.5, 8], tmanifold: [2, 30], downpipe: [2, 20], ic: [4, 40], wastegate: [0.5, 8], bov: [0.3, 3],
-    nitrous: [2, 30], nosctrl: [0.3, 3], nosheat: [0.3, 3], injectors: [0.3, 5], fuelpump: [0.5, 8], ignition: [0.5, 8], ecu: [0.5, 5], logger: [0.3, 3],
+    nitrous: [2, 30], nosctrl: [0.3, 3], nosheat: [0.3, 3], nosbottle: [0.5, 34], injectors: [0.3, 5], fuelpump: [0.5, 8], ignition: [0.5, 8], ecu: [0.5, 5], logger: [0.3, 3],
     shocks: [1.5, 20], springs: [1, 25], sway: [1, 15], wheeliebar: [3, 30], brakes: [1.5, 30], battery: [0.5, 25], launch: [0.3, 3], transbrake: [0.5, 10],
     shifter: [0.5, 8], valvebody: [0.5, 15], mounts: [0.5, 10], airfilter: [0.5, 3], pulleys: [0.5, 10], cooling: [3, 30], carb: [1, 12], aero: [4, 25] };
   // jobs that don't happen at a track: the engine and the chassis

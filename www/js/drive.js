@@ -167,6 +167,14 @@
     return best;
   }
   function effMass(S, gi) { var ratio = S.ratios[gi] * S.fd; return S.m + (S.Iw + S.Ie * ratio * ratio * S.eff) / (S.r * S.r); }
+  // Nitrous for a run (circuit-nitrous.md): open, a full bottle (lb) and
+  // the driver's ARM switch off; closed (or no kit): none
+  D.nosSetup = function (run, open) {
+    var S = run.P.S;
+    if (!open || !S.nosHp) { run.nos = null; return; }
+    run.nos = { cap: S.nosLb || DR.CNOS.lb, ramp: S.prog && S.tune && S.tune.nosRamp > 0 ? S.tune.nosRamp : 0.05, heater: !!S.nosHeater, armed: false };
+    run.st.nosLb = run.nos.cap; run.st.nosLvl = 0; run.st.nosOn = false; run.st.nosLap = false;
+  };
   D.rpmOf = function (S, v, gi) { return v / S.r * S.ratios[gi] * S.fd * 60 / (2 * Math.PI); };
 
   // sideways force share at a slip angle (x = slip / its peak): rises to 1
@@ -283,6 +291,21 @@
       rpm = D.rpmOf(S, vw, st.gear);
       if (fRaw < 0) { fRaw = 0; rpm = S.red; }                  // on the limiter
       Fd = thr * fRaw * (P.pk || 1);
+      // nitrous (run.nos: the bottle's open here; circuit.js DR.CNOS):
+      // armed, it sprays flat out above its rpm and stops on a lift, the
+      // brake or a shift; the Progressive Controller ramps it in. The
+      // bottle's level lives in st, so rewind puts it back.
+      var nz = run.nos;
+      if (nz) {
+        var NC = DR.CNOS, sprayOk = !!(nz.armed && st.nosLb > 0 && thr >= NC.thr && brk < 0.05 && st.shiftLeft <= 0 && fRaw > 0 && rpm >= NC.rpm);
+        st.nosLvl = sprayOk ? Math.min(1, (st.nosLvl || 0) + dt / nz.ramp) : Math.max(0, (st.nosLvl || 0) - dt * 8);
+        st.nosOn = sprayOk;
+        if (st.nosLvl > 0 && st.nosLb > 0) {
+          Fd += st.nosLvl * DR.cnosPower(st.nosLb / nz.cap, nz.heater) * S.nosHp * DR.HP * (S.eff || 0.85) / Math.max(vw, 4) * (P.pk || 1);
+          st.nosLb = Math.max(0, st.nosLb - NC.use * (S.nosRated || S.nosHp) * st.nosLvl * dt);
+          if (sprayOk) st.nosLap = true;
+        }
+      }
       // engine braking off the throttle
       if (thr < 0.05 && st.shiftLeft <= 0 && vw > 2) Fd -= 0.012 * P.m * G * Math.min(1, rpm / S.red) * (S.ratios[st.gear] * S.fd / 10);
     }

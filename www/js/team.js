@@ -308,6 +308,28 @@
     if (!paceCache[k]) paceCache[k] = { ideal: DR.lapSim(inst, DR.TRACKS[tid]).time };
     return paceCache[k].ideal;
   };
+  // Nitrous where a class opens the bottle (circuit-nitrous.md; DR.CNOS):
+  // the Unlimited classes, never a spec race. T.nosGain: what spraying at
+  // every full-throttle moment gains a lap here (s) and the bottle it takes
+  // (lb a lap, seconds sprayed). T.nosRace: over a race of `laps` with
+  // `bottles` full ones, rationed (the long straights first): the lap time
+  // it gains on average and the share of the race spent spraying.
+  var nosCache = {};
+  T.nosOpen = function (cls, ev) { return !!(cls && DR.CNOS && DR.CNOS.classes[cls.id] && !(ev && ev.theme === 'spec')); };
+  T.nosGain = function (inst, tid) {
+    tid = tid || T.TRACK;
+    var c = T.freshCar(inst), S = DR.buildSpec(c);
+    if (!S.nosHp) return null;
+    var k = tid + sig(c);
+    if (!nosCache[k]) { var L = DR.lapSim(c, DR.TRACKS[tid], S, { nos: true }); nosCache[k] = { dt: Math.max(0, T.idealLap(inst, tid) - L.time), lb: L.nosLb, t: L.nosT, lap: L.time, cap: S.nosLb || DR.CNOS.lb }; }
+    return nosCache[k];
+  };
+  T.nosRace = function (inst, tid, laps, bottles) {
+    var g = T.nosGain(inst, tid), C = DR.CNOS;
+    if (!g || !(g.lb > 0)) return { dt: 0, spray: 0, f: 0 };
+    var f = Math.min(1, g.cap * (bottles || 1) / (g.lb * laps));
+    return { dt: g.dt * Math.min(1, f * C.ration) * C.avgK, spray: f * g.t / g.lap, f: f, lapsPerBottle: g.cap / g.lb };
+  };
   // the drive tires' wear and what it costs a lap here (the race runs on
   // them, the rating doesn't): { w, cost (s a lap) }, or null near new
   var wearCache = {};
@@ -450,12 +472,17 @@
     // runs hot as the laps go by, and the ECU pulls timing (up to ~5%)
     // tires: cold for the first laps, then they go off a little every lap,
     // faster the softer the compound and the more power through them
-    function entry(mi, S, lap) {
-      var kg = S.m / 1000, powK = clamp((S.peakHp + S.nosHp) / kg / 220, 0.6, 2.2);
-      return { name: mi.d.name, team: 'Your team', car: mi.inst.carId, col: mi.inst.color || mi.d.col, base: lap.time, f: T.factors(mi.d), you: true, drv: mi.d.id, uid: mi.uid,
-        heat: Math.max(0, Math.min(1.5, (S.peakHp + S.nosHp) / S.coolHp - 1)), cold: TIRE_COLD[S.tire.kind] || 0.012, deg: (TIRE_DEG[S.tire.kind] || 0.0008) * powK };
+    // nitrous: only where the class opens the bottle; heat and tire wear
+    // count it for the share of the race it sprays (nz: T.nosRace)
+    var nosOpen = T.nosOpen(cls, opts.ev);
+    function entry(mi, S, lap, nz) {
+      var hpR = S.peakHp + S.nosHp * (nz ? nz.spray : 0), kg = S.m / 1000, powK = clamp(hpR / kg / 220, 0.6, 2.2);
+      return { name: mi.d.name, team: 'Your team', car: mi.inst.carId, col: mi.inst.color || mi.d.col, base: lap.time - (nz ? nz.dt : 0), f: T.factors(mi.d), you: true, drv: mi.d.id, uid: mi.uid,
+        heat: Math.max(0, Math.min(1.5, hpR / S.coolHp - 1)), cold: TIRE_COLD[S.tire.kind] || 0.012, deg: (TIRE_DEG[S.tire.kind] || 0.0008) * powK };
     }
-    var field = [entry(mine[0], S, you)];
+    // (an endurance car: the stop swaps in a full bottle)
+    var nzY = nosOpen && S.nosHp ? T.nosRace(inst, tid, laps, en ? 2 : 1) : null;
+    var field = [entry(mine[0], S, you, nzY)];
     // the stop: pit lane and the driver change, the fuel the second stint
     // needs, new tires; your mechanic's hands (en.save, seconds)
     function stopOf(e, hp, save) {
@@ -465,13 +492,13 @@
     }
     if (en) {
       var f2y = T.factors(d2), y = field[0];
-      y.f2 = f2y; y.base2 = DR.lapSim(T.circuitCar(inst), tr, S, { lat: f2y.lat, brk: f2y.brk }).time; y.d2 = d2.name; y.drv2 = d2.id;
+      y.f2 = f2y; y.base2 = DR.lapSim(T.circuitCar(inst), tr, S, { lat: f2y.lat, brk: f2y.brk }).time - (nzY ? nzY.dt : 0); y.d2 = d2.name; y.drv2 = d2.id;
       y.stop = clamp(Math.round(en.stop || laps / 2), 1, laps - 1); y.newT = !!en.tires;
       stopOf(y, S.peakHp, en.save);
     }
     mine.slice(1).forEach(function (mi) {
       var ci = T.circuitCar(mi.inst), S2 = DR.buildSpec(ci), f2 = T.factors(mi.d);
-      mi.S = S2; field.push(entry(mi, S2, DR.lapSim(ci, tr, S2, { lat: f2.lat, brk: f2.brk })));
+      mi.S = S2; field.push(entry(mi, S2, DR.lapSim(ci, tr, S2, { lat: f2.lat, brk: f2.brk }), nosOpen && S2.nosHp ? T.nosRace(mi.inst, tid, laps, 1) : null));
     });
     // driving it yourself: the rivals at the difficulty you picked (Settings)
     var dId = opts.self ? T.diffId() : null, dk = dId ? T.diff(dId).k : 1;
@@ -494,7 +521,8 @@
     if (opts.self) {
       // you: the car you drive (a team race: either of your two)
       // (an endurance race where your co-driver starts: they qualify)
-      var yi = mine.map(function (mm) { return mm.drv; }).indexOf('you'), yb = yi >= 0 && DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid) : null;
+      // (where the bottle's shut: your best lap without nitrous)
+      var yi = mine.map(function (mm) { return mm.drv; }).indexOf('you'), yb = yi >= 0 && DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid, !nosOpen) : null;
       if (yi >= 0) field[yi].q = yb ? yb.t : (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * 1.04;
     }
     var order = field.slice().sort(function (a, b) { return a.q - b.q; });
@@ -542,6 +570,7 @@
     // driven yourself: the race happens on screen (drive3d.js), its result
     // comes back through T.selfResult
     if (opts.self) { r.self = true; r.end = 1e12; r.selfLaps = laps; r.diff = dId; }
+    if (nosOpen) r.nos = true;   // the bottle's open in this race (drive3d.js: ARM)
     s.races.push(r);
     // the race distance comes off your car's tires
     mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, laps * tr.len / 1000); });

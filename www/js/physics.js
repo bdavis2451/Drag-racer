@@ -472,7 +472,7 @@
     var cams = o('cams'), heads = o('heads'), vtrain = o('valvetrain');
     var pist = o('pistons'), rods = o('rods'), crank = o('crank'), block = o('block'), oil = o('oiling');
     var inj = o('injectors'), pump = o('fuelpump'), fuel = o('fueltype'), ign = o('ignition'), ecu = o('ecu');
-    var ic = o('ic'), gate = o('wastegate'), bov = o('bov'), launch = o('launch'), nos = o('nitrous'), nosc = o('nosctrl'), nheat = o('nosheat');
+    var ic = o('ic'), gate = o('wastegate'), bov = o('bov'), launch = o('launch'), nos = o('nitrous'), nosc = o('nosctrl'), nheat = o('nosheat'), nbot = o('nosbottle');
     var axle = o('rearend'), chas = o('chassis'), fsus = o('frontsusp'), brakes = o('brakes'), batt = o('battery');
     var trId = DR.partId('trans', inst), tr = DR.TRANS[trId];
     var clutch = o('clutch'), conv = o('converter'), fly = o('flywheel'), shaft = o('driveshaft'), diff = o('diff');
@@ -669,6 +669,10 @@
     }
     S.nosHp = Math.round(nos.nos * (nos.nos ? nheat.nosk : 1));
     S.nosRated = nos.nos;
+    // the bottle (circuit nitrous: how long it lasts; the strip: its
+    // pressure drop) and whether a heater keeps it at pressure
+    S.nosLb = nos.nos ? nbot.nosLb || 10 : 0;
+    S.nosHeater = !!(nos.nos && nheat.nosk >= 1);
     S.fuelId = DR.partId('fueltype', inst);
     S.nosCut = S.nosHp > S.sparkNos;
     if (S.nosCut) S.nosHp = Math.round(S.sparkNos + (S.nosHp - S.sparkNos) * 0.4);   // spark blows out
@@ -798,7 +802,7 @@
     // axle's) against the factory ones, on the axle they sit on
     var axD = legacyWT ? (tire.m - stockTire.m) + wDm : wx.massD, axO = legacyWT ? ftires.fm : wx.massO;
     var fwdAx = !legacyWT && S.drive === 'FWD';
-    var extraRear = (fwdAx ? axO : axD) + (bar.bar ? 12 : 0) + (aero.cla ? 8 : 0) + (nos.nos ? 18 : 0) + (fwdAx ? 0 : axle.am || 0) + brakes.bkg * 0.5 + batBack + (awdAdd ? awdAdd[2] : 0) + (gset.kg || 0) + (ai ? 0 : (tubsO.kg || 0)) - blkg * 0.3;
+    var extraRear = (fwdAx ? axO : axD) + (bar.bar ? 12 : 0) + (aero.cla ? 8 : 0) + (nos.nos ? 18 + (nbot.kg || 0) : 0) + (fwdAx ? 0 : axle.am || 0) + brakes.bkg * 0.5 + batBack + (awdAdd ? awdAdd[2] : 0) + (gset.kg || 0) + (ai ? 0 : (tubsO.kg || 0)) - blkg * 0.3;
     var extraFront = (fwdAx ? axD + (axle.am || 0) : axO) + (awdAdd ? awdAdd[0] : 0) + fiW * share + fsus.fkg + brakes.bkg * 0.5 - batFront + ((ai && pul.aiKg != null ? pul.aiKg : pul.kg) || 0) + (coolP.kg || 0) + (wmi.kg || 0) * 0.5 + (ai ? 0 : (fwl.kg || 0)) + blkg * 1.3;
     var extraMid = (awdAdd ? awdAdd[1] : 0) + (ai && chas.aiKg != null ? chas.aiKg : chas.kg) + (safe.kg || 0) + (wmi.kg || 0) * 0.5;
     S.m = chassis + e.w + fiW + extraRear + extraFront + extraMid;

@@ -804,7 +804,7 @@
     h.at = G.now ? G.now() : h.at;
     if (S.nosHp && sim.nosT > 0.5) {
       var heater = DR.getOption('nosheat', inst).nosk >= 1;
-      h.nosP = Math.max(0.7, h.nosP - (heater ? 0.015 : 0.07) * Math.min(1.5, sim.nosT / 5));
+      h.nosP = Math.max(0.7, h.nosP - (heater ? 0.015 : 0.07) * Math.min(1.5, sim.nosT / 5) * (S.nosLb >= 15 && DR.CNOS ? DR.CNOS.bigDrop : 1));
     }
     G.save();
   };
