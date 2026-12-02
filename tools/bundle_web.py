@@ -17,7 +17,18 @@ css = re.sub(r"url\('(\.\./fonts/[^']+)'\)", font_uri, css)
 css = ':root { color-scheme: dark; }\n' + css
 
 scripts = re.findall(r'<script src="([^"]+)"></script>', html)
-js = '\n'.join(open(os.path.join(ROOT, s)).read() for s in scripts)
+# the build stamp (www/js/build.js): this checkout's commit, so the
+# preview shows which build it is (uncommitted changes: marked +)
+def build_js():
+    import subprocess
+    try:
+        g = lambda *a: subprocess.check_output(['git'] + list(a), cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
+        sha, date = g('rev-parse', '--short=7', 'HEAD'), g('log', '-1', '--format=%cI')
+        if g('status', '--porcelain', '--', '.'): sha += '+'
+        return "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" % (sha, date)
+    except Exception:
+        return open(os.path.join(ROOT, 'js', 'build.js')).read()
+js = '\n'.join(build_js() if s == 'js/build.js' else open(os.path.join(ROOT, s)).read() for s in scripts)
 # three.js (the test drive's 3D view): the game loads it the first time you
 # drive; the one-file bundle carries it inline
 three = os.path.join(ROOT, 'lib', 'three.min.js')

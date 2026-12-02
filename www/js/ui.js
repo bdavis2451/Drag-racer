@@ -472,6 +472,40 @@
     document.documentElement.classList.toggle('big', v === 'large');
   };
   try { if (UI.textSize() === 'large') document.documentElement.classList.add('big'); } catch (e) { /* ignore */ }
+  // ------------------------------------------------------------ the build, bug reports
+  // the build this is (js/build.js, stamped when it's published): its date
+  // in the phone's own time and its code: "Dec 2, 6:41 PM (d7f8891)"
+  UI.buildText = function () {
+    var b = DR.BUILD || {};
+    if (!b.sha) return 'a local copy (not a published build)';
+    var d = b.date ? new Date(b.date) : null, when = '';
+    if (d && !isNaN(d.getTime())) { try { when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { when = b.date.slice(0, 16).replace('T', ' '); } }
+    return (when ? when + ' ' : '') + '(' + b.sha + ')';
+  };
+  // a bug report: the build, the time, the device and the save, as one
+  // text to paste in a message (Restore save takes it whole)
+  UI.bugReport = function () {
+    var w = window, sc = w.screen || {}, now = new Date(), app = false, frame = false;
+    try { app = !!(w.Capacitor && w.Capacitor.isNativePlatform && w.Capacitor.isNativePlatform()); frame = w.top !== w; } catch (e) { frame = true; }
+    return ['PIXEL DRAG BUG REPORT',
+      'Build: ' + UI.buildText(),
+      'When: ' + now.toString(),
+      'Device: ' + navigator.userAgent,
+      'Screen: ' + sc.width + 'x' + sc.height + ' at ' + (w.devicePixelRatio || 1) + 'x; the game ' + w.innerWidth + 'x' + w.innerHeight + (app ? ' (the app)' : frame ? ' (in the phone frame)' : ' (in the browser)') + '; text size ' + UI.textSize(),
+      'Save (Settings > Restore save takes this whole text):',
+      G.exportSave()].join('\n');
+  };
+  // copy a text; if the phone won't, show it to select and copy by hand
+  UI.copyText = function (text, title, done) {
+    function show() {
+      var ta = h('textarea', { class: 'savebox', readonly: true }); ta.value = text;
+      var close = UI.modal([h('div', { class: 'pix acc' }, title), h('div', { class: 'dim gsmall' }, 'Select it all and copy it.'), ta, h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, btn('Close', function () { close(); }, 'primary'))]);
+      setTimeout(function () { ta.focus(); ta.select(); }, 50);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { UI.toast(done); }, show);
+    else show();
+  };
+
   UI.Settings = function (back) {
     var s = G.state.settings;
     if (s.vibrate === undefined) s.vibrate = true;
@@ -524,18 +558,11 @@
               h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } }, btn('Cancel', function () { close(); }),
                 btn('Undo it', function () { close(); if (G.undoRace()) { UI.toast('Back to before your last race'); UI.show(UI.Garage); } else UI.toast('Nothing to undo'); }, 'primary'))]);
           }, 'small')) : null,
-        G.state && G.state.started ? h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Back up save'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Copies your save as text: keep it, or send it along with a bug report.')),
-          btn('Copy', function () {
-            var txt = G.exportSave();
-            function show() {
-              var ta = h('textarea', { class: 'savebox', readonly: true }); ta.value = txt;
-              var close = UI.modal([h('div', { class: 'pix acc' }, 'YOUR SAVE'), h('div', { class: 'dim gsmall' }, 'Select it all and copy it.'), ta, h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, btn('Close', function () { close(); }, 'primary'))]);
-              setTimeout(function () { ta.focus(); ta.select(); }, 50);
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { UI.toast('Save copied (' + Math.round(txt.length / 1024) + ' KB of text)'); }, show);
-            else show();
-          }, 'small')) : null,
-        h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Restore save'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Paste a backed-up save. It replaces the career on this phone.')),
+        h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Bug report'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Copies the build, your phone\'s details and your save as one text: paste it in a message with what happened.')),
+          btn('Copy', function () { UI.copyText(UI.bugReport(), 'BUG REPORT', 'Bug report copied: paste it in a message'); }, 'small')),
+        G.state && G.state.started ? h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Back up save'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Copies your save as text, to keep or to move to another phone.')),
+          btn('Copy', function () { var txt = G.exportSave(); UI.copyText(txt, 'YOUR SAVE', 'Save copied (' + Math.round(txt.length / 1024) + ' KB of text)'); }, 'small')) : null,
+        h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Restore save'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Paste a backed-up save (or a whole bug report). It replaces the career on this phone.')),
           btn('Paste', function () {
             var ta = h('textarea', { class: 'savebox', placeholder: 'Paste the save here' }), close;
             close = UI.modal([h('div', { class: 'pix acc' }, 'RESTORE A SAVE'), ta,
@@ -549,7 +576,8 @@
           }, 'small')),
         h('div', { class: 'item' }, h('div', { class: 'name' }, 'Erase save data'), btn('Reset', function () {
           UI.confirm('Erase everything and start over?', function () { G.reset(); UI.show(UI.Title); }, 'Erase');
-        }, 'small red')))));
+        }, 'small red')),
+        h('div', { class: 'item buildline' }, h('div', { class: 'name' }, h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Build: ' + UI.buildText()))))));
   };
 
   // ------------------------------------------------------------ HELP

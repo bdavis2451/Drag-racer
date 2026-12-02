@@ -36,6 +36,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Stamp the build
+        # Settings shows it: this commit and its date
+        run: |
+          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > www/js/build.js
+
       - name: Copy the game into the iOS project
         run: npx cap sync ios
 

@@ -8,8 +8,12 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
 - Dec 2: shipped difficulty (Settings: Easy / Normal / Hard, rivals'
-  mistakes, where you stand) and the racing-line fix (no red on a
-  flat-out straight). Next: **circuit nitrous** (plan approved,
+  mistakes, where you stand), the racing-line fix (no red on a flat-out
+  straight), then the project helpers (build stamp, Bug report, checks
+  before publishing: `docs/features/dev-helpers.md`). Owner (night): the
+  career is next: shorter circuit races, an easier first class; research
+  and 16 questions in `docs/features/career-rework.md`, waiting on the
+  owner. Nitrous: build a rough, easily retuned version meanwhile. Next: **circuit nitrous** (plan approved,
   `docs/features/circuit-nitrous.md`), then step 5 polish (car models,
   dashboards, mirrors), the tester's notes whenever they come, new cars
   (waiting on the PixelLab subscription).
@@ -47,6 +51,14 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 - Tests: `tools/tests/` (see its README): `bash tools/tests/run_all.sh`
   is the regression run (~20 min). The session's scratchpad and any local
   servers vanish on a restart; keep anything worth keeping in the repo.
+- Publishing: a push that changes `www/` (or the tests) runs
+  `.github/workflows/web.yml`: checks first (scripts parse, physics and
+  career run, rivals' snapshot, the bundle in Chromium; ~2-3 min), then
+  publishes with the build stamp. A failed check publishes nothing: after
+  each push, look at the run (`gh api repos/bdavis2451/Drag-racer/actions/
+  runs?branch=...`) and say so if it failed. Settings' last line shows the
+  build a phone has; the owner and tester can send a Bug report (build,
+  device, save: Restore save loads it).
 - Preview bundle: `python3 tools/bundle_web.py <out.html> --fragment`,
   then `tools/tests/bundlecheck.js` and `tools/tests/drive/bundle_drive2.js`.
 - Context window: the owner sets it with `/autocompact 1000k` (Dec 2: set

@@ -1,0 +1,288 @@
+# Career rework: shorter races, an easier start
+
+Status: **research done Dec 2 (night); questions for the owner below. No
+code.** Nitrous (approved) is being built meanwhile in a rough, easily
+retuned form, because shorter races change how long a bottle has to last.
+
+## The owner's words (Dec 2, night)
+- "The circuit races are long... a 9 minute race on a phone game is rough,
+  I'm thinking maybe we should [go] for 2-3 minutes."
+- "Our endurance events I believe should stay the same, and maybe we should
+  sprinkle in some events that are the current 7-9 minute range, but I feel
+  they should pay worth the time, and be infrequent."
+- "I'm having a tough time with our career layout. The repeating difficult
+  or complex events throughout the first stage feels tedious. The bracket
+  racing on the drag racing side, and the endurance and spec racing on the
+  other."
+- "I'm not digging our timed events with included qualifiers etc. Right off
+  the bat, I feel like this is a lot. Maybe we should ease the player into
+  the more complex events? What do other games do? Should we start them on
+  the street? Are there sanctioned heads up quarter mile drag races that run
+  15+ seconds? It just feels a tad silly."
+- "Look at our current career, use your own judgement on what else should
+  be changed and research that as well."
+
+## What the game has now (measured Dec 2)
+**Circuit** (`ccareer.js`, `cspec.js`, `cendur.js`; scratchpad
+career/c_audit.js). Six classes, each 5 sections x 4 events (Sprint, Spec,
+Endurance, Night) then a Championship: 21 events a class. Every class has 5
+Sprints, 5 Spec races and 5 Endurance races.
+
+| class | sprint / spec | night (4 street circuits) | endurance | championship |
+|---|---|---|---|---|
+| Club | 5 laps of Pixel | 3-6 laps | 15 laps | 7 laps + a qualifying lap |
+| Touring | 6 | 4-8 | 18 | 8 |
+| Sport | 6 | 4-8 | 18 | 8 |
+| GT | 8 | 5-10 | 24 | 10 |
+| GT Pro | 10 | 7-13 | 30 | 12 |
+| Unlimited | 12 | 8-15 | 36 | 14 |
+
+Lap times (an ideal lap + 5%, scratchpad career/laps.js):
+
+| car | Pixel (3.46 km) | Airfield (3.14) | Route 99 (5.19) | Canyon (2.85) | Downtown (2.68) |
+|---|---|---|---|---|---|
+| AE86 | 1:59 | 1:36 | 2:20 | 1:47 | 1:37 |
+| Mustang '89 | 1:53 | 1:29 | 2:08 | 1:42 | 1:31 |
+| M3 | 1:44 | 1:22 | 1:57 | 1:35 | 1:25 |
+| Z06 | 1:39 | 1:17 | 1:47 | 1:32 | 1:20 |
+| Lamborghini | 1:32 | 1:11 | 1:39 | 1:26 | 1:14 |
+
+So a Club sprint is about **9-10 minutes** (5 laps plus the start), a Club
+endurance race about **28**, an Unlimited sprint about **18** and an
+Unlimited endurance race about **50**. A 2-3 minute race is **1-2 laps of
+Pixel Raceway, or 2 laps of a street circuit**.
+
+**Drag** (`ladder.js`, `career.js`; scratchpad career/d_audit.js). Six
+classes, each 5 sections x 4 events, then the King event: 20 events a class.
+Every section of every class has the same four:
+- Heads-Up: 16 cars, **2 qualifying passes**, then a 4-round ladder, 1/4
+  mile (1/8 from class 4-5). Win every round.
+- Bracket: 16 cars, **2 time trials**, you set a dial-in, 4 rounds with the
+  breakout rule, 1/4 mile. Win every round.
+- No-Prep: 16 cars, 1/8 mile from a dig, 4 rounds.
+- Street: a list night, 4-7 callouts, 1/8 mile, lose at most one.
+
+Class 1 (Backroad Beaters) rivals run **14-20 s** in the 1/4 mile, so the
+first thing the game asks is a qualified 16-car heads-up ladder and a
+bracket race with dial-ins and breakouts, at 15-20 s, five times each.
+Events come back weekly (one try a week). A race day opens the pit between
+rounds (Build 2).
+
+## Research
+### Race length and phones
+- **Session length (mobile, all genres):** GameAnalytics' 2025 benchmarks
+  (2024 data): median session about **5-6 minutes**, the top quarter of
+  games 8-9 minutes. Its 2026 report: top quarter about 5.2, top 10% about
+  8. (Earlier, Nov 15: median about 4.5 min in the 2024 report.)
+- **Real Racing 3** (the big phone circuit racer): its career cups are
+  mostly **2-3 laps** (fan wiki event list: a 2-lap cup at the
+  Nurburgring GP and at Brands Hatch, 3 laps at Melbourne; that page
+  couldn't be downloaded, see "Not reached"). EA's 2017 notes: the long
+  endurance events moved into their own series (Endurance GT Racing) and a
+  separate series kept 10-lap races for players who want them.
+- **Gran Turismo 7:** races **start you at the back** and you work
+  forward: no qualifying, even in championships (Edge / GamesRadar). Long
+  events pay for their time, but not hugely more: the ~28-30 min Tokyo 600
+  and Le Mans 700 races pay roughly **1.1-1.75 million credits an hour**
+  against roughly **0.8-1.1 million an hour** for 3-minute dirt races
+  (GTPlanet's money guide and its forum; community figures, patch-
+  dependent). So about **1.5x per minute** for the long ones.
+- **Forza Motorsport (2023):** no qualifying in the career. **"Challenge
+  the Grid"**: you pick your starting slot (3rd to 24th) and **starting
+  further back pays more**; a podium bonus on top (Forza preview; Dot
+  Esports; reviews).
+
+### Easing players in
+- **Project CARS 3:** **10 classes, each 4 branches of 4 events and a
+  championship**: our exact shape. Its first class "eases you into the
+  game's new modes": short event types besides races: **Hot Lap** (one
+  fastest lap), **Pace Setter** (three clean laps quickly), Breakout, and
+  in-race objectives (clean corners, overtakes) instead of always "win".
+  Stuck? Spend credits to open the next series (PlayStation Blog; PC Gamer).
+- **Gran Turismo 7:** the café's "menu books" lead you by the hand,
+  "gradually introducing modes and features"; licence tests are
+  "bite-sized exercises" (a gentle turn, a sharper one, two in a row, then
+  a longer stretch) (GamesRadar / Edge).
+- **Forza Motorsport:** a couple of intro races, then the Builders Cup;
+  Turn 10 "took a close look at how to introduce the game's complexity
+  over time" (GamesHub interview).
+- **Design guides:** add mechanics incrementally "without overwhelming the
+  player" (Unity's first-time-user-experience guide); explain a mechanic
+  when it's unlocked (PICO-8 design notes); but too slow is also a mistake:
+  don't keep the core loop waiting (Josh Bycer, Game Developer).
+- **CSR2** (phone drag): five tiers; the first tier is everyday hot
+  hatches (Mini Cooper S, Golf GTI, Fiesta ST); the harder race types
+  (Amateur and Pro regulation races) open after beating the first crew
+  members (Wikipedia; iMore guide).
+
+### Drag racing in real life
+- **How people start:** a **test-and-tune night**: "you'll simply be
+  making runs so you won't be concerned with competition. It will be you
+  against the clock" (NHRA, "Ready to drag race?"); about $20-30
+  (Gainesville Raceway: Wednesday nights, $25 to race). Tracks run
+  test-and-tune, time trials, grudge runs and street-legal nights under
+  various names.
+- **Two kinds of racing:** heads-up ("the fastest vehicle is the winner")
+  and handicapped (predict your time) (Gainesville Raceway's how-to).
+- **Bracket racing is the casual racer's format:** "popular with casual
+  weekend racers, some who even drive their vehicles to the track, race
+  them, and then simply drive them home"; "run-what-ya-brung"; any vehicle
+  that passes tech (Wikipedia, Bracket racing).
+- **Slow cars in sanctioned racing race on a handicap, not heads-up:**
+  NHRA Stock Eliminator's indexes run from 10.60 (AA/S) to **16.65
+  (W/SA)**, with dial-unders and the breakout rule (Dragzine on Stock
+  Eliminator; NHRA rulebook).
+- **Heads-up for slow cars does exist, informally:** grudge runs at
+  test-and-tune nights, the street, and shootouts that **pair similar
+  cars**: the **Pure Stock Muscle Car Drag Race** (1955-79 stock muscle
+  cars, about 12-15 s): "paired up based on time trial e.t.s and compete
+  in a best-of-three heads-up shootout"; run more than 0.3 s quicker than
+  your time trial and you forfeit; quicker than 11.50 is disqualified
+  (psmcdr.com/rules).
+- **Heads-up classes with qualifying and ladders** are for quick cars:
+  NOPI Street Car Challenge (16-car fields, Pro Tree), X275, radial, Pro
+  Mod (earlier research, `career-ladder.md`).
+- **So, to the owner's question:** a sanctioned 1/4-mile heads-up class
+  of 15-20 s cars with qualifying isn't really a thing. A 15 s car either
+  bracket races or runs grudge / street / paired shootouts.
+
+### Circuit racing in real life
+- The usual path: **autocross** (cheapest, a normal licence), **HPDE track
+  days** (not racing; beginners can't pass freely), **time trials** ("a
+  driver against himself, against the clock"; SCCA's has four levels and
+  a Time Trials novice permit), then a **competition school** and
+  wheel-to-wheel club racing, which costs about $5,000-10,000 a year
+  (search summaries of racer.com, SCCA, Hybrid Racing, Hagerty; the
+  earlier SCCA research: a club weekend is about 3 x 20-minute races).
+- So the real ladder also starts against the clock, and racing in a pack
+  comes later.
+
+## Ideas (Claude)
+Some are the owner's, sharpened; some are mine. All are questions below.
+1. **Short races, 2-3 minutes, as the normal race.** Circuit: 2 laps of a
+   street circuit or the airfield, or a new short "Club" layout of Pixel
+   Raceway (about 1.7 km, about a minute a lap: 3 laps). Drag: unchanged
+   (passes are seconds; it's the event format that's long, see 4-5).
+2. **Feature races, 7-9 minutes, now and then:** the Championship and
+   about one per section (or one per class besides the Championship),
+   **paying more per minute** (GT7's ~1.5x). Endurance stays as it is,
+   rarer (see 6), paying for its time too.
+3. **No qualifying in normal races.** Options: start at the back and work
+   forward (GT7); pick your grid slot, further back pays more (Forza); or
+   the grid by your car's rating against the field (no session to drive).
+   Keep qualifying for the Championship / feature races only (or not at
+   all).
+4. **Drag class 1 on the street and at test-and-tune nights** (the real
+   way in), with no qualified ladders and no brackets:
+   - **Test & Tune:** beat a target time in three passes (you against
+     the clock; teaches launches and shifts; like PC3's Hot Lap).
+   - **Grudge Night:** heads-up single races against named locals, 1/8
+     mile, no qualifying (a short card like the street list).
+   - **Shootout:** paired with a car of your speed by one time trial,
+     best of three, heads-up (the Pure Stock format).
+   - **Street:** the list night (as now).
+   Brackets arrive in class 2 with a gentle first one (8 cars, one time
+   trial, 3 rounds, the dial-in explained), full brackets later. Qualified
+   16-car heads-up ladders start where real heads-up classes start (about
+   12 s and quicker: class 3 or 4).
+5. **Smaller early fields:** 8-car eliminations (3 rounds) in classes 1-2,
+   16-car (4 rounds) later; one time trial instead of two.
+6. **Circuit class 1 as track days:** Hot Lap (beat a target lap), short
+   Sprints (2 laps from the back), Night street sprints (2 laps). **Spec
+   from class 2** (the rental explained the first time), **Endurance from
+   class 2 or 3 and rarer** (one or two a class, not five).
+7. **New things explained once, when they arrive:** a short card the first
+   time you meet a dial-in, a rental, a pit stop, a licence, the pit
+   between rounds (and an easier field that first time).
+8. **A shared start on the street (an idea, NFS Underground style):** both
+   careers' first steps at night on the street (street drags and the night
+   street circuits), then the strip and the track open.
+9. **Fewer sections in class 1** (3 instead of 5) so the first class
+   finishes sooner, the full 5 from class 2.
+10. **Retries:** now one try a week. On a phone, waiting a week to retry an
+    event may feel like a wall; option: retry at once for the entry fee.
+11. **Pay per minute:** set purses from an event's expected length so the
+    time pays the same (short races) or better (features, endurance).
+
+What it touches (to plan after the answers): `ladder.js` / `career.js`
+(event types and formats per class), `ccareer.js` / `cspec.js` /
+`cendur.js` (event mix, laps), possibly a new short layout (`tracks.js`,
+`drive3d.js` scenery), purses, the Guide's career topics, the entry
+screens, old saves (progress mapped or the classes reset), the hired
+drivers (their races get shorter too). Rivals' builds (the drag snapshot)
+needn't change unless a class's field changes.
+
+## Questions for the owner (Dec 3 morning)
+1. **Normal circuit race length:** (a) 2-3 min (Recommended); (b) 3-4 min;
+   (c) other.
+2. **How to make them short:** (a) fewer laps on the tracks we have (2
+   laps of the street circuits, 1-2 of Pixel); (b) also a new short Club
+   layout of Pixel Raceway for 3-lap races (Recommended: Pixel sprints
+   otherwise become 1-2 laps); (c) other.
+3. **Feature races (7-9 min):** (a) the Championship plus about one per
+   section (Recommended); (b) the Championship only; (c) a few per class,
+   somewhere else. **Their pay:** (a) about 1.5x per minute of a short
+   race (Recommended, GT7); (b) the same per minute; (c) more.
+4. **Endurance:** length stays. (a) one or two per class, from class 2
+   (Recommended); (b) from class 3; (c) as now, 5 a class.
+5. **Qualifying:** (a) none in normal races, the grid by your car against
+   the field, qualifying kept for the Championship (Recommended); (b) start
+   at the back (GT7); (c) pick your grid slot, further back pays more
+   (Forza); (d) keep as now.
+6. **Drag class 1:** (a) street and test-and-tune events only: Test &
+   Tune, Grudge Night, Shootout, Street (Recommended); (b) keep the four
+   themes with smaller fields; (c) other.
+7. **Brackets:** (a) a gentle first bracket in class 2, full brackets from
+   class 3 (Recommended); (b) only as their own path to the Bracket King;
+   (c) as now.
+8. **Heads-up ladders with qualifying:** (a) from class 3 (about 12 s
+   cars) (Recommended); (b) from class 4; (c) as now.
+9. **Spec races:** (a) from class 2 (Recommended); (b) from class 1 with
+   the rental only, own car later; (c) as now.
+10. **Smaller early fields** (8 cars, 3 rounds, one time trial in classes
+    1-2): yes (Recommended) / no.
+11. **Class 1 sections:** (a) 3 sections (Recommended); (b) 5 as now.
+12. **Retries:** (a) retry at once for the entry fee (Recommended); (b)
+    weekly as now.
+13. **A shared street start for both careers** (idea 8): yes / no / later.
+14. **First-time cards** for new mechanics (idea 7): yes (Recommended) /
+    no.
+15. **Old saves:** (a) progress mapped onto the new layout where it fits,
+    classes past class 1 kept (Recommended); (b) careers reset (cars,
+    parts, money kept).
+16. **Not reached** (see below): want me to get these another way (you
+    paste them), or skip them?
+
+## Not reached (Dec 2)
+- The Real Racing 3 fan wiki (rr3.fandom.com: 403 to a plain download):
+  its event lap counts are from the search tool's summary only.
+- The Gran Turismo fan wiki (gran-turismo.fandom.com: 403) and GTPlanet
+  pages (403 earlier): GT7's early event lap counts not found; the money
+  figures are from GTPlanet via search summaries.
+- NOPI Street Car Challenge class page (404).
+
+## Sources
+- GameAnalytics benchmarks 2025 / 2026 (via gamedevreports.substack.com,
+  investgame.net PDF): session lengths.
+- rr3.fandom.com (event lists, via search); ea.com Real Racing 3 news
+  ("upcoming career changes", 2017): endurance series and 10-lap series.
+- gamesradar.com, "Gran Turismo 7's unconventional design..." (Edge).
+- gtplanet.net/gt7-easiest-money-20220308 and its forum (money per hour,
+  via search summaries).
+- forza.net Builders Cup / preview; dotesports.com; reviews (Challenge
+  the Grid, no qualifying).
+- blog.playstation.com, "How Project Cars 3's career mode..."; pcgamer.com,
+  "Project CARS 3 check-in".
+- unity.com, first-time user experience tips; nerdyteachers.com PICO-8
+  game design 106; gamedeveloper.com, "How onboarding should be applied
+  to tutorials" (Bycer).
+- en.wikipedia.org, CSR Racing; imore.com CSR2 guide.
+- nhra.com, "Ready to drag race? Here's how to get started" (2019);
+  gainesvilleraceway.com, "How to drag race".
+- en.wikipedia.org, Bracket racing; Drag racing.
+- dragzine.com, "Understanding Class Racing: Stock Eliminator"; NHRA
+  rulebook (indexes).
+- psmcdr.com/rules (Pure Stock Muscle Car Drag Race).
+- racer.com, "How to start racing SCCA Time Trials"; scca.com autocross
+  levels; hybrid-racing.com, "So you wanna go racing"; hagerty.com
+  "Avoidable Contact #145" (via search summaries).

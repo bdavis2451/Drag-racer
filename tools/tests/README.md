@@ -12,6 +12,9 @@ temporary folder). Headless Chromium + Playwright run them.
   stock car, roster regular and rival build. Must stay identical unless a
   plan says the rivals change; then regenerate the baseline:
   `node tools/tests/snap_ai.js www > tools/tests/snapai_base.txt`.
+- **The publish workflow** (`.github/workflows/web.yml`) runs a quick part
+  of this before every publish: the scripts parse, `tools/simtest.js` and
+  `tools/career.js`, the rivals' snapshot, the bundle in Chromium.
 - **Preview bundle checks:** `python3 tools/bundle_web.py <out.html>
   --fragment`, then `node tools/tests/bundlecheck.js <out.html>` and
   `TRK=pixel node tools/tests/drive/bundle_drive2.js <out.html>`.
@@ -25,7 +28,8 @@ What's what:
   (entry screen, Settings, planning and pay); web54 rivals' mistakes in a
   driven race; web56 the racing line on Route 99's straight (frames);
   t61 what a rival's mistake costs (node); t63, t64 the racing line's
-  colours ahead (node); `boot.js` loads the game in node.
+  colours ahead (node); web57 Settings' build line, Bug report and
+  Restore from a report; `boot.js` loads the game in node.
 - `circuit/`: the circuit career (c1a sprints and unlocks, c2a spec races
   and rentals, c3a endurance, c3ui the endurance entry screen).
 - `drag/`: the drag side (ltest the ladder, money, web1-14 screens and

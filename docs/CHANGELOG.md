@@ -2,6 +2,21 @@
 
 Short notes for testing, newest first.
 
+## Which build you have, and a bug report button
+
+- **The last line of Settings shows the build**: its date and a short
+  code. If two phones show different builds, the older one hasn't picked
+  up the update yet: close the game and open it again.
+- **Settings > Bug report > Copy**: copies the build, the phone's details
+  and your save as one text. Paste it in a message with what happened:
+  the game you were in can then be loaded exactly as it was. (Restore save
+  takes a pasted bug report too.)
+- Behind the scenes, every update is now checked automatically before it
+  reaches you; a broken one isn't published.
+- **Try:** open Settings and read the build line; tap Bug report > Copy
+  and paste it somewhere. **Look out for:** a build line that doesn't
+  change after an update, or Copy doing nothing.
+
 ## The racing line no longer flashes red on a straight
 
 - Flat out on a straight, close to the ideal lap's speed, the line just

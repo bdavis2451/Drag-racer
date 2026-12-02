@@ -65,7 +65,9 @@
       "Shifting: Auto shifts at the shift rpm in your tune. Automatics shift themselves unless they have a manual valve body.",
       "Christmas tree: Sportsman counts down amber by amber; Pro flashes all the ambers at once, with the green 0.4 s later.",
       "Sim mode (off by default): no coaching or plain-English diagnosis. You get the gauges, timeslips and numbers, and the reading of them is up to you.",
-      "Auto-repair fixes and pays for anything you break right after the race, when you have the cash. Undo last race puts everything back to just before your last race."
+      "Auto-repair fixes and pays for anything you break right after the race, when you have the cash. Undo last race puts everything back to just before your last race.",
+      "Bug report copies the build, your phone's details and your save as one text: paste it in a message with what happened, and the game you were in can be loaded as it was. Restore save takes a pasted bug report too.",
+      "The build at the bottom of Settings is the version of the game you have, with its date: if it's older than the latest one, close the game and open it again.",
     ] },
 
     // ---------------------------------------------------------------- money & sponsors

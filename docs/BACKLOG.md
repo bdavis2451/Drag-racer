@@ -48,7 +48,10 @@ the top of each section.
   (5) the owner's screenshot (Dec 2): flat out on a night circuit's
   straight, the line showed a short red stretch where there's no braking:
   **fixed Dec 2** (the ideal lap's full-throttle points stay green;
-  `docs/features/racing-line.md`, round 2). Then step 5
+  `docs/features/racing-line.md`, round 2). Project helpers the owner
+  picked (Dec 2): a build stamp in Settings, a Bug report button, checks
+  before publishing: **shipped Dec 2** (`docs/features/dev-helpers.md`;
+  not picked: tidying the old work folders). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.
@@ -124,6 +127,16 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
+- **Career rework** (Dec 2 night, `docs/features/career-rework.md`): the
+  owner finds circuit races too long (a 9-minute race; wants 2-3 minutes,
+  endurance unchanged, rare 7-9 minute races that pay for the time) and
+  the first class tedious (brackets, endurance, spec, qualifying from the
+  start). Research done; **16 questions waiting** (race length, short
+  layout, feature races, endurance, qualifying, drag class 1 on the street
+  and test-and-tune, brackets later, heads-up ladders later, spec later,
+  smaller fields, 3 sections in class 1, retries, a shared street start,
+  first-time cards, old saves, sites not reached).
+
 - **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
   28 in the big-wheels build): once the parts list has been opened in a
   session, the button lands on the last category used (e.g. Intake
@@ -160,6 +173,9 @@ to answer later.
   top of stages 5-6).
 
 ## Parked ideas
+
+- **An error log in the bug report** (Dec 2): the last few script errors
+  the game hit, added to the report. Offer when a bug is hard to pin down.
 
 - **Racing line, more** (offered Dec 2 with screenshots; the owner chose
   only "start at your nose"): a wider line drawn over the road so it shows

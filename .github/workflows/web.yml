@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - 'www/**'
+      - 'tools/tests/**'
       - '.github/workflows/web.yml'
   workflow_dispatch:
 
@@ -20,7 +21,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Checks first: if one fails nothing is published, so the tester keeps
+  # the last good build (the run shows what failed). Two jobs side by side.
+  check-logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Every script parses
+        run: for f in www/js/*.js; do node --check "$f" || exit 1; done
+
+      - name: The physics and the career run
+        run: |
+          node tools/simtest.js > /dev/null
+          node tools/career.js > /dev/null
+
+      - name: The rivals are unchanged
+        # every stock car's, roster regular's and rival build's ET; a plan
+        # that changes the rivals regenerates tools/tests/snapai_base.txt
+        run: |
+          node tools/tests/snap_ai.js www > /tmp/snap.txt
+          cmp tools/tests/snapai_base.txt /tmp/snap.txt || { diff tools/tests/snapai_base.txt /tmp/snap.txt | head -20; exit 1; }
+
+  check-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Chromium for the check
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null
+          npm i --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: The game starts in a browser without errors
+        run: |
+          python3 tools/bundle_web.py /tmp/pd.html --fragment
+          NODE_PATH=/tmp/pw/node_modules node tools/tests/bundlecheck.js /tmp/pd.html | tee /tmp/bc.txt
+          grep -q "no errors" /tmp/bc.txt
+
   publish:
+    needs: [check-logic, check-browser]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,6 +77,8 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp -r www /tmp/site
+          # the build stamp (Settings shows it): this commit and its date
+          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > /tmp/site/js/build.js
           cd /tmp/site
           touch .nojekyll
           git init -q -b gh-pages

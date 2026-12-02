@@ -545,7 +545,10 @@
   // a save as text, to back it up or move it to another phone
   G.exportSave = function () { return JSON.stringify(G.state); };
   G.importSave = function (text) {
-    var s; try { s = JSON.parse(String(text).trim()); } catch (e) { return 'That isn\'t a save'; }
+    // (a bug report carries the save after its first lines: take the save)
+    var t = String(text).trim(), a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a > 0 && b > a) t = t.slice(a, b + 1);
+    var s; try { s = JSON.parse(t); } catch (e) { return 'That isn\'t a save'; }
     if (!s || typeof s !== 'object' || !s.v || !Array.isArray(s.cars)) return 'That isn\'t a save';
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { return 'Couldn\'t store it'; }
     G.load(); G.save();
