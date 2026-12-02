@@ -7,7 +7,9 @@ const SH = __dirname + '/shots/';
   await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(2000);
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.newGame('fox'); G.state.tutorial = 'done'; G.state.tips = { done: true }; G.state.money = 99999; G.save(); });
   await p.reload(); await p.waitForTimeout(2000);
-  await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove()); });
+  // (career rework Build 2: the first endurance race is Touring's section 5: the class and its sections open, drivers licensed)
+  await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove());
+    const cl = DR.CL.state(); cl.cls = 1; cl.open[1] = 4; DR.Team.state().drivers.forEach(d => { d.lic = 'full'; }); DR.Game.save(); });
   const swap = process.env.SWAP === '1';
   const m = await p.evaluate((swap) => new Promise(res => { DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
     setTimeout(() => { document.querySelector('.rnode.t-cendur').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cendur'); const drv = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVERS/.test(t));

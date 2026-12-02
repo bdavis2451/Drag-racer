@@ -7,6 +7,13 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- Dec 2 (late): career rework Build 2 shipped (the circuit layout: Club's
+  three sections of Hot Lap, Sprint, Night, Feature; Spec and Endurance
+  from Touring; Features). Next: Build 3 (the drag start: Test & Tune,
+  Grudge Night, Shootout, Street in class 1), then Build 4. Owner: balance
+  waits for full run-throughs once the career is more solid; two balance
+  questions put to them with Build 2 (the Hot Lap target in a starter car,
+  the Hot Lap's money per minute).
 - Dec 2 (later): career rework Build 1 shipped (2-lap circuit races, a
   handicap start with a reversed grid, money per minute kept, difficulty
   retuned in 3D). Next: Build 2 (the circuit layout: class 1 Hot Laps and

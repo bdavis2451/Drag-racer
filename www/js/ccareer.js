@@ -7,12 +7,12 @@
 //    Pro (Lamborghini Super Trofeo), Unlimited (the Super Trofeo World
 //    Final). A pace floor per class: the car's ideal lap at Pixel Raceway,
 //    this or slower (Unlimited: none).
-//  * Each class: five sections of four events (Sprint, Spec, Endurance,
-//    Night street), then the Championship weekend (qualifying and a longer
-//    feature race). Finishing an event takes the win. Spec and Endurance
-//    come in later builds (C2, C3): until then a section opens when its
-//    Sprint and its Night race are won; after, 3 of 4 (an open section
-//    stays open).
+//  * Each class: sections of four events, then the Championship weekend
+//    (qualifying and a feature race). Club: three sections of Hot Lap,
+//    Sprint, Night and Feature; the others five of Sprint, Spec, Night and
+//    Feature, Endurance in the Feature's place in some (career-rework.md
+//    Build 2). Finishing an event takes the win; 3 of a section's 4 open
+//    the next section (an open section stays open).
 //  * The fields: the class's twelve regulars, the same every game, their
 //    pace stepping up section by section; nine of them in a race (the
 //    Championship: the nine quickest, the class's named rival leading).
@@ -33,7 +33,19 @@
     var c = C(), s = c.cl || (c.cl = {});
     if (s.cls == null) s.cls = 0;
     s.won = s.won || {}; s.open = s.open || {}; s.packs = s.packs || {}; s.entered = s.entered || {};
+    if (!s.v) migrate(s);
     return s;
+  }
+  // a save from before the layout changed (career-rework.md Build 2): a
+  // Spec or Endurance win where a section now has a Feature counts as the
+  // Feature; a win in Club's old sections 4-5 keeps the class's three
+  // sections done; the sections opened capped at the class's count
+  function migrate(s) {
+    s.v = 2;
+    var w = s.won;
+    Object.keys(w).forEach(function (id) { var a = w[id] && CLD.alias(id); if (a) w[a] = true; });
+    if (Object.keys(w).some(function (id) { return w[id] && /^C0\.[34][SPEN]$/.test(id); })) s.open[0] = Math.max(s.open[0] || 0, CLD.secCount(0));
+    Object.keys(s.open).forEach(function (si) { s.open[si] = Math.min(s.open[si], CLD.secCount(+si)); });
   }
   var CLD = DR.CL = {};
   CLD.state = CL;
@@ -53,29 +65,49 @@
 
   // ---------------------------------------------------------------- the event kinds
   CLD.THEMES = [
+    { id: 'hot', code: 'H', name: 'Hot Lap', glyph: 'HOT', slot: 'cup', blurb: 'You against the clock at Pixel Raceway: one flying lap from a rolling start. Beat the quickest regular\'s lap to win; the regulars\' laps set the places behind. Win it to finish the event.' },
     { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A 2-lap sprint at Pixel Raceway with a handicap start: the quicker your car, the further back you start. Win it to finish the event.' },
     { id: 'spec', code: 'P', name: 'Spec', glyph: 'SPEC', slot: 'cup', soon: 'Coming in the next update: everyone in the series car, rented or your own built to the spec.' },
     { id: 'endur', code: 'E', name: 'Endurance', glyph: 'END', slot: 'cup', soon: 'Coming in a later update: three times a sprint, two of your drivers sharing the car, pit stops for fuel and tires.' },
-    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. A short race with a handicap start: the quicker your car, the further back. Win it to finish the event.' }
+    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. A short race with a handicap start: the quicker your car, the further back. Win it to finish the event.' },
+    { id: 'feature', code: 'F', name: 'Feature', glyph: 'FEAT', slot: 'cup', blurb: 'The long race of the section, about 8 minutes, on a different track each section, paying 1.5x per minute. A handicap start: more laps to fight through the pack. Win it to finish the event.' }
   ];
   CLD.theme = function (id) { return CLD.THEMES.filter(function (t) { return t.id === id; })[0] || null; };
-  // what runs in this build (C2 adds Spec, C3 Endurance)
-  CLD.LIVE = { sprint: true, night: true };
-  CLD.SECTIONS = 5;
+  // what runs (cspec.js adds Spec, cendur.js Endurance)
+  CLD.LIVE = { sprint: true, night: true, hot: true, feature: true };
+  // the sections a class has (Club 3, the rest 5), its events per section
+  CLD.SECS = [3, 5, 5, 5, 5, 5];
+  CLD.secCount = function (si) { return CLD.SECS[si] || 5; };
+  CLD.secWord = function (si) { return ['', 'one', 'two', 'three', 'four', 'five'][CLD.secCount(si)]; };
+  CLD.PER_SEC = 4;
+  // a section's events, in the road's order (two above, two below):
+  // Club: Hot Lap, Sprint, Night, Feature; the rest Sprint, Spec, Night and
+  // the Feature, or Endurance in its place (class 2 section 5, classes 3-6
+  // sections 3 and 5)
+  CLD.ENDUR_SECS = [[], [4], [2, 4], [2, 4], [2, 4], [2, 4]];
+  CLD.layout = function (si, s) {
+    if (si === 0) return ['hot', 'sprint', 'night', 'feature'];
+    return ['sprint', 'spec', 'night', (CLD.ENDUR_SECS[si] || []).indexOf(s) >= 0 ? 'endur' : 'feature'];
+  };
   CLD.FIELD = 9;              // regulars in a race (you make ten)
   CLD.REGS = 12;              // regulars a class
-  CLD.need = function () { var n = CLD.THEMES.filter(function (t) { return CLD.LIVE[t.id]; }).length; return Math.min(3, n); };
-  // pace: seconds off the class floor by section (the Championship last),
-  // and the skill step
+  CLD.need = function () { return 3; };
+  // pace: seconds off the class floor by step (a section; the Championship
+  // last), and the skill step. Club's three sections take steps 1, 3 and 5
+  // (CLD.lvl), so the class starts and ends where it did.
   CLD.GAP = [5, 3.75, 2.5, 1.5, 0.75, 0.3];
   CLD.STEP = [-8, -5, -2, 1, 4, 8];
-  // money: the win by section (x the class base), the Championship, the
+  CLD.lvl = function (si, s) { var n = CLD.secCount(si); return s >= n ? 5 : n === 5 ? s : Math.round(s * 4 / (n - 1)); };
+  // money: the win by step (x the class base), the Championship, the
   // share of the win for P1-P5, the entry
   CLD.PURSE_K = [1, 1.2, 1.4, 1.6, 1.8];
   CLD.CHAMP_K = 5;
   CLD.PAY = [1, 0.6, 0.4, 0.25, 0.15];
   CLD.ENTRY_K = 0.1;
   var NIGHT = ['airfield', 'highway', 'canyon', 'downtown', 'airfield'];
+  // the Feature's track, a different one each section (never the Night
+  // race's)
+  var FEAT = ['canyon', 'downtown', 'pixel', 'airfield', 'highway'];
   // the class's named rival: they lead the Championship
   var RIVALS = [
     { name: 'Maddie "Apex" Cole', col: '#ff6a00', team: 'Late Apex', car: 'mira' },
@@ -127,8 +159,8 @@
     }
     return out;
   });
-  // a regular at a section (5: the Championship): their pace at Pixel
-  // Raceway (the race scales it per track) and their skills that day
+  // a regular at a step (CLD.lvl; 5: the Championship): their pace at
+  // Pixel Raceway (the race scales it per track) and their skills that day
   CLD.regEntry = function (si, r, s) {
     var k = T.CCLASSES[si], R = CLD.ROSTER[si][r], q = clamp(R.q + CLD.STEP[s], 10, 97);
     return { name: R.name, team: R.team, car: R.car, col: R.col, pace: (k.floor || k.pace) + CLD.GAP[s] + R.off, reg: r,
@@ -149,23 +181,37 @@
   }
   var BY_ID = {};
   DR.CSTAGES = T.CCLASSES.map(function (k, si) {
-    var base = DR.STAGES[si].base, evs = [], packs = [];
-    for (var s = 0; s < CLD.SECTIONS; s++) {
-      packs.push(s < 4 ? oldUnlocks(si, s) : []);
-      CLD.THEMES.forEach(function (th, j) {
-        // (a short race: the purse as much per minute as the old full-length
-        // race's, T.lenK; career-rework.md Build 1)
-        var tid = th.id === 'night' ? NIGHT[s] : 'pixel', win = Math.max(10, r10(base * CLD.PURSE_K[s] * T.lenK(k, tid)));
-        var ev = { id: 'C' + si + '.' + s + th.code, cl: true, stage: si, sec: s, idx: s * 4 + j, theme: th.id, cls: k.id, track: tid, top: 1,
+    var base = DR.STAGES[si].base, evs = [], packs = [], n = CLD.secCount(si);
+    for (var s = 0; s < n; s++) {
+      // the unlocks: the old race days' (a class with fewer sections: its
+      // last section takes the rest, the Championship the old Cup's)
+      var pk = [];
+      if (s < n - 1 || n === 5) pk = s < 4 ? oldUnlocks(si, s) : [];
+      else for (var o = s; o < 4; o++) pk = pk.concat(oldUnlocks(si, o));
+      packs.push(pk);
+      var lv = CLD.lvl(si, s);
+      CLD.layout(si, s).forEach(function (thId, j) {
+        var th = CLD.theme(thId);
+        var tid = thId === 'night' ? NIGHT[s] : thId === 'feature' ? FEAT[s] : 'pixel', win, laps;
+        // a short race: the purse as much per minute as the old full-length
+        // race's (T.lenK); the Hot Lap pays like a Sprint; the Feature 1.5x
+        // per minute (T.LONG_K; career-rework.md)
+        if (thId === 'feature') { laps = T.featLaps(k, tid); win = r10(base * CLD.PURSE_K[lv] * laps / T.lapsOld(k, tid) * T.LONG_K); }
+        else if (thId === 'hot') { laps = 1; win = r10(base * CLD.PURSE_K[lv] * T.lenK(k, 'pixel')); }
+        else { laps = T.lapsAt(k, tid); win = r10(base * CLD.PURSE_K[lv] * T.lenK(k, tid)); }
+        win = Math.max(10, win);
+        var ev = { id: 'C' + si + '.' + s + th.code, cl: true, stage: si, sec: s, lvl: lv, idx: s * 4 + j, theme: thId, cls: k.id, track: tid, top: 1,
           name: k.name + ' ' + th.name + ', round ' + (s + 1),
-          laps: T.lapsAt(k, tid), cash: win, fee: Math.max(10, r10(win * CLD.ENTRY_K)), unlocks: [] };
+          laps: laps, cash: win, fee: Math.max(10, r10(win * CLD.ENTRY_K)), unlocks: [] };
+        // a Feature on a street circuit runs at night (Saturday)
+        if (thId === 'feature' && DR.TRACKS[tid].theme) ev.slot = 'cnight';
         evs.push(ev); BY_ID[ev.id] = ev;
       });
     }
     // the Championship: a feature race (about 8 minutes), paying 1.5x per
     // minute of the old race's purse (T.LONG_K)
     var cLaps = T.featLaps(k, 'pixel'), cwin = r10(base * CLD.CHAMP_K * cLaps / (T.lapsOld(k, 'pixel') + 2) * T.LONG_K);
-    var champ = { id: 'C' + si + '.CH', cl: true, champ: true, stage: si, sec: CLD.SECTIONS, idx: 20, theme: 'champ', cls: k.id, track: 'pixel', top: 1,
+    var champ = { id: 'C' + si + '.CH', cl: true, champ: true, stage: si, sec: n, lvl: 5, idx: 20, theme: 'champ', cls: k.id, track: 'pixel', top: 1,
       name: k.name + ' Championship', laps: cLaps, cash: cwin, fee: Math.max(10, r10(cwin * CLD.ENTRY_K)), rival: RIVALS[si],
       unlocks: oldUnlocks(si, 4) };
     BY_ID[champ.id] = champ;
@@ -177,7 +223,19 @@
     cs.champ.unlocks.forEach(function (u) { var p = u.split(':'); if (p[0] === 'car') { DR.CAR_UNLOCK[p[1]] = cs.champ.id; DR.CAR_STAGE[p[1]] = si; } });
   });
   CLD.ev = function (id) { return BY_ID[id] || null; };
-  CLD.slotFor = function (ev) { var th = ev && CLD.theme(ev.theme); return th ? th.slot : 'cup'; };
+  CLD.slotFor = function (ev) { var th = ev && CLD.theme(ev.theme); return ev && ev.slot ? ev.slot : th ? th.slot : 'cup'; };
+  // an event id from before the layout changed (Build 2): a Spec or an
+  // Endurance event where a section now has a Feature counts as the
+  // Feature; far: a race still running from Club's old sections 4-5 counts
+  // as section 3's (its Feature for a Spec or Endurance race)
+  CLD.alias = function (id, far) {
+    var m = /^C(\d)\.(\d)([SPEN])$/.exec(id || '');
+    if (!m || BY_ID[id]) return null;
+    var si = +m[1], s = +m[2], n = CLD.secCount(si);
+    if (s >= n) { if (!far) return null; s = n - 1; }
+    var a = 'C' + si + '.' + s + (m[3] === 'P' || m[3] === 'E' ? 'F' : m[3]);
+    return BY_ID[a] ? a : null;
+  };
 
   // the field for an event: nine of the class's regulars (picked per event,
   // the same every week), the Championship's nine quickest
@@ -186,7 +244,7 @@
     for (var r = 0; r < CLD.REGS; r++) ids.push(r);
     if (ev.champ) ids = ids.slice(0, CLD.FIELD);
     else ids = shuffle(ids, rng(hash(ev.id))).slice(0, CLD.FIELD).sort(function (a, b) { return a - b; });
-    return ids.map(function (r) { return CLD.regEntry(si, r, ev.sec); });
+    return ids.map(function (r) { return CLD.regEntry(si, r, ev.lvl); });
   };
   CLD.purse = function (ev, pos) { return pos >= 1 && pos <= CLD.PAY.length ? r10(ev.cash * CLD.PAY[pos - 1]) : 0; };
 
@@ -203,22 +261,19 @@
   G.csecWon = function (si, s) { var w = CL().won; return DR.CSTAGES[si].events.filter(function (ev) { return ev.sec === s && w[ev.id]; }).length; };
   G.csecDone = function (si, s) { return (CL().open[si] || 0) > s || G.csecWon(si, s) >= CLD.need(); };
   G.csecOpen = function (si, s) { return s === 0 || G.csecDone(si, s - 1); };
-  // the section you're on in a class (5: the five are done)
-  G.csec = function (si) { for (var s = 0; s < CLD.SECTIONS; s++) if (!G.csecDone(si, s)) return s; return CLD.SECTIONS; };
+  // the section you're on in a class (its section count: all done)
+  G.csec = function (si) { var n = CLD.secCount(si); for (var s = 0; s < n; s++) if (!G.csecDone(si, s)) return s; return n; };
   // the class at a glance: 'Section 2 of 5 • 3/10 races won'
   CLD.liveEvents = function (si) { return DR.CSTAGES[si].events.filter(function (ev) { return CLD.LIVE[ev.theme]; }); };
   G.cladderLine = function (si) {
-    var cur = G.csec(si);
-    return (cur >= CLD.SECTIONS ? 'Championship' : 'Section ' + (cur + 1) + ' of ' + CLD.SECTIONS) + ' • ' + G.cupWins(si) + '/' + CLD.liveEvents(si).length + ' races won';
+    var cur = G.csec(si), n = CLD.secCount(si);
+    return (cur >= n ? 'Championship' : 'Section ' + (cur + 1) + ' of ' + n) + ' • ' + G.cupWins(si) + '/' + CLD.liveEvents(si).length + ' races won';
   };
   // this week's window for an event (null with the calendar off)
   function windowFor(ev) { if (DR.SCHED_OFF || !G.slotWindow) return null; return G.slotWindow(CLD.slotFor(ev)); }
   G.centeredThisWeek = function (ev) { var w = windowFor(ev); return !!(w && CL().entered[ev.id] === w.start); };
-  // 'the Sprint and the Night race' (all of them), or '2 of the 3 events'
-  function secRule() {
-    var live = CLD.THEMES.filter(function (t) { return CLD.LIVE[t.id]; }), n = CLD.need();
-    return n >= live.length ? 'the ' + live.map(function (t) { return t.name; }).join(' and the ') + ' race' : n + ' of the ' + live.length + ' events';
-  }
+  // '3 of the 4 events'
+  function secRule() { return CLD.need() + ' of the ' + CLD.PER_SEC + ' events'; }
   CLD.secRule = secRule;
   // why a circuit event can't be entered yet ('' = it can)
   // opt.anyWeek: leave out this week's entry (a later week on the calendar)
@@ -226,7 +281,7 @@
     var cl = CL(), si = ev.stage, th = CLD.theme(ev.theme);
     if (th && !CLD.LIVE[ev.theme]) return th.soon;
     if (si > cl.cls) return 'Win the ' + G.cupName(si - 1) + ' first';
-    if (ev.champ) { if (G.csec(si) < CLD.SECTIONS) return 'Finish the five sections first'; }
+    if (ev.champ) { if (G.csec(si) < CLD.secCount(si)) return 'Finish the ' + CLD.secWord(si) + ' sections first'; }
     else if (!G.csecOpen(si, ev.sec)) return 'Win ' + secRule() + ' in section ' + ev.sec + ' first';
     if (T.active().some(function (r) { return r.ev === ev.id; })) return 'Your team is racing it now';
     if (G.centeredThisWeek(ev) && !(opt && opt.anyWeek)) return 'Your team raced it this week: it runs again next ' + (CLD.slotFor(ev) === 'cnight' ? 'Saturday night' : 'Sunday');
@@ -246,7 +301,7 @@
   // event, its unlocks and the next section (or class). Returns
   // { name, cash, unlocks, note }.
   G.cupFinish = function (id, pos) {
-    var ev = BY_ID[id]; if (!ev) return null;
+    var ev = BY_ID[id] || BY_ID[CLD.alias(id, true)]; if (!ev) return null;
     var cl = CL(), si = ev.stage, out = { name: 'the ' + ev.name, cash: CLD.purse(ev, pos), unlocks: [], note: '' };
     if (pos !== 1) { out.note = 'needed the win'; G.save(); return out; }
     if (cl.won[ev.id]) { out.note = 'won again'; G.save(); return out; }
@@ -260,7 +315,7 @@
       if (cl.cls === si && si + 1 < DR.CSTAGES.length) { cl.cls = si + 1; out.note = 'CHAMPION! ' + G.cclassName(si + 1).toUpperCase() + ' IS OPEN'; }
       else out.note = 'CHAMPION!';
       if (DR.Phone) DR.Phone.send('ray', 'cup', si);
-    } else if (after > before) out.note = after >= CLD.SECTIONS ? 'ALL FIVE SECTIONS DONE: THE ' + G.cupName(si).toUpperCase() + ' IS OPEN' : 'SECTION ' + (after + 1) + ' IS OPEN';
+    } else if (after > before) out.note = after >= CLD.secCount(si) ? 'ALL ' + CLD.secWord(si).toUpperCase() + ' SECTIONS DONE: THE ' + G.cupName(si).toUpperCase() + ' IS OPEN' : 'SECTION ' + (after + 1) + ' IS OPEN';
     else out.note = 'event won';
     G.save();
     return out;
@@ -287,7 +342,7 @@
     function hit(list) { return list.some(function (u) { var p = u.split(':'); return p[0] === 'cperf' && (p[1] === grp || p[1] === 'all') && +p[2] >= lvl; }); }
     for (var si = 0; si < DR.CSTAGES.length; si++) {
       var cs = DR.CSTAGES[si];
-      for (var s = 0; s < CLD.SECTIONS; s++) if (hit(cs.packs[s])) return 'Circuit ' + (si + 1) + ', section ' + (s + 1);
+      for (var s = 0; s < cs.packs.length; s++) if (hit(cs.packs[s])) return 'Circuit ' + (si + 1) + ', section ' + (s + 1);
       if (hit(cs.champ.unlocks)) return 'Circuit ' + (si + 1) + ' Championship';
     }
     return 'Locked';
@@ -310,7 +365,7 @@
     Object.keys(c.cwon || {}).forEach(function (id) { var m = /^c(\d+)\.(\d+)$/.exec(id); if (m && c.cwon[id]) oldUnlocks(+m[1], +m[2]).forEach(G.applyUnlock); });
     DR.CSTAGES.forEach(function (cs, si) {
       var pk = cl.packs[si] || {};
-      for (var s = 0; s < CLD.SECTIONS; s++) if (pk[s]) cs.packs[s].forEach(G.applyUnlock);
+      for (var s = 0; s < cs.packs.length; s++) if (pk[s]) cs.packs[s].forEach(G.applyUnlock);
       if (cl.won[cs.champ.id]) cs.champ.unlocks.forEach(G.applyUnlock);
     });
   };

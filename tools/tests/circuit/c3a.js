@@ -9,14 +9,16 @@ const PORT = process.env.PORT || 8131;
     const G = DR.Game, T = DR.Team, CL = DR.CL, o = {}, bad = [];
     localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tips = { done: true };
     DR.SCHED_OFF = true; G.state.money = 1e6;
-    o.endEvents = DR.CSTAGES.map(cs => { const e = cs.events.filter(x => x.theme === 'endur'); return cs.cls.name + ' laps ' + e[0].laps + ' cash ' + e[0].cash + '-' + e[4].cash + ' fee ' + e[0].fee + ' range ' + CL.stopRange(e[0].laps).join('-'); });
+    // (Build 2: none in Club, one in Touring, two from Sport up)
+    o.endEvents = DR.CSTAGES.map(cs => { const e = cs.events.filter(x => x.theme === 'endur'); if (!e.length) return cs.cls.name + ' none'; return cs.cls.name + ' ' + e.length + ' (' + e.map(x => x.id).join(',') + ') laps ' + e[0].laps + ' cash ' + e[0].cash + '-' + e[e.length - 1].cash + ' fee ' + e[0].fee + ' range ' + CL.stopRange(e[0].laps).join('-'); });
     o.need = [CL.need(), CL.secRule(), Object.keys(CL.LIVE).join(',')];
     const s = T.state(), d = s.drivers[0], inst = G.car();
     const i2 = s.board.findIndex(x => CL.licFor(x) === 'full'); T.hire(i2); const d2 = s.drivers[1];
     // a mechanic
     const mi = 0; T.hireFrom('mech', mi); const mech = T.mechanic();
     o.mech = mech ? mech.name + ' wr ' + Math.round(mech.wr) + ' save ' + CL.mechSave() + ' wage ' + T.mechWage(mech) : 'none';
-    const ev = DR.CSTAGES[0].events.filter(x => x.theme === 'endur')[0];
+    // (Touring's endurance race is in its section 5: the class and its sections open, Danny licensed)
+    const ev = DR.CSTAGES[1].events.filter(x => x.theme === 'endur')[0]; CL.state().cls = 1; CL.state().open[1] = 4; d.lic = 'full';
     o.est = CL.stopEst(inst, ev, 8, false);
     const m0 = G.state.money;
     o.noSecond = T.enter(ev.cls, inst.uid, d.id, ev.track, { ev: ev }).msg;

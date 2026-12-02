@@ -405,7 +405,14 @@ to Championships and endurance too.
   (career events: their field is known): `T.hcapSlot`.
 - Test hooks (`drive3d.js`, tests only): `D.debugPace`, `D.debugAp`.
 
-## Build 2 design (Dec 2, waiting on Build 1's play and a few answers)
+## Build 2 design (Dec 2: answered, built: see Build 2 notes)
+**Owner's answers (Dec 2): "a" for all five:** Hot Lap one flying lap
+(a rolling start), beat the target; the target the quickest regular's
+clean lap at your difficulty; Features from a handicap start; Feature
+tracks rotating, a different one each section; endurance in class 2's
+section 5 and classes 3-6's sections 3 and 5. **Win rate:** the steep
+ramp across sections stays for now; full run-throughs for balance once
+the career is more solid.
 **Layout** (`ccareer.js` builds the events; ids stay `C{class}.{section}{code}`):
 - Class 1 (Club): 3 sections x [Hot Lap `H`, Sprint `S`, Night `N`,
   Feature `F`], then the Championship. Its unlock packs from the old
@@ -434,6 +441,71 @@ fight through) / qualifying like the Championship. (4) Feature tracks:
 rotating, a different track each section (recommended) / always Pixel
 Raceway. (5) Endurance: class 2 one (section 5), classes 3-6 two
 (sections 3 and 5) (recommended) / one a class.
+
+## Build 2 notes (built Dec 2)
+- **Layout** (`ccareer.js`): `CLD.SECS` (Club 3, the rest 5),
+  `CLD.secCount(si)`, `CLD.layout(si, s)`: Club [Hot Lap, Sprint, Night,
+  Feature]; the rest [Sprint, Spec, Night, Feature], Endurance in the
+  Feature's place (`CLD.ENDUR_SECS`: Touring section 5, Sport up sections
+  3 and 5). Ids `C{class}.{section}{H|S|P|N|F|E}`. `CLD.need()` 3,
+  `CLD.secRule()` "3 of the 4 events". `CLD.SECTIONS` is gone (every use
+  now per class: the gates, `G.csec`, the road, the progress bar, the
+  regulars card, the garage line, the Championship lock "Finish the three
+  sections first", the section-done note).
+- **The pace ramp** by step, not section: `CLD.lvl(si, s)`; Club's three
+  sections take steps 1, 3 and 5 (`ev.lvl` 0, 2, 4), so the class starts
+  and ends where it did (the field, the purse `PURSE_K`, the co-drivers'
+  skills and the spec gap all read `ev.lvl`). The Championship is step 6.
+- **Club's unlocks:** sections 1-2 as before; section 3 takes the old
+  sections 3-4 packs (engine, drivetrain, body); the Championship the old
+  Cup's.
+- **Hot Lap** (`H`, Club only, Pixel Raceway, Sunday): one flying lap
+  against the field's nine regulars, each on a clean lap (no mistakes, no
+  traffic, warm tires) at your difficulty (hired: Normal's). The target:
+  the quickest of them (`T.hotTarget`); your lap ranks among theirs, so
+  P2-P5 pay as in a race. Pays a Sprint's purse; a short race's wage.
+  Race model (`team.js`): `hot` laps once, no grid, no overtaking,
+  `r.hot`. Driven (`drive3d.js`): alone on track; the rolling start is at
+  the start of the straight before the last corner (about 650 m and 15 s
+  to the line at Pixel Raceway, at the ideal lap's speed there); "TO THE
+  LINE", then the lap clock, TARGET, a live gap to the target (the ideal
+  lap's shape at the target's pace) and the ghost at the target's pace. A
+  lap off the track or rewound doesn't count: the next lap does. Restart
+  any time; the results list your lap among theirs.
+- **Feature** (`F`): `T.featLaps` (about 8 minutes), a different track each
+  section (`FEAT`: Canyon, Downtown, Pixel, Airfield, Route 99; never the
+  section's Night track), a handicap start, 1.5x per minute; on a street
+  circuit it runs Saturday night (`ev.slot` 'cnight'); its wage by its
+  length (`T.raceK`).
+- **Old saves** (`migrate`, once: `cl.v` 2): a Spec or Endurance win
+  where a section now has a Feature counts as the Feature; a win in Club's
+  old sections 4-5 keeps its three sections done; `cl.open` capped.
+  `CLD.alias(id, far)`: a race running across the update under an old id
+  finishes as the event in its place (`G.cupFinish`). Known: an old save
+  that had won Club's section 3 gets the old section 4 unlocks too (now
+  in the same pack).
+- **Screens:** the road (glyphs HOT, FEAT; colours), the legend and the
+  "?" per class, the event card (one flying lap; about 8 min; TARGET),
+  the entry screen (the header, "one flying lap against the clock", the
+  target for the picked car and driver, "Drive the lap"), the watch view
+  ("HOT LAP"), the Guide (the circuit career topic).
+- **Tested:** `tools/tests/circuit/c4a.js` (layout, money, wages, locks,
+  a hired Hot Lap and Feature, the target, old saves, old ids),
+  `c4ui.js` (screens, phone and wide), `drive/web62.js` (a Hot Lap driven:
+  the rolling start, a voided lap, the result and pay); a Feature driven
+  at Canyon Run (cal.js THEME=feature: from P8, won); c1a, c2a, c3a, c3ui,
+  web11, web32, web33 updated for the layout (Spec and Endurance races now
+  from Touring).
+- **Numbers to look at in the balance pass:**
+  - Hot Lap targets on Normal (% off your car's ideal lap): a near-limit
+    S2000 5.4 / 2.6 / 0.7 in sections 1-3; the starter Miata 0.8 / -1.7 /
+    -3.6 (out of reach: a good drive places about 4th-5th in section 1).
+  - Hired drivers (S2000; skill 35 / 55 / 75), wins: Hot Lap s1 96 / 100 /
+    100%, s2 55 / 94 / 98%, s3 1 / 13 / 81%; Sprint s1 99%, s2 54 / 90 /
+    98%, s3 14 / 48 / 70%; Feature s1 87 / 98 / 100%, s2 83 / 100 / 100%,
+    s3 3 / 37 / 85%.
+  - A Hot Lap pays a Sprint's purse in about half the time: about twice
+    the money per minute of a Sprint in Club.
 
 ## Build 3 design outline (the drag start; after Build 2)
 - `ladder.js` builds the drag events (5 sections x Heads-Up, Bracket,

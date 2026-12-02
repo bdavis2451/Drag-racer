@@ -51,10 +51,12 @@
     return Math.max(3, Math.round(T.FEATURE_S / lap));
   };
   // a race's length against the old one, for the money (an endurance race
-  // or the King: as long as before; a Championship: its feature length)
+  // or the King: as long as before; a Championship or a Feature: its
+  // length; a Hot Lap: a short race's)
   T.raceK = function (cls, tid, ev) {
     if (ev && (ev.theme === 'endur' || ev.king)) return 1;
     if (ev && ev.champ) return ev.laps / (T.lapsOld(cls, tid) + 2);
+    if (ev && ev.theme === 'feature') return ev.laps / T.lapsOld(cls, tid);
     return T.lenK(cls, tid);
   };
   // a driver's wage for a race (d.wage: an old full-length race's; no
@@ -416,6 +418,14 @@
     }
     return (standCache[key] = { lo: Math.min.apply(null, ts), hi: Math.max.apply(null, ts), all: field && field.length ? ts.slice() : null });
   };
+  // a Hot Lap's target (ccareer.js): the quickest regular's clean lap,
+  // as T.enter works it out; dk: the difficulty's k when you drive, 1 for
+  // a hired driver. { t, name }
+  T.hotTarget = function (cls, inst, ev, dk) {
+    var fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = (dk || 1) / T.diff().k, best = null;
+    fp.all.forEach(function (t, i) { if (!best || t * k < best.t) best = { t: t * k, name: fl[i].name }; });
+    return best;
+  };
   // ev: a circuit ladder event (ccareer.js) has its class's floor too
   T.eligible = function (inst, cls, ev) {
     if (DR.CARS[inst.carId].cat === 'Pro') return 'Dragsters and Pro Mods don\'t turn: they can\'t race a circuit';
@@ -501,6 +511,9 @@
     if (!G.canAfford(cost)) return { msg: 'Entry and wages: ' + DR.money(cost) };
     var inst = mine[0].inst, d = mine[0].d;
     var tr = DR.TRACKS[tid], S = DR.buildSpec(T.circuitCar(inst)), ideal = T.idealLap(inst, tid), sens = sensitivity(inst, ideal, tid), laps = opts.ev ? opts.ev.laps : T.lapsAt(cls, tid);
+    // a Hot Lap (ccareer.js): one flying lap each against the clock, the
+    // regulars on a clean lap (no traffic, warm tires)
+    var hot = !!(opts.ev && opts.ev.theme === 'hot');
     var stock0 = DR.TRACKS[T.TRACK].stock || {}, stockT = tr.stock || stock0;
     var f = T.factors(d), you = DR.lapSim(T.circuitCar(inst), tr, S, { lat: f.lat, brk: f.brk });
     // the shape of a lap in time (fraction of the lap time at each point),
@@ -565,9 +578,10 @@
     // plus a good driver's margin; a hired driver: their planned pace),
     // never on pole. A Championship or an endurance race (and the King):
     // qualifying, one flying lap each.
-    var hcap = !(opts.ev && (opts.ev.champ || opts.ev.theme === 'endur' || opts.ev.king)), order;
+    var hcap = !hot && !(opts.ev && (opts.ev.champ || opts.ev.theme === 'endur' || opts.ev.king)), order;
     var yi = opts.self ? mine.map(function (mm) { return mm.drv; }).indexOf('you') : -1;
-    if (hcap) {
+    if (hot) order = field.slice();
+    else if (hcap) {
       field.forEach(function (e) { e.q = e.base; });
       if (yi >= 0) field[yi].q = (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * (1 + T.HCAP_MARGIN);
       order = field.slice().sort(function (a, b) { return b.q - a.q; });
@@ -587,12 +601,12 @@
     for (var lap = 0; lap < laps; lap++) {
       var raw = order.map(function (e, k) {
         // (an endurance car: the second driver after the stop)
-        var two = e.stop && lap >= e.stop, base = two ? e.base2 : e.base, fx = two ? e.f2 : e.f;
-        var lt = base * (1 + gauss() * fx.sd);
-        if (Math.random() < fx.err) { var mt = rnd(0.8, 3.5); lt += mt; e.err++; e.mk.push([lap, +mt.toFixed(2)]); }
-        if (lap === 0) lt += 3.0 + (e.grid - 1) * 0.25;   // standing start, from the grid
+        var two = e.stop && lap >= e.stop, base = two ? e.base2 : e.base, fx = two ? e.f2 : e.f, clean = hot && !e.you;
+        var lt = clean ? base : base * (1 + gauss() * fx.sd);
+        if (!clean && Math.random() < fx.err) { var mt = rnd(0.8, 3.5); lt += mt; e.err++; e.mk.push([lap, +mt.toFixed(2)]); }
+        if (lap === 0 && !hot) lt += 3.0 + (e.grid - 1) * 0.25;   // standing start, from the grid
         // cold tires on the opening laps, worn ones later
-        if (lap < 2) lt += e.base * e.cold * (lap === 0 ? 1 : 0.35);
+        if (lap < 2 && !hot) lt += e.base * e.cold * (lap === 0 ? 1 : 0.35);
         // the stop on the in-lap; new tires: cold on the out-lap, wear from zero
         if (e.stop && lap === e.stop - 1) lt += e.stopT;
         if (two && e.newT && lap === e.stop) lt += base * e.cold * 0.7;
@@ -600,15 +614,16 @@
         if (e.heat && lap >= 2) { var hl = e.base * Math.min(0.05, e.heat * 0.012 * (lap - 1)); lt += hl; e.hot = (e.hot || 0) + hl; }
         return { e: e, lt: lt, t: prev[k] + lt };
       });
-      // resolve in running order: the car ahead is settled first
-      for (var k = 1; k < raw.length; k++) {
+      // resolve in running order: the car ahead is settled first (a Hot
+      // Lap: no traffic)
+      for (var k = 1; k < (hot ? 0 : raw.length); k++) {
         var ahead = raw[k - 1], me = raw[k];
         if (me.t < ahead.t + 0.3) {
           var adv = ahead.lt - me.lt, chance = clamp(0.15 + adv * 0.5, 0.05, 0.9);
           if (Math.random() >= chance) me.t = ahead.t + 0.3 + Math.random() * 0.25;
         }
       }
-      raw.forEach(function (x) { var lt = x.t - (x.e.cum.length ? x.e.cum[x.e.cum.length - 1] : 0); x.e.cum.push(+x.t.toFixed(3)); x.e.laps.push(+lt.toFixed(3)); if (lap > 0 && lt < x.e.best) x.e.best = lt; });
+      raw.forEach(function (x) { var lt = x.t - (x.e.cum.length ? x.e.cum[x.e.cum.length - 1] : 0); x.e.cum.push(+x.t.toFixed(3)); x.e.laps.push(+lt.toFixed(3)); if ((lap > 0 || hot) && lt < x.e.best) x.e.best = lt; });
       raw.sort(function (a, b) { return a.t - b.t; });
       order = raw.map(function (x) { return x.e; });
       prev = order.map(function (e) { return e.cum[e.cum.length - 1]; });
@@ -628,9 +643,11 @@
     if (opts.self) { r.self = true; r.end = 1e12; r.selfLaps = laps; r.diff = dId; }
     if (nosOpen) r.nos = true;   // the bottle's open in this race (drive3d.js: ARM)
     if (hcap) r.hcap = true;     // a handicap start (the entry and results screens say so)
+    if (hot) r.hot = true;       // a Hot Lap: one flying lap each (drive3d.js: you alone on track)
     s.races.push(r);
     // the race distance comes off your car's tires
-    mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, laps * tr.len / 1000); });
+    // (a Hot Lap: the out-lap too)
+    mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, (hot ? 2 : laps) * tr.len / 1000); });
     if (s.fast) T.setFast(r, true); else G.save();
     return { race: r };
   };

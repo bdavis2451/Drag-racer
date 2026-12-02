@@ -14,7 +14,7 @@ const PORT = process.env.PORT || 8131;
       const ref = CL.refInst(si), S = DR.buildSpec(ref);
       const iss = CL.specIssue(ref, si); if (iss) bad.push('ref ' + si + ' ' + iss);
       if (S.noRun || S.noRunFit) bad.push('ref run ' + si + ' ' + DR.noRunText(S));
-      return cs.cls.name + ': ' + CL.specOf(si).series + ' ' + ref.carId + ' ' + S.peakHp.toFixed(0) + ' hp ' + (S.m * 2.2046).toFixed(0) + ' lb ' + S.tireId + ' ideal ' + CL.refIdeal(si).toFixed(2) + ' rent ' + CL.rentPrice(cs.events[1]) + '-' + CL.rentPrice(cs.events[17]) + ' ' + JSON.stringify(ref.parts);
+      return cs.cls.name + ': ' + CL.specOf(si).series + ' ' + ref.carId + ' ' + S.peakHp.toFixed(0) + ' hp ' + (S.m * 2.2046).toFixed(0) + ' lb ' + S.tireId + ' ideal ' + CL.refIdeal(si).toFixed(2) + ' rent ' + (sp => sp.length ? CL.rentPrice(sp[0]) + '-' + CL.rentPrice(sp[sp.length - 1]) : 'no spec events (Club)')(cs.events.filter(e => e.theme === 'spec')) + ' ' + JSON.stringify(ref.parts);
     });
     // a stock Miata and a half-built one
     const s = T.state(), d = s.drivers[0], mira = G.car();
@@ -32,32 +32,39 @@ const PORT = process.env.PORT || 8131;
     // hire a rookie: needs the school
     const ri = s.board.findIndex(x => CL.licFor(x) === 'none'); T.hire(ri); const rook = s.drivers[s.drivers.length - 1];
     o.rookie = [rook.name, CL.lic(rook), CL.licWhy(rook, 0)];
-    const ev0 = DR.CSTAGES[0].events, spec0 = ev0[1], sprint0 = ev0[0];
+    // (Build 2: spec events from Touring; Club's first section is Hot Lap, Sprint, Night, Feature)
+    const ev0 = DR.CSTAGES[0].events, sprint0 = ev0.find(e => e.theme === 'sprint'), spec0 = CL.ev('C1.0P');
+    if (ev0.some(e => e.theme === 'spec')) bad.push('spec events in Club');
     o.rookieEnter = T.enter(sprint0.cls, mira.uid, rook.id, sprint0.track, { ev: sprint0 }).msg;
     o.school = [CL.bookSchool(rook.id), CL.lic(rook), CL.bookSchool(rook.id)];
-    // rent a spec Miata
+    // rent a Spec E46 (Touring open; a licensed driver)
+    CL.state().cls = 1;
+    const li = s.board.findIndex(x => CL.licFor(x) === 'full'); if (li >= 0) T.hire(li); else { T.hire(0); }
+    const lic = s.drivers[s.drivers.length - 1]; lic.lic = 'full';
+    o.permitInTouring = T.enter(spec0.cls, null, d.id, spec0.track, { ev: spec0, rent: true }).msg;
     const m0 = G.state.money;
-    const res = T.enter(spec0.cls, null, d.id, spec0.track, { ev: spec0, rent: true });
-    o.rentEnter = res.msg || ('ok ' + res.race.field.length + ' cars, cost ' + (m0 - G.state.money) + ' (entry ' + spec0.fee + ' wage ' + d.wage + ' rent ' + CL.rentPrice(spec0) + '), rent ' + JSON.stringify(res.race.rent) + ' car ' + res.race.car + ' you err ' + res.race.field.filter(e => e.you)[0].err + ' field cars ' + res.race.field.map(e => e.car).join(','));
+    const res = T.enter(spec0.cls, null, lic.id, spec0.track, { ev: spec0, rent: true });
+    o.rentEnter = res.msg || ('ok ' + res.race.field.length + ' cars, cost ' + (m0 - G.state.money) + ' (entry ' + spec0.fee + ' wage ' + T.wageFor(lic, T.classById(spec0.cls), spec0.track, spec0) + ' rent ' + CL.rentPrice(spec0) + '), rent ' + JSON.stringify(res.race.rent) + ' car ' + res.race.car + ' you err ' + res.race.field.filter(e => e.you)[0].err + ' field cars ' + res.race.field.map(e => e.car).join(','));
     o.field = res.race && res.race.field.map(e => (e.you ? '*' : '') + e.name + ' ' + e.cum[e.cum.length - 1].toFixed(1));
     // force damage and finish
     if (res.race) { res.race.rent.dmg = 2; res.race.anc = { c: res.race.end + 1, t: Date.now() }; const m1 = G.state.money; const msgs = T.tick(); o.rentFinish = msgs.map(m => m.text); o.rentMoney = G.state.money - m1; o.licW = JSON.stringify(d.licW) + ' ' + d.lic; }
-    // own legal Miata in the spec race
-    const res2 = T.enter(spec0.cls, mOk.uid, rook.id, spec0.track, { ev: spec0 });
+    // own legal M3 in the spec race (Touring: capped as it races)
+    const m3own = G.newInst('m3'); Object.assign(m3own.parts, CL.SPECS[1].ref); G.state.cars.push(m3own);
+    const res2 = T.enter(spec0.cls, m3own.uid, lic.id, spec0.track, { ev: spec0 });
     o.ownEnter = res2.msg || 'ok car ' + res2.race.car;
     if (res2.race) { s.races = s.races.filter(x => x !== res2.race); }
-    o.ownBad = T.enter(spec0.cls, mira.uid, rook.id, spec0.track, { ev: spec0 }).msg;
-    // Touring: capped M3 as it races
-    const m3own = G.newInst('m3'); Object.assign(m3own.parts, CL.SPECS[1].ref); G.state.cars.push(m3own);
+    o.ownBad = T.enter(spec0.cls, mira.uid, lic.id, spec0.track, { ev: spec0 }).msg;
     o.m3 = [DR.buildSpec(m3own).peakHp.toFixed(0), DR.buildSpec(CL.specRaceCar(m3own, 1)).peakHp.toFixed(0), CL.specIssue(m3own, 1) || 'legal', m3own.tune.capHp === undefined];
     // the license credit: three weekends on the permit
     G.cupFinish(sprint0.id, 3, { drv: d.id }); G.cupFinish(sprint0.id, 4, { drv: d.id });
     o.lic3 = [d.lic, JSON.stringify(d.licW)];
-    // the section rule: 2 of 3
+    // the section rule: 3 of 4
     const cl = G.careerState().cl; cl.won = {}; cl.open = {};
-    o.need = CL.need(); G.cupFinish(sprint0.id, 1); o.sec1 = G.csec(0); G.cupFinish(spec0.id, 1); o.sec2 = [G.csec(0), G.cladderLine(0)];
-    o.lockSpec = G.cupLock(ev0[5]) || 'open';
+    o.need = CL.need(); G.cupFinish(ev0[0].id, 1); G.cupFinish(ev0[1].id, 1); o.sec1 = G.csec(0); G.cupFinish(ev0[2].id, 1); o.sec2 = [G.csec(0), G.cladderLine(0)];
+    o.lockNext = G.cupLock(ev0[5]) || 'open';
     // the calendar on: booking the school, busy on the weekend, the permit after
+    // (the licensed driver hired for Touring leaves: three circuit drivers at most)
+    T.release(lic.id);
     DR.SCHED_OFF = false;
     const rook2i = s.board.findIndex(x => CL.licFor(x) === 'none'); if (rook2i >= 0) { T.hire(rook2i); const r2 = s.drivers[s.drivers.length - 1];
       o.book = CL.bookSchool(r2.id); o.schoolWin = JSON.stringify(r2.school) + ' now ' + G.now().toFixed(1) + ' text ' + CL.schoolText(r2);

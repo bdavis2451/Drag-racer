@@ -1,4 +1,5 @@
 // step 4b: a Spec race in a rental (by taps): a hard hit, rewound away; another hit kept; the bill. Then your own spec car.
+// (career rework Build 2: Spec races from Touring, so Touring's first one: the Spec E46, its power cap)
 const { chromium } = require('playwright');
 const SH = __dirname + '/shots/';
 (async () => {
@@ -7,7 +8,7 @@ const SH = __dirname + '/shots/';
   await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(2000);
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.newGame('fox'); G.state.tutorial = 'done'; G.state.tips = { done: true }; G.state.money = 99999; G.save(); });
   await p.reload(); await p.waitForTimeout(2000);
-  await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove()); });
+  await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove()); DR.CL.state().cls = 1; });
   // the Spec event's card and entry, by taps
   const m = await p.evaluate(() => new Promise(res => { DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
     setTimeout(() => { document.querySelector('.rnode.t-cspec').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cspec'); const drvLine = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVER/.test(t));
@@ -42,8 +43,8 @@ const SH = __dirname + '/shots/';
   const after = await p.evaluate(() => { const x = DR.Game.state.team.history[0], r = DR.Game.state.team.races.slice(-1)[0]; return { pos: x.pos, prize: x.prize, note: x.note, rent: r.rent }; });
   console.log('results line:', resLine, '\n after:', JSON.stringify(after), 'money change at the finish', (await p.evaluate(() => DR.Game.state.money)) - m1);
   // your own car built to the spec: give the series car, enter with it
-  const own = await p.evaluate(() => { const G = DR.Game, CL = DR.CL, sp = CL.specOf(0), T = DR.Team; const c = JSON.parse(JSON.stringify(G.car())); c.uid = 'u_spec'; c.carId = sp.car; c.engine = DR.CARS[sp.car].engine; const ev0 = DR.CSTAGES[0].events.find(e => e.theme === 'spec'), ri = CL.rentInst(ev0); c.parts = JSON.parse(JSON.stringify(ri.parts || {})); c.tune = JSON.parse(JSON.stringify(ri.tune || {})); G.state.cars.push(c); G.save();
-    const ev = DR.CSTAGES[0].events.find(e => e.theme === 'spec'); const r = T.enter(ev.cls, 'u_spec', 'you', ev.track, { ev: ev, self: true }); if (!r.race) return 'fail ' + r.msg; DR.Drive.race(r.race);
+  const own = await p.evaluate(() => { const G = DR.Game, CL = DR.CL, sp = CL.specOf(1), T = DR.Team; const c = JSON.parse(JSON.stringify(G.car())); c.uid = 'u_spec'; c.carId = sp.car; c.engine = DR.CARS[sp.car].engine; const ev0 = DR.CSTAGES[1].events.find(e => e.theme === 'spec'), ri = CL.rentInst(ev0); c.parts = JSON.parse(JSON.stringify(ri.parts || {})); c.tune = JSON.parse(JSON.stringify(ri.tune || {})); G.state.cars.push(c); G.save();
+    const ev = DR.CSTAGES[1].events.find(e => e.theme === 'spec'); const r = T.enter(ev.cls, 'u_spec', 'you', ev.track, { ev: ev, self: true }); if (!r.race) return 'fail ' + r.msg; DR.Drive.race(r.race);
     return sp.series + ': ' + DR.CARS[sp.car].name + ' capHp ' + sp.capHp; });
   await p.waitForTimeout(4000);
   const ownP = await p.evaluate(() => { const run = DR.Drive.debug.run(); return { hp: Math.round(run.P.S.peakHp), cap: run.P.S.capHp || (run.P.S.tune && run.P.S.tune.capHp), car: DR.CARS[run.P.S.carId || 'fox'] ? 1 : 0, rent: !!DR.Game.state.team.races.slice(-1)[0].rent }; });

@@ -31,8 +31,13 @@ What's what:
   colours ahead (node); web57 Settings' build line, Bug report and
   Restore from a report; web60 circuit nitrous (open / shut, the entry
   screen, Drive a lap with ARM, the 15 lb bottle); t65_nos the nitrous
-  numbers (node); `boot.js` loads the game in node.
+  numbers (node); web62 a Hot Lap driven yourself (the rolling start, a
+  lap that doesn't count, the result and pay; with N, SECS, DIFF, K and
+  VOID=0 it calibrates); cal.js races of one kind driven on the autopilot
+  for win rates (THEME, SECS, DIFFS, K); `boot.js` loads the game in node.
 - `circuit/`: the circuit career (c1a sprints and unlocks, c2a spec races
-  and rentals, c3a endurance, c3ui the endurance entry screen).
+  and rentals, c3a endurance, c3ui the endurance entry screen, c4a the
+  Build 2 layout: Club's three sections, Hot Laps, Features, endurance
+  placement, old saves; c4ui its screens).
 - `drag/`: the drag side (ltest the ladder, money, web1-14 screens and
   races, web3 the race day; soak1, soak2, ui1 long soaks; race4 diesel).

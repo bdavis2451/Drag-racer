@@ -2,6 +2,32 @@
 
 Short notes for testing, newest first.
 
+## A new circuit career layout: Hot Laps, Features (career rework, part 2)
+
+- **Club (circuit class 1) is three sections now**, each a **Hot Lap**, a
+  Sprint, a Night race and a **Feature**. No Spec or Endurance races in
+  Club any more.
+- **Hot Lap:** you against the clock at Pixel Raceway. You start rolling
+  down the back straight, take the last corner, and one flying lap counts.
+  The target (the quickest regular's lap) is on screen with your gap to it
+  and a ghost car at its pace. Off the track or rewound? That lap doesn't
+  count; keep going, the next one does. A hired driver can run it too.
+- **Feature:** the long race of each section, about 8 minutes, on a
+  different track each section, from a handicap start, paying 1.5x per
+  minute.
+- **From Touring up:** Sprint, Spec, Night and Feature in each section;
+  Endurance takes the Feature's place in Touring's last section and in
+  sections 3 and 5 from Sport up.
+- **Old saves:** a Spec or Endurance win where a section now has a
+  Feature counts as that Feature; if you'd got past Club's old section 3,
+  Club's three sections stay done.
+- **Try:** a Hot Lap driven yourself (Restart, going off, rewinding), one
+  sent with a driver, a Feature on a street circuit at night, and an old
+  save's circuit career. **Look out for:** the rolling start (where you
+  begin, the speed), the target and gap, the Feature's length, anything
+  that says "five sections" in Club, and a Hot Lap target that's out of
+  reach (in the starter Miata it is: we'll balance later).
+
 ## Short circuit races with a handicap start (career rework, part 1)
 
 - **Circuit races are short now:** 2 laps (Route 99: 1), about 2-3

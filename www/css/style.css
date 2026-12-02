@@ -1105,12 +1105,14 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .rnode.t-csprint { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #8a5cff; }
 .rnode.t-cnight { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #2fb3a8; }
 .rnode.t-cspec, .rnode.t-cendur { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #5a5e6a; }
+.rnode.t-chot { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ff6a3a; }
+.rnode.t-cfeature { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3aa0ff; }
 .rnode.t-cchamp { width: 54px; height: 50px; background: linear-gradient(180deg, #5a4a12, #2e260a); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ffcc00; }
 .rnode.t-cchamp .rglyph { color: #ffe27a; font-size: 7px; }
-.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph { font-size: 7px; }
+.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph, .rnode.t-chot .rglyph, .rnode.t-cfeature .rglyph { font-size: 7px; }
 .rnode.soon { filter: saturate(.2) brightness(.6); background: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px); }
 .rnode.soon .rglyph { color: #9aa0ab; }
-.rnode.t-csprint.won, .rnode.t-cnight.won, .rnode.t-cchamp.won { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3ccf6e; }
+.rnode.t-csprint.won, .rnode.t-cnight.won, .rnode.t-cchamp.won, .rnode.t-chot.won, .rnode.t-cfeature.won { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3ccf6e; }
 .clbadge.sm { font-size: 7px; width: 36px; }
 /* the pit at a ladder event */
 .pit { display: flex; flex-direction: column; gap: 8px; }
@@ -1155,7 +1157,7 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .trksec .k, .trktab th, .wkdn, .badge, .clbadge.sm, .awaybanner .acc, .bay-h, .gst .k, .logtbl th, .secol .slab,
 .slip .slipunl .uttl, .stats .k, .invrow .invlbl, .invtags .chip, .schips .chip, .slip .peekbtn, .hud .info, .trklbl,
 .rnode .rglyph, .rnode.t-boss .rglyph, .rnode.t-cchamp .rglyph, .rnode.t-class .rglyph, .rnode.t-show .rglyph,
-.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph,
+.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph, .rnode.t-chot .rglyph, .rnode.t-cfeature .rglyph,
 .rnode.t-headsup .rglyph, .rnode.t-noprep .rglyph, .rnode.t-street .rglyph, .rnode.t-bracket .rglyph { font-size: 9px; }
 @media (max-height: 420px) { .trklbl, .gwrap.hub .gstatus, .gbb, .gbtn { font-size: 9px; } }
 .gsmall, .gname .dim, .tstats .dim, .tstats .warnbox, .tipline, .logtbl, .ratings, .wchip, .wearbox, .wearbox .wnote,

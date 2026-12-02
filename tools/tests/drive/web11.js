@@ -14,10 +14,14 @@ const SH = __dirname + '/shots/', URL = 'http://localhost:' + (process.env.PORT 
   // ---- 1: the event card and the entry modal, by taps
   const card = await p.evaluate(() => {
     const UI = DR.UI; UI.careerSub = 'circuit'; UI.show(UI.RaceMenu, 'career');
+    // (career rework Build 2: Club's road opens on its Hot Lap; tap the Sprint stop)
     return new Promise(res => setTimeout(() => {
-      const tabs = [...document.querySelectorAll('button.chip')].map(x => x.textContent);
-      const cards = [...document.querySelectorAll('.clcard.t-csprint')];
-      res({ tabs, n: cards.length, txt: cards[0] ? cards[0].textContent.slice(0, 400) : 'no sprint card' });
+      const sp = document.querySelector('.rnode.t-csprint'); if (sp) sp.click();
+      setTimeout(() => {
+        const tabs = [...document.querySelectorAll('button.chip')].map(x => x.textContent);
+        const cards = [...document.querySelectorAll('.clcard.t-csprint')];
+        res({ tabs, n: cards.length, txt: cards[0] ? cards[0].textContent.slice(0, 400) : 'no sprint card' });
+      }, 400);
     }, 400));
   });
   console.log('tabs:', card.tabs.join(' | ')); console.log('sprint cards:', card.n, '\n', card.txt);

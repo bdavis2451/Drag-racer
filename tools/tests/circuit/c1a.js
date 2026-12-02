@@ -12,14 +12,14 @@ const PORT = process.env.PORT || 8131;
     // data
     o.classes = T.CCLASSES.map(k => k.name + ' ' + k.series + ' floor ' + k.floor);
     DR.CSTAGES.forEach((cs, si) => {
-      if (cs.events.length !== 20) bad.push('events ' + si);
-      cs.all.forEach(ev => { if (CL.ev(ev.id) !== ev) bad.push('byid ' + ev.id); if (!DR.TRACKS[ev.track]) bad.push('track ' + ev.id); if (!(ev.cash > 0 && ev.fee > 0 && ev.laps >= 2)) bad.push('money ' + ev.id); });
+      if (cs.events.length !== CL.secCount(si) * 4) bad.push('events ' + si);
+      cs.all.forEach(ev => { if (CL.ev(ev.id) !== ev) bad.push('byid ' + ev.id); if (!DR.TRACKS[ev.track]) bad.push('track ' + ev.id); if (!(ev.cash > 0 && ev.fee > 0 && ev.laps >= (ev.theme === 'hot' || T.RACE_LAPS[ev.track] === 1 ? 1 : 2))) bad.push('money ' + ev.id); });
       const names = {};
       CL.ROSTER[si].forEach((R, r) => { if (!DR.CARS[R.car]) bad.push('car ' + R.car); for (let s = 0; s <= 5; s++) { const e = CL.regEntry(si, r, s); if (T.CCLASSES[si].floor && e.pace < T.CCLASSES[si].floor) bad.push('pace ' + si + r); } names[R.name] = 1; });
       if (Object.keys(names).length !== 12) bad.push('names ' + si);
     });
     o.c0 = DR.CSTAGES[0].all.filter(e => e.sec < 1 || e.champ).map(e => [e.id, e.name, e.track, e.laps, e.cash, e.fee, CL.slotFor(e)].join(' | '));
-    o.money = DR.CSTAGES.map(cs => cs.cls.name + ': win ' + cs.events[0].cash + '-' + cs.events[19].cash + ' champ ' + cs.champ.cash + ' entry ' + cs.events[0].fee + '-' + cs.champ.fee + ' P2-5 ' + [2, 3, 4, 5].map(p => CL.purse(cs.events[0], p)).join('/'));
+    o.money = DR.CSTAGES.map(cs => cs.cls.name + ': win ' + cs.events[0].cash + '-' + cs.events[cs.events.length - 1].cash + ' champ ' + cs.champ.cash + ' entry ' + cs.events[0].fee + '-' + cs.champ.fee + ' P2-5 ' + [2, 3, 4, 5].map(p => CL.purse(cs.events[0], p)).join('/'));
     o.packs = DR.CSTAGES.map((cs, si) => cs.packs.map(pk => pk.join(',')).join(' ; ') + ' || champ ' + cs.champ.unlocks.join(','));
     o.where = { m3: G.carUnlockWhere('m3'), s2k: G.carUnlockWhere('s2k'), p911: G.carUnlockWhere('p911'), gtr: G.carUnlockWhere('gtr'), z06: G.carUnlockWhere('z06'), rx7: G.carUnlockWhere('rx7'), brakes: G.cupUnlockWhere('susp', 2), all3: G.cupUnlockWhere('aero', 3) };
     o.regs0 = CL.ROSTER[0].map((R, r) => R.name + ' (' + R.team + ', ' + R.car + ') q' + R.q + ' off ' + R.off);
@@ -43,14 +43,16 @@ const PORT = process.env.PORT || 8131;
     const msgs = T.tick();
     o.msg = msgs.map(m => m.text + ' prize ' + m.prize);
     o.hist = s.history[0];
-    // wins by hand: section 1 sprint and night
+    // wins by hand: section 1's Hot Lap and Feature, then its Night race (3 of 4)
     o.cf1 = G.cupFinish(e0[0].id, 1); o.cf1b = G.cupFinish(e0[0].id, 1); o.cf3 = G.cupFinish(e0[3].id, 3);
     o.sec = [G.csec(0), G.csecOpen(0, 1), G.cladderLine(0)];
     o.cf4 = G.cupFinish(e0[3].id, 1);
+    o.sec2a = [G.csec(0), G.csecOpen(0, 1)];
+    o.cf5 = G.cupFinish(e0[2].id, 1);
     o.sec2 = [G.csec(0), G.csecOpen(0, 1), G.cladderLine(0), JSON.stringify(G.careerState().cl.open)];
     o.cperf = JSON.stringify(G.careerState().cperf);
-    // the rest of the sections
-    for (let k = 1; k < 5; k++) { G.cupFinish(e0[k * 4].id, 1); G.cupFinish(e0[k * 4 + 3].id, 1); }
+    // the rest of the sections (3 of 4 each)
+    for (let k = 1; k < CL.secCount(0); k++) { G.cupFinish(e0[k * 4].id, 1); G.cupFinish(e0[k * 4 + 1].id, 1); G.cupFinish(e0[k * 4 + 3].id, 1); }
     o.secEnd = [G.csec(0), G.cupLock(DR.CSTAGES[0].champ) || 'open', G.cladderLine(0)];
     o.champ = G.cupFinish(DR.CSTAGES[0].champ.id, 1);
     o.after = [G.cstage(), G.cupWon(0), G.cupLock(DR.CSTAGES[1].events[0]) || 'open', JSON.stringify(G.careerState().cperf), G.careerState().cars.s2k];

@@ -13,14 +13,17 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
       DR.SCHED_OFF = true; G.state.money = 50000;
       G.cupFinish('C0.0S', 1);
       const T = DR.Team, s = T.state(), i2 = s.board.findIndex(x => DR.CL.licFor(x) === 'full'); T.hire(i2); T.hireFrom('mech', 0);
+      // (Build 2: the first endurance race is Touring's section 5: the class and its sections open, Danny licensed)
+      const cl = DR.CL.state(); cl.cls = 1; cl.open[1] = 4; s.drivers[0].lic = 'full';
       DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
     });
     await p.waitForTimeout(800);
     const tap = async (i) => { const ns = await p.$$('.rnode'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
-    await tap(2);
+    // Touring section 5: Sprint, Spec, Night, Endurance (the 20th stop)
+    await tap(19);
     await p.screenshot({ path: SH + vp.n + '_endcard.png', fullPage: true });
     const clickText = async (sel, re) => { const bs = await p.$$(sel); for (const bt of bs) { const t = await bt.textContent(); if (re.test(t)) { await bt.click(); return true; } } return false; };
-    await tap(2);
+    await tap(19);
     await clickText('.rdetail .efoot button, .rdetail .efoot .btn', /Enter|Race again/); await p.waitForTimeout(1500);
     await p.screenshot({ path: SH + vp.n + '_entry.png' });
     await clickText('.modal button, .modal .btn', /Send to the track/); await p.waitForTimeout(2500);

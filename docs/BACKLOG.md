@@ -130,10 +130,18 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
-- **Career rework: Build 1 shipped Dec 2** (short circuit races, the
-  handicap start, money per minute, difficulty retuned); Builds 2-4 next
-  (the circuit layout, the drag start, the street start / first-time
-  cards / old saves). Plan and answers in the doc.
+- **Balance run-throughs (owner, Dec 2):** full career run-throughs for
+  balance once the career is more solid. Until then the steep ramp across
+  a class's sections stays (Normal, a good drive in a class-limit car:
+  section 1 won 6/6, section 3 2/6, section 5 0/6).
+- **Career rework: Build 2 shipped Dec 2** (the circuit layout: Club 3
+  sections of Hot Lap, Sprint, Night, Feature; Spec and Endurance from
+  Touring; Features 8 minutes at 1.5x per minute). Build 1 shipped the same
+  day (short races, the handicap start). Next: Build 3 (the drag start),
+  Build 4 (the street start, first-time cards). For the balance pass: the
+  Hot Lap target is out of reach in the starter Miata, and a Hot Lap pays
+  about twice a Sprint's money per minute (numbers in the doc's Build 2
+  notes); questions to the owner. Plan and answers in the doc.
 - **Career rework** (Dec 2 night, `docs/features/career-rework.md`): the
   owner finds circuit races too long (a 9-minute race; wants 2-3 minutes,
   endurance unchanged, rare 7-9 minute races that pay for the time) and

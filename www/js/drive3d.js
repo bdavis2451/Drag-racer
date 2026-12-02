@@ -481,10 +481,14 @@
     var ghost = carMesh(inst, P, paintHex, true); scene.add(ghost.grp);
     // ---- a race: the field's other cars, each made to run its race pace
     var others = [], youIdx = -1, LAPS = race ? (race.selfLaps || race.laps) : 0, AIAS = { steer: true, abs: true, tc: true, auto: true };
+    // a Hot Lap (ccareer.js): you alone on track, one flying lap from a
+    // rolling start against the quickest regular's lap (the target)
+    var hot = !!(race && race.hot), hotT = null;
     if (race) {
       race.field.forEach(function (e, fi) {
         // you (your team-mate's car, in a team race, drives as a rival does)
         if (e.drv === 'you' || (e.you && !race.field.some(function (x) { return x.drv === 'you'; }))) { youIdx = fi; return; }
+        if (hot) { if (!hotT || e.cum[0] < hotT.t) hotT = { t: e.cum[0], name: e.name }; return; }
         var ai = { carId: e.car, engine: DR.CARS[e.car].engine, parts: {}, tune: {}, color: e.col, uid: 'ai' + fi };
         var S2 = DR.buildSpec(ai), lap2 = DR.lapSim(ai, track, S2), P2 = D.carParams(ai, S2);
         // its race pace: its laps as the race was planned (not the start lap)
@@ -696,7 +700,23 @@
 
     // ---- the run
     var run, tm, simT, acc = 0, msgT = 0, shiftReq = 0, lastBtn = {}, padPrev = {}, nosLapSeen = 0, nosWasEmpty = false;
-    var startIdx = geo.n - 3, phase = race ? 'grid' : 'drive', count = 0, youCross = [], youFin = null, results = null;
+    var startIdx = geo.n - 3, phase = race ? (hot ? 'race' : 'grid') : 'drive', count = 0, youCross = [], youFin = null, results = null;
+    // a Hot Lap's rolling start: back over the flat-out stretch before the
+    // line, the last corner and the straight before it, so you start at
+    // that straight's beginning (a little past the corner before), at the
+    // ideal lap's speed there: a run-up through the last corner to the line
+    // (Pixel Raceway: about 650 m)
+    function rollStart() {
+      var i = geo.n - 3, k = 0, ph = 0, want = [true, false, true];
+      function full(j) { return lap.state[geo.toLine[j]] === 1; }
+      while (ph < 3 && k < geo.n / 2) {
+        var j = (i - 1 + geo.n) % geo.n;
+        if (full(j) !== want[ph]) { ph++; continue; }
+        i = j; k++;
+      }
+      i = (i + 5) % geo.n;
+      return { idx: i, v: lap.v[geo.toLine[i]] };
+    }
     // a grid slot: two by two, staggered, behind the line (pole on the left)
     function gridRun(Pc, g) {
       var row = Math.floor((g - 1) / 2), side = (g - 1) % 2 ? -1 : 1, back = 9 + row * 9 + ((g - 1) % 2) * 4.5;
@@ -710,7 +730,11 @@
     // past a hit takes it back
     var RENT_HARD = 0.8, rent = { on: !!(race && race.rent), hits: 0, inHit: false, calm: 0, undone: false, each: race && race.rent && DR.CL ? Math.round(race.rent.price * DR.CL.DMG_K / 10) * 10 : 0 };
     function restart() {
-      if (race) {
+      if (hot) {
+        var rs = rollStart();
+        run = D.newRun(P, geo, { startIdx: rs.idx, v: rs.v });
+        phase = 'race'; count = 0; youCross = []; youFin = null; results = null;
+      } else if (race) {
         if (en) { en.stint = 1; en.pitted = false; en.armed = false; en.skip = false; en.ff = 1; en.ap = { pace: 1 }; }
         run = gridRun(stintP(), race.field[youIdx].grid || race.field.length);
         others.forEach(function (o) { o.run = gridRun(o.P, o.e.grid || 2); o.tm = D.newTimer(geo); o.cross = []; o.finT = null; o.ap = { pace: 1 }; o.pitted = false; o.paceK = 1; o.lapPace = null; o.mk = null; o.mkNext = null; });
@@ -810,7 +834,7 @@
         menu.innerHTML = '';
         // retiring: asked here (a game dialog would open behind this screen)
         if (asking) {
-          menu.appendChild(h('div', { class: 'drvmhead' }, 'Retire from the race?'));
+          menu.appendChild(h('div', { class: 'drvmhead' }, hot ? 'Give up the Hot Lap?' : 'Retire from the race?'));
           menu.appendChild(h('div', { class: 'gsmall' }, 'You\'ll be classified last.'));
           menu.appendChild(h('div', { class: 'drvrow' },
             h('button', { class: 'btn small go', onclick: function () { asking = false; render(); } }, 'Keep racing'),
@@ -819,7 +843,7 @@
         }
         // the buttons first, so they show without scrolling on a phone
         var done = race && race.result;
-        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (race ? 'RACE • ' : 'TEST DRIVE • ') + track.name),
+        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (hot ? 'HOT LAP • ' : race ? 'RACE • ' : 'TEST DRIVE • ') + track.name),
           done ? null : h('button', { class: 'btn small', onclick: function () { restart(); closeMenu(); } }, 'Restart'),
           h('button', { class: 'btn small', onclick: function () {
             if (!race || race.result) { close(); return; }
@@ -842,7 +866,7 @@
           tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds; a lap you rewind in doesn\'t count as your best')));
         menu.appendChild(pick('Racing line', 'line', [['full', 'Full'], ['brake', 'Braking & turns'], ['off', 'Off']]));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Show'),
-          tog('Ghost (the ideal lap)', 'ghost'), tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound')));
+          tog(hot ? 'Ghost (the target lap)' : 'Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound')));
         menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
@@ -950,24 +974,33 @@
     function finishRace() {
       phase = 'done';
       for (var t = 0; t < 240 * 200 && others.some(function (o) { return o.finT == null; }); t++) { simT += D.DT; D.traffic(raceCars(), geo.half, D.DT); stepOthers(); }
-      results = order();
+      results = hot ? hotOrder() : order();
       // the result is saved now (a reload on the results screen keeps it);
       // it pays out once you leave (team.js skips the live race)
       submit(false);
       showResults();
     }
     function lapTimes(cross) { var out = []; for (var q = 1; q < cross.length; q++) out.push(cross[q] - cross[q - 1]); return out; }
+    // a Hot Lap's places: your lap among the regulars' (their clean laps)
+    function hotOrder() {
+      var rows = [{ you: true, fin: youFin, name: 'You', i: youIdx, cross: [0, youFin], car: inst.carId }];
+      race.field.forEach(function (e, fi) { if (fi !== youIdx) rows.push({ you: false, fin: e.cum[0], name: e.name, i: fi, cross: [0, e.cum[0]], car: e.car }); });
+      rows.sort(function (a, b) { return a.fin - b.fin; });
+      return rows;
+    }
     function showResults() {
       var rows = results, lead = rows[0].fin;
       var box = h('div', { class: 'drvmenu drvres' });
       var pos = rows.findIndex(function (r) { return r.you; }) + 1;
-      box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? 'YOU WON! ' : 'P' + pos + ' • ') + (race.ev && G.cupEvent ? '' : '') + track.name));
+      if (hot) box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? 'YOU BEAT THE TARGET! ' : 'P' + pos + ' • ') + 'HOT LAP • ' + track.name));
+      else box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? 'YOU WON! ' : 'P' + pos + ' • ') + track.name));
+      if (hot && hotT) box.appendChild(h('div', { class: 'gsmall ' + (youFin < hotT.t ? 'good' : 'dim') }, 'Your lap ' + fmt(youFin) + ' • the target ' + fmt(hotT.t) + ' (' + hotT.name + '): ' + (youFin < hotT.t ? (hotT.t - youFin).toFixed(2) + ' s under' : (youFin - hotT.t).toFixed(2) + ' s over')));
       box.appendChild(h('table', { class: 'trktab' }, rows.map(function (r, i) {
         var best = Math.min.apply(null, lapTimes(r.cross).concat([1e9]));
         return h('tr', { class: r.you ? 'me' : '' }, h('td', { class: 'acc' }, 'P' + (i + 1)), h('td', {}, r.name),
-          h('td', { class: 'dim' }, r.you ? DR.CARS[inst.carId].name : DR.CARS[r.o.e.car].name),
+          h('td', { class: 'dim' }, r.you ? DR.CARS[inst.carId].name : DR.CARS[r.o ? r.o.e.car : r.car].name),
           h('td', { class: 'num' }, r.fin == null ? '—' : i === 0 ? fmt(r.fin) : '+' + (r.fin - lead).toFixed(2)),
-          h('td', { class: 'num dim' }, best < 1e9 ? fmt(best) : ''));
+          hot ? null : h('td', { class: 'num dim' }, best < 1e9 ? fmt(best) : ''));
       })));
       if (rent.on) box.appendChild(h('div', { class: 'gsmall ' + (rent.hits ? 'bad' : 'good') }, rent.hits ? 'Rental bent ' + rent.hits + (rent.hits > 1 ? ' times' : ' time') + ': −' + DR.money(rent.hits * rent.each) + ', charged with the race' : 'The rental comes back without a scratch'));
       box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { submit(false); close(); } }, 'Continue')));
@@ -1032,7 +1065,14 @@
           if (race) {
             if (tm.lap > youCross.length) youCross.push(simT);
             stepOthers();
-            if (youCross.length > LAPS && phase === 'race') { youFin = simT; finishRace(); break; }
+            // a Hot Lap: the first lap that counts ends it (off the track or
+            // rewound: it doesn't count, and the next lap is a flying lap too)
+            if (hot) {
+              if (L && phase === 'race') {
+                if (L.valid && !L.rewound) { youFin = L.t; finishRace(); break; }
+                flash('Lap ' + fmt(L.t) + ' doesn\'t count: ' + (L.valid ? 'rewound' : 'off the track') + '. This lap counts', 'bad'); L = null;
+              }
+            } else if (youCross.length > LAPS && phase === 'race') { youFin = simT; finishRace(); break; }
           }
           if (L) onLapDone(L);
           inp.shift = 0;
@@ -1074,11 +1114,12 @@
       });
       // the night: headlights on the road, lamps glowing (brakes brighten the tails)
       if (world) world.update(dt, [st.brk || 0].concat(others.map(function (o) { return o.run.st.brk || 0; })), s.cam === 'cockpit');
-      // the ghost: the sim's lap, timed from your lap's start (practice only)
-      var showG = !race && s.ghost && tm.t0 != null;
+      // the ghost: the sim's lap, timed from your lap's start (practice; a
+      // Hot Lap: at the target's pace)
+      var showG = (!race || (hot && hotT && youFin == null)) && s.ghost && tm.t0 != null;
       ghost.grp.visible = showG;
       if (showG) {
-        var g = D.ghostAt(gh, simT - tm.t0);
+        var g = D.ghostAt(gh, (simT - tm.t0) * (hot ? lap.time / hotT.t : 1));
         ghost.grp.position.set(g.x, 0.01, -g.y); ghost.grp.rotation.set(0, g.psi, 0);
       }
       // a bump: a thud scaled to how hard it was, and a small shake on a big one
@@ -1168,7 +1209,15 @@
           }
         }
       }
-      if (race) {
+      if (hot) {
+        // a Hot Lap: the lap clock, the target, the gap to it (below)
+        hPos.style.display = 'none'; hLights.style.display = 'none';
+        hLap.textContent = phase === 'done' ? 'HOT LAP' : tm.t0 == null ? 'TO THE LINE' : 'HOT LAP';
+        hTime.textContent = fmt(youFin != null ? youFin : lt);
+        hTime.classList.toggle('bad', youFin == null && tm.t0 != null && (!tm.valid || !!tm.rewound));
+        rows = [['TARGET', hotT ? fmt(hotT.t) : '-:--.--']];
+        if (hotT) rows.push(['', hotT.name.split(' ')[0]]);
+      } else if (race) {
         var ord = order(), myPos = ord.findIndex(function (r) { return r.you; }) + 1;
         hPos.innerHTML = ''; hPos.appendChild(h('b', {}, 'P' + myPos)); hPos.appendChild(document.createTextNode('/' + ord.length));
         hLap.textContent = phase === 'grid' ? 'GRID' : 'LAP ' + Math.min(LAPS, Math.max(1, tm.lap)) + '/' + LAPS;
@@ -1192,9 +1241,10 @@
       }
       hRows.innerHTML = '';
       rows.forEach(function (r) { hRows.appendChild(h('div', {}, h('span', { class: 'k' }, r[0]), h('span', {}, r[1]))); });
-      // live gap to the ideal lap (the sim's) at this point of the track
-      if (!race && s.best && lt != null && lt > 1) {
-        var li = geo.toLine[st.idx], d = lt - gh.T[li];
+      // live gap to the ideal lap (the sim's) at this point of the track (a
+      // Hot Lap: to the target, the ideal lap's shape at its pace)
+      if (((!race && s.best) || (hot && hotT && youFin == null)) && lt != null && lt > 1) {
+        var li = geo.toLine[st.idx], d = lt - gh.T[li] * (hot ? hotT.t / lap.time : 1);
         hDelta.textContent = fmtD(d); hDelta.className = 'drvdelta ' + (d <= 0 ? 'good' : 'bad');
       } else hDelta.textContent = '';
       var v = Math.hypot(st.vx, st.vy);

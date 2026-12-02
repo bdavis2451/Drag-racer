@@ -23,10 +23,8 @@
   function hash(str) { var x = 2166136261; for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-  // Spec events run now; a section opens with 2 of its 3 running events
-  // (3 of 4 once Endurance runs, C3)
+  // Spec events run (classes 2-6)
   CLD.LIVE.spec = true;
-  CLD.need = function () { var n = CLD.THEMES.filter(function (t) { return CLD.LIVE[t.id]; }).length; return n >= 4 ? 3 : 2; };
   CLD.theme('spec').blurb = 'Everyone in the series car: rent one for the event, or bring your own built to the spec. A 2-lap race with a handicap start: the quicker you are, the further back you start. Win it to finish the event.';
   CLD.theme('spec').soon = null;
 
@@ -140,7 +138,7 @@
     var si = ev.stage, sp = CLD.specOf(si), ideal = CLD.refIdeal(si);
     return f.map(function (e) {
       var R = CLD.ROSTER[si][e.reg];
-      e.car = sp.car; e.pace = ideal + CLD.SPEC_GAP[ev.sec] + R.off * 0.15;
+      e.car = sp.car; e.pace = ideal + CLD.SPEC_GAP[ev.lvl] + R.off * 0.15;
       return e;
     });
   };

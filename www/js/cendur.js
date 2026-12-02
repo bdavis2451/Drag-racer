@@ -9,7 +9,8 @@
 //    mechanic's hands save. 1.5x a short race's purse per minute (Dec 2; was 1.5x the Sprint's).
 //  * The field: each regular with a co-driver; they stop near halfway and
 //    take tires in the long races.
-//  * A section opens with 3 of its 4 events now (open ones stay open).
+//  * Where they are (career-rework.md Build 2): Touring's section 5, and
+//    sections 3 and 5 from Sport up, in the Feature's place (ccareer.js).
 //  * The Circuit King: after the GT Pro Championship, race Viktor Halvorsen
 //    and Mara Engstrom's 911 GT racer, one endurance-format race at Pixel
 //    Raceway, for their car and $120,000.
@@ -64,7 +65,7 @@
     if (ev.theme !== 'endur') return f;
     var si = ev.stage;
     return f.map(function (e) {
-      var R = CLD.ROSTER[si][e.reg], rnd = rng(hash('co-' + si + '-' + e.reg)), q2 = clamp(R.q + CLD.STEP[ev.sec] + Math.round((rnd() - 0.5) * 20), 10, 97);
+      var R = CLD.ROSTER[si][e.reg], rnd = rng(hash('co-' + si + '-' + e.reg)), q2 = clamp(R.q + CLD.STEP[ev.lvl] + Math.round((rnd() - 0.5) * 20), 10, 97);
       var rr = rng(hash(ev.id + ':' + e.reg));
       e.d2 = { name: FIRST[Math.floor(rnd() * FIRST.length)] + ' ' + LAST[Math.floor(rnd() * LAST.length)], brk: clamp(q2 + R.sk[0], 12, 97), cor: clamp(q2 + R.sk[1], 12, 97), con: clamp(q2 + R.sk[2], 12, 97) };
       e.stop = Math.round(ev.laps / 2) + Math.floor(rr() * 5) - 2;
@@ -104,7 +105,7 @@
       tune: {} },
     skill: { brk: 96, cor: 95, con: 94 }, skill2: { brk: 90, cor: 89, con: 90 }, cash: 120000
   };
-  CLD.KING_EV = { id: 'CK', cl: true, king: true, theme: 'endur', stage: 4, sec: CLD.SECTIONS, idx: 99, cls: 'unl', track: 'pixel', top: 1,
+  CLD.KING_EV = { id: 'CK', cl: true, king: true, theme: 'endur', stage: 4, sec: 5, lvl: 5, idx: 99, cls: 'unl', track: 'pixel', top: 1,
     name: 'The Circuit King', laps: 30, cash: CLD.KING.cash, fee: 0, unlocks: [] };
   var kingInst = null;
   CLD.kingInst = function () { if (!kingInst) { var c = CLD.KING.car; kingInst = { uid: 'king', carId: c.carId, engine: c.engine, parts: JSON.parse(JSON.stringify(c.parts)), tune: {}, vis: {}, color: c.color, stripe: c.stripe, rim: '#c8c8c8', damage: 0 }; } return kingInst; };
