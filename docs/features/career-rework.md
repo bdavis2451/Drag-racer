@@ -271,12 +271,20 @@ Four builds, each played before the next; smallest first.
    team races) run 2 laps on the street circuits and the airfield (about
    2.5-3.2 min), 2 at Pixel Raceway (about 3-4 min), 1 on Route 99 (about
    2-2.3 min). Your hired drivers' races are as long.
-2. You start at the back: the rest of the grid in pace order (the slowest
-   just ahead of you, the quickest on pole). No qualifying (Drive a lap
-   stays for practice and records).
-3. Difficulty from the back: measured in the game (a driver at set paces
-   from your car's ideal lap, 2-lap races from last), then Easy / Normal /
-   Hard retuned to the target the owner picks below. No catch-up.
+2. **A handicap start** (decided Dec 2): your slot from your car's rated
+   pace here (its ideal lap plus a good driver's margin) against the
+   field's: quicker than the whole field, last; about its middle,
+   mid-pack; slower than most, up to P2 (never pole). The rivals in pace
+   order around you. Championships and endurance keep qualifying. Hired
+   drivers: the same rules.
+3. Difficulty: measured in the game (a driver at set paces from the car's
+   ideal lap, 2-lap races from the handicap slot), then Easy / Normal /
+   Hard retuned so on Normal a good drive (about 5% off ideal) in a
+   class-limit car wins about half the time, Easy most of the time, Hard
+   needs a very good drive. No catch-up.
+3b. **Money per hour about as now** (answer 6a): a normal race's purse,
+   entry fee and driver wage scale with its length; the Championships go
+   to feature length (7-9 min) and pay 1.5x per minute; endurance as now.
 4. Restart: already in the race menu while racing; after the flag, the
    weekly rule stays (circuit).
 
@@ -334,6 +342,15 @@ the time, Easy most of the time, Hard needs a very good drive; 6a about the
 same money per hour as now (short races pay less each, long ones 1.5x per
 minute); 7a no breakout rule in the Shootout; 8a a short street start (2
 street drag nights, 2 night street sprints); 9a the build order as planned.
+**The start (Dec 2): a handicap start** (owner: "Go with handicap start,
+have championships and endurance keep qualifying"): in normal races the
+quicker your car is against the field, the further back you start
+(quicker than all of it: last; about its middle: mid-pack; slower than
+most: as high as P2, never pole), like the BTCC's reversed grids (the
+owner asked whether a quick car starting at the front suits a fun, arcade,
+early-2000s game: NFS Underground and Burnout kept you in the pack with
+catch-up AI; this keeps you in the pack without it). Championships and
+endurance keep qualifying; hired drivers use the same rules. (Before:)
 **The start (3-4): the owner is changing the approach** ("let's go with a
 diff approach for the start"; hired drivers use the same start). Options
 sent again: A floats with your car (your car's rated lap + a good driver's
