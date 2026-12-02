@@ -23,6 +23,32 @@ Short notes for testing, newest first.
   takes far too long or too short, positions after the stops, your
   co-driver's pace.
 
+## Cars no longer sink into each other
+
+- Cars now stop at their bodywork: in a bump or when two cars lean on
+  each other they overlap by 3 cm at most (it was up to 20 cm in a tight
+  pack). Bumps still feel soft and do no damage; the knock you feel in a
+  pack is a little gentler.
+- **Try:** a race in a tight field (a downtown night race is the busiest),
+  nudge the car ahead, run side by side through a corner, and lean on a
+  rival. **Look out for:** cars that still look sunk into each other, a
+  shimmer or shaking when two cars are pressed together, or cars that
+  bounce apart harder than before.
+
+## The racing line starts at your car's nose
+
+- The line is no longer drawn under or behind your car, so it doesn't
+  change colour under you any more. It starts just ahead of your front
+  bumper.
+- From the chase camera that leaves only a thin line ahead (it was the
+  part between the camera and the car you could see most of); from the
+  cockpit you see it starting a few metres past the bonnet. A wider line,
+  colours that don't move, and a brake marker are parked ideas if you want
+  them later.
+- **Try:** a race in the chase camera and in the cockpit, both line modes
+  (Full, Braking & turns), and a rewind. **Look out for:** bits of line
+  missing ahead of the car, or line left showing under it.
+
 ## Spec races you can drive; top-class rivals at their proper pace
 
 - **Spec races are drivable**: in your own car built to the spec, or in the

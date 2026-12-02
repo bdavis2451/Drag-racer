@@ -1,6 +1,6 @@
 # Drivable circuits, step 4: drive every event type
 
-Status: **approved Dec 1; 4a, 4b and 4c built and shipped Dec 1: every career and open race can be driven.**
+Status: **approved Dec 1; 4a and 4b built and shipped Dec 1, 4c Dec 2: every career and open race can be driven.**
 Part of the drivable circuit races (`docs/features/drivable-circuit.md`).
 
 ## What's drivable now, and what isn't

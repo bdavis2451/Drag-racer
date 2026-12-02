@@ -4,7 +4,8 @@
 // your car built from its side view, cockpit and chase cameras, on-screen
 // controls (steering buttons, gas and brake; tilt and auto-gas as options),
 // keyboard and game controllers, the lap timer, the sim's lap as a ghost
-// and the racing line on the road (full, or braking and turns only).
+// and the racing line on the road from your car's nose on (full, or
+// braking and turns only).
 // The physics is DR.Drive (drive.js). three.js (r160, MIT) loads the first
 // time you drive.
 // ===========================================================================
@@ -249,6 +250,26 @@
       delete last[sB]; col.needsUpdate = true;
     }
     m.userData.last = last;
+  }
+  // The line starts at your car's nose: nothing is drawn under or behind
+  // the car. (From the chase camera, the stretch between the camera and
+  // the car was most of the line you could see, and it changed colour as
+  // you drove over it.) The hidden quads are folded to a point; they come
+  // back once the car has moved on.
+  var LINE_BEHIND = 40;   // metres hidden behind the car
+  function hideNear(m, track, li, nose) {
+    var seg = m.userData.seg, pos = m.geometry.attributes.position, arr = pos.array, n = track.lx.length, ds = track.len / n;
+    if (!m.userData.p0) m.userData.p0 = arr.slice();
+    var p0 = m.userData.p0, was = m.userData.hid || {}, now = {}, a = Math.ceil(LINE_BEHIND / ds), b = Math.ceil(nose / ds), k, i, sI, o, q, changed = false;
+    for (k = -a; k <= b; k++) {
+      i = ((li + k) % n + n) % n; sI = seg[i];
+      if (sI < 0) continue;
+      now[sI] = 1;
+      if (!was[sI]) { o = sI * 18; for (q = 3; q < 18; q++) arr[o + q] = arr[o + q % 3]; changed = true; }
+    }
+    for (sI in was) if (!now[sI]) { o = sI * 18; for (q = 0; q < 18; q++) arr[o + q] = p0[o + q]; changed = true; }
+    m.userData.hid = now;
+    if (changed) pos.needsUpdate = true;
   }
 
   // ---------------------------------------------------------------- the car
@@ -906,7 +927,9 @@
       lines.full.visible = s.line === 'full'; lines.brake.visible = s.line === 'brake';
       if (s.line !== 'off') {
         var lst = run.st, lv = Math.hypot(lst.vx, lst.vy), lli = geo.toLine[lst.idx];
-        recolorLine(s.line === 'full' ? lines.full : lines.brake, track, lap, lli, lv, DR.brakeLimit(lap.H, lv) * (s.abs ? 0.95 : 0.85));
+        var lm = s.line === 'full' ? lines.full : lines.brake;
+        recolorLine(lm, track, lap, lli, lv, DR.brakeLimit(lap.H, lv) * (s.abs ? 0.95 : 0.85));
+        hideNear(lm, track, lli, P.len / 2 + 0.5);
       }
       var wantRew = s.rewind && !paused && (!race || phase === 'race') && youDriving() && !run.st.pitPh && !(en && en.skip) && (held.rewind || keys.r || padRewind);
       if (wantRew && hist.length) {
