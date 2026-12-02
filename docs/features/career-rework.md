@@ -220,8 +220,112 @@ needn't change unless a class's field changes.
   section** ("Champ + ~1 per section (Recommended)").
 - Long races' pay (features and endurance): **about 1.5x per minute** of a
   short race ("~1.5x per minute (Recommended)").
-- Still open: questions 4-16 below, plus Hot Lap events in circuit class
-  1 (added Dec 2: one lap against a target time, like a track day).
+- The rest (Dec 2, numbered as sent; the doc's questions 4-16 plus Hot
+  Laps):
+  1. Endurance: **1-2 a class, from class 2**.
+  2. Grid: **start at the back and fight through the pack (GT7)**: "I think
+     it may be a fun addition to have the player need to fight through the
+     pack to the front. Let's just make sure we handle difficulty scaling
+     well with it."
+  3. Spec races: **from class 2**, the rental explained the first time.
+  4. **Hot Lap events in circuit class 1**: yes.
+  5. Drag class 1: **street and test-and-tune only** (Test & Tune, Grudge
+     Night, Shootout, Street).
+  6. Brackets: **a gentle first bracket in class 2, full from class 3**.
+  7. Heads-up ladders with qualifying: **from class 3**.
+  8. Smaller early drag fields (8 cars, 3 rounds, one time trial in
+     classes 1-2): **yes**.
+  9. Class 1: **3 sections**.
+  10. Retries: "Allow a **restart if the race is still in progress for
+      circuits** and allow a **rerun for the entry fee to drag racing**."
+  11. A shared street start for both careers: **yes, "let's try it out"**.
+  12. First-time cards for new mechanics: **yes**.
+  13. Old saves: **progress mapped where it fits, classes past 1 kept**.
+  14. Blocked sources: "go ahead and try again in whatever way you can,
+      but if you feel like we have enough research you can go ahead and
+      skip."
+- Next: the written plan (item by item), with research on scaling rival
+  pace when you start at the back.
+
+## Research for the answers (Dec 2)
+- **Starting at the back:** Gran Turismo 7's career starts you last with
+  the leader roughly 20-40 s up the road on a rolling start; reviewers call
+  it "less a race than a chase" (VGChartz, Trusted Reviews). Players dislike
+  obvious catch-up ("rubber banding": the field always within a second of
+  you whatever you do; Steam and GTPlanet forums) and ask for "proper grid
+  starts where you ... work to overtake 3-6 people" (GTPlanet). So: a
+  standing start from the back of our 10-car grid (about 40 m, 2-3 s,
+  behind the pole car), a real fight through the field, rivals' pace tuned
+  per difficulty, no catch-up tricks.
+- **Restart:** the race menu already has Restart during a race.
+- **Blocked sources, tried again:** the GT7 fan wiki page has an archived
+  copy and one Real Racing 3 page too, but the Internet Archive is blocked
+  by this environment's network rules. Skipped, as the owner allowed (the
+  findings don't hinge on them).
+
+## Plan (proposed Dec 2, for the owner's OK)
+Four builds, each played before the next; smallest first.
+
+**Build 1: short circuit races from the back** (the feel change first)
+1. Normal circuit races (Sprint, Night, Spec, open races, the Night Series,
+   team races) run 2 laps on the street circuits and the airfield (about
+   2.5-3.2 min), 2 at Pixel Raceway (about 3-4 min), 1 on Route 99 (about
+   2-2.3 min). Your hired drivers' races are as long.
+2. You start at the back: the rest of the grid in pace order (the slowest
+   just ahead of you, the quickest on pole). No qualifying (Drive a lap
+   stays for practice and records).
+3. Difficulty from the back: measured in the game (a driver at set paces
+   from your car's ideal lap, 2-lap races from last), then Easy / Normal /
+   Hard retuned to the target the owner picks below. No catch-up.
+4. Restart: already in the race menu while racing; after the flag, the
+   weekly rule stays (circuit).
+
+**Build 2: the circuit career's layout**
+5. Class 1 (Club): 3 sections of Hot Lap, Sprint, Night sprint and a
+   Feature; 3 of 4 opens the next; then the Championship.
+6. **Hot Lap:** one lap against a target time (the class's quickest
+   regulars' pace), you against the clock (about 1.5-2 min); a hired driver
+   can run it too (the race model's lap).
+7. **Feature races** (7-9 min: 4-6 laps) about once a section, and the
+   Championship; they pay about 1.5x per minute of a short race.
+8. **Spec from class 2** (the rental explained the first time); **endurance
+   from class 2, 1-2 a class**, length as now, paying 1.5x per minute.
+   Classes 2-6: Sprint, Spec, Night, Feature (endurance instead of the
+   Feature in one or two sections).
+9. Purses per minute (see question 6).
+
+**Build 3: the drag career's start**
+10. Class 1 (Backroad Beaters): 3 sections of **Test & Tune** (three
+    passes to beat a target time), **Grudge Night** (heads-up single races
+    against named locals, 1/8 mile, lose at most one), **Shootout** (one
+    time trial pairs you with the regular closest to your time, best of
+    three, heads-up) and **Street** (as now); then the King event.
+11. Class 2: Shootout / Grudge, a **gentle Bracket** (8 cars, one time
+    trial, 3 rounds, the dial-in explained), No-Prep and Street, with 8-car
+    fields (3 rounds, one time trial). Heads-up ladders with qualifying and
+    full brackets from class 3, 16 cars as now.
+12. **Rerun at once for the entry fee** (drag): a lost event can be run
+    again straight away.
+
+**Build 4: the street start, first-time cards, old saves**
+13. **A shared street start:** a short first chapter at night on the
+    street: street drags (1/8 mile callouts) and night street sprints
+    (2 laps of Downtown and the airfield); finishing it opens the strip
+    and the track careers. (Size: question 8.)
+14. **First-time cards:** a short card the first time you meet a dial-in,
+    a rental, a pit stop, a licence, the pit between rounds, a Hot Lap,
+    starting at the back, nitrous.
+15. **Old saves:** finished classes stay finished; in a class that changed,
+    events you've won count where the same kind of event exists, and the
+    sections you'd opened stay open; a save past class 1 skips the street
+    start.
+
+Every build: the Guide, the entry screens and event cards, hired drivers,
+the race model, the tests; nitrous retuned for 2-lap races (its numbers
+are in one table). **Rivals:** the drag rivals' builds don't change (the
+snapshot stays identical); class 1-2 fields use the same regulars.
+**Left out:** a new short track layout (owner: fewer laps only), catch-up
+/ rubber banding, qualifying sessions in normal races.
 
 ## Questions for the owner (Dec 3 morning)
 1. **Normal circuit race length:** (a) 2-3 min (Recommended); (b) 3-4 min;
