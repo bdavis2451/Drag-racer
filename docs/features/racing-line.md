@@ -104,3 +104,9 @@ braking point is unchanged (same lead times, 0-1 s), except where a false
 red had been showing early (Route 99 3.4 s, Airfield 6 s before the
 brakes).
 
+Seen in the game (scratchpad drv/web56.js, now `tools/tests/drive/web56.js`):
+Route 99's long straight, the bonnet camera, the car at the ideal lap's
+speed (128 mph): the old build shows the red-yellow fan right ahead of the
+car, as in the owner's screenshot; the fixed one is green. From the chase
+camera the car hides that stretch.
+

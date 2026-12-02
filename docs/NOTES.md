@@ -1,0 +1,74 @@
+# Notes between sessions
+
+Read this at the start of every session; keep it current. It holds what a
+long conversation would otherwise lose when it's summarized: the owner's
+standing wishes, open questions, the working setup and the gotchas. The
+feature files (`docs/features/`) stay the record of each feature; the
+backlog (`docs/BACKLOG.md`) the queue; this file points at them.
+
+## Where we are (update at every ship)
+- Dec 2: shipped difficulty (Settings: Easy / Normal / Hard, rivals'
+  mistakes, where you stand) and the racing-line fix (no red on a
+  flat-out straight). Next: **circuit nitrous** (plan approved,
+  `docs/features/circuit-nitrous.md`), then step 5 polish (car models,
+  dashboards, mirrors), the tester's notes whenever they come, new cars
+  (waiting on the PixelLab subscription).
+
+## The owner's standing wishes (beyond CLAUDE.md)
+- Plain, short replies; questions as multiple choice; "don't mean to
+  overwhelm": they send thoughts mid-work to be handled when convenient,
+  not as a stop (Dec 2: an interruption was accidental; carry on).
+- After a ship: say what changed, what to try; put open questions in the
+  backlog's "Waiting on a yes or no".
+- Bugs the owner or the tester report and ask to look into: find the
+  cause, fix, test, ship (no extra approval needed); anything that
+  changes balance or rules is a question first.
+- Republish the preview artifact after each ship:
+  https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU
+- Commits end with the session's Co-Authored-By / Claude-Session lines;
+  no model names in the repo. No pull requests unless asked. Keep
+  personal details out of the repo.
+- The owner's GT7 manual probing was refused once (an undocumented API):
+  don't work around refusals; ask.
+
+## Decisions not in a feature file
+- Night Series title prize isn't scaled by difficulty (Dec 2).
+- Rivals (drag `inst.ai`) stay identical unless a plan says otherwise:
+  `tools/tests/snap_ai.js` against `snapai_base.txt`.
+
+## Working setup
+- Repo: `bdavis2451/Drag-racer`; the tester's branch
+  `claude/android-drag-racing-game-q2vro7` (GitHub Pages; the tester plays
+  `phone.html` on an iPhone).
+- A worktree per feature beside the repo (`/home/user/dr-<name>`, branch
+  per feature); `/home/user/dr-main` is the tester's branch. Build and
+  commit in the feature worktree, fast-forward `dr-main`, push from it.
+  Old worktrees pile up (20+ by Dec 2): remove merged ones now and then.
+- Tests: `tools/tests/` (see its README): `bash tools/tests/run_all.sh`
+  is the regression run (~20 min). The session's scratchpad and any local
+  servers vanish on a restart; keep anything worth keeping in the repo.
+- Preview bundle: `python3 tools/bundle_web.py <out.html> --fragment`,
+  then `tools/tests/bundlecheck.js` and `tools/tests/drive/bundle_drive2.js`.
+- Context window: the owner sets it with `/autocompact 1000k` (Dec 2: set
+  to 1M; it had been 400k, summarized at ~367k).
+
+## Code map (the parts touched most)
+- `DR.Game` = G (`game.js`; save in `G.state`, settings in
+  `G.state.settings`; Text size in localStorage). `DR.Team` = T
+  (`team.js`: `T.enter` plans every circuit race lap by lap, `T.tick`
+  pays; `T.DIFF` difficulty). `DR.CL` (`ccareer.js`, `cspec.js` rentals,
+  `cendur.js` endurance and the King; `G.cupFinish` chains through them).
+- `drive.js`: car physics (240 Hz), autopilot, pit lane, contact.
+  `drive3d.js`: the 3D drive and races (rivals run their median planned
+  lap; `stepOthers`, mistakes `stepMistake`, the line `recolorLine`).
+- `circuitui.js`: circuit screens and the entry screen (`entryModal`).
+  `ui.js`: Settings. `guide.js`: the Guide and its glossary.
+
+## Gotchas learned the hard way
+- `st.sAlong` isn't measured from the start line: use the distance since
+  the car crossed it.
+- From the chase camera the car hides the first few metres ahead; check
+  the racing line from the bonnet camera too.
+- A test that sets a hired-driver race can vary between runs (the hired
+  driver's own state changes); compare the rivals, not your driver.
+- `T.classById('club')` isn't a class: use the class ids D, C, B, A, O.

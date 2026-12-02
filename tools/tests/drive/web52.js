@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 844, height: 390 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.newGame('fox'); G.state.tutorial = 'done'; G.state.tips = { done: true }; G.save(); });
+  await p.reload(); await p.waitForTimeout(1500);
+  await p.evaluate(() => { document.querySelectorAll('.phonenote').forEach(n => n.remove()); DR.UI.show(DR.UI.Settings, DR.UI.Garage); }); await p.waitForTimeout(500);
+  const scrollTo = () => p.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(x => /Difficulty/.test(x.textContent)); it.scrollIntoView({ block: 'center' }); return it.textContent; });
+  console.log('before:', await scrollTo()); await p.waitForTimeout(200); await p.screenshot({ path: 'shots/diff_settings.png' });
+  await p.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(x => /Difficulty/.test(x.textContent)); [...it.querySelectorAll('button')].find(x => x.textContent === 'Hard').click(); }); await p.waitForTimeout(300);
+  console.log('after:', await scrollTo(), '| saved:', await p.evaluate(() => DR.Game.state.settings.difficulty + ' / ' + JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /save|state|dr/i.test(k)) || '{}') || '{}').settings?.difficulty));
+  await p.reload(); await p.waitForTimeout(1500);
+  console.log('after reload:', await p.evaluate(() => DR.Game.state.settings.difficulty + ' ' + DR.Team.diffId()));
+  console.log('errors:', errs.join(' | ') || 'none'); await b.close(); })();

@@ -1,8 +1,7 @@
 # Difficulty in the races you drive
 
 Status: **built Dec 2** (all four items), tested, shipped to the tester.
-Open question for the owner: the Night Series title prize (see Build
-notes).
+Owner (Dec 2): the Night Series title prize stays as it is (not scaled).
 
 Owner (Dec 1, playing 4a): "the career feels a bit difficult. What do
 similar games run for difficulty? What percentage off the ideal, what's
@@ -148,7 +147,8 @@ and the career purse (from `G.cupFinish`, the King's cash included) x the
 race's own setting's pay. The result line says "(Easy)" / "(Hard)". The
 rental damage bill is charged on its own (cspec.js), so it isn't scaled.
 **Not scaled: the Night Series title prize** (`seriesRound`): a season
-can mix settings round by round. Asked the owner.
+can mix settings round by round. Owner (Dec 2): "leave the season prize as
+is".
 
 **Rivals' mistakes:** `T.enter` records each entry's planned mistakes
 (`e.mk`: [lap, seconds]); in a race you drive they're exported on the

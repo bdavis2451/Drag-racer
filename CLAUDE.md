@@ -46,6 +46,14 @@ live Pages build on an iPhone: every push reaches him (he is our tester).
   re-read the diff. The game is complex now: avoiding bugs and future
   issues is worth any amount of time and tokens.
 
+## Notes between sessions
+
+Read `docs/NOTES.md` at the start of every session. It keeps what a long
+conversation loses when it's summarized: the owner's standing wishes, open
+questions, decisions that aren't in a feature file, the working setup and
+the gotchas. Update it whenever one of those changes. The tests live in
+`tools/tests/` (README there).
+
 ## A file per feature
 
 Every update gets a working file, `docs/features/<name>.md`, started at the

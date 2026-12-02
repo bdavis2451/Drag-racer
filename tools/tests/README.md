@@ -1,0 +1,32 @@
+# Tests
+
+Kept in the repo so they survive between sessions (they used to live in a
+temporary folder). Headless Chromium + Playwright run them.
+
+- `bash tools/tests/run_all.sh`: the regression run (about 20 minutes):
+  the rivals' snapshot, the drive-yourself circuit tests, the circuit
+  career tests, the drag tests. It serves `www/` itself on port 8150
+  (`PORT=` to change). `SOAK=1` adds the long drag soaks. Results:
+  `tools/tests/out/all.txt`.
+- **Rivals' snapshot** (`snap_ai.js`, `snapai_base.txt`): the ET of every
+  stock car, roster regular and rival build. Must stay identical unless a
+  plan says the rivals change; then regenerate the baseline:
+  `node tools/tests/snap_ai.js www > tools/tests/snapai_base.txt`.
+- **Preview bundle checks:** `python3 tools/bundle_web.py <out.html>
+  --fragment`, then `node tools/tests/bundlecheck.js <out.html>` and
+  `TRK=pixel node tools/tests/drive/bundle_drive2.js <out.html>`.
+- Single tests take `PORT=` (a server already serving `www/`) and, for the
+  node-only ones, `WWW=` (a www folder; default the repo's).
+
+What's what:
+- `drive/`: driving circuit races yourself. web11 career sprint entry and
+  retire; web12c, web30, web32, web33 championships, open, series and team
+  races; web34c the Circuit King with its pit stop; web50-53 difficulty
+  (entry screen, Settings, planning and pay); web54 rivals' mistakes in a
+  driven race; web56 the racing line on Route 99's straight (frames);
+  t61 what a rival's mistake costs (node); t63, t64 the racing line's
+  colours ahead (node); `boot.js` loads the game in node.
+- `circuit/`: the circuit career (c1a sprints and unlocks, c2a spec races
+  and rentals, c3a endurance, c3ui the endurance entry screen).
+- `drag/`: the drag side (ltest the ladder, money, web1-14 screens and
+  races, web3 the race day; soak1, soak2, ui1 long soaks; race4 diesel).

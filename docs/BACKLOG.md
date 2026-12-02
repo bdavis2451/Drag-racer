@@ -124,11 +124,6 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
-- **Difficulty and the Night Series title prize** (Dec 2): the round
-  prizes follow your setting in a season you drive; the title prize at
-  the end doesn't (a season can mix settings round by round). Keep it, or
-  pay the title by the setting of the last round (or the lowest one used)?
-
 - **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
   28 in the big-wheels build): once the parts list has been opened in a
   session, the button lands on the last category used (e.g. Intake
@@ -270,6 +265,10 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Decided
+
+- **Difficulty and the Night Series title prize** (Dec 2): the round
+  prizes follow your setting in a season you drive; the title prize at the
+  end stays as it is (a season can mix settings). Owner: leave it.
 
 - **QoL pass** (Nov 28, `docs/features/qol-pass.md`): round 1 = "?" info
   buttons (a small card over the screen, tap anywhere to close), bigger
