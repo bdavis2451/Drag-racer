@@ -191,6 +191,15 @@ and a team race, at Easy / Normal / Hard, You picked and not (drv/web50,
 a win pays $1,600 / $2,000 / $2,500 with "(Easy)"/"(Hard)"); a driven
 race with mistakes played (web54); rivals' snapshot identical.
 
+## Retuned (Dec 2, career rework Build 1)
+Short 2-lap races from a handicap start changed how winnable a race is;
+the owner's target (career-rework.md, answer 5a): on Normal a good drive
+(about 5% off the car's ideal lap, in a car at its class's limit) wins
+about half the time, Easy most of the time, Hard takes a very good drive.
+Measured in 3D and retuned: `T.DIFF` k Easy 1.02 (was 1.04), Normal 0.99
+(was 1), Hard 0.97 (was 0.975); pay unchanged (0.8 / 1 / 1.25). Results
+and method: career-rework.md, Build 1 notes.
+
 ## Sources
 - f1laps.com/f1-25/ai-difficulty-calculator/{bahrain,silverstone,monaco,spa}/
   (AI lap time per level), f1laps.com/f1-25/average-difficulty/,

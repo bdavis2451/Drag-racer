@@ -31,8 +31,40 @@
     { id: 'downtown', blurb: 'Closed-off city streets at night: square corners between the towers, neon, a long avenue by the docks. Braking and traction win here.' }
   ];
   T.venue = function (id) { return T.VENUES.filter(function (v) { return v.id === id; })[0] || T.VENUES[0]; };
-  // laps scaled so a race is about as long on every track
-  T.lapsAt = function (cls, tid) { return Math.max(2, Math.round(cls.laps * DR.TRACKS.pixel.len / DR.TRACKS[tid].len)); };
+  // Race lengths (docs/features/career-rework.md, Build 1, Dec 2): a normal
+  // race is 2-3 minutes: 2 laps (Route 99, the longest lap: 1). Endurance
+  // keeps its old length (T.lapsOld x 3); a Championship is a feature race
+  // of about 8 minutes (T.featLaps). Money per minute stays as it was: a
+  // race's purse, entry fee and drivers' wages scale with its length
+  // against the old one (T.lenK); the long races (features, endurance) pay
+  // 1.5x per minute (T.LONG_K).
+  T.RACE_LAPS = { pixel: 2, airfield: 2, canyon: 2, downtown: 2, highway: 1 };
+  T.FEATURE_S = 480;          // a feature race: about 8 minutes
+  T.LONG_K = 1.5;             // the long races' pay per minute, x a short race's
+  T.SHORT_K = 0.4;            // a short race's wage against the old full-length one (the team screen's figure)
+  T.HCAP_MARGIN = 0.05;       // the handicap start: you, driving, are slotted as a car running its ideal lap + 5% (a good drive)
+  T.lapsOld = function (cls, tid) { return Math.max(2, Math.round(cls.laps * DR.TRACKS.pixel.len / DR.TRACKS[tid].len)); };
+  T.lapsAt = function (cls, tid) { return T.RACE_LAPS[tid] || 2; };
+  T.lenK = function (cls, tid) { return T.lapsAt(cls, tid) / T.lapsOld(cls, tid); };
+  T.featLaps = function (cls, tid) {
+    var lap = (cls.floor || cls.pace || 90) * 1.07 * DR.TRACKS[tid].len / DR.TRACKS.pixel.len;
+    return Math.max(3, Math.round(T.FEATURE_S / lap));
+  };
+  // a race's length against the old one, for the money (an endurance race
+  // or the King: as long as before; a Championship: its feature length)
+  T.raceK = function (cls, tid, ev) {
+    if (ev && (ev.theme === 'endur' || ev.king)) return 1;
+    if (ev && ev.champ) return ev.laps / (T.lapsOld(cls, tid) + 2);
+    return T.lenK(cls, tid);
+  };
+  // a driver's wage for a race (d.wage: an old full-length race's; no
+  // race: a short race's, as the team screen shows it)
+  T.wageFor = function (d, cls, tid, ev) {
+    if (!d || !d.wage) return 0;
+    return Math.max(10, Math.round(d.wage * (cls ? T.raceK(cls, tid || 'pixel', ev) : T.SHORT_K) / 10) * 10);
+  };
+  // an open race's entry fee here (the same per minute as before)
+  T.fee = function (cls, tid) { return Math.max(10, Math.round(cls.fee * T.lenK(cls, tid || T.TRACK) / 10) * 10); };
   T.SCOUT_COST = 750;
   T.REFRESH_EVERY = 3;      // finished races between new faces on the board
 
@@ -82,9 +114,13 @@
   // Easy / Normal / Hard change only the rivals' speed). Hired drivers'
   // races don't change. See docs/features/difficulty.md.
   T.DIFF = {
-    easy: { name: 'Easy', k: 1.04, pay: 0.8, txt: 'rivals 4% slower, prizes 20% less' },
-    normal: { name: 'Normal', k: 1, pay: 1, txt: 'rivals at their planned pace' },
-    hard: { name: 'Hard', k: 0.975, pay: 1.25, txt: 'rivals 2.5% quicker, prizes 25% more' }
+    // (retuned Dec 2 for short races from a handicap start, career-rework.md:
+    // a good drive, 5% off the car's ideal lap in a class-limit car, wins
+    // about half the time on Normal, most of the time on Easy; Hard takes
+    // a very good drive)
+    easy: { name: 'Easy', k: 1.02, pay: 0.8, txt: 'slower rivals, prizes 20% less' },
+    normal: { name: 'Normal', k: 0.99, pay: 1, txt: 'the standard field' },
+    hard: { name: 'Hard', k: 0.97, pay: 1.25, txt: 'quicker rivals, prizes 25% more' }
   };
   T.diffId = function () { var v = G.state && G.state.settings && G.state.settings.difficulty; return T.DIFF[v] ? v : 'normal'; };
   T.diff = function (id) { return T.DIFF[id || T.diffId()] || T.DIFF.normal; };
@@ -352,10 +388,17 @@
   }
   // Where your car stands (the entry screen, when you drive): the rivals'
   // race pace here as T.enter works it out, at the difficulty set now:
-  // { lo, hi } (s a lap). field: the event's rivals when they're known (a
-  // career event, a season's); none: an open race's are picked at entry, so
-  // the class's range (its quickest car with its best driver, its slowest
-  // with its weakest).
+  // { lo, hi } (s a lap; all: each rival's, when the field is known).
+  // T.hcapSlot: where you'd start in a handicap start (driving yourself).
+  T.hcapSlot = function (inst, tid, fp) {
+    if (!fp || !fp.all) return 0;
+    var me = T.idealLap(inst, tid) * (1 + T.HCAP_MARGIN), ahead = fp.all.filter(function (t) { return t > me; }).length;
+    return Math.max(2, ahead + 1);
+  };
+  // (field: the event's rivals when they're known (a career event, a
+  // season's); none: an open race's are picked at entry, so the class's
+  // range (its quickest car with its best driver, its slowest with its
+  // weakest).)
   var standCache = {};
   T.fieldPace = function (cls, inst, tid, field, ev) {
     var dk = T.diff().k, key = [tid, sig(T.freshCar(inst)), cls.id, ev ? ev.id : '', field ? field.map(function (o) { return o.name; }).join() : '', dk].join('|');
@@ -371,7 +414,7 @@
       var base = (cls.floor || cls.pace) + (ev ? ev.pace : 0), ai = ev && ev.ai ? ev.ai : cls.ai;
       ts.push(lapOf(base + 0.2, null, { brk: ai[1], cor: ai[1], con: ai[1] }, kYou), lapOf(base + cls.spread, null, { brk: ai[0], cor: ai[0], con: ai[0] }, kYou));
     }
-    return (standCache[key] = { lo: Math.min.apply(null, ts), hi: Math.max.apply(null, ts) });
+    return (standCache[key] = { lo: Math.min.apply(null, ts), hi: Math.max.apply(null, ts), all: field && field.length ? ts.slice() : null });
   };
   // ev: a circuit ladder event (ccareer.js) has its class's floor too
   T.eligible = function (inst, cls, ev) {
@@ -445,7 +488,7 @@
       if (!opts.rentInst && T.carAway(mi.uid)) return { msg: 'The ' + DR.CARS[mi.inst.carId].name + ' is already at the track' };
       if (T.driverBusy(mi.drv)) return { msg: mi.d.name + ' is already racing' };
       var why = T.eligible(mi.inst, cls, opts.ev); if (why) return { msg: why };
-      cost += (opts.ev ? opts.ev.fee : cls.fee) + mi.d.wage;
+      cost += (opts.ev ? opts.ev.fee : T.fee(cls, tid)) + T.wageFor(mi.d, cls, tid, opts.ev);
     }
     // an endurance race (cendur.js): a second driver in the same car, one
     // stop; their wage and the mechanic's day on top
@@ -515,17 +558,30 @@
       }
       field.push(ae);
     });
-    // qualifying: one flying lap each (you, driving yourself: your best
-    // driven lap here, or the ideal lap + 4% if you haven't driven one)
-    field.forEach(function (e) { e.q = e.base * (1 + gauss() * e.f.sd) + (Math.random() < e.f.err * 0.5 ? rnd(0.5, 2.5) : 0); });
-    if (opts.self) {
-      // you: the car you drive (a team race: either of your two)
-      // (an endurance race where your co-driver starts: they qualify)
-      // (where the bottle's shut: your best lap without nitrous)
-      var yi = mine.map(function (mm) { return mm.drv; }).indexOf('you'), yb = yi >= 0 && DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid, !nosOpen) : null;
+    // The grid. A normal race: the handicap start (career-rework.md): the
+    // whole field in reverse pace order, the slowest on pole and the
+    // quickest at the back (a touring-car reversed grid), your car(s)
+    // slotted among them by pace (driving yourself: the car's ideal lap
+    // plus a good driver's margin; a hired driver: their planned pace),
+    // never on pole. A Championship or an endurance race (and the King):
+    // qualifying, one flying lap each.
+    var hcap = !(opts.ev && (opts.ev.champ || opts.ev.theme === 'endur' || opts.ev.king)), order;
+    var yi = opts.self ? mine.map(function (mm) { return mm.drv; }).indexOf('you') : -1;
+    if (hcap) {
+      field.forEach(function (e) { e.q = e.base; });
+      if (yi >= 0) field[yi].q = (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * (1 + T.HCAP_MARGIN);
+      order = field.slice().sort(function (a, b) { return b.q - a.q; });
+      if (order[0].you) { var ri = order.findIndex(function (e) { return !e.you; }); if (ri > 0) { var o0 = order[0]; order[0] = order[ri]; order[ri] = o0; } }
+    } else {
+      // (you, driving yourself: your best driven lap here, or the ideal
+      // lap + 4% if you haven't driven one; an endurance race where your
+      // co-driver starts: they qualify; where the bottle's shut: your
+      // best lap without nitrous)
+      field.forEach(function (e) { e.q = e.base * (1 + gauss() * e.f.sd) + (Math.random() < e.f.err * 0.5 ? rnd(0.5, 2.5) : 0); });
+      var yb = yi >= 0 && DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid, !nosOpen) : null;
       if (yi >= 0) field[yi].q = yb ? yb.t : (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * 1.04;
+      order = field.slice().sort(function (a, b) { return a.q - b.q; });
     }
-    var order = field.slice().sort(function (a, b) { return a.q - b.q; });
     order.forEach(function (e, gi) { e.grid = gi + 1; e.cum = []; e.laps = []; e.best = 1e9; e.err = 0; e.mk = []; });
     var prev = order.map(function (e) { return 0; });
     for (var lap = 0; lap < laps; lap++) {
@@ -571,6 +627,7 @@
     // comes back through T.selfResult
     if (opts.self) { r.self = true; r.end = 1e12; r.selfLaps = laps; r.diff = dId; }
     if (nosOpen) r.nos = true;   // the bottle's open in this race (drive3d.js: ARM)
+    if (hcap) r.hcap = true;     // a handicap start (the entry and results screens say so)
     s.races.push(r);
     // the race distance comes off your car's tires
     mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, laps * tr.len / 1000); });
@@ -663,7 +720,7 @@
   // night street circuits pay a bonus on every prize
   T.NIGHT_BONUS = 1.25;
   T.isNight = function (tid) { return !!(DR.TRACKS[tid] && DR.TRACKS[tid].theme); };
-  T.prize = function (cls, pos, tid) { var p = cls.prize[pos - 1] || 0; return T.isNight(tid) ? Math.round(p * T.NIGHT_BONUS / 50) * 50 : p; };
+  T.prize = function (cls, pos, tid) { var p = (cls.prize[pos - 1] || 0) * T.lenK(cls, tid || T.TRACK); p = Math.round(p / 10) * 10; return T.isNight(tid) ? Math.round(p * T.NIGHT_BONUS / 10) * 10 : p; };
 
   // ---------------------------------------------------------------- invitations
   // Team races (2v2v2) aren't on the board every day: now and then a team
@@ -691,7 +748,14 @@
   // of the class's win prize: two entries' worth of the solo purse for the
   // winners, so a team race pays like two solo races run well.
   T.TEAM_PRIZE = [1.6, 0.8, 0.3];
-  T.teamPrize = function (cls, tpos, tid) { var p = Math.round(cls.prize[0] * (T.TEAM_PRIZE[tpos - 1] || 0) / 50) * 50; return T.isNight(tid) ? Math.round(p * T.NIGHT_BONUS / 50) * 50 : p; };
+  T.teamPrize = function (cls, tpos, tid) { var p = Math.round(cls.prize[0] * (T.TEAM_PRIZE[tpos - 1] || 0) * T.lenK(cls, tid || T.TRACK) / 10) * 10; return T.isNight(tid) ? Math.round(p * T.NIGHT_BONUS / 10) * 10 : p; };
+  // the Night Series title (its rounds as long as its prize was set for:
+  // the average of their lengths against the old)
+  T.titlePrize = function (cls, pos) {
+    if (!T.TITLE[pos - 1]) return 0;
+    var k = T.SERIES.reduce(function (a, tid) { return a + T.lenK(cls, tid); }, 0) / T.SERIES.length;
+    return Math.round(cls.prize[0] * T.TITLE[pos - 1] * k / 50) * 50;
+  };
   // [{ team, pts, you, rows: [field entries] }], best first. order: the
   // field in running order (default: the finish)
   T.teamTable = function (r, order) {
@@ -746,7 +810,7 @@
     if (se.round < T.SERIES.length) return 'Night Series: round ' + se.round + ' of ' + T.SERIES.length + ' done';
     se.done = true;
     var table = T.seriesTable(), pos = table.findIndex(function (x) { return x.you; }) + 1, cls = T.classById(se.cls);
-    var prize = T.TITLE[pos - 1] ? Math.round(cls.prize[0] * T.TITLE[pos - 1] / 50) * 50 : 0;
+    var prize = T.titlePrize(cls, pos);
     if (prize) G.earn(prize);
     se.pos = pos; se.prize = prize;
     var s = st(); s.titles = s.titles || {}; if (pos === 1) s.titles[se.cls] = (s.titles[se.cls] || 0) + 1;

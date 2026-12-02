@@ -2,11 +2,11 @@
 // ENDURANCE AND THE CIRCUIT KING — the circuit ladder's build C3 (owner's
 // plan, Nov 28; research: SCCA 2026 GCR 3.1.2, SCCA / HSR / ChampCar enduro
 // stops, track fuel use, club refueling).
-//  * Endurance events run: 3x a Sprint, your own car under the class limit,
+//  * Endurance events run: 3x the old full-length Sprint (about half an hour; Dec 2: the Sprints are 2 laps now), your own car under the class limit,
 //    two of your drivers sharing it with one stop. You pick who starts, the
 //    stop lap and new tires; the stop takes the pit lane and driver change,
 //    the fuel the second stint needs and the tires (team.js), less what your
-//    mechanic's hands save. 1.5x the Sprint's purse.
+//    mechanic's hands save. 1.5x a short race's purse per minute (Dec 2; was 1.5x the Sprint's).
 //  * The field: each regular with a co-driver; they stop near halfway and
 //    take tires in the long races.
 //  * A section opens with 3 of its 4 events now (open ones stay open).
@@ -24,15 +24,16 @@
 
   // ---------------------------------------------------------------- the events
   CLD.LIVE.endur = true;
-  CLD.theme('endur').blurb = 'Three times a Sprint: two of your drivers share your car, with one stop for the driver change, fuel and (if you want) new tires. You pick who starts, the stop lap and the tires. Win it to finish the event.';
+  CLD.theme('endur').blurb = 'The long one, about half an hour, paying 1.5x per minute: two of your drivers share your car, with one stop for the driver change, fuel and (if you want) new tires. You pick who starts, the stop lap and the tires. Win it to finish the event.';
   CLD.theme('endur').soon = null;
-  CLD.ENDUR_LAPS = 3;     // x the Sprint's
-  CLD.ENDUR_PAY = 1.5;    // x the Sprint's purse
+  CLD.ENDUR_LAPS = 3;     // x the old full-length Sprint's (career-rework.md: endurance keeps its length)
+  // the pay: 1.5x per minute of a short race's (T.LONG_K); ev.cash here is
+  // the short race's purse at Pixel Raceway
   DR.CSTAGES.forEach(function (cs) {
     cs.events.forEach(function (ev) {
       if (ev.theme !== 'endur') return;
-      ev.laps = CLD.ENDUR_LAPS * T.lapsAt(cs.cls, 'pixel');
-      ev.cash = r10(ev.cash * CLD.ENDUR_PAY);
+      ev.laps = CLD.ENDUR_LAPS * T.lapsOld(cs.cls, 'pixel');
+      ev.cash = r10(ev.cash * ev.laps / T.lapsAt(cs.cls, 'pixel') * T.LONG_K);
       ev.fee = Math.max(10, r10(ev.cash * CLD.ENTRY_K));
     });
   });

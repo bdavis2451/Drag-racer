@@ -53,10 +53,10 @@
 
   // ---------------------------------------------------------------- the event kinds
   CLD.THEMES = [
-    { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A club sprint at Pixel Raceway: one qualifying lap each sets the grid, then the race. Win it to finish the event.' },
+    { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A 2-lap sprint at Pixel Raceway with a handicap start: the quicker your car, the further back you start. Win it to finish the event.' },
     { id: 'spec', code: 'P', name: 'Spec', glyph: 'SPEC', slot: 'cup', soon: 'Coming in the next update: everyone in the series car, rented or your own built to the spec.' },
     { id: 'endur', code: 'E', name: 'Endurance', glyph: 'END', slot: 'cup', soon: 'Coming in a later update: three times a sprint, two of your drivers sharing the car, pit stops for fuel and tires.' },
-    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. Qualifying sets the grid. Win it to finish the event.' }
+    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. A short race with a handicap start: the quicker your car, the further back. Win it to finish the event.' }
   ];
   CLD.theme = function (id) { return CLD.THEMES.filter(function (t) { return t.id === id; })[0] || null; };
   // what runs in this build (C2 adds Spec, C3 Endurance)
@@ -153,16 +153,20 @@
     for (var s = 0; s < CLD.SECTIONS; s++) {
       packs.push(s < 4 ? oldUnlocks(si, s) : []);
       CLD.THEMES.forEach(function (th, j) {
-        var tid = th.id === 'night' ? NIGHT[s] : 'pixel', win = r10(base * CLD.PURSE_K[s]);
+        // (a short race: the purse as much per minute as the old full-length
+        // race's, T.lenK; career-rework.md Build 1)
+        var tid = th.id === 'night' ? NIGHT[s] : 'pixel', win = Math.max(10, r10(base * CLD.PURSE_K[s] * T.lenK(k, tid)));
         var ev = { id: 'C' + si + '.' + s + th.code, cl: true, stage: si, sec: s, idx: s * 4 + j, theme: th.id, cls: k.id, track: tid, top: 1,
           name: k.name + ' ' + th.name + ', round ' + (s + 1),
           laps: T.lapsAt(k, tid), cash: win, fee: Math.max(10, r10(win * CLD.ENTRY_K)), unlocks: [] };
         evs.push(ev); BY_ID[ev.id] = ev;
       });
     }
-    var cwin = r10(base * CLD.CHAMP_K);
+    // the Championship: a feature race (about 8 minutes), paying 1.5x per
+    // minute of the old race's purse (T.LONG_K)
+    var cLaps = T.featLaps(k, 'pixel'), cwin = r10(base * CLD.CHAMP_K * cLaps / (T.lapsOld(k, 'pixel') + 2) * T.LONG_K);
     var champ = { id: 'C' + si + '.CH', cl: true, champ: true, stage: si, sec: CLD.SECTIONS, idx: 20, theme: 'champ', cls: k.id, track: 'pixel', top: 1,
-      name: k.name + ' Championship', laps: T.lapsAt(k, 'pixel') + 2, cash: cwin, fee: Math.max(10, r10(cwin * CLD.ENTRY_K)), rival: RIVALS[si],
+      name: k.name + ' Championship', laps: cLaps, cash: cwin, fee: Math.max(10, r10(cwin * CLD.ENTRY_K)), rival: RIVALS[si],
       unlocks: oldUnlocks(si, 4) };
     BY_ID[champ.id] = champ;
     return { cls: k, events: evs, champ: champ, cup: champ, all: evs.concat([champ]), packs: packs };

@@ -27,7 +27,7 @@
   // (3 of 4 once Endurance runs, C3)
   CLD.LIVE.spec = true;
   CLD.need = function () { var n = CLD.THEMES.filter(function (t) { return CLD.LIVE[t.id]; }).length; return n >= 4 ? 3 : 2; };
-  CLD.theme('spec').blurb = 'Everyone in the series car: rent one for the event, or bring your own built to the spec. One qualifying lap sets the grid, then the race. Win it to finish the event.';
+  CLD.theme('spec').blurb = 'Everyone in the series car: rent one for the event, or bring your own built to the spec. A 2-lap race with a handicap start: the quicker you are, the further back you start. Win it to finish the event.';
   CLD.theme('spec').soon = null;
 
   // ---------------------------------------------------------------- the series specs
@@ -228,7 +228,8 @@
     if (ev.theme === 'spec') {
       if (opts.rent) { o.rentInst = CLD.rentInst(ev); rent = CLD.rentPrice(ev); uid = o.rentInst.uid; }
       else o.carFor = function (inst) { return CLD.specRaceCar(inst, ev.stage); };
-      if (rent && !G.canAfford(rent + ev.fee + (d ? d.wage : 0))) return { msg: 'The rental, entry and wage: ' + DR.money(rent + ev.fee + (d ? d.wage : 0)) };
+      var wg = T.wageFor(d, T.classById(ev.cls), ev.track, ev);
+      if (rent && !G.canAfford(rent + ev.fee + wg)) return { msg: 'The rental, entry and wage: ' + DR.money(rent + ev.fee + wg) };
     }
     var res = enter0.call(this, clsId, uid, drvId, tid, o);
     if (res.race && rent) {

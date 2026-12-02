@@ -7,6 +7,11 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- Dec 2 (later): career rework Build 1 shipped (2-lap circuit races, a
+  handicap start with a reversed grid, money per minute kept, difficulty
+  retuned in 3D). Next: Build 2 (the circuit layout: class 1 Hot Laps and
+  3 sections, features, spec and endurance from class 2), then Build 3
+  (the drag start), Build 4 (the street start, first-time cards, saves).
 - Dec 2: shipped difficulty (Settings: Easy / Normal / Hard, rivals'
   mistakes, where you stand), the racing-line fix (no red on a flat-out
   straight), then the project helpers (build stamp, Bug report, checks

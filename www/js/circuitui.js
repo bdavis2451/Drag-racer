@@ -748,7 +748,7 @@
       bars(d),
       !d.kind && DR.CL && DR.CL.licLabel ? h('div', { class: 'gsmall' }, d.id ? DR.CL.licLabel(d) + (d.school ? ': ' + DR.CL.schoolText(d) : '') : DR.CL.licFor(d) === 'full' ? 'Comes with a full license' : 'Needs the drivers\' school (' + DR.money(DR.CL.SCHOOL) + ') to race the circuit career') : null,
       h('div', { class: 'gsmall dim' }, d.kind === 'tuner' || d.kind === 'mech' ? (d.jobs ? d.jobs + ' jobs' : 'No jobs yet') : d.races ? d.races + ' races • ' + d.wins + ' wins' + (d.kind === 'drag' ? '' : ' • ' + d.podiums + ' podiums') : 'No races yet', ' • ',
-        h('span', { class: 'acc' }, (d.kind === 'tuner' && G.salary ? DR.money(G.salary(d)) + '/month' : d.kind === 'mech' ? DR.money(d.wage) + '/race day' : DR.money(d.wage) + '/race'))),
+        h('span', { class: 'acc' }, (d.kind === 'tuner' && G.salary ? DR.money(G.salary(d)) + '/month' : d.kind === 'mech' ? DR.money(d.wage) + '/race day' : d.kind === 'drag' ? DR.money(d.wage) + '/race' : DR.money(TM().wageFor(d)) + '/race'))),
       foot ? h('div', { class: 'efoot' }, foot) : null);
   }
 
@@ -853,7 +853,7 @@
         h('div', { class: 'drow' }, h('span', { class: 'clbadge' }, cls.id), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, cls.name),
           h('div', { class: 'gsmall dim' }, cls.floor ? 'Ideal lap ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car, no limits')), won ? h('span', { class: 'etype good' }, '✔ ' + won) : null),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LAPS'), h('span', { class: 'v' }, String(T.lapsAt(cls, tid)))),
-        h('div', { class: 'gst' }, h('span', { class: 'k' }, 'ENTRY'), h('span', { class: 'v' }, DR.money(cls.fee) + ' + wage')),
+        h('div', { class: 'gst' }, h('span', { class: 'k' }, 'ENTRY'), h('span', { class: 'v' }, DR.money(T.fee(cls, tid)) + ' + wage')),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'WIN'), h('span', { class: 'v acc' }, DR.money(T.prize(cls, 1, tid)) + (T.isNight(tid) ? ' ☾' : ''))),
         unl.length ? h('div', { class: 'gsmall eunl' }, '🔓 First win: ' + unl.join(' + ')) : null,
         h('div', { class: 'efoot' }, h('span', { class: 'gsmall dim' }, 'Field of 6 • ~' + Math.max(1, Math.round(cls.laps * (cls.floor || cls.pace) / T.SPEED / 60)) + ' min'),
@@ -1006,7 +1006,7 @@
           btn((se.drv === 'you' ? 'Drive round ' : 'Run round ') + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name + (se.drv === 'you' ? ' ▶' : ''), function (e) {
             var b = e.currentTarget;
             gateC('series', 'A Night Series round', function () {
-              b.classList.add('busy'); b.textContent = 'Qualifying…';
+              b.classList.add('busy'); b.textContent = 'Lining up…';
               // your season (you drive it): the 3D view loads first, then the round
               var go2 = function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
               if (se.drv === 'you' && DR.Drive && DR.Drive.load) DR.Drive.load(function () { setTimeout(go2, 30); }, function () { UI.refresh(); });
@@ -1082,7 +1082,7 @@
       render.did = true;
       // you: drive the race yourself in 3D
       if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + ((teams || endur ? drvs2.indexOf('you') >= 0 : selDrv === 'you') ? ' on' : ''), onclick: function () { if (teams || endur) pick2(drvs2, 'you'); else selDrv = 'you'; render(); } },
-        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, spec && selCar === 'rent' ? 'in 3D • a hard hit bends the rental: −' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each' : 'in 3D • your best driven lap sets your grid slot'), h('span', { class: 'acc' }, 'no wage')));
+        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, spec && selCar === 'rent' ? 'in 3D • a hard hit bends the rental: −' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each' : (ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'in 3D • your best driven lap sets your grid slot' : 'in 3D • a handicap start: the quicker your car, the further back')), h('span', { class: 'acc' }, 'no wage')));
       // a career race you can't drive yet: say so, so it doesn't look missing
       else if (ev && ev.cl && !selfOk(ev, tid)) {
         var later = ev.king ? 'Driving the Circuit King race yourself comes with the Endurance races, next' : ev.theme === 'endur' ? 'Driving Endurance races yourself comes next' : 'Driving this race yourself comes later';
@@ -1094,10 +1094,10 @@
         drvBox.appendChild(h('div', { class: 'entrow' + (on ? ' on' : '') + (busy || !lok ? ' off' : ''), onclick: function () { if (busy) return UI.toast(d.name + (d.school ? ' is at the drivers\' school' : ' is racing')); if (!lok) return UI.toast(DR.CL.licWhy(d, ev.stage)); if (teams || endur) pick2(drvs2, d.id); else selDrv = d.id; render(); } },
           helmet(d.col, 18), h('span', { class: 'grow' }, d.name), endur && on ? h('span', { class: 'acc' }, drvs2.indexOf(d.id) === 0 ? 'starts' : 'second stint') : null, teams && on ? h('span', { class: 'dim' }, '→ ' + (cars2[drvs2.indexOf(d.id)] ? DR.CARS[G.state.cars.filter(function (c) { return c.uid === cars2[drvs2.indexOf(d.id)]; })[0].carId].name : '?')) : null,
           ev && DR.CL && DR.CL.licLabel ? h('span', { class: lok ? 'dim' : 'bad' }, lok ? (DR.CL.lic(d) === 'full' ? 'licensed' : 'permit') : DR.CL.lic(d) === 'novice' ? 'permit: class 1 only' : 'no license') : null,
-          h('span', { class: 'dim' }, 'B' + Math.floor(d.brk) + ' C' + Math.floor(d.cor) + ' K' + Math.floor(d.con)), h('span', { class: 'acc' }, DR.money(d.wage))));
+          h('span', { class: 'dim' }, 'B' + Math.floor(d.brk) + ' C' + Math.floor(d.cor) + ' K' + Math.floor(d.con)), h('span', { class: 'acc' }, DR.money(T.wageFor(d, cls, tid, ev)))));
       });
       var mech = endur && T.mechanic ? T.mechanic() : null, mw = mech ? T.mechWage(mech) : 0;
-      var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + (d ? d.wage : 0); }, 0), fees = (ev ? ev.fee : cls.fee) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
+      var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + T.wageFor(d, cls, tid, ev); }, 0), fees = (ev ? ev.fee : T.fee(cls, tid)) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
       sum.innerHTML = '';
       if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? 'Drive the race ▶' : 'Send to the track';
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
@@ -1124,7 +1124,7 @@
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) { var unl = G.cupUnlocks(ev); sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. The field: ' + (ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')); }
       else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes' + ptag + ': ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + pz(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
-      if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the champion wins ' + DR.money(Math.round(cls.prize[0] * T.TITLE[0] / 50) * 50) + '.',
+      if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the champion wins ' + DR.money(T.titlePrize(cls, 1)) + '.',
         UI.info('The season', ['The same car and driver for all four rounds (Airfield, Route 99, Canyon, Downtown).', 'Points 25-18-15-12-10-8; the most points takes the title and its prize.'])));
       // nitrous: allowed here (Unlimited) or the bottle stays shut
       (function () {
@@ -1143,7 +1143,8 @@
           var dd = T.diff(), fl = ev && DR.CL && DR.CL.field ? DR.CL.field(ev) : null, one = fl && fl.length === 1, fp = T.fieldPace(cls, yi, tid, fl, ev), id0 = T.idealLap(yi, tid), bd = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(yi, tid, !T.nosOpen(cls, ev)) : null, gap = id0 - fp.lo;
           sum.appendChild(h('div', { class: 'gsmall' }, h('b', {}, 'Where you stand'), ' (' + dd.name + '): ' + (one ? 'your rival runs about ' + T.fmtLap(fp.lo) : 'the rivals run about ' + T.fmtLap(fp.lo) + ' to ' + T.fmtLap(fp.hi)) + ' a lap here. ' +
             (gap >= 0.05 ? (one ? 'That\'s ' : 'The quickest is ') + gap.toFixed(1) + ' s a lap quicker than your car\'s ideal lap (' + T.fmtLap(id0) + ')' : gap <= -0.05 ? 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') is ' + (-gap).toFixed(1) + ' s quicker than ' + (one ? 'theirs' : 'the quickest') : 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') matches ' + (one ? 'theirs' : 'the quickest')) +
-            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) + (bd.nos ? ' (N2O)' : '') : '') + '.',
+            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) + (bd.nos ? ' (N2O)' : '') : '') + '.' +
+            (function () { var hs = ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 0 : T.hcapSlot(yi, tid, fp); return hs ? ' With the handicap start you\'d start about P' + hs + ' of ' + (fp.all.length + 1) + '.' : ''; })(),
             UI.info('Where you stand', ['The rivals\' race pace here: their cars and drivers on a clean lap. The start, cold tires and their mistakes cost them more.', 'Your car\'s ideal lap is a perfect lap; most drivers run a few percent off it.', 'Difficulty (Settings): Easy, ' + T.DIFF.easy.txt + '; Normal, ' + T.DIFF.normal.txt + '; Hard, ' + T.DIFF.hard.txt + '. Only in the races you drive.'])));
         }
       }
@@ -1152,13 +1153,13 @@
       if (teams ? cars2.length < 2 || drvs2.length < 2 : !selCar) return UI.toast(teams ? 'Pick two cars and two drivers' : 'No car can enter this class');
       if (endur && drvs2.length < 2) return UI.toast('Pick two drivers for the car: the first starts');
       if (!teams && !endur && !selDrv) return UI.toast(ev ? 'None of your free drivers has the license for this class (Team: the drivers\' school)' : 'Pick a driver');
-      go.classList.add('busy'); go.textContent = 'Qualifying…';
+      go.classList.add('busy'); go.textContent = ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
       var self = selfPicked();
       // driving it yourself: the 3D view loads first (no entry if it can't)
       if (self) { go.textContent = 'Loading…'; DR.Drive.load(function () { setTimeout(enterIt, 30); }, function () { go.classList.remove('busy'); go.textContent = 'Drive the race ▶'; }); }
       else setTimeout(enterIt, 30);
       function enterIt() {
-        if (self) go.textContent = 'Qualifying…';
+        if (self) go.textContent = ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
         var res = series ? T.startSeries(cls.id, selCar, selDrv) : endur ? T.enter(cls.id, selCar, drvs2[0], tid, { ev: ev, endur: { drv2: drvs2[1], stop: stopLap, tires: tiresOn }, self: self }) : ev ? T.enter(cls.id, selCar === 'rent' ? null : selCar, selDrv, tid, { ev: ev, rent: selCar === 'rent', self: self }) : teams ? T.enter(cls.id, cars2[0], drvs2[0], tid, { mate: { uid: cars2[1], drv: drvs2[1] }, self: self }) : T.enter(cls.id, selCar, selDrv, tid, { self: self });
         if (!res.race) { go.classList.remove('busy'); go.textContent = self ? 'Drive the race ▶' : 'Send to the track'; return UI.toast(res.msg); }
         if (teams && s.invite) s.invite = null;

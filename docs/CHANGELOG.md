@@ -2,6 +2,27 @@
 
 Short notes for testing, newest first.
 
+## Short circuit races with a handicap start (career rework, part 1)
+
+- **Circuit races are short now:** 2 laps (Route 99: 1), about 2-3
+  minutes (Pixel Raceway about 3-4). Endurance races keep their length.
+  Championships are feature races of about 8 minutes.
+- **A handicap start**, touring-car style: the field lines up slowest
+  first, quickest at the back, and the quicker your car, the further back
+  you start (never on pole). Every race is a fight through the pack. The
+  entry screen says about where you'll start. Championships and endurance
+  races keep qualifying (your best Drive a lap there).
+- **Money per minute stays the same:** shorter races pay less each (and
+  cost less to enter, and drivers' wages are lower); Championships and
+  endurance pay 1.5x per minute, so they're worth the time.
+- **Difficulty retuned for it:** on Normal, a good drive in a car at its
+  class's limit wins about half the time; Easy most of the time; Hard
+  takes a very good drive.
+- **Try:** a few Club sprints and night races on Normal, then Easy and
+  Hard. **Look out for:** races that feel unwinnable or too easy, the
+  start (where you line up, getting through the pack in 2 laps), pile-ups
+  at the start, money that feels off.
+
 ## Nitrous on the circuit (a rough first version)
 
 - **Nitrous now works on a circuit, in the Unlimited races only** (the

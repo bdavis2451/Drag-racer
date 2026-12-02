@@ -130,6 +130,10 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
+- **Career rework: Build 1 shipped Dec 2** (short circuit races, the
+  handicap start, money per minute, difficulty retuned); Builds 2-4 next
+  (the circuit layout, the drag start, the street start / first-time
+  cards / old saves). Plan and answers in the doc.
 - **Career rework** (Dec 2 night, `docs/features/career-rework.md`): the
   owner finds circuit races too long (a 9-minute race; wants 2-3 minutes,
   endurance unchanged, rare 7-9 minute races that pay for the time) and

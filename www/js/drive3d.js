@@ -775,7 +775,7 @@
     var apMem = {}, padRewind = false;
     function inputs() {
       var s = cfg(), steer = 0, thr = 0, brk = 0;
-      if (D.debugAuto) return D.autopilot(run, gh, apMem);
+      if (D.debugAuto) { apMem.pace = D.debugPace || 1; if (D.debugAp) { apMem.cornerK = D.debugAp.cornerK; apMem.kb = D.debugAp.kb; } return D.autopilot(run, gh, apMem); }   // (tests: D.debugPace / D.debugAp set its pace and margins)
       var L = held.left || keys.arrowleft || keys.a, Rr = held.right || keys.arrowright || keys.d;
       steer = (L ? 1 : 0) - (Rr ? 1 : 0);
       var analog = false;

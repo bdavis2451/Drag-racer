@@ -359,6 +359,99 @@ P3), C always at the back, D pick your slot (Forza), E your best driven
 lap (as now). Recommended B. Waiting on the pick and on whether it applies
 to Championships and endurance too.
 
+## Build 1 notes (Dec 2, in progress)
+- Rival grid around you (owner, Dec 2): **"Reversed for all"**: the slowest
+  rival on pole, the quickest at the back, you slotted among them.
+- **Race lengths** (`team.js`): `T.RACE_LAPS` (2 laps; Route 99 1),
+  `T.lapsAt` returns them; `T.lapsOld` is the old length (endurance keeps
+  3x it, `cendur.js`); `T.featLaps` a feature race of about 8 minutes (the
+  Championships: 4 laps in Club, 5 in classes 2-5, 6 in Unlimited).
+- **Money per minute as before:** `T.lenK(cls, tid)` (new / old length):
+  career purses and fees (`ccareer.js`), open races' prizes and fees
+  (`T.prize`, `T.fee`), team prizes, the Night Series title
+  (`T.titlePrize`: its rounds' average). Long races 1.5x per minute
+  (`T.LONG_K`): the Championships, endurance (`ev.cash` x its laps / a
+  short race's x 1.5). Club: a sprint wins $120 (was $300), endurance
+  $1,350 (was $450), the Championship $1,290.
+- **Wages:** `T.wageFor(d, cls, tid, ev)`: the wage x the race's length
+  against the old (`T.raceK`; endurance 1); the team screen shows a short
+  race's (`T.SHORT_K` 0.4). Charged in `T.enter`, `cspec.js`; shown on
+  the entry screen.
+- **The handicap start** (`T.enter`): normal races (not Championships,
+  endurance, the King): the field sorted slowest first by planned pace;
+  you (driving) as your car's ideal lap x 1.05 (`T.HCAP_MARGIN`), a hired
+  driver by their planned pace; never on pole. `r.hcap`.
+- **Texts:** the event blurbs (Sprint, Night, Spec), the entry screen's
+  "a handicap start: the quicker your car, the further back", "Lining up…"
+  (qualifying only for Championships and endurance), the Guide.
+- **Hired drivers** (scratchpad cr1/hired.js, 200 planned races each, a
+  class-limit S2000 in Club section 3, fresh tires each race): win rate
+  and net money per minute before -> after: skill 35: 69% -> 59%, $21 ->
+  $19; 55: ~100% -> 93%, $16 -> $13; 75: 100% -> 99%, ~$0 -> ~$0.
+- **Calibration** (scratchpad cr1/cal.js, now `tools/tests/drive/cal.js`:
+  career Club 2-lap sprints at Pixel in 3D on the debug autopilot, the
+  class-limit S2000, its car scaled so it runs 5% off its ideal lap (a
+  good drive; 1.011) or about 3% (a very good drive; 1.025); one race at
+  a time: several side by side starve the frame loop, where the rivals'
+  passing logic runs, and pile-ups skew the result). Before (Easy rivals
+  4% slower, Normal as planned, Hard 2.5% quicker), a good drive won:
+  Easy 18/18, Normal 15/18, Hard 5/18. **Retuned** (`T.DIFF` k): Easy
+  1.02, Normal 0.99, Hard 0.97. After: Easy (good) 11/12 (92%), Normal
+  (good) 8/18 (44%: section 1 6/6, section 3 2/6, section 5 0/6), Hard
+  (very good) 12/18 (67%). Within a class the sections ramp steeply (the
+  rivals step up by section). The texts no longer quote the percentages
+  ("slower rivals", "the standard field", "quicker rivals").
+- **Where you stand** now says where you'd start in a handicap start
+  (career events: their field is known): `T.hcapSlot`.
+- Test hooks (`drive3d.js`, tests only): `D.debugPace`, `D.debugAp`.
+
+## Build 2 design (Dec 2, waiting on Build 1's play and a few answers)
+**Layout** (`ccareer.js` builds the events; ids stay `C{class}.{section}{code}`):
+- Class 1 (Club): 3 sections x [Hot Lap `H`, Sprint `S`, Night `N`,
+  Feature `F`], then the Championship. Its unlock packs from the old
+  sections 4-5 move to section 3 and the Championship (none lost).
+- Classes 2-6: 5 sections x [Sprint `S`, Spec `P`, Night `N`, Feature
+  `F`]; Endurance `E` takes the Feature's place in one or two sections.
+- 3 of 4 opens the next section (as now). The section count becomes per
+  class (`CLD.secCount(si)`; today `CLD.SECTIONS` = 5 in ~12 places: the
+  gates, the road view, the progress bar, texts "the five sections").
+**New event kinds:**
+- **Hot Lap:** one lap against a target time, you against the clock;
+  driven in the Drive a lap view with the target on screen; a hired
+  driver runs it in the race model (one lap). Pays like a short race.
+- **Feature:** 7-9 minutes (`T.featLaps`), 1.5x per minute.
+**Old saves:** sprint and night wins keep their ids. Class 1's old spec
+and endurance wins count as that section's Feature; old wins in class 1's
+sections 4-5 are kept as done (the class's sections open). In classes
+2-6 an old endurance win where a section now has a Feature counts as the
+Feature. `cl.open` capped to the class's sections.
+**Questions:** (1) Hot Lap format: one flying lap (a rolling start), beat
+the target (recommended) / up to 3 flying laps, the best counts / medals
+(bronze, silver, gold; gold wins). (2) The target: the section's quickest
+regular's clean lap at your difficulty (recommended) / fixed per
+section. (3) Feature grid: the handicap start (recommended: more laps to
+fight through) / qualifying like the Championship. (4) Feature tracks:
+rotating, a different track each section (recommended) / always Pixel
+Raceway. (5) Endurance: class 2 one (section 5), classes 3-6 two
+(sections 3 and 5) (recommended) / one a class.
+
+## Build 3 design outline (the drag start; after Build 2)
+- `ladder.js` builds the drag events (5 sections x Heads-Up, Bracket,
+  No-Prep, Street; `DR.SECTIONS` = 5 in the gates and texts). New event
+  kinds: **Test & Tune** (three passes to beat a target time: the
+  section's regulars'), **Grudge Night** (a card of heads-up single races,
+  1/8 mile, lose at most one: like Street, at the strip), **Shootout** (one
+  time trial pairs you with the regular nearest your time, best of three,
+  heads-up, no breakout rule).
+- Class 1: 3 sections x [Test & Tune, Grudge Night, Shootout, Street],
+  then the King event. Class 2: [Shootout or Grudge, a gentle Bracket (8
+  cars, one time trial, 3 rounds, the dial-in explained), No-Prep (8 cars,
+  3 rounds), Street]. Classes 3-6 as now (16 cars).
+- Rerun at once for the entry fee (drag): the weekly window lifted for a
+  lost event.
+- Rivals' builds unchanged (the snapshot stays identical); class 1-2
+  fields from the same regulars; old saves mapped like the circuit's.
+
 ## Questions for the owner (Dec 3 morning)
 1. **Normal circuit race length:** (a) 2-3 min (Recommended); (b) 3-4 min;
    (c) other.
