@@ -123,6 +123,12 @@ quicker** ("Easy -4%, Hard +2.5% (Recommended)"); **pay: Easy −20%, Hard
 +25%** ("Easy -20%, Hard +25% (Recommended)"). Normal stays as it is now.
 Hired drivers' races are unchanged; old saves start on Normal.
 
+Where you pick it (Dec 2): **"In Settings"**: one setting for every race
+you drive, on the game's Settings screen next to Text size; the entry
+screen shows which one is on. Locked once a race starts (the pay and the
+rivals' pace are set at entry). (Offered: on the entry screen, recommended;
+in Settings.)
+
 ## Sources
 - f1laps.com/f1-25/ai-difficulty-calculator/{bahrain,silverstone,monaco,spa}/
   (AI lap time per level), f1laps.com/f1-25/average-difficulty/,

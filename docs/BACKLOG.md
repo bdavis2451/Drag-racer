@@ -42,7 +42,9 @@ the top of each section.
   (`docs/features/difficulty.md`): approved Easy / Normal / Hard (rivals 4%
   slower on Easy, 2.5% quicker on Hard), rivals make their mistakes, the
   entry screen shows where your car stands, harder pays more (Easy −20%,
-  Hard +25%): next. Then step 5
+  Hard +25%): next; (4) nitrous on circuits (owner, Dec 2): plan approved
+  (Unlimited only, an ARM button, the bottle runs down, a 15 lb bottle;
+  `docs/features/circuit-nitrous.md`), built after difficulty. Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.

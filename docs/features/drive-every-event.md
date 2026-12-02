@@ -158,7 +158,7 @@ shown), a rental race (a forced hard hit, rewound away: 0; another kept:
 own spec-built Miata raced (no rental, no bill); t24 10-car races with the
 new scaling.
 
-## 4c build notes (Dec 1)
+## 4c build notes (Dec 1-2)
 - **Pit lane** (`drive.js` `D.pitLane`, `D.pitStart`, `D.pitStep`): Pixel
   Raceway, on the straight just after the start line (the road bends right
   just before it: a lane there jumped about on the bend), 324 m, 7.5 m out
@@ -193,6 +193,12 @@ by taps (you start, PIT after lap 3: "Driver change: Danny Ortiz takes over
 skipped, all nine rivals stopped on their planned laps, won: $450 and the
 unlock); Danny starting (his stop on lap 8, you take over, pedals back);
 the Circuit King (two cars) with the stop forced on the last lap but one.
+Dec 2 (web34c, 6 laps, the King's stop moved to lap 3): forced stop at lap
+5, the King stopped on his lap (199.8 s with the stop), "the King holds
+on", no errors. Then merged with the racing-line and contact fixes and
+re-run: the full regression (drag tests, soak, race day, c1a/c2a/c3a/c3ui),
+the rival snapshot (identical), the contact tests (unchanged by 4c) and
+web33/web34c.
 
 ## Sources
 - pca.org 2014 PCA Club Racing ENDURO PROTOCOLS ; files.constantcontact.com
