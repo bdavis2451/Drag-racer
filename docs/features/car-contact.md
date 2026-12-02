@@ -124,6 +124,44 @@ identical.
 | you passing the field (6 races): time touching you | - | 62 s with room, 146 s without |
 | worst bump you feel in a race | 16-27 g | 4-7 g |
 
+## Round 2 (Dec 1, open)
+Owner, playing 4a: "Our collision is also still not right." Asked what
+feels wrong (rivals driving into you, bouncy hits, a touch spinning you,
+cars sinking into each other): **"Cars sink into each other"** (Dec 2).
+
+**Measured (Dec 2, scratchpad drv/web45.js, proto2.js):**
+- The 3D bodies match their contact boxes (within 2 cm; the wheels stick
+  out 1-2 cm). So the sinking is the soft bumper itself: the push builds
+  up as the cars dig in, so they overlap before it stops them: 19 cm in
+  an 8 m/s (18 mph) rear-end, 8 cm at 3 m/s, 7 cm in a side-swipe, 12 cm
+  on a rear-corner hit, 13 cm light car into heavy, up to 15 cm in packed
+  races (round 1).
+- Prototypes on round 1's scenarios (overlap of the bodies / worst jolt):
+
+| | now | push starts 8 cm early | 12 cm early | hard stop at 3 cm | stiffer (10 Hz) |
+|---|---|---|---|---|---|
+| rear-end 8 m/s | 19 cm / 0.62 | 1 cm / 0.56 | 0 / 0.56 | 3 cm / 0.33 + 15 mm shoves | 12 cm / 0.87 |
+| rear-end 3 m/s | 8 / 0.21 | 0 / 0.24 | 0 / 0.24 | 3 / 0.20 | 5 / 0.41 |
+| side-swipe | 7 / 0.15 | 0 / 0.14 | 0 / 0.14 | 3 / 0.11 | 3 / 0.24 |
+| rear-corner hit | 12 / 0.36 | 0 / 0.36 | 0 / 0.36 | 3 / 0.29 | 7 / 0.64 |
+| light into heavy | 13 / 0.63 | 0 / 0.63 | 0 / 0.63 | 3 / 0.47 | 8 / 1.11 |
+
+(jolt: the biggest one-step speed change, m/s.) **Starting the push 12 cm
+before the bodies touch** (what physics engines call a contact offset:
+PhysX starts contacts before shapes touch) keeps the soft feel and the
+bodies never overlap; cars resting against each other sit up to ~10 cm
+apart. A hard stop shoves the cars apart in 15 mm steps (visible
+jitter); stiffer bumpers hit harder and still sink 12 cm.
+
+Research: PhysX `contactOffset` / `restOffset` (contacts start before the
+shapes touch; they come to rest at the rest offset), Unity's
+`defaultContactOffset` (the same), Box2D's linear slop (a small allowed
+overlap, 0.5 cm) and position correction (which "artificially affects the
+momentum... false bounce").
+Sources: nvidia-omniverse.github.io/PhysX/physx/5.4.0/docs/AdvancedCollisionDetection.html,
+docs.unity3d.com/ScriptReference/Physics-defaultContactOffset.html,
+pybullet.org/Bullet/phpBB3/viewtopic.php?p=6202 (position correction).
+
 ## Sources
 - saemobilus.sae.org (SAE 2001 bumper-to-bumper restitution and
   duration; 931842 "Vehicle Restitution Response in Low Velocity

@@ -32,7 +32,14 @@ the top of each section.
   races, the Night Series, team races: `docs/features/drive-every-event.md`).
   **Step 4b shipped Dec 1** (Spec races: your spec car, rentals bent by
   your real hits, rewind takes the damage back). Next: 4c (Endurance and the Circuit King: press
-  PIT, all automatic; your co-driver's stint fast-forwarded). Then step 5
+  PIT, all automatic; your co-driver's stint fast-forwarded), built, in its
+  tests. **Owner's notes (Dec 1-2, playing 4a), in this order:** (1) the
+  racing line: shipped Dec 2, it starts at your car's nose
+  (`docs/features/racing-line.md`); (2) car contact: "cars sink into each
+  other" (`docs/features/car-contact.md`, round 2); (3) difficulty in the
+  races you drive (`docs/features/difficulty.md`): approved Easy / Normal /
+  Hard, rivals make their mistakes, the entry screen shows where your car
+  stands, harder pays more (the pay sizes still to ask). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.
@@ -144,6 +151,12 @@ to answer later.
   top of stages 5-6).
 
 ## Parked ideas
+
+- **Racing line, more** (offered Dec 2 with screenshots; the owner chose
+  only "start at your nose"): a wider line drawn over the road so it shows
+  far ahead, colours fixed to the track (red from your braking point, no
+  flicker), a GT7-style brake marker board, a higher chase camera.
+  `docs/features/racing-line.md`.
 
 - **Art overhaul, parked Dec 1** (`docs/features/art-overhaul.md`, "How to
   pick it back up"): realistic cars from Gemini (one stock picture per car,

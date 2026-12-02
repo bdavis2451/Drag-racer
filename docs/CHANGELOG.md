@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## The racing line starts at your car's nose
+
+- The line is no longer drawn under or behind your car, so it doesn't
+  change colour under you any more. It starts just ahead of your front
+  bumper.
+- From the chase camera that leaves only a thin line ahead (it was the
+  part between the camera and the car you could see most of); from the
+  cockpit you see it starting a few metres past the bonnet. A wider line,
+  colours that don't move, and a brake marker are parked ideas if you want
+  them later.
+- **Try:** a race in the chase camera and in the cockpit, both line modes
+  (Full, Braking & turns), and a rewind. **Look out for:** bits of line
+  missing ahead of the car, or line left showing under it.
+
 ## Spec races you can drive; top-class rivals at their proper pace
 
 - **Spec races are drivable**: in your own car built to the spec, or in the
