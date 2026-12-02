@@ -327,6 +327,21 @@ snapshot stays identical); class 1-2 fields use the same regulars.
 **Left out:** a new short track layout (owner: fewer laps only), catch-up
 / rubber banding, qualifying sessions in normal races.
 
+## Owner's answers to the plan questions (Dec 2)
+1a Pixel Raceway 2 laps; 2a Route 99 1 lap; 5a on Normal a good drive
+(about 5% off your car's ideal lap in a class-limit car) wins about half
+the time, Easy most of the time, Hard needs a very good drive; 6a about the
+same money per hour as now (short races pay less each, long ones 1.5x per
+minute); 7a no breakout rule in the Shootout; 8a a short street start (2
+street drag nights, 2 night street sprints); 9a the build order as planned.
+**The start (3-4): the owner is changing the approach** ("let's go with a
+diff approach for the start"; hired drivers use the same start). Options
+sent again: A floats with your car (your car's rated lap + a good driver's
+margin sets your slot), B the same but never on the front row (capped at
+P3), C always at the back, D pick your slot (Forza), E your best driven
+lap (as now). Recommended B. Waiting on the pick and on whether it applies
+to Championships and endurance too.
+
 ## Questions for the owner (Dec 3 morning)
 1. **Normal circuit race length:** (a) 2-3 min (Recommended); (b) 3-4 min;
    (c) other.
