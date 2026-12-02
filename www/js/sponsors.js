@@ -3,7 +3,9 @@
 // season.js: signing, stipend, per-win, the contract and a free car, a
 // discount and a product rule) come:
 //  - new contracts on the ladder's events (win 2 Heads-Up and a Bracket;
-//    win strip events, the looks and a car show; No-Prep and the street);
+//    win strip events, the looks and a car show; No-Prep and the street;
+//    class 1 Shootouts, a Test & Tune and a Grudge Night, class 2
+//    Shootouts, for the kinds it lacks);
 //  - associates: two decal slots, a payment every race day, a bonus on a
 //    win or runner-up; three event wins with one on the car and it offers
 //    you a primary deal in the next class;
@@ -52,13 +54,18 @@
   SP.state = st;
 
   // ---------------------------------------------------------------- the class sponsor: ladder goals
-  // contract v2: { v: 2, hu, bk, np, st (events of each kind to win), strip
-  // (any strip events), stars, show (car shows) }
+  // contract v2: { v: 2, hu, bk, np, st, so, tt, gr (events of each kind to
+  // win), strip (any strip events), stars, show (car shows) }. The kinds a
+  // class has (career-rework.md Build 3): class 1 Shootouts, Test & Tunes
+  // and Grudge Nights for Heads-Ups, Brackets and No-Preps; class 2
+  // Shootouts for Heads-Ups.
+  SP.keysFor = function (si) { return { hu: si <= 1 ? 'so' : 'hu', bk: si === 0 ? 'tt' : 'bk', np: si === 0 ? 'gr' : 'np' }; };
+  function goals(si, a) { var K = SP.keysFor(si), o = { v: 2 }; Object.keys(a).forEach(function (k) { o[K[k] || k] = a[k]; }); return o; }
   var offers0 = G.sponsorOffers;
   G.sponsorOffers = function (si) {
     var out = offers0(si).map(function (o, k) {
       var stars = o.contract.stars;
-      o.contract = k === 0 ? { v: 2, hu: 2, bk: 1 } : k === 1 ? { v: 2, strip: 2, stars: stars, show: 1 } : { v: 2, np: 1, st: 2 };
+      o.contract = k === 0 ? goals(si, { hu: 2, bk: 1 }) : k === 1 ? { v: 2, strip: 2, stars: stars, show: 1 } : goals(si, { np: 1, st: 2 });
       return o;
     });
     // an associate that's been on the car for your wins: a better deal
@@ -66,17 +73,28 @@
     if (aid) {
       var b = DR.sponsorById(aid), p = DR.SPONSOR_PERKS[aid] || {}, plain = out[0];
       var o4 = { id: aid, name: b.name, col: b.col, sign: r10(plain.sign * 1.25), perWin: r10(plain.perWin * 1.25), bonus: r10(plain.bonus * 1.25), stipend: r10(plain.stipend * 1.25),
-        contract: { v: 2, hu: 2, bk: 1 }, pitch: 'Your associate: they liked what they saw. A bigger deal to put them on the car.', assoc: true };
+        contract: goals(si, { hu: 2, bk: 1 }), pitch: 'Your associate: they liked what they saw. A bigger deal to put them on the car.', assoc: true };
       if (p.grp) o4.disc = { grp: p.grp, pct: p.pct }; if (p.fuel) o4.fuelDisc = p.fuel; if (p.prod) o4.prod = p.prod[0];
       out = out.filter(function (o) { return o.id !== aid; }).concat([o4]);
     }
     return out;
   };
-  var THEME_KEY = { headsup: 'hu', bracket: 'bk', noprep: 'np', street: 'st' };
-  SP.KEY_TEXT = { hu: ['Heads-Up events', 'Heads-Up event'], bk: ['Bracket events', 'Bracket event'], np: ['No-Prep events', 'No-Prep event'], st: ['street list nights', 'street list night'], strip: ['strip events', 'strip event'], show: ['car shows', 'car show'] };
+  var THEME_KEY = { headsup: 'hu', bracket: 'bk', noprep: 'np', street: 'st', shootout: 'so', testtune: 'tt', grudge: 'gr' };
+  SP.KEY_TEXT = { hu: ['Heads-Up events', 'Heads-Up event'], bk: ['Bracket events', 'Bracket event'], np: ['No-Prep events', 'No-Prep event'], st: ['street list nights', 'street list night'], strip: ['strip events', 'strip event'], show: ['car shows', 'car show'],
+    so: ['Shootouts', 'Shootout'], tt: ['Test & Tunes', 'Test & Tune'], gr: ['Grudge Nights', 'Grudge Night'] };
+  // a save from before (ladder.js): a signed contract in class 1 or 2 asks
+  // for the kinds the class has now, and the races it counted keep counting
+  G.migrateContracts = function (c) {
+    Object.keys(c.sponsor || {}).forEach(function (si) {
+      var sp = c.sponsor[si], K = SP.keysFor(+si), k = sp && sp.contract;
+      if (!k || k.v !== 2) return;
+      ['hu', 'bk', 'np'].forEach(function (key) { if (k[key] && K[key] !== key) { k[K[key]] = (k[K[key]] || 0) + k[key]; delete k[key]; } });
+      if (sp.ids) Object.keys(sp.ids).forEach(function (id) { var a = DR.Ladder.alias(id); if (a) { sp.ids[a] = sp.ids[id]; delete sp.ids[id]; } });
+    });
+  };
   // what a v2 contract has had counted (the events in sp.ids, by kind)
   function tally(sp) {
-    var n = { hu: 0, bk: 0, np: 0, st: 0, strip: 0, show: sp.shows || 0 }, ids = G.contractIds(sp);
+    var n = { hu: 0, bk: 0, np: 0, st: 0, so: 0, tt: 0, gr: 0, strip: 0, show: sp.shows || 0 }, ids = G.contractIds(sp);
     Object.keys(ids).forEach(function (id) {
       var ev = DR.Ladder.evById(id); if (!ev || !THEME_KEY[ev.type]) return;
       n[THEME_KEY[ev.type]]++;
@@ -103,7 +121,7 @@
     var sp = C().sponsor[si];
     if (!sp || !sp.contract || sp.contract.v !== 2) return prog0.apply(this, arguments);
     var k = sp.contract, n = tally(sp), lines = [], done = true;
-    ['hu', 'bk', 'np', 'strip', 'st', 'show'].forEach(function (key) {
+    ['hu', 'so', 'bk', 'tt', 'np', 'gr', 'strip', 'st', 'show'].forEach(function (key) {
       if (!k[key]) return;
       var ok = n[key] >= k[key];
       lines.push([(key === 'show' ? 'Car shows' : SP.KEY_TEXT[key][0].charAt(0).toUpperCase() + SP.KEY_TEXT[key][0].slice(1) + ' won'), Math.min(n[key], k[key]) + '/' + k[key], ok]);
@@ -123,7 +141,7 @@
       return r.join(', ');
     }
     var out = [];
-    ['hu', 'bk', 'np', 'strip', 'st'].forEach(function (key) { if (k[key]) out.push('win ' + k[key] + ' ' + SP.KEY_TEXT[key][k[key] > 1 ? 0 : 1] + (prod && key !== 'st' ? ' with ' + prod + ' on the car' : '')); });
+    ['hu', 'so', 'bk', 'tt', 'np', 'gr', 'strip', 'st'].forEach(function (key) { if (k[key]) out.push('win ' + k[key] + ' ' + SP.KEY_TEXT[key][k[key] > 1 ? 0 : 1] + (prod && key !== 'st' ? ' with ' + prod + ' on the car' : '')); });
     if (k.stars) out.push('reach a ' + (Math.round(k.stars * 100) / 100) + '-star visual rating');
     if (k.show) out.push('show the car at ' + (k.show > 1 ? k.show + ' car shows' : 'a car show'));
     return out.join(', ');
@@ -220,7 +238,7 @@
   // at the end of a ladder event: contingency, associates' bonuses, the
   // track awards; decal tiers and associates' wins counted
   G.ladderAwards = function (ev, run, won, out) {
-    var c = st(), inst = G.car(), si = ev.stage, ru = !won && ev.fmt === 'elim' && (run.myWins || 0) === 3;
+    var c = st(), inst = G.car(), si = ev.stage, ru = !won && ev.fmt === 'elim' && (run.myWins || 0) === DR.Ladder.roundsOf(ev) - 1;
     function pay(label, amt) { if (amt > 0) { out.money.push([label, amt]); run.earned = (run.earned || 0) + amt; } }
     if (won || ru) {
       var cp = SP.contPay(si);

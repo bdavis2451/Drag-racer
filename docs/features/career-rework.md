@@ -507,6 +507,128 @@ Raceway. (5) Endurance: class 2 one (section 5), classes 3-6 two
   - A Hot Lap pays a Sprint's purse in about half the time: about twice
     the money per minute of a Sprint in Club.
 
+## Build 2: the owner's balance answers (Dec 2)
+1a, 2a: the Hot Lap target (out of reach in the starter Miata) and the Hot
+Lap's money per minute (about 2x a Sprint's) stay as they are until the
+balance run-throughs. "Go ahead with build 3."
+
+## Build 3 plan (Dec 2: approved; built: see Build 3 notes)
+**Owner's answers (Dec 2), all as recommended:** (1) the Test & Tune
+target is the section's middle regular's time; (2) class 2 alternates:
+Shootout in sections 1, 3 and 5, Grudge Night in 2 and 4; (3) any lost
+event can be rerun at once for its entry fee (Street and Grudge nights
+free); (4) old saves map class 1 by kind (Heads-Up to Shootout, Bracket to
+Test & Tune, No-Prep to Grudge Night, Street to Street; past the old
+section 3, class 1's sections done).
+- **Class 1 (Backroad Beaters): 3 sections** of Test & Tune, Grudge
+  Night, Shootout and Street, then the King event. The regulars' builds
+  of sections 1, 3 and 5 (as the circuit's Club: the class starts and ends
+  where it did); section 3 takes the old sections 3-5 unlocks.
+  - **Test & Tune** (Wednesday night at the strip, 1/4 mile, no entry):
+    three passes, the best counts; beat the target to finish it; pays a
+    Street night's purse. Target: question 1.
+  - **Grudge Night** (Wednesday night at the strip, 1/8 mile, prepped):
+    single heads-up races against the class's regulars, slowest first,
+    lose at most one; a stake a race, like the Street.
+  - **Shootout** (Saturday at the strip, 1/4 mile, an entry fee): one time
+    trial pairs you with the regular nearest your time; best of three,
+    heads-up, no breakout rule (owner 7a); pays the win.
+  - **Street:** as now.
+- **Class 2: 5 sections** of [Shootout or Grudge Night (question 2), a
+  gentle Bracket (8 cars, one time trial, 3 rounds; the dial-in explained
+  on its card), No-Prep (8 cars, 3 rounds), Street]. Payouts by round for
+  8 cars: semifinal 25%, runner-up 50%, the win.
+- **Classes 3-6 as now** (16-car Heads-Up with qualifying, Brackets,
+  No-Prep, Street).
+- **Reruns** (question 3).
+- **Kings:** the Bracket King's invite (6 Bracket events) and the No-Prep
+  list (3 No-Prep events) now count from class 2.
+- **Where:** Career > Strip road (new stops TT, GR, SO), the event cards,
+  the race-day screen ("Test pass 1 of 3", "Time trial", "Best of three:
+  1-0"), This Week (Wednesday nights), the Guide. Hired drag drivers,
+  the pit, sponsors' contingency and standings points work as for the
+  other events.
+- **Rivals:** builds unchanged (the snapshot stays identical).
+- **Old saves:** question 4.
+- **Left out (Build 4):** first-time cards, the street start.
+
+## Build 3 notes (built Dec 2)
+- **Layout** (`ladder.js`): `DR.SECS` (class 1 three sections, the rest
+  five), `DR.secCount(si)`, `DR.layoutFor(si, s)`: class 1 [Test & Tune,
+  Grudge Night, Shootout, Street]; class 2 [Shootout in sections 1, 3, 5 /
+  Grudge Night in 2, 4, Bracket, No-Prep, Street]; classes 3-6 as before.
+  Ids `{class}.E{section}{T|G|O|H|B|N|S}`. `DR.lvl(si, s)`: the regulars'
+  build step (class 1's sections take builds 1, 3, 5); purses, fields and
+  cards read `ev.lvl`. `ev.size` (class 2's eliminations 8, else 16),
+  `ev.quals` (class 1-2 one time trial; Heads-Up and class 3+ Brackets two;
+  Test & Tune three). `DR.SECTIONS` stays 5 (the most a class has); every
+  section count is per class now (gates, the road, the King locks, the
+  vendor row, This Week, the texts).
+- **Class rules** move with the events: class 1's Four-Banger to its
+  section-2 Shootout, Stock Motor to its section-3 Test & Tune; class 2's
+  All Motor to its section-3 Shootout (Street Tire stays on the section-4
+  Bracket). Class 1's unlock packs: its old sections 4-5 had none.
+- **Test & Tune** (`fmt` 'tt', Wednesday night, 1/4 mile at night on a
+  prepped strip, no entry): three passes (`run.phase` 'qual', a lane
+  partner from the field), the best counts; beat `DR.Ladder.ttTarget(ev)`
+  (the median of the field's estimated times in the night's conditions,
+  cached per event) to finish it, at once; pays `ev.cash`. Broken: the
+  pit may fix it for the next pass, else the night's over.
+- **Grudge Night** (`fmt` 'card', Wednesday night, 1/8 mile prepped, no
+  entry): the Street card's rules, the strip's regulars first; "Race n".
+- **Shootout** (`fmt` 'shoot', Saturday, 1/4 mile, an entry): one time
+  trial, then `pairShoot`: the regular whose own time trial is nearest
+  yours (no time: the slowest); `run.phase` 'bo3' (`run.bo`, races at 12,
+  12:45, 13:30); two wins finish it and pay `ev.cash`. No breakout rule.
+- **Eliminations of 8** (class 2): 3 rounds (Quarterfinal, Semifinal,
+  Final), pay by round shifted (`payFor`: semifinal 25%, runner-up 50%),
+  `DR.Ladder.roundsOf(ev)`, `ROUND_NAMES(ev)`; sponsors' runner-up bonus
+  at `roundsOf - 1` wins.
+- **Reruns:** `c.lost[ev.id]` = the window lost in (`markLost` in
+  `endRun`, `withdraw`, `brokeOut`); `G.rerunOk(ev)` lifts the weekly lock
+  and the late-entry lock; a rerun's day starts now (`run.day0` shifted so
+  the first session is called in 6 minutes; `run.until` past the window
+  if need be) and the rest of a ladder day isn't gated by the slot
+  (`schedule.js`: `cfg.lad && !cfg.ladFirst`). Its entry is paid again
+  (Street, Grudge and Test & Tune: none). **A rerun scores no 20 points
+  for racing** (only rounds won and the win), for everyone in it, so
+  reruns can't farm the standings (a choice to confirm with the owner).
+- **Sponsors** (`sponsors.js`): `SP.keysFor(si)`: class 1's contracts ask
+  for Shootouts (for Heads-Ups), a Test & Tune (for a Bracket) and a Grudge
+  Night (for a No-Prep); class 2's for Shootouts (for Heads-Ups). Kinds
+  `so`, `tt`, `gr` counted and written out.
+- **Old saves** (`migrate2`, once: `c.ladderV2`): class 1 wins by kind in
+  its first three sections (Heads-Up to Shootout, Bracket to Test & Tune,
+  No-Prep to Grudge Night, Street to Street); a win in its old sections
+  4-5 keeps its three sections done (`c.dopen`); class 2's Heads-Up wins to
+  the section's Shootout or Grudge Night; a day still running under a gone
+  event ends with its entry back as track credit; signed contracts remap
+  their kinds and counted events (`G.migrateContracts`).
+- **Screens:** the road (TT, GR, SO stops; the legend and the "?" per
+  class), the cards (the Test & Tune target, the Grudge card, the
+  Shootout's field range, class 2's 8-car Bracket with the dial-in
+  explained, "Run it again" after a loss), the pit (test passes, the
+  Shootout's three races, the round names), the race slip (TEST & TUNE,
+  TIME TRIAL, GRUDGE NIGHT, SHOOTOUT), This Week ("Wednesday night at the
+  strip"), the Guide (the drag career, Kings, sponsors, glossary), the
+  tutorial.
+- **Tested:** `tools/tests/drag/ltest.js` rewritten (layout, every kind's
+  flow, reruns and their points, class 3's Heads-Up as before; it now
+  fails its exit code on a FAIL); `web15.js` (old saves, a contract, a
+  rerun with the calendar on, the screens); `web3.js` takes `si.k` and runs
+  class 1's four kinds and class 2's Bracket and No-Prep through real race
+  days; web2, web5-8 (Heads-Up days, the pit, the load-up, the vendor
+  row) and web11 (the tuner's bracket dial) moved to class 3, web13 (Kings)
+  to class 2's events; race4's edge cars (diesel, rotary, carbs, nitrous,
+  Evo, Kaze) through class 1's kinds: all clean (the nitrous Fox broke in a
+  Shootout race and lost it, as a stock Fox on a 75 shot can). The full
+  regression run: all pass, the rivals' snapshot identical.
+- **For the balance pass:** class 1 pays more per pass than before (a Test
+  & Tune pays its $210 in one to three passes; the old Heads-Up paid it for
+  six); the Test & Tune targets (Normal has no effect on drag): 17.04,
+  15.94, 17.57 s (the last is the Stock Motor one); the stock Miata runs
+  about 16.1.
+
 ## Build 3 design outline (the drag start; after Build 2)
 - `ladder.js` builds the drag events (5 sections x Heads-Up, Bracket,
   No-Prep, Street; `DR.SECTIONS` = 5 in the gates and texts). New event

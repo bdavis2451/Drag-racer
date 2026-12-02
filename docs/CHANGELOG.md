@@ -2,6 +2,33 @@
 
 Short notes for testing, newest first.
 
+## The drag career's new start (career rework, part 3)
+
+- **Drag class 1 (Backroad Beaters) is three sections now**, each a
+  **Test & Tune**, a **Grudge Night**, a **Shootout** and a Street night.
+  No Heads-Up, Bracket or No-Prep in class 1 any more.
+- **Test & Tune** (Wednesday nights, no entry): three passes against the
+  clock, the best counts. Beat the target (the middle regular's time) to
+  finish it.
+- **Grudge Night** (Wednesday nights, no entry): a card of heads-up races
+  at the strip on a prepped eighth, slowest first. Lose one at most.
+- **Shootout** (Saturdays): one time trial pairs you with the regular
+  nearest your time, then best of three.
+- **Class 2 (Rookie Nights):** your first Brackets and No-Prep nights, 8 cars
+  with one time trial and 3 rounds, plus a Shootout or a Grudge Night each
+  section. Heads-Up with qualifying starts in class 3.
+- **Lost an event? Run it again now**, for its entry (Street, Grudge and
+  Test & Tune nights are free), or wait for next week. A rerun counts only
+  the races you win in the standings.
+- **Sponsors** in classes 1 and 2 ask for Shootouts, Test & Tunes and Grudge
+  Nights instead of the events those classes don't have. Old saves: class
+  1 and 2 wins carry over by kind, and a signed contract follows.
+- **Try:** a Test & Tune, a Grudge Night and a Shootout (lose one, then Run
+  it again), a class 2 Bracket, and an old save. **Look out for:** the
+  Test & Tune target, the Shootout's pairing (nearest your time trial),
+  the Wednesday night schedule, anything still saying "five sections" in
+  class 1, and the money (class 1 now pays more per pass: balance later).
+
 ## A new circuit career layout: Hot Laps, Features (career rework, part 2)
 
 - **Club (circuit class 1) is three sections now**, each a **Hot Lap**, a

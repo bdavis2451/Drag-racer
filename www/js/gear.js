@@ -300,7 +300,7 @@
   // The class's biggest shows (the last section's Heads-Up and No-Prep)
   // have a vendor row: parts at shop prices to fit in the pit, nitrous
   // refills.
-  P.bigEvent = function (ev) { return !!ev && !!ev.ladder && ev.sec === DR.SECTIONS - 1 && (ev.type === 'headsup' || ev.type === 'noprep'); };
+  P.bigEvent = function (ev) { return !!ev && !!ev.ladder && ev.sec === DR.secCount(ev.stage) - 1 && (ev.type === 'headsup' || ev.type === 'noprep'); };
   P.refillHere = function (run) {
     var s = st(); if (!s.empties) return 'No empty bottles';
     if (!G.canAfford(P.BOTTLE.fill)) return 'A refill is ' + DR.money(P.BOTTLE.fill);

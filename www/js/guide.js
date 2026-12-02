@@ -86,7 +86,7 @@
     ] },
     { id: 'sponsors', g: 'money', t: 'Sponsors', cards: ['Sponsors'], see: ['associates', 'kings'], p: [
       "Sign one sponsor per class (Career > Sponsors). You get a signing bonus, a stipend every event you race, a bonus for every event you win and a discount on what they sell while you're signed.",
-      "Fulfill the contract for a big payout and a free car. A contract names ladder events to win (Heads-Up, Bracket, No-Prep, street list nights), and some also want a star rating and a car show. No deadlines.",
+      "Fulfill the contract for a big payout and a free car. A contract names ladder events to win (Heads-Up, Bracket, No-Prep, street list nights; in classes 1 and 2, Shootouts, Test & Tunes and Grudge Nights in their place), and some also want a star rating and a car show. No deadlines.",
       "Some sponsors want their product on the car (drag tires, a turbo, race fuel) for strip events to count. A contract counts each race once, won while you're signed; a race you won before signing counts when you rerun it. The race card says when a win would count.",
       "The class King only races you once your contract is done.",
       "The free car: pick it at the dealer from the cars marked Take free (cars up to a price that grows each class; Pro race cars are cash only), when you have a bay for it. Every contract you fulfill also opens another garage slot. An unclaimed sponsor car waits for you; a sponsor car sells for its parts only."
@@ -111,11 +111,13 @@
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
     ] },
     { id: 'dragcareer', g: 'race', t: 'The drag career', cards: ['The ladder'], see: ['fields', 'raceday', 'kings', 'ccareer'], p: [
-      "The drag career has six classes, from backroad beaters to Pro Mods. Each class is a ladder: five sections of four events, then the King event. Beat the King and the next class opens.",
-      "The four kinds of event: a Heads-Up shootout on Saturdays (two qualifying passes set a 16-car ladder, quickest against slowest); a Bracket race on Sundays (two time trials, then eliminations on dial-ins); a No-Prep night on Saturday nights (an unprepped strip, 1/8 mile from a dig, chips pick the pairs every round, and nobody shows times); a Street list night on Fridays (one race against each callout, slowest first).",
-      "Finish 3 of a section's 4 events to open the next. Eliminations have to be won outright, every round; on a list night you can lose one race.",
-      "Every event runs every week at its time, one entry a week. It pays by the round you reach (winner, runner-up, semifinal, quarterfinal), and finished events can be raced again for the money and the points.",
-      "The career road shows each section with two events above the road and two below, and the King at the end. HU is Heads-Up, BKT Bracket, NP No-Prep, ST Street; a class name marks an event with a class rule. Tap a stop to see it: what it is, its field, the money, and whether you're in it now.",
+      "The drag career has six classes, from backroad beaters to Pro Mods. Each class is a ladder: sections of four events (three sections in class 1, five after), then the King event. Beat the King and the next class opens.",
+      "Class 1 starts where most racers do. Test & Tune on Wednesday nights: three passes against the clock, the best counts; beat the target (the middle regular's time) to finish it. A Grudge Night the same nights: one heads-up race against each regular on the card, slowest first, on a prepped eighth. A Shootout on Saturdays: one time trial pairs you with the regular nearest your time, then best of three, heads-up. And Street on Fridays.",
+      "Class 2 brings your first Brackets on Sundays (8 cars, one time trial, then 3 rounds on dial-ins) and No-Prep nights on Saturday nights (8 cars, an unprepped strip, 1/8 mile from a dig, chips pick the pairs every round, and nobody shows times), with a Shootout or a Grudge Night each section and Street on Fridays.",
+      "From class 3: a Heads-Up shootout on Saturdays (two qualifying passes set a 16-car ladder, quickest against slowest); Brackets on Sundays (two time trials, then 16-car eliminations on dial-ins); No-Prep on Saturday nights (16 cars); a Street list night on Fridays (one race against each callout, slowest first).",
+      "Finish 3 of a section's 4 events to open the next. Eliminations and Shootouts have to be won outright; on a list night or a Grudge Night you can lose one race.",
+      "Every event runs every week at its time, one entry a week. Lose one and you can run it again at once, for its entry (a Street, Grudge or Test & Tune night costs nothing to enter); a rerun scores only the races you win in the standings. Eliminations pay by the round you reach (winner, runner-up, semifinal, quarterfinal), and finished events can be raced again for the money and the points.",
+      "The career road shows each section with two events above the road and two below, and the King at the end. TT is Test & Tune, GR Grudge Night, SO Shootout, HU Heads-Up, BKT Bracket, NP No-Prep, ST Street; a class name marks an event with a class rule. Tap a stop to see it: what it is, its field, the money, and whether you're in it now.",
       "The circuit is a career of its own, run by your team. The two careers don't wait on each other: run either, or both."
     ] },
     { id: 'fields', g: 'race', t: 'Fields, standings and class rules', see: ['dragcareer'], p: [
@@ -145,11 +147,11 @@
       "A hired driver picks their own dial from your logbook and the weather (you can change it) and drives the stripe like that; so do the rivals from class 3 on."
     ] },
     { id: 'kings', g: 'race', t: 'The King event and the Kings', cards: ['Heads-Up King', 'Bracket King', 'No-Prep King'], see: ['dragcareer', 'bracket', 'ccareer'], p: [
-      "The King event: once the five sections are done, the class's five quickest regulars race you one at a time on King nights (the 2nd and 4th Saturday), #5 up to #1. Each win stays won; your night ends at your first loss. Beat #1 and the King races you, for their car.",
+      "The King event: once a class's sections are done, the class's five quickest regulars race you one at a time on King nights (the 2nd and 4th Saturday), #5 up to #1. Each win stays won; your night ends at your first loss. Beat #1 and the King races you, for their car.",
       "Any of the five can be raced for pink slips (you need a second car): win theirs, or lose yours.",
       "There's a King for each discipline: heads-up (the last class's King), brackets, no-prep, and the circuit. Each has a ladder first.",
-      "The Bracket King: every Bracket event you race puts points on the bracket points list (yours and the field's). With 6 Bracket events finished and a top-8 spot you're invited to the King of the Track on the last Sunday: three rounds on dial-ins against the list's best (a loss ends your day), then the Bracket King, for their car.",
-      "The No-Prep King: after 3 No-Prep events you can call out #10 on the no-prep list, then anyone up to two spots above you, one race a no-prep night (1/8 mile from a dig, no times). Win and you take their spot. Beat #1 and the No-Prep King races you on the last Friday night, for their car.",
+      "The Bracket King (Brackets start in class 2): every Bracket event you race puts points on the bracket points list (yours and the field's). With 6 Bracket events finished and a top-8 spot you're invited to the King of the Track on the last Sunday: three rounds on dial-ins against the list's best (a loss ends your day), then the Bracket King, for their car.",
+      "The No-Prep King (No-Prep starts in class 2): after 3 No-Prep events you can call out #10 on the no-prep list, then anyone up to two spots above you, one race a no-prep night (1/8 mile from a dig, no times). Win and you take their spot. Beat #1 and the No-Prep King races you on the last Friday night, for their car.",
       "The Circuit King: win the GT Pro Championship, then call out the Circuit King and their co-driver in one endurance race at Pixel Raceway, two of your drivers in your car, for their Porsche 911 GT racer and $120,000. A Night Series title won before still counts as the Circuit King's."
     ] },
     { id: 'street', g: 'race', t: 'Street racing', see: ['wanderers', 'getthere', 'calendar'], p: [
@@ -405,6 +407,9 @@
     ['Trap speed', 'The speed through the finish line (mph on the slip). It says how much power the car has; the ET says how well it used it.', [], 'data'],
     ['Quarter mile', 'The classic drag distance, 1,320 feet (1/4 on the slip). The eighth mile is half of it, 660 feet (1/8).', ['eighth mile', '1/4 mile', '1/8 mile'], 'dragcareer'],
     ['Heads-up', 'Racing with no handicap: both cars leave together and the first to the finish wins.', ['heads-up racing'], 'dragcareer'],
+    ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target finishes it.', ['test and tune', 'test & tunes'], 'dragcareer'],
+    ['Grudge Night', 'A night of one-on-one races at the strip, settled legally. In the career: a card of heads-up races on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
+    ['Shootout', 'One time trial pairs you with the regular nearest your time, then best of three, heads-up.', ['shootouts'], 'dragcareer'],
     ['Dial-in', 'In a bracket race, the ET you say you\'ll run. The slower dial leaves first, by the difference.', ['dial', 'dial-ins'], 'bracket'],
     ['Breakout', 'Running quicker than your dial-in in a bracket race. It loses the race.', ['breaks out', 'break out'], 'bracket'],
     ['No-prep', 'Racing on a strip with no traction compound: little grip, 1/8 mile from a dig, and nobody shows times.', [], 'dragcareer'],

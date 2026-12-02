@@ -36,15 +36,20 @@
     // the schedule of the day: what's done, what's next
     var P = DR.DAYPLAN[ev.type], rows = [];
     if (run.day0 != null) {
-      (P.qual || []).forEach(function (t, k) {
+      (P.qual || []).slice(0, ev.quals || 0).forEach(function (t, k) {
         var done = run.q > k || run.phase !== 'qual', et = run.myQ && run.myQ[k];
-        rows.push([run.day0 + t, (ev.type === 'bracket' ? 'Time trial ' : 'Qualifying ') + (k + 1), done ? (et != null && et < 90 ? (ev.type === 'noprep' ? 'done' : et.toFixed(3)) : 'no time') : '']);
+        rows.push([run.day0 + t, (ev.fmt === 'tt' ? 'Test pass ' : ev.type === 'headsup' ? 'Qualifying ' : 'Time trial ') + (k + 1) + (ev.fmt === 'tt' && k === 0 && run.target < 90 ? ' (target ' + run.target.toFixed(3) + ')' : ''), done ? (et != null && et < 90 ? (ev.type === 'noprep' ? 'done' : et.toFixed(3)) : 'no time') : '']);
       });
-      if (P.rounds) P.rounds.forEach(function (t, k) {
-        var mw = run.myWins || 0, lbl = ['Round 1', 'Quarterfinal', 'Semifinal', 'Final'][k];
-        rows.push([run.day0 + t, lbl, k < mw ? 'won' : '']);
+      // a Shootout's three races (best of three), an elimination's rounds
+      if (P.rounds && ev.fmt === 'shoot') P.rounds.forEach(function (t, k) {
+        var lg = run.log && run.log[k];
+        rows.push([run.day0 + t, 'Race ' + (k + 1) + (run.pair != null ? ': ' + ev.opps[run.pair].name : ''), lg ? (lg[1] ? 'won' : 'lost') : '']);
       });
-      if (P.first != null) for (var i = 0; i < (run.n || 0); i++) rows.push([run.day0 + P.first + i * P.every, 'Callout ' + (i + 1) + ': ' + ev.opps[i].name, i < run.i ? (run.log[i] && run.log[i][1] ? 'won' : 'lost') : '']);
+      else if (P.rounds) { var names = DR.Ladder.ROUND_NAMES(ev); P.rounds.slice(0, names.length).forEach(function (t, k) {
+        var mw = run.myWins || 0;
+        rows.push([run.day0 + t, names[k], k < mw ? 'won' : '']);
+      }); }
+      if (P.first != null) for (var i = 0; i < (run.n || 0); i++) rows.push([run.day0 + P.first + i * P.every, (ev.type === 'grudge' ? 'Race ' : 'Callout ') + (i + 1) + ': ' + ev.opps[i].name, i < run.i ? (run.log[i] && run.log[i][1] ? 'won' : 'lost') : '']);
     }
     var sched = h('div', { class: 'pitsched' }, rows.map(function (r) {
       var isNext = nc && Math.abs(r[0] - nc.t) < 1e-6;
@@ -77,7 +82,7 @@
       })) : h('div', { class: 'gsmall dim' }, 'Nothing to swap or fix with what you brought.')) : null;
     // the call
     var head;
-    if (run.phase === 'broke') head = h('div', { class: 'pitnext' }, h('div', { class: 'bad' }, 'Broken before round 1: no eliminations today. An alternate takes your spot.'),
+    if (run.phase === 'broke') head = h('div', { class: 'pitnext' }, h('div', { class: 'bad' }, ev.fmt === 'shoot' ? 'Broken in the time trial: no Shootout for you today.' : 'Broken before round 1: no eliminations today. An alternate takes your spot.'),
       h('div', { class: 'col', style: { gap: '6px', marginTop: '6px' } }, DR.Ladder.brokeChoices(ev).map(function (ch) { return btn(ch.label, function () { ch.go(); back(); }, 'primary'); })));
     else if (nc) {
       var open = now >= nc.t;
@@ -88,7 +93,7 @@
     }
     // a day without a schedule (entered before race days ran by the clock):
     // straight to the next race
-    else if (run.phase !== 'broke' && run.phase !== 'done') head = h('div', { class: 'pitnext' }, h('div', { class: 'pix small acc' }, 'NEXT: ' + DR.Ladder.stepLabel({ ev: ev }).split(':')[0].toUpperCase() + (opp ? ' vs ' + opp.name.toUpperCase() : '')));
+    else if (run.phase !== 'broke' && run.phase !== 'done') head = h('div', { class: 'pitnext' }, h('div', { class: 'pix small acc' }, 'NEXT: ' + (run.phase === 'bo3' ? 'RACE ' + (run.bo[0] + run.bo[1] + 1) + ' OF 3 (' + run.bo[0] + '-' + run.bo[1] + ')' : DR.Ladder.stepLabel({ ev: ev }).split(':')[0].toUpperCase()) + (opp ? ' vs ' + opp.name.toUpperCase() : '')));
     function tune() { if (now + 1 / 6 > (nc ? nc.close : 1e9)) return UI.toast('No time for that before the call'); UI.timeNews(G.advance(1 / 6)); UI.show(UI.Tune); }
     var btns = h('div', { class: 'row pitbtns', style: { gap: '8px', flexWrap: 'wrap' } },
       run.phase !== 'broke' && nc ? btn(now >= nc.t ? 'To the lanes' : 'Wait for the call (' + dur(nc.t - now) + ')', function () {

@@ -39,5 +39,10 @@ What's what:
   and rentals, c3a endurance, c3ui the endurance entry screen, c4a the
   Build 2 layout: Club's three sections, Hot Laps, Features, endurance
   placement, old saves; c4ui its screens).
-- `drag/`: the drag side (ltest the ladder, money, web1-14 screens and
-  races, web3 the race day; soak1, soak2, ui1 long soaks; race4 diesel).
+- `drag/`: the drag side (ltest the ladder: every class's layout and
+  each kind's flow, reruns; money; web1-14 screens and races (web2,
+  web5-8 and web11 in class 3: a Heads-Up day, the pit, the load-up, the
+  vendor row, the tuner's bracket dial; web13 the Kings); web3 a race day through the real race screen, argv `si.k`
+  (class and event); web15 career rework Build 3: old saves, a rerun with
+  the calendar on, the new screens; soak1, soak2, ui1 long soaks; race4
+  edge cars through class 1's kinds).

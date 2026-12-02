@@ -6,7 +6,7 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
   const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack)); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
   await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(2000);
   const r1 = await p.evaluate(() => {
-    const G = DR.Game, P = DR.Pit; localStorage.clear(); G.state = G.defaults(); G.newGame('fox'); G.state.tips = { done: true };
+    const G = DR.Game, P = DR.Pit; localStorage.clear(); G.state = G.defaults(); G.newGame('fox'); G.state.tips = { done: true }; G.careerState().stage = 2; // (career rework Build 3: class 3's Heads-Up; class 1 has none)
     DR.SCHED_OFF = true; G.state.money = 100000;
     const out = {};
     out.buys = [P.buy('tools', 1), P.buy('tools', 2), P.buy('gear', 'chiller'), P.buy('axle'), P.buy('set'), P.buy('trailer', 't48e')];

@@ -134,7 +134,7 @@
   function wrap(obj, name, fn) { var o = obj && obj[name]; if (!o) return; obj[name] = function () { var self = this, args = arguments; return fn.call(this, function () { return o.apply(self, args); }, args); }; }
   // career race days, callouts, Kings, street spots
   wrap(DR.Race, 'raceDay', function (go, a) {
-    var cfg = a[0] || {}, slot = cfg.mode === 'career' && !(cfg.round > 0) ? DR.evSlot(cfg.ev) : cfg.grudge ? 'grudge' : cfg.mode === 'street' ? 'night' : null;
+    var cfg = a[0] || {}, slot = cfg.mode === 'career' && !(cfg.round > 0) && !(cfg.lad && !cfg.ladFirst) ? DR.evSlot(cfg.ev) : cfg.grudge ? 'grudge' : cfg.mode === 'street' ? 'night' : null;
     if (!slot || cfg.hosted || cfg.wander) return go();
     return gate(slot, cfg.grudge ? 'Grudge Night' : cfg.mode === 'street' ? 'Street racing' : DR.raceDayName ? DR.raceDayName(cfg.ev) : 'That race', go);
   });
@@ -188,7 +188,7 @@
 
   // a class's ladder events in a slot (the Saturday heads-up day, the
   // Friday street night, ...)
-  var THEME_SLOTS = ['fri', 'sat', 'satn', 'sun'];
+  var THEME_SLOTS = ['grudge', 'fri', 'sat', 'satn', 'sun'];
   DR.raceDayEvents = function (si, slot) {
     return DR.STAGES[si].events.filter(function (ev) { return DR.evSlot(ev) === slot && G.eventVisible(ev); });
   };
@@ -225,8 +225,8 @@
   // event: "Sunday at Pixel Dragway" holds the bracket day and the class
   // races, Saturday holds every class's Saturday races. The event's page
   // lists them all; enter as many as your car fits, one after another.
-  var FAM = { sun: 'sun', side: 'sun', sat: 'sat', satn: 'satn', fri: 'fri' };
-  DR.EVENT_DAYS = { sun: 'Sunday bracket day', sat: 'Saturday heads-up day', satn: 'Saturday no-prep night', fri: 'Friday street night' };
+  var FAM = { sun: 'sun', side: 'sun', sat: 'sat', satn: 'satn', fri: 'fri', grudge: 'wed' };
+  DR.EVENT_DAYS = { sun: 'Sunday bracket day', sat: 'Saturday heads-up day', satn: 'Saturday no-prep night', fri: 'Friday street night', wed: 'Wednesday night at the strip' };
   function eventDays(out, d0) {
     var groups = {}, rest = [];
     out.forEach(function (e) {
@@ -264,7 +264,7 @@
       });
       var st = DR.STAGES[si];
       // the King event, on King nights, once the sections are done
-      if (!G.eventWon(st.boss) && G.curSec && G.curSec(si) >= DR.SECTIONS) (function (st, si) {
+      if (!G.eventWon(st.boss) && G.curSec && G.curSec(si) >= DR.secCount(si)) (function (st, si) {
         var pos = G.ladderPos(si), next = pos < 5 ? G.ladder(si)[pos] : st.boss, lk = G.eventLock(next);
         function toKing() { UI.careerSub = 'king'; UI.show(UI.RaceMenu, 'career'); }
         add('king', 'king', 'King night: ' + (pos < 5 ? '#' + (5 - pos) + ' ' + next.opps[0].name : 'the King of ' + st.name + ', ' + st.boss.opps[0].name), toKing, pos < 5 ? 'Beat them to move up' : 'For their car', true, function () {

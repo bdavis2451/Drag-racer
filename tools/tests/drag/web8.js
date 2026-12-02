@@ -5,7 +5,7 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
   const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); 
   await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(2000);
   await p.evaluate(() => {
-    const G = DR.Game, P = DR.Pit; localStorage.clear(); G.state = G.defaults(); G.newGame('fox'); G.state.tips = { done: true };
+    const G = DR.Game, P = DR.Pit; localStorage.clear(); G.state = G.defaults(); G.newGame('fox'); G.state.tips = { done: true }; G.careerState().stage = 2; // (career rework Build 3: class 3's Heads-Up; class 1 has none)
     DR.SCHED_OFF = true; G.state.money = 100000; const inst = G.car(); inst.parts.nitrous = 'n75'; inst.parts.hitch = 'hc2';
     ['tools:1', 'tools:2', 'gear:chiller', 'gear:canopy', 'axle', 'set', 'bottle', 'bottle', 'trailer:t48e'].forEach(x => { const a = x.split(':'); P.buy(a[0], a[1] ? (isNaN(+a[1]) ? a[1] : +a[1]) : undefined); });
     DR.Team.state(); DR.Team.hireFrom('mech', 1); G.save();

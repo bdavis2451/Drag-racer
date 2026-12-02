@@ -7,6 +7,11 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- Dec 2 (night): career rework Build 3 shipped (the drag start: class 1
+  Test & Tune, Grudge Night, Shootout, Street in three sections; class 2
+  8-car Brackets and No-Prep; reruns for the entry). Next: Build 4 (the
+  street start, first-time cards). Owner's Build 2 balance answers: 1a 2a
+  (leave both for the balance pass).
 - Dec 2 (late): career rework Build 2 shipped (the circuit layout: Club's
   three sections of Hot Lap, Sprint, Night, Feature; Spec and Endurance
   from Touring; Features). Next: Build 3 (the drag start: Test & Tune,

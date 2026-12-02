@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 8131;
     const c = G.careerState(), o = {};
     o.npRows = KL.npRows().map(x => '#' + x.rank + ' ' + x.name + ' (' + DR.CARS[x.carId].name + ', C' + (x.si + 1) + ')');
     o.lock0 = KL.npLock(10);
-    let n = 0; DR.STAGES[0].events.forEach(ev => { if (ev.type === 'noprep' && n < 3) { c.won[ev.id] = true; n++; } });
+    let n = 0; DR.STAGES.forEach(st => st.events.forEach(ev => { if (ev.type === 'noprep' && n < 3) { c.won[ev.id] = true; n++; } }));
     o.lock10 = KL.npLock(10); o.lock9 = KL.npLock(9);
     G.winEvent(KL.npEvent(10)); o.me1 = KL.npState().me; o.locks = [9, 8, 7].map(k => k + ':' + (KL.npLock(k) || 'open'));
     G.winEvent(KL.npEvent(8)); o.me2 = KL.npState().me; o.rows2 = KL.npRows().map(x => x.rank + (x.me ? 'ME' : x.name)).join(' ');
@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 8131;
       while (run && i++ < 20) { const cfg = L.cfg(ev, run); let win = !(run.phase === 'elim' && run.rounds >= winRounds); out = L.after(cfg, { win, red: false, et: 13.5 }); if (out.done) break; run = L.runFor(ev); }
       return out;
     }
-    play(DR.STAGES[0].events[1], 9); play(DR.STAGES[0].events[1], 1);
+    c.stage = Math.max(c.stage, 1); play(DR.STAGES[1].events[1], 9); play(DR.STAGES[1].events[1], 1);
     o.bk = KL.bracketList().slice(0, 6).map(x => x.name + ' ' + x.pts); o.rank = KL.bracketRank();
     o.kb0 = G.kingLock('bracket');
     let m = 0; DR.STAGES.forEach(st => st.events.forEach(ev => { if (ev.type === 'bracket' && m < 6) { c.won[ev.id] = true; m++; } }));

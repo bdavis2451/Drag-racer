@@ -284,11 +284,11 @@
     return h('div', { class: 'cityzoom' }, btn('+', function () { ctl.zoomBy(1.5); }, 'small'), btn('−', function () { ctl.zoomBy(1 / 1.5); }, 'small'), btn('⤢', function () { ctl.reset(); }, 'small'));
   }
 
-  // The class as a road (the owner's drawing): five sections of four
+  // The class as a road (the owner's drawing): its sections of four
   // events, two above the road and two below, then the King event. Tap a
   // stop to see it on the right.
   var selEv = null;
-  var NODE_GLYPH = { headsup: 'HU', bracket: 'BKT', noprep: 'NP', street: 'ST', show: 'SHOW', boss: 'KING' };
+  var NODE_GLYPH = { headsup: 'HU', bracket: 'BKT', noprep: 'NP', street: 'ST', testtune: 'TT', grudge: 'GR', shootout: 'SO', show: 'SHOW', boss: 'KING' };
   var careerTab = 'days', selCStage = null;
   // the class page: its sections, its King event, its standings, and the Kings
   function careerView() {
@@ -328,7 +328,7 @@
   // the King event: #5 up to #1 on King nights (a win stays won, the night
   // ends at your first loss), then the King for their car
   function kingView(si) {
-    var st = DR.STAGES[si], pos = G.ladderPos(si), rows = [], open = G.curSec(si) >= DR.SECTIONS;
+    var st = DR.STAGES[si], pos = G.ladderPos(si), rows = [], open = G.curSec(si) >= DR.secCount(si);
     var king = st.boss, kLock = G.eventLock(king), kWon = G.eventWon(king);
     function race(ev, title) { DR.Race.raceDay(DR.Race.eventCfg(ev, 0), title); }
     rows.push(h('div', { class: 'lrow king' + (kWon ? ' won' : '') },
@@ -343,7 +343,7 @@
       if (ev.rung === pos && open) rows.push(h('div', { class: 'lrow you' }, h('span', { class: 'lpos' }, '▲'), h('div', { class: 'grow acc' }, 'You'), h('span', {}, '')));
     });
     if (pos >= 5 && !kWon) rows.splice(1, 0, h('div', { class: 'lrow you' }, h('span', { class: 'lpos' }, '▲'), h('div', { class: 'grow acc' }, 'You: #1'), h('span', {}, '')));
-    return h('div', { class: 'ladder' }, h('div', { class: 'dim gsmall' }, (open ? '' : 'Finish the five sections to open the King event. ') + 'On King nights (the 2nd and 4th Saturday, 9 PM) race up the ladder: each win stays won, and your night ends at your first loss. Beat #1 and the King races you for their car. Any of the five can be raced for pink slips if you have a second car.'), rows);
+    return h('div', { class: 'ladder' }, h('div', { class: 'dim gsmall' }, (open ? '' : 'Finish the ' + DR.secWord(si) + ' sections to open the King event. ') + 'On King nights (the 2nd and 4th Saturday, 9 PM) race up the ladder: each win stays won, and your night ends at your first loss. Beat #1 and the King races you for their car. Any of the five can be raced for pink slips if you have a second car.'), rows);
   }
   // the class standings: you and the regulars, IRP points
   function standingsView(si) {
@@ -387,9 +387,9 @@
       return h('div', { class: cls, onclick: function () { if (!vis) return UI.toast(ev.ladder ? 'Finish ' + DR.SEC_NEED + ' events in section ' + ev.sec + ' first' : 'Not open yet'); selEv = ev; A.click(); UI.refresh(); } },
         h('span', { class: 'rglyph' }, label), run ? h('span', { class: 'rmark' }, '▶') : won ? h('span', { class: 'rmark good' }, '✔') : lock && vis ? h('span', { class: 'rmark' }, '🔒') : null);
     }
-    var cols = [];
-    for (var s = 0; s < DR.SECTIONS; s++) {
-      var evs = st.events.filter(function (ev) { return ev.sec === s; }), open = G.secOpen(selStage, s), w = G.secWon(selStage, s), done = w >= DR.SEC_NEED;
+    var cols = [], nSec = DR.secCount(selStage);
+    for (var s = 0; s < nSec; s++) {
+      var evs = st.events.filter(function (ev) { return ev.sec === s; }), open = G.secOpen(selStage, s), w = G.secWon(selStage, s), done = G.secDone(selStage, s);
       cols.push(h('div', { class: 'secol' + (done ? ' done' : '') + (open ? '' : ' locked') },
         h('div', { class: 'stop' }, evs.slice(0, 2).map(node)),
         h('div', { class: 'slab' }, 'S' + (s + 1) + ' ' + (done ? '✔' : Math.min(w, DR.SEC_NEED) + '/' + DR.SEC_NEED)),
@@ -400,10 +400,13 @@
     var won = G.stageWins(selStage), cur = G.curSec(selStage);
     var head = h('div', { class: 'rhead' },
       h('div', { class: 'grow' }, h('span', { class: 'pix acc' }, st.name), ' ', h('span', { class: 'gsmall dim' }, won + ' / ' + st.events.length + ' events'),
-        h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, DR.SECTIONS) / DR.SECTIONS * 100) + '%' } }))));
+        h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, nSec) / nSec * 100) + '%' } }))));
     var side = h('div', { class: 'rdetail' }, eventCard(selEv, selEv === next), sponsorCard(c));
     setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend([['HU', 'Heads-Up'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']]), h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights: each every week, one entry a week.', 'After the five sections comes the King event; beating the King opens the next class.']))), side);
+    // the kinds this class runs, and when
+    var legend = selStage === 0 ? [['TT', 'Test & Tune'], ['GR', 'Grudge Night'], ['SO', 'Shootout'], ['ST', 'Street']] : selStage === 1 ? [['SO', 'Shootout'], ['GR', 'Grudge Night'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']] : [['HU', 'Heads-Up'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']];
+    var days = selStage === 0 ? 'Test & Tune and the Grudge Night run on Wednesday nights, Shootouts on Saturdays, Street on Friday nights' : selStage === 1 ? 'Shootouts run on Saturdays, Grudge Nights on Wednesday nights, Brackets on Sundays, No-Prep on Saturday nights, Street on Friday nights' : 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights';
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend(legend), h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', days + ': each every week, one entry a week. Lose one and you can run it again at once, for its entry.', 'After the ' + DR.secWord(selStage) + ' sections comes the King event; beating the King opens the next class.']))), side);
   }
   function sponsorCard(c) {
     var sp = c.sponsor[selStage];
@@ -432,32 +435,43 @@
   function ladderCard(ev, isNext) {
     var th = DR.themeById(ev.type), lock = G.eventLock(ev), won = G.eventWon(ev), run = DR.Ladder.runFor(ev), c = G.careerState();
     var issue = G.car() ? G.carIssue(G.car(), ev) : '';
-    var opps = ev.fmt === 'card' ? DR.eventCard(ev) : DR.eventField(ev), R = DR.ROSTER;
+    var opps = ev.fmt === 'card' ? DR.eventCard(ev) : DR.eventField(ev), R = DR.ROSTER, rerun = !run && !lock && G.rerunOk && G.rerunOk(ev);
     var etOf = function (o) { return R[o.reg[0]][o.reg[1]].et[o.sec]; };
     var quick = opps.slice().sort(function (a, b) { return etOf(a) - etOf(b); })[0], show = run ? DR.Ladder.opponent(ev, run) || quick : quick;
     var last = c.lastRun && c.lastRun.id === ev.id ? c.lastRun : null;
-    var lastText = !last ? '' : ev.fmt === 'card' ? 'Last time: ' + last.wins + ' of ' + last.n + (last.won ? ', done' : '') : last.won ? 'Last time: you won it' : 'Last time: out in ' + (['round 1', 'the quarterfinal', 'the semifinal', 'the final'][last.myWins || 0]);
+    var rnames = ev.fmt === 'elim' ? DR.Ladder.ROUND_NAMES(ev).map(function (x) { return x === 'Round 1' ? 'round 1' : 'the ' + x.toLowerCase(); }) : [];
+    var lastText = !last ? '' : ev.fmt === 'card' ? 'Last time: ' + last.wins + ' of ' + last.n + (last.won ? ', done' : '')
+      : ev.fmt === 'tt' ? 'Last time: ' + (last.best ? 'best ' + last.best.toFixed(3) : 'no time') + (last.won ? ', target beaten' : '')
+      : ev.fmt === 'shoot' ? (last.bo ? 'Last time: ' + (last.won ? 'won ' : 'lost ') + last.bo[0] + '-' + last.bo[1] : 'Last time: no Shootout')
+      : last.won ? 'Last time: you won it' : 'Last time: out in ' + (rnames[last.myWins || 0] || 'the final');
     var unl = G.nextUnlocks(ev);
     var cls = 'ecard t-' + ev.type + (lock && !run ? ' locked' : '') + (won ? ' won' : '') + (isNext ? ' next' : '');
     var money = ev.fmt === 'elim' ? 'Entry ' + DR.money(ev.entry) + ' • winner ' + DR.money(ev.cash) + ', runner-up ' + DR.money(Math.round(ev.cash * DR.ROUND_PAY[3] / 10) * 10) + ', semi ' + DR.money(Math.round(ev.cash * DR.ROUND_PAY[2] / 10) * 10)
-      : DR.money(Math.round(ev.cash * 1.25 / opps.length / 10) * 10) + ' a callout won • no entry';
+      : ev.fmt === 'tt' ? 'No entry • beat the target: ' + DR.money(ev.cash)
+      : ev.fmt === 'shoot' ? 'Entry ' + DR.money(ev.entry) + ' • win it: ' + DR.money(ev.cash)
+      : DR.money(Math.round(ev.cash * 1.25 / opps.length / 10) * 10) + ' a ' + (ev.type === 'grudge' ? 'race' : 'callout') + ' won • no entry';
+    var slow = opps.slice().sort(function (a, b) { return etOf(b) - etOf(a); })[0];
+    var who = ev.fmt === 'elim' ? ev.size + ' cars: you and ' + opps.length + ' regulars' + (ev.type === 'noprep' ? '' : ' (the quickest, ' + quick.name + ', runs about ' + etOf(quick).toFixed(2) + ' on a prepped 1/4)')
+      : ev.fmt === 'tt' ? 'The target: ' + DR.Ladder.ttTarget(ev).toFixed(3) + ', the middle of the class\'s regulars on this strip tonight'
+      : ev.fmt === 'shoot' ? 'You meet the regular whose time trial is nearest yours: they run about ' + etOf(slow).toFixed(2) + ' to ' + etOf(quick).toFixed(2) + ' on a prepped 1/4'
+      : (ev.type === 'grudge' ? 'The card: ' : 'Callouts: ') + opps.map(function (o) { return o.name; }).join(' → ');
     return h('div', { class: cls },
       h('div', { class: 'ecvwrap' }, oppCanvas(G.oppInst(show)), h('span', { class: 'etype' }, ev.cls ? DR.CLASSES[ev.cls].name.toUpperCase() : th.name.toUpperCase()), won ? h('span', { class: 'ewon' }, 'DONE') : null,
         isNext ? h('span', { class: 'enext' }, 'NEXT UP') : null),
       h('div', { class: 'pix small' }, DR.raceDayName(ev)),
       h('div', { class: 'dim gsmall' }, DR.raceDayWhen(ev) + ' • ' + (DR.SURFACES[DR.evCond(ev).surface] || {}).name + ' • ' + (ev.dist > DR.EIGHTH + 1 ? '1/4' : '1/8') + ' mile'),
-      h('div', { class: 'gsmall' }, UI.brief(th.blurb, th.name || DR.raceDayName(ev), null, 'dragcareer')),
+      h('div', { class: 'gsmall' }, UI.brief(DR.evBlurb ? DR.evBlurb(ev) : th.blurb, th.name || DR.raceDayName(ev), null, 'dragcareer')),
       ev.cls ? h('div', { class: 'gsmall acc' }, 'Class rule: ' + DR.CLASSES[ev.cls].rule) : null,
-      ev.fmt === 'elim' ? h('div', { class: 'dim gsmall' }, '16 cars: you and ' + opps.length + ' regulars' + (ev.type === 'noprep' ? '' : ' (the quickest, ' + quick.name + ', runs about ' + etOf(quick).toFixed(2) + ' on a prepped 1/4)'))
-        : h('div', { class: 'dim gsmall' }, 'Callouts: ' + opps.map(function (o) { return o.name; }).join(' → ')),
+      h('div', { class: 'dim gsmall' }, who),
+      ev.stage === 1 && ev.type === 'bracket' ? h('div', { class: 'gsmall' }, 'Your first brackets: you set a dial-in, the time you expect to run. The slower dial leaves first by the difference, so any car can win; run quicker than your dial and you break out and lose. One time trial to learn your number, then 3 rounds.') : null,
       h('div', { class: 'gsmall' }, money),
-      run ? h('div', { class: 'acc gsmall' }, '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev }) + (ev.fmt === 'card' ? ' (' + run.wins + ' won)' : '')) : lastText ? h('div', { class: 'dim gsmall' }, lastText) : null,
+      run ? h('div', { class: 'acc gsmall' }, '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev }) + (ev.fmt === 'card' ? ' (' + run.wins + ' won)' : '')) : lastText ? h('div', { class: 'dim gsmall' }, lastText + (rerun ? '. Run it again now' + (ev.entry ? ' for the entry' : '') + ', or next week.' : '')) : null,
       unl.length && !won ? h('div', { class: 'gsmall eunl' }, '🔓 ' + unl.map(DR.unlockText).join(' • ')) : null,
       lock && !run ? h('div', { class: 'warn gsmall' }, '🔒 ' + lock) : null,
       !lock && G.countsForContract(ev) ? h('div', { class: 'acc gsmall' }, '★ Winning it counts for your ' + DR.sponsorById(G.careerState().sponsor[ev.stage].id).name + ' contract') : null,
       !lock && issue ? h('div', { class: 'warn gsmall' }, '⚠ ' + issue) : null,
       h('div', { class: 'efoot' }, h('span', { class: 'price' }, DR.money(ev.cash)), G.car() ? h('span', { class: 'dim gsmall' }, '−' + DR.money(DR.runCost(G.spec(G.car())).total) + ' a pass') : null,
-        btn(run ? 'Continue' : ev.entry ? 'Enter ' + DR.money(ev.entry) : 'Race', function () {
+        btn(run ? 'Continue' : rerun ? 'Run it again' + (ev.entry ? ' ' + DR.money(ev.entry) : '') : ev.entry ? 'Enter ' + DR.money(ev.entry) : 'Race', function () {
           if ((lock && !run) || issue) return UI.toast(lock || issue);
           if (run) return UI.Pit ? UI.show(UI.Pit, ev) : DR.Ladder.go(ev);
           // still in another event today: leave it first
@@ -469,7 +483,7 @@
             var goIn = function (pack) { var w = DR.Ladder.enter(ev, pack); if (w) return UI.toast(w); if (UI.Pit) UI.show(UI.Pit, ev); else DR.Ladder.go(ev); };
             // the load-up: how the car gets there, what goes with it
             if (UI.loadUp) return UI.loadUp(ev, goIn);
-            UI.confirm(DR.raceDayName(ev) + ': ' + (ev.entry ? 'pay the ' + DR.money(ev.entry) + ' entry and ' : '') + 'go in? It\'s one entry a week.', function () { goIn(null); }, ev.entry ? 'Enter' : 'Go');
+            UI.confirm(DR.raceDayName(ev) + ': ' + (ev.entry ? 'pay the ' + DR.money(ev.entry) + ' entry and ' : '') + (rerun ? 'run it again?' : 'go in? It\'s one entry a week.'), function () { goIn(null); }, ev.entry ? 'Enter' : 'Go');
           };
           if (G.slotGate) G.slotGate(DR.evSlot(ev), DR.raceDayName(ev), enterIt); else enterIt();
         }, 'erace ' + ((lock && !run) || issue ? 'disabled' : 'red'))));

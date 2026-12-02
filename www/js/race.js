@@ -1198,7 +1198,7 @@
       }
       G.save();
 
-      var head = cfg.qual ? (you.sim.finished && !you.sim.crashed ? (ev.type === 'bracket' ? 'TIME TRIAL DONE' : 'QUALIFYING PASS') : 'NO TIME') : them ? (win ? 'YOU WIN!' : 'YOU LOSE') : (you.sim.finished ? 'RUN COMPLETE' : 'DNF');
+      var head = cfg.qual ? (you.sim.finished && !you.sim.crashed ? (ev.type === 'testtune' ? 'TEST PASS' : ev.type === 'bracket' || ev.type === 'shootout' ? 'TIME TRIAL DONE' : 'QUALIFYING PASS') : 'NO TIME') : them ? (win ? 'YOU WIN!' : 'YOU LOSE') : (you.sim.finished ? 'RUN COMPLETE' : 'DNF');
       var tbl = h('table');
       tbl.appendChild(h('tr', {}, h('th', {}, ''), h('th', {}, 'YOU'), them ? h('th', {}, opp.label) : null));
       function row(label, f) { tbl.appendChild(h('tr', {}, h('td', {}, label), h('td', {}, f(me)), them ? h('td', {}, f(them)) : null)); }
@@ -1217,7 +1217,7 @@
       var slip = h('div', { class: 'slip' }, h('div', { class: 'panel row' },
         h('div', { class: 'grow paper' },
           h('div', { class: 'phead' }, h('div', { class: 'ptrack' }, cfg.theme === 'street' ? 'BACKSTREET 1/8' : 'PIXEL DRAGWAY'),
-            h('div', {}, (cfg.dist > DR.EIGHTH + 1 ? '1/4 MILE' : '1/8 MILE') + ' • ' + (cfg.qual ? (ev.type === 'bracket' ? 'TIME TRIAL' : 'QUALIFYING') : them ? (cfg.lad && ev.fmt === 'card' ? 'LIST NIGHT' : ev && ev.type === 'npcall' ? 'CALLOUT' : ev && ev.king === 'bracket' ? 'KING OF THE TRACK' : 'ELIMINATOR') : cfg.lad ? 'BYE RUN' : 'TEST & TUNE') + ' • RUN #' + (G.state.stats.races || 1)),
+            h('div', {}, (cfg.dist > DR.EIGHTH + 1 ? '1/4 MILE' : '1/8 MILE') + ' • ' + (cfg.qual ? (ev.type === 'testtune' ? 'TEST & TUNE' : ev.type === 'bracket' || ev.type === 'shootout' ? 'TIME TRIAL' : 'QUALIFYING') : them ? (cfg.lad && ev.fmt === 'card' ? (ev.type === 'grudge' ? 'GRUDGE NIGHT' : 'LIST NIGHT') : cfg.lad && ev.fmt === 'shoot' ? 'SHOOTOUT' : ev && ev.type === 'npcall' ? 'CALLOUT' : ev && ev.king === 'bracket' ? 'KING OF THE TRACK' : 'ELIMINATOR') : cfg.lad ? 'BYE RUN' : 'TEST & TUNE') + ' • RUN #' + (G.state.stats.races || 1)),
             cfg.cond ? h('div', {}, DR.condLabel(cfg.cond).toUpperCase()) : null),
           tbl,
           h('div', { class: 'pfoot2' }, '* THANKS FOR RACING *'),
