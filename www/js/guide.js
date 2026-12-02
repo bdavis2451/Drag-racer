@@ -60,6 +60,7 @@
     ] },
     { id: 'settings', g: 'start', t: 'Settings', see: ['tuners', 'firstrace'], p: [
       "Text size: Large draws the whole game about 15% bigger. It's kept on the device, not in the save.",
+      "Difficulty: for the circuit races you drive yourself. Easy: rivals 4% slower, prizes 20% less. Normal: rivals at their planned pace. Hard: rivals 2.5% quicker, prizes 25% more. Your hired drivers' races don't change.",
       "Gas pedal: Hold is full throttle while you hold it; Slide sets the throttle by how high you touch the pedal, so you can feather it to stop wheelspin.",
       "Shifting: Auto shifts at the shift rpm in your tune. Automatics shift themselves unless they have a manual valve body.",
       "Christmas tree: Sportsman counts down amber by amber; Pro flashes all the ambers at once, with the green 0.4 s later.",
@@ -331,6 +332,7 @@
       "Each class is five sections of Sprint, Spec, Endurance and Night events, then the Championship. A section opens when 3 of the 4 are won. Win the Championship and the next circuit class opens.",
       "Sprints: Pixel Raceway, Sunday race days. Spec races (Sundays): everyone in the series car, rented for the event or your own built to the series rules (Spec rules on the event card). Night races: the street circuits, Saturday nights.",
       "Drive any career race yourself (Sprints, Night races, Championships, Spec, Endurance, the Circuit King): on the entry screen You is picked first (no wage, no license needed; tap a driver to send them instead) and the race is yours in 3D, against the field. Your best lap in that car at that track (Drive a lap, in Practice) sets your place on the grid. Bumping is allowed and does no damage, and rivals leave you room when you're alongside; rewind works in races too. Retiring, or closing the game mid-race, puts you last.",
+      "Rivals make mistakes too: now and then one runs wide or brakes too early and loses one to three seconds. The entry screen shows where you stand: the rivals' pace at that track, your car's ideal lap and your best driven lap there. Difficulty (Settings) makes the rivals quicker or slower, with bigger or smaller prizes.",
       "A Spec race you drive yourself: in your own car built to the spec, or in the rental. A hard hit on a wall or another car (a big thud) bends the rental, a quarter of the rental fee each, charged after the race; rewind before the hit and it never happened.",
       "Endurance yourself: you and a hired co-driver share the car (Swap who starts decides who drives first). In your stint press PIT and the stop is automatic: the car boxes at the end of that lap, takes its fuel (and tires, if you chose them), and your co-driver takes it from there; watch their stint at 1x, 4x or 16x, or skip to the flag. If they start, skip to your stint and you take over at their stop. Haven't pitted by your last lap but one? The car boxes that lap. Rewind works in your own stint only.",
       "Endurance (Sundays): three times a Sprint in your own car, two of your drivers sharing it with one stop for the driver change and fuel. You pick who starts, the stop lap and new tires; your mechanic speeds the stop. It pays 1.5x the Sprint's purse.",
@@ -463,7 +465,8 @@
     ['Blower', 'A supercharger: a compressor driven by the crank (Roots, screw or centrifugal).', ['blowers', 'supercharger', 'superchargers'], 'boost'],
     ['Turbo lag', 'The wait before a turbo makes boost.', ['lag'], 'boost'],
     ['Head studs', 'Stronger fasteners than the factory head bolts: they keep the head on its gasket at high boost.', [], 'boost'],
-    ['Sim mode', 'A setting with no coaching: you read the gauges and slips yourself.', [], 'settings']
+    ['Sim mode', 'A setting with no coaching: you read the gauges and slips yourself.', [], 'settings'],
+    ['Difficulty', 'A setting for the circuit races you drive yourself: Easy, Normal or Hard rivals, with smaller or bigger prizes.', [], 'settings']
   ];
 })();
 

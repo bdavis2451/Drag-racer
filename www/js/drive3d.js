@@ -695,7 +695,7 @@
       if (race) {
         if (en) { en.stint = 1; en.pitted = false; en.armed = false; en.skip = false; en.ff = 1; en.ap = { pace: 1 }; }
         run = gridRun(stintP(), race.field[youIdx].grid || race.field.length);
-        others.forEach(function (o) { o.run = gridRun(o.P, o.e.grid || 2); o.tm = D.newTimer(geo); o.cross = []; o.finT = null; o.ap = { pace: 1 }; o.pitted = false; o.paceK = 1; });
+        others.forEach(function (o) { o.run = gridRun(o.P, o.e.grid || 2); o.tm = D.newTimer(geo); o.cross = []; o.finT = null; o.ap = { pace: 1 }; o.pitted = false; o.paceK = 1; o.lapPace = null; o.mk = null; o.mkNext = null; });
         phase = 'grid'; count = 3.6; youCross = []; youFin = null; results = null; rent.hits = 0; rent.inHit = false;
       } else run = D.newRun(P, geo, { startIdx: startIdx, v: 0 });
       tm = D.newTimer(geo); simT = 0; acc = 0;
@@ -708,14 +708,14 @@
     function tmRestore(tm2, t) { tm2.lap = t.lap; tm2.t0 = t.t0; tm2.last = t.last; tm2.best = t.best; tm2.valid = t.valid; tm2.rewound = t.rewound; tm2.secT = t.secT.slice(); tm2.secNext = t.secNext; tm2.prevIdx = t.prevIdx; tm2.laps.length = t.n; }
     function snap() {
       return { st: Object.assign({}, run.st), simT: simT, tm: tmSnap(tm), youCross: youCross.slice(), dmg: rent.hits,
-        others: others.map(function (o) { return { st: Object.assign({}, o.run.st), tm: tmSnap(o.tm), cross: o.cross.slice(), finT: o.finT, off: o.ap.off, offT: o.ap.offT, li: o.ap.li, pitted: o.pitted, paceK: o.paceK }; }) };
+        others: others.map(function (o) { return { st: Object.assign({}, o.run.st), tm: tmSnap(o.tm), cross: o.cross.slice(), finT: o.finT, off: o.ap.off, offT: o.ap.offT, li: o.ap.li, pitted: o.pitted, paceK: o.paceK, lapPace: o.lapPace, mk: o.mk ? { t: o.mk.t, lost: o.mk.lost, T: o.mk.T } : null, mkNext: o.mkNext ? { t: o.mkNext.t, at: o.mkNext.at, a0: o.mkNext.a0 } : null }; }) };
     }
     function restore(sn) {
       run.st = Object.assign({}, sn.st); simT = sn.simT;
       if (rent.on && sn.dmg != null && sn.dmg < rent.hits) { rent.hits = sn.dmg; rent.undone = true; }
       tmRestore(tm, sn.tm); youCross = sn.youCross.slice();
       tm.rewound = true;                       // this lap won't count as your best
-      (sn.others || []).forEach(function (x, i) { var o = others[i]; o.run.st = Object.assign({}, x.st); tmRestore(o.tm, x.tm); o.cross = x.cross.slice(); o.finT = x.finT; o.ap.off = x.off; o.ap.offT = x.offT; o.ap.li = x.li; o.ap.vCap = null; o.pitted = x.pitted; o.paceK = x.paceK; });
+      (sn.others || []).forEach(function (x, i) { var o = others[i]; o.run.st = Object.assign({}, x.st); tmRestore(o.tm, x.tm); o.cross = x.cross.slice(); o.finT = x.finT; o.ap.off = x.off; o.ap.offT = x.offT; o.ap.li = x.li; o.ap.vCap = null; o.pitted = x.pitted; o.paceK = x.paceK; o.lapPace = x.lapPace; o.mk = x.mk ? { t: x.mk.t, lost: x.mk.lost, T: x.mk.T } : null; o.mkNext = x.mkNext ? { t: x.mkNext.t, at: x.mkNext.at, a0: x.mkNext.a0 } : null; });
       camState = null;                         // the chase camera stays behind the car
     }
     var camState = null;
@@ -851,9 +851,45 @@
       others.forEach(function (o) { if (!o.run.st.pitPh) list.push({ run: o.run, ap: o.ap, gh: o.gh, prog: progOf(o.run, o.tm), ai: true, o: o }); });
       return list;
     }
+    // A rival's planned mistakes (team.js: the laps it loses time on, and
+    // how much, 0.8-3.5 s, as in a race your hired driver runs): on that
+    // lap, into a corner, it locks up or runs wide and goes at half pace.
+    // The time it loses is measured (its speed against its clean lap's
+    // there), and it picks up again when that, plus what getting back up
+    // to speed will cost, makes the planned time (MK_KR: measured, Dec 2:
+    // a mistake costs about its planned time, by car and track).
+    var MK_PACE = 0.5, MK_KR = 1.15;
+    // its acceleration getting back up to speed (m/s2), from its power at
+    // the race pace it runs (D.scaleCar: pk) and its drag
+    function mkAccel(o, v, vr) {
+      var P = o.P, vm = Math.max(8, (v + vr) / 2), F = (P.S.peakHp || 200) * 745.7 * 0.8 * (P.pk || 1) / vm - 0.5 * DR.RHO * (P.cda || 0.7) * vm * vm;
+      return clamp(F / P.m, 1, 8);
+    }
+    function mistakeFor(o, lapI) {
+      var m = (o.e.mk || []).filter(function (x) { return x[0] === lapI; })[0];
+      // at: how far into the lap (m from the line: a0, where it crossed)
+      return m ? { t: m[1], at: geo.len * (0.1 + Math.random() * 0.65), a0: o.run.st.sAlong || 0 } : null;
+    }
+    function stepMistake(o) {
+      var a = o.mkNext ? ((o.run.st.sAlong || 0) - o.mkNext.a0 + geo.len) % geo.len : 0;
+      if (o.mkNext && !o.mk && o.finT == null && !o.run.st.pitPh && a >= o.mkNext.at) {
+        // where it brakes for a corner (or 400 m on, whatever comes)
+        var pr = o.ap.prof, li = o.ap.li, nP = pr ? pr.length : 0, ah = nP ? Math.round(30 * nP / geo.len) : 0;
+        if (!nP || li == null || pr[(li + ah) % nP] < pr[li] * 0.85 || a >= o.mkNext.at + 400) { o.mk = { t: o.mkNext.t, lost: 0, T: 0 }; o.mkNext = null; }
+      }
+      if (!o.mk) return;
+      var st = o.run.st, p2 = o.ap.prof, l2 = o.ap.li;
+      if (st.pitPh || o.finT != null || !p2 || l2 == null) { o.mk = null; return; }
+      var v = Math.hypot(st.vx, st.vy), vr = p2[l2] * (o.lapPace || o.paceK || 1);
+      o.mk.lost += D.DT * Math.max(0, 1 - v / vr); o.mk.T += D.DT;
+      var rec = v < vr ? MK_KR * (vr - v) * (vr - v) / (2 * mkAccel(o, v, vr) * vr) : 0;
+      if (o.mk.lost + rec >= o.mk.t || o.mk.T > 15) o.mk = null;
+    }
     function stepOthers() {
       others.forEach(function (o) {
-        if (o.finT != null) o.ap.pace = 0.85;                       // a cool-down lap after the flag
+        stepMistake(o);
+        // its pace this lap; a cool-down lap after the flag
+        o.ap.pace = o.finT != null ? 0.85 : (o.lapPace || o.paceK || 1) * (o.mk ? MK_PACE : 1);
         // an endurance race: its stop on its planned lap, then its second driver
         if (endur && o.e.stop && !o.pitted && !o.run.st.pitPh && o.finT == null && inPitZone(o.run, o.cross.length - 1, o.e.stop)) D.pitStart(o.run, o.fi, boxTime(o.e.stopT || 40));
         if (o.run.st.pitPh) {
@@ -866,8 +902,10 @@
         D.timerStep(o.tm, o.run, simT);
         if (o.tm.lap > o.cross.length) {
           o.cross.push(simT);
-          // each lap a little different (the driver's consistency)
-          o.ap.pace = (o.paceK || 1) * (1 + (Math.random() - 0.5) * 0.012);
+          // each lap a little different (the driver's consistency), and
+          // the mistake it makes on this lap, if it makes one
+          o.lapPace = (o.paceK || 1) * (1 + (Math.random() - 0.5) * 0.012);
+          o.mkNext = mistakeFor(o, o.cross.length - 1);
           if (o.cross.length > LAPS && o.finT == null) o.finT = simT;
         }
       });

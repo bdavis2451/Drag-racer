@@ -2,6 +2,26 @@
 
 Short notes for testing, newest first.
 
+## Difficulty for the races you drive, and rivals who make mistakes
+
+- **Settings > Difficulty: Easy, Normal or Hard** (next to Text size), for
+  the circuit races you drive yourself. Easy: rivals 4% slower, prizes 20%
+  less. Hard: rivals 2.5% quicker, prizes 25% more. Normal is the game as
+  it was. Your hired drivers' races don't change. A race keeps the setting
+  it was entered at.
+- **Rivals make mistakes now**: now and then one locks up or runs wide
+  into a corner and loses one to three seconds, as they always did in the
+  races your hired drivers run.
+- **The entry screen shows where you stand** when You is picked: the
+  rivals' lap times at that track (at your setting), your car's ideal lap
+  and your best driven lap there. The prizes shown are at your setting,
+  marked (Easy) or (Hard); so is the result.
+- **Try:** a race on Normal, then the same on Easy and Hard; watch the
+  rivals ahead for a slow moment into a corner. **Look out for:** a
+  mistake that looks odd (a rival crawling, stopping, or causing a pile-up
+  behind it), the "Where you stand" line not matching how the race feels,
+  prizes paid that don't match the entry screen.
+
 ## Endurance races and the Circuit King, driven: pit stops and your co-driver
 
 - **Endurance races (and the Circuit King) are drivable.** You and a hired

@@ -1109,14 +1109,29 @@
           drvs2.length === 2 ? btn('Swap who starts', function () { drvs2.reverse(); render(); }, 'small') : null));
         if (est) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The stop about ' + Math.round(est.t) + ' s: pit lane and the driver change ' + TM().PIT.base + ' s, fuel ' + est.gal.toFixed(1) + ' gal ' + Math.round(est.fuelT) + ' s' + (est.tires ? ', tires +' + est.tires + ' s' : '') + (est.save ? ', your mechanic -' + est.save.toFixed(1) + ' s' : ', no mechanic (Team)') + '. Worn tires cost more the longer the race and the more power.'));
       }
+      // driving it yourself: the prizes at the difficulty set in Settings
+      var pk = selfPicked() ? T.diffId() : 'normal', pz = function (x) { return DR.money(T.diffPay(x, pk)); }, ptag = pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '';
       if (rent) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The rental: the ' + DR.CL.specOf(ev.stage).series + ' car built to the spec, prepped, with tires and fuel. About 1 in 5 of your driver\'s mistakes bends it: ' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each, after the race.'));
-      if (teams) sum.appendChild(h('div', { class: 'gsmall dim' }, 'Team prizes: ' + [1, 2, 3].map(function (p) { return (p === 1 ? '1st ' : p === 2 ? '2nd ' : '3rd ') + DR.money(T.teamPrize(cls, p, tid)); }).join(' • ') + '.',
+      if (teams) sum.appendChild(h('div', { class: 'gsmall dim' }, 'Team prizes' + ptag + ': ' + [1, 2, 3].map(function (p) { return (p === 1 ? '1st ' : p === 2 ? '2nd ' : '3rd ') + pz(T.teamPrize(cls, p, tid)); }).join(' • ') + '.',
         UI.info('Team race', ['Your two against two teams of two. Points 25-18-15-12-10-8 for every car; the team with the most wins.', 'The first car picked goes with the first driver.'])));
-      else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + DR.money(ev.cash) + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
-      else if (ev) { var unl = G.cupUnlocks(ev); sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + DR.money(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return DR.money(DR.CL.purse(ev, p)); }).join(' / ') + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. The field: ' + (ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')); }
-      else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes: ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + DR.money(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
+      else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
+      else if (ev) { var unl = G.cupUnlocks(ev); sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. The field: ' + (ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')); }
+      else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes' + ptag + ': ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + pz(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
       if (series) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Season: the champion wins ' + DR.money(Math.round(cls.prize[0] * T.TITLE[0] / 50) * 50) + '.',
         UI.info('The season', ['The same car and driver for all four rounds (Airfield, Route 99, Canyon, Downtown).', 'Points 25-18-15-12-10-8; the most points takes the title and its prize.'])));
+      // driving it yourself: where your car stands against this field, at
+      // the difficulty set in Settings (the car you drive in a team race)
+      if (selfPicked()) {
+        var yc = teams ? cars2[drvs2.indexOf('you')] : selCar, yi = yc === 'rent' ? DR.CL.rentInst(ev) : G.state.cars.filter(function (c) { return c.uid === yc; })[0];
+        if (yi && spec && yc !== 'rent') yi = DR.CL.specRaceCar(yi, ev.stage);
+        if (yi && !T.eligible(yi, cls, ev)) {
+          var dd = T.diff(), fl = ev && DR.CL && DR.CL.field ? DR.CL.field(ev) : null, one = fl && fl.length === 1, fp = T.fieldPace(cls, yi, tid, fl, ev), id0 = T.idealLap(yi, tid), bd = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(yi, tid) : null, gap = id0 - fp.lo;
+          sum.appendChild(h('div', { class: 'gsmall' }, h('b', {}, 'Where you stand'), ' (' + dd.name + '): ' + (one ? 'your rival runs about ' + T.fmtLap(fp.lo) : 'the rivals run about ' + T.fmtLap(fp.lo) + ' to ' + T.fmtLap(fp.hi)) + ' a lap here. ' +
+            (gap >= 0.05 ? (one ? 'That\'s ' : 'The quickest is ') + gap.toFixed(1) + ' s a lap quicker than your car\'s ideal lap (' + T.fmtLap(id0) + ')' : gap <= -0.05 ? 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') is ' + (-gap).toFixed(1) + ' s quicker than ' + (one ? 'theirs' : 'the quickest') : 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') matches ' + (one ? 'theirs' : 'the quickest')) +
+            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) : '') + '.',
+            UI.info('Where you stand', ['The rivals\' race pace here: their cars and drivers on a clean lap. The start, cold tires and their mistakes cost them more.', 'Your car\'s ideal lap is a perfect lap; most drivers run a few percent off it.', 'Difficulty (Settings): Easy, ' + T.DIFF.easy.txt + '; Normal, ' + T.DIFF.normal.txt + '; Hard, ' + T.DIFF.hard.txt + '. Only in the races you drive.'])));
+        }
+      }
     }
     go = btn('Send to the track', function () {
       if (teams ? cars2.length < 2 || drvs2.length < 2 : !selCar) return UI.toast(teams ? 'Pick two cars and two drivers' : 'No car can enter this class');

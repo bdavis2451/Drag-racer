@@ -485,6 +485,14 @@
         h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Text size'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Large draws everything about 15% bigger. Kept on this device.')),
           btn('Normal', function () { UI.setTextSize('normal'); UI.refresh(); }, 'small ' + (UI.textSize() === 'normal' ? 'primary' : '')),
           btn('Large', function () { UI.setTextSize('large'); UI.refresh(); }, 'small ' + (UI.textSize() === 'large' ? 'primary' : ''))),
+        // the rivals' pace and the prizes in the circuit races you drive
+        // yourself (team.js T.DIFF); set at entry, so a race already on
+        // keeps its own
+        (function () {
+          var T = DR.Team, cur = T.diffId();
+          return h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Difficulty'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Circuit races you drive yourself: ' + T.diff(cur).name + ', ' + T.diff(cur).txt + '. Your hired drivers\' races don\'t change.')),
+            ['easy', 'normal', 'hard'].map(function (id) { return btn(T.DIFF[id].name, function () { s.difficulty = id; G.save(); UI.refresh(); }, 'small ' + (cur === id ? 'primary' : '')); }));
+        })(),
         toggle('Sound', 'sound', true, false, 'On', 'Off'),
         toggle('Menu music', 'music', true, false, 'On', 'Off', 'Chiptune music on the menus; it stops for races. The ♪ at the top of every screen turns it on and off too.'),
         (function () {

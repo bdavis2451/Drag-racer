@@ -42,9 +42,12 @@ the top of each section.
   (`docs/features/difficulty.md`): approved Easy / Normal / Hard (rivals 4%
   slower on Easy, 2.5% quicker on Hard), rivals make their mistakes, the
   entry screen shows where your car stands, harder pays more (Easy −20%,
-  Hard +25%): next; (4) nitrous on circuits (owner, Dec 2): plan approved
-  (Unlimited only, an ARM button, the bottle runs down, a 15 lb bottle;
-  `docs/features/circuit-nitrous.md`), built after difficulty. Then step 5
+  Hard +25%): **shipped Dec 2** (in Settings); (4) nitrous on circuits
+  (owner, Dec 2): plan approved (Unlimited only, an ARM button, the bottle
+  runs down, a 15 lb bottle; `docs/features/circuit-nitrous.md`): next;
+  (5) the owner's screenshot (Dec 2): flat out on a night circuit's
+  straight, the line shows a short red stretch where there's no braking:
+  look into it soon (`docs/features/racing-line.md`). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.
@@ -119,6 +122,11 @@ the top of each section.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
+
+- **Difficulty and the Night Series title prize** (Dec 2): the round
+  prizes follow your setting in a season you drive; the title prize at
+  the end doesn't (a season can mix settings round by round). Keep it, or
+  pay the title by the setting of the last round (or the lowest one used)?
 
 - **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
   28 in the big-wheels build): once the parts list has been opened in a
