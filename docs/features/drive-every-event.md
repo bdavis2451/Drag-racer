@@ -1,6 +1,6 @@
 # Drivable circuits, step 4: drive every event type
 
-Status: **approved Dec 1; 4a and 4b (Spec races) built and shipped Dec 1; next 4c (Endurance and the Circuit King).**
+Status: **approved Dec 1; 4a, 4b and 4c built and shipped Dec 1: every career and open race can be driven.**
 Part of the drivable circuit races (`docs/features/drivable-circuit.md`).
 
 ## What's drivable now, and what isn't
@@ -157,6 +157,42 @@ shown), a rental race (a forced hard hit, rewound away: 0; another kept:
 1; billed $110 at the finish with "bent the rental" in the history), your
 own spec-built Miata raced (no rental, no bill); t24 10-car races with the
 new scaling.
+
+## 4c build notes (Dec 1)
+- **Pit lane** (`drive.js` `D.pitLane`, `D.pitStart`, `D.pitStep`): Pixel
+  Raceway, on the straight just after the start line (the road bends right
+  just before it: a lane there jumped about on the bend), 324 m, 7.5 m out
+  from the road edge, ten boxes. A car taking its stop is moved along a set
+  path (no physics): the entry starts earlier the faster it arrives
+  (braking ~0.75 g to 60 km/h), the box, 60 km/h out, up the exit ramp back
+  to the racing line. The state is plain numbers in `st` (snapshots copy
+  it); the car is a ghost to others while in it. Its time at the box is the
+  stop's time less 13 s (the lane's extra driving, already in `T.PIT.base`).
+  Drawn at Pixel Raceway (asphalt, a white line, yellow box lines; the
+  garages moved along it).
+- **Your stint and theirs** (`drive3d.js`): `en.who` from the field entry
+  (`drv` / `drv2`); your co-driver drives your car on the autopilot, scaled
+  to their planned lap (`base` / `base2`, now in the race's field). PIT (top
+  buttons) arms the stop for the end of that lap; on your last lap but one
+  it arms itself. Their stop (when they start) is on their planned lap. The
+  stop panel shows the driver change, the fuel (worked out for the lap you
+  actually stop, `stopTimes`), tires and a countdown. Their stint: a bar
+  with 1x / 4x / 16x and Skip (to the flag, or to your stint); your pedals
+  hidden. Rewind: your stint only (cleared at the stop).
+- **Rivals' stops**: each on its planned lap, then its second driver's pace.
+- **Entry** (`circuitui.js`): Endurance and the Circuit King drivable (at
+  Pixel Raceway); You and your first licensed driver picked; Swap who
+  starts; You counts as one of the two drivers.
+- `team.js`: the field keeps `base` / `base2` for endurance cars; your
+  co-driver starting qualifies for the car; the history names both of you
+  ("You & Danny", "Danny & You").
+
+**Tests (scratchpad drv/web33, web34; t50 the pit path)**: an Endurance race
+by taps (you start, PIT after lap 3: "Driver change: Danny Ortiz takes over
+• Fuel: 3.5 gal • tires stay on • 45.4 s", Danny's stint at 16x then
+skipped, all nine rivals stopped on their planned laps, won: $450 and the
+unlock); Danny starting (his stop on lap 8, you take over, pedals back);
+the Circuit King (two cars) with the stop forced on the last lap but one.
 
 ## Sources
 - pca.org 2014 PCA Club Racing ENDURO PROTOCOLS ; files.constantcontact.com

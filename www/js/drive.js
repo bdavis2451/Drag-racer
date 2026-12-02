@@ -485,6 +485,95 @@
     return Q;
   };
 
+  // ---------------------------------------------------------------- pit lane
+  // Pixel Raceway's pit lane (endurance races, step 4c): beside the main
+  // straight on the right, just after the start line (the road bends right
+  // just before it), ~320 m long, 7.5 m out from the road edge. A car taking its stop is moved along a
+  // set path (the owner's "press PIT, all automatic"): it slows to the
+  // 60 km/h limit on the way in, stops at its box for the stop's time
+  // (driver change, fuel, tires), drives out at the limit and speeds up
+  // back onto the racing line. The state is plain numbers in st (pitPh:
+  // 1 in, 2 stopped, 3 out; pitD: metres along; pitLeft: seconds left at
+  // the box), so a rewind snapshot copies it.
+  D.PIT_V = 60 / 3.6;
+  D.pitLane = function (geo) {
+    if (geo.pit !== undefined) return geo.pit;
+    if (geo.track.id !== 'pixel') return (geo.pit = null);
+    var inI = 12, outI = 120;
+    function sAt(i) { return geo.s[i]; }
+    var len = sAt(outI) - sAt(inI);                       // the lane, from its start line to its end
+    return (geo.pit = { inI: inI, outI: outI, s0: sAt(inI), len: len, off: -(geo.half + 7.5), ramp: 60, boxAt: function (b) { return 105 + b * 9; } });
+  };
+  // a point along the centreline, d metres on from s0 (wrapping)
+  function alongC(geo, s, guess) {
+    s = ((s % geo.len) + geo.len) % geo.len;
+    var i = guess != null ? guess : 0, n = geo.n, k = 0;
+    while (k++ < n && !(geo.s[i] <= s && (i === n - 1 ? s <= geo.len : s < geo.s[i + 1]))) i = (i + 1) % n;
+    var j = (i + 1) % n, seg = (i === n - 1 ? geo.len : geo.s[i + 1]) - geo.s[i], f = seg > 0 ? (s - geo.s[i]) / seg : 0;
+    // the direction blended between the two points (no steps on a bend)
+    var tx = geo.tx[i] + (geo.tx[j] - geo.tx[i]) * f, ty = geo.ty[i] + (geo.ty[j] - geo.ty[i]) * f, tl = Math.hypot(tx, ty) || 1;
+    tx /= tl; ty /= tl;
+    return { i: f < 0.5 ? i : j, x: geo.X[i] + (geo.X[j] - geo.X[i]) * f, y: geo.Y[i] + (geo.Y[j] - geo.Y[i]) * f, tx: tx, ty: ty, nx: -ty, ny: tx };
+  }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  D.alongC = alongC; D.smooth = smooth;
+  // how far before the lane a car at speed v starts in (m): braking at
+  // ~0.75 g down to the limit, at least the 60 m ramp
+  D.pitEntryDist = function (geo, v) { var pl = D.pitLane(geo); return Math.max(pl.ramp, (v * v - D.PIT_V * D.PIT_V) / (2 * 7.5) + 10); };
+  // metres to go to the lane (the end of the entry ramp), or -1 once past it
+  D.pitToLane = function (run) {
+    var geo = run.geo, pl = D.pitLane(geo), lane = pl.s0 + pl.ramp, a = run.st.sAlong || 0;
+    var dd = ((lane - a) % geo.len + geo.len) % geo.len;
+    return dd > geo.len / 2 ? -1 : dd;
+  };
+  // into the pit: box b (0..), stopping stopT s
+  D.pitStart = function (run, box, stopT) {
+    var st = run.st, geo = run.geo, pl = D.pitLane(geo), toLane = Math.max(pl.ramp, D.pitToLane(run));
+    st.pitPh = 1; st.pitD = 0; st.pitV = Math.hypot(st.vx, st.vy); st.pitOff0 = st.off || 0; st.pitBox = pl.boxAt(box || 0);
+    st.pitS0 = pl.s0 + pl.ramp - toLane;                   // where the path starts (absolute, metres)
+    st.pitIn = toLane;                                     // the entry ramp's length
+    st.pitStopT = stopT; st.pitLeft = stopT; st.pitBrk = Math.max(0, (st.pitV * st.pitV - D.PIT_V * D.PIT_V) / (2 * Math.max(10, toLane - 8)));
+    // where the racing line is at the lane's end: the way back on
+    var oi = pl.outI, li = geo.toLine[oi], tr = geo.track;
+    st.pitOffOut = D.offsetAt(geo, tr.lx[li], tr.ly[li], oi).d;
+  };
+  // one step along the pit path; returns true when the car is back on track
+  D.pitStep = function (run, dt) {
+    var st = run.st, geo = run.geo, pl = D.pitLane(geo), d = st.pitD, v = st.pitV, R = pl.ramp, L = pl.len, Rin = st.pitIn;
+    // u: metres from the lane's start line (negative on the way in)
+    var u = st.pitS0 + d - pl.s0;
+    if (st.pitPh === 2) {
+      st.pitLeft = Math.max(0, st.pitLeft - dt); v = 0;
+      if (st.pitLeft <= 0) st.pitPh = 3;
+    } else if (st.pitPh === 1) {
+      // in: down to the limit by the lane, then stop at the box
+      var toBox = st.pitBox - u;
+      if (u < R) v = Math.max(D.PIT_V, v - st.pitBrk * dt);
+      else v = Math.min(D.PIT_V, Math.sqrt(Math.max(0, 2 * 4.5 * Math.max(0, toBox))));
+      if (toBox <= 0.05 && u >= R) { st.pitPh = 2; v = 0; }
+    } else {
+      // out: up to the limit, then away up the exit ramp
+      v = Math.min(u < L - R ? D.PIT_V : 40, v + (u < L - R ? 4 : 6) * dt);
+    }
+    if (st.pitPh !== 2) d += v * dt;
+    u = st.pitS0 + d - pl.s0;
+    if (u > L) { d -= u - L; u = L; }
+    // where that is: the lane's offset, eased in from the car's and out to the racing line's
+    var fIn = Rin > 0 ? (u - (R - Rin)) / Rin : 1, off, slope;
+    if (u < R) { off = st.pitOff0 + (pl.off - st.pitOff0) * smooth(fIn); slope = (pl.off - st.pitOff0) / Rin * 6 * clamp(fIn, 0, 1) * (1 - clamp(fIn, 0, 1)); }
+    else if (u > L - R) { var fo = (u - (L - R)) / R; off = pl.off + (st.pitOffOut - pl.off) * smooth(fo); slope = (st.pitOffOut - pl.off) / R * 6 * fo * (1 - fo); }
+    else { off = pl.off; slope = 0; }
+    var c = alongC(geo, st.pitS0 + d, st.idx), hd = Math.atan2(c.ty, c.tx) + Math.atan(slope);
+    st.x = c.x + c.nx * off; st.y = c.y + c.ny * off; st.psi = hd; st.idx = c.i; st.off = off;
+    st.sAlong = ((st.pitS0 + d) % geo.len + geo.len) % geo.len;
+    st.vx = v; st.vy = 0; st.r = 0; st.ax = 0; st.ay = 0; st.steer = 0; st.delta = 0;
+    st.thr = st.pitPh === 3 ? 0.6 : 0; st.brk = st.pitPh === 1 && v > D.PIT_V + 0.5 ? 0.6 : 0;
+    st.pitD = d; st.pitV = v; st.ghost = 1;
+    st.rpm += ((v > 1 ? 2600 : 950) - (st.rpm || 950)) * Math.min(1, dt * 3);     // (the engine note in the lane)
+    if (u >= L) { st.pitPh = 0; st.gear = bestGear(run.P.S, v, st.boost); st.shiftLeft = 0; return true; }
+    return false;
+  };
+
   // ---------------------------------------------------------------- walls
   var WALL = D.WALL = { hz: 8, zeta: 0.25, d0: 0.04, back: 0.25, mu: 0.35, rot: 0.6, maxPen: 0.25 };
   D.wallHit = function (run, cs2, sn2, dt) {

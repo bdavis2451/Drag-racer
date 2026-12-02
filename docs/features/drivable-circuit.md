@@ -5,8 +5,9 @@ Status: **step 1 (the test drive) and round 2 shipped Dec 1; step 2
 step 3 (the four street circuits at night, Night events drivable) shipped
 Dec 1 (`docs/features/street-circuits-3d.md`); step 4a (the Championships,
 open races, the Night Series, team races) shipped Dec 1
-(`docs/features/drive-every-event.md`); 4b (Spec races) shipped Dec 1.
-Next: 4c (Endurance and the Circuit King).**
+(`docs/features/drive-every-event.md`); 4b (Spec races) and 4c (Endurance
+and the Circuit King: pit stops, your co-driver) shipped Dec 1: every race
+can be driven. Next: step 5 (polish).**
 
 ## Decisions (owner, Dec 1)
 - **Look: low-poly 3D** (like Winning Run), drawn at low resolution with

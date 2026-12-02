@@ -1286,6 +1286,16 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvpad.up, .drvpad.dn { width: 58px; height: 54px; font-size: 14px; }
 .drvtop { position: absolute; top: 8px; right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; }
 .drvbtn { font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 9px 11px; background: rgba(0, 0, 0, 0.5); color: #fff; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px; cursor: pointer; }
+.drvbtn.on { background: rgba(255, 204, 0, 0.55); border-color: var(--accent); }
+.drvbtn.pit { color: #ffd84a; }
+/* an endurance race: the stop panel, your co-driver's stint */
+.drvpitbox { display: none; position: absolute; top: 22%; left: 50%; transform: translateX(-50%); min-width: 240px; background: rgba(10, 12, 20, 0.88); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-size: 12px; text-align: center; line-height: 1.6; pointer-events: none; z-index: 3; }
+.drvpitbox .acc { font-family: 'Press Start 2P', monospace; font-size: 14px; margin-top: 4px; }
+.drvpitbar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); margin-top: 6px; overflow: hidden; }
+.drvpitbar i { display: block; height: 100%; background: var(--accent); }
+.drvco { display: none; position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); gap: 8px; align-items: center; background: rgba(10, 12, 20, 0.82); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 10px; padding: 8px 10px; z-index: 3; flex-wrap: wrap; justify-content: center; max-width: 92%; }
+.drvcowho { font-size: 12px; margin-right: 4px; }
+.drv.drvcoon .drvpad, .drv.drvcoon .drvslide { display: none; }
 .drvmenu { position: absolute; inset: 5% max(6%, env(safe-area-inset-right)) 5% max(6%, env(safe-area-inset-left)); background: rgba(10, 12, 20, 0.95); border: 2px solid var(--accent); border-radius: 10px;
   padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; z-index: 2; }
 .drvmhead { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--accent); }

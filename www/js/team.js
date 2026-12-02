@@ -448,8 +448,9 @@
     field.forEach(function (e) { e.q = e.base * (1 + gauss() * e.f.sd) + (Math.random() < e.f.err * 0.5 ? rnd(0.5, 2.5) : 0); });
     if (opts.self) {
       // you: the car you drive (a team race: either of your two)
-      var yi = Math.max(0, mine.map(function (mm) { return mm.drv; }).indexOf('you')), yb = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid) : null;
-      field[yi].q = yb ? yb.t : (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * 1.04;
+      // (an endurance race where your co-driver starts: they qualify)
+      var yi = mine.map(function (mm) { return mm.drv; }).indexOf('you'), yb = yi >= 0 && DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(mine[yi].inst, tid) : null;
+      if (yi >= 0) field[yi].q = yb ? yb.t : (yi ? T.idealLap(mine[yi].inst, tid) : ideal) * 1.04;
     }
     var order = field.slice().sort(function (a, b) { return a.q - b.q; });
     order.forEach(function (e, gi) { e.grid = gi + 1; e.cum = []; e.laps = []; e.best = 1e9; e.err = 0; });
@@ -488,7 +489,7 @@
     var r = { id: 'r' + (s.nid++), cls: cls.id, track: tid, car: mine[0].uid, drv: d.id, rentInst: opts.rentInst || undefined, start: Date.now(), end: end + 2, laps: laps, prof: prof, cost: cost, series: opts.series, ev: opts.ev ? opts.ev.id : undefined,
       cars: mine.length > 1 ? mine.map(function (x) { return x.uid; }) : undefined, drvs: mine.length > 1 ? mine.map(function (x) { return x.drv; }) : en ? [d.id, d2.id] : undefined, teams: mine.length > 1 || undefined, endur: en ? true : undefined,
       field: order.map(function (e) { var x = { name: e.name, team: e.team, car: e.car, col: e.col, you: !!e.you, drv: e.drv, uid: e.uid, grid: e.grid, cum: e.cum, best: +e.best.toFixed(3), err: e.err, hot: e.hot ? +e.hot.toFixed(1) : 0, tires: e.tires ? +e.tires.toFixed(1) : 0 };
-        if (e.stop) { x.stop = e.stop; x.stopT = e.stopT; x.newT = e.newT || undefined; x.gal = e.gal; x.d2 = e.d2; x.drv2 = e.drv2; }
+        if (e.stop) { x.stop = e.stop; x.stopT = e.stopT; x.newT = e.newT || undefined; x.gal = e.gal; x.d2 = e.d2; x.drv2 = e.drv2; x.base = +e.base.toFixed(3); x.base2 = e.base2 ? +e.base2.toFixed(3) : undefined; }
         return x; }),
       ideal: ideal, base: you.time, snd: snd };
     // driven yourself: the race happens on screen (drive3d.js), its result
@@ -546,7 +547,7 @@
         grew = d && !d.you ? learn(d, pos, you) : null;
         // an endurance race: the second driver learns from it too
         var dB = r.endur && r.drvs ? T.driver(r.drvs[1]) : null;
-        if (dB) { var gB = learn(dB, pos, you); grew = grew || {}; Object.keys(gB).forEach(function (k) { grew[k] = (grew[k] || 0) + gB[k]; }); d = { name: (d ? d.name.split(' ')[0] : '?') + ' & ' + dB.name.split(' ')[0], id: d && d.id }; }
+        if (dB) { if (!dB.you) { var gB = learn(dB, pos, you); grew = grew || {}; Object.keys(gB).forEach(function (k) { grew[k] = (grew[k] || 0) + gB[k]; }); } d = { name: (d ? d.name.split(' ')[0] : '?') + ' & ' + dB.name.split(' ')[0], id: d && d.id }; }
         line = (r.self ? (r.result && r.result.dnf ? 'You retired: P' : 'You finished P') : (d ? d.name : 'Your driver') + ' finished P') + pos + ' in ' + (cr ? cr.name : 'the ' + cls.name) + ' at ' + DR.TRACKS[r.track || T.TRACK].name + (car ? ' (' + DR.CARS[car.carId].name + ')' : '') + (prize ? ': +' + DR.money(prize) : '') + (cr && cr.note ? ' • ' + cr.note : '');
       }
       // open class races pay prize money; the career's circuit races open parts and cars

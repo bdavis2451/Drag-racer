@@ -31,8 +31,10 @@ the top of each section.
   with 4b (consistent scaling: gearing stretched with the speed). **Step 4a shipped Dec 1** (Championships, open
   races, the Night Series, team races: `docs/features/drive-every-event.md`).
   **Step 4b shipped Dec 1** (Spec races: your spec car, rentals bent by
-  your real hits, rewind takes the damage back). Next: 4c (Endurance and the Circuit King: press
-  PIT, all automatic; your co-driver's stint fast-forwarded). Then step 5
+  your real hits, rewind takes the damage back). **Step 4c shipped Dec 1**
+  (Endurance and the Circuit King: a pit lane at Pixel Raceway, press PIT,
+  your co-driver's stint at 1x / 4x / 16x or skipped). Every race can now
+  be driven. Next: step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.

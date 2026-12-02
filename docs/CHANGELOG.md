@@ -2,6 +2,27 @@
 
 Short notes for testing, newest first.
 
+## Endurance races and the Circuit King, driven: pit stops and your co-driver
+
+- **Endurance races (and the Circuit King) are drivable.** You and a hired
+  co-driver share the car; "Swap who starts" on the entry screen decides
+  who goes first.
+- **Press PIT** (top of the screen) in your stint: at the end of that lap
+  the car takes itself into the new pit lane at Pixel Raceway, stops at its
+  box (a panel shows the driver change, the fuel and tires, and counts
+  down) and comes back out. Forget to stop and it boxes on your last lap
+  but one.
+- **Your co-driver's stint**: they drive your car; watch at 1x, 4x or 16x,
+  or skip to the flag. If they start, skip to your stint and take over at
+  their stop.
+- Rivals make their stops too, on their own planned laps.
+- Every career race and open race can now be driven yourself.
+- **Try:** an Endurance race starting yourself (press PIT around halfway),
+  then one with your co-driver starting; the Circuit King if you've got
+  there. **Look out for:** the car not turning into the pits, a stop that
+  takes far too long or too short, positions after the stops, your
+  co-driver's pace.
+
 ## Spec races you can drive; top-class rivals at their proper pace
 
 - **Spec races are drivable**: in your own car built to the spec, or in the
