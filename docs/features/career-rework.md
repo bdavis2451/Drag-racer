@@ -359,7 +359,7 @@ P3), C always at the back, D pick your slot (Forza), E your best driven
 lap (as now). Recommended B. Waiting on the pick and on whether it applies
 to Championships and endurance too.
 
-## Build 1 notes (Dec 2, in progress)
+## Build 1 notes (shipped Dec 2, f7103a6; CI and Pages green)
 - Rival grid around you (owner, Dec 2): **"Reversed for all"**: the slowest
   rival on pole, the quickest at the back, you slotted among them.
 - **Race lengths** (`team.js`): `T.RACE_LAPS` (2 laps; Route 99 1),
