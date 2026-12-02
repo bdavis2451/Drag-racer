@@ -212,6 +212,17 @@ screens, old saves (progress mapped or the classes reset), the hired
 drivers (their races get shorter too). Rivals' builds (the drag snapshot)
 needn't change unless a class's field changes.
 
+## Owner's answers so far (Dec 2)
+- Normal circuit race: **2-3 minutes** ("2-3 minutes (Recommended)").
+- How: **fewer laps only** (no new short layout): 2 laps on the street
+  circuits and the airfield, 1-2 laps of Pixel Raceway.
+- Feature races (7-9 min): **the Championship plus about one per
+  section** ("Champ + ~1 per section (Recommended)").
+- Long races' pay (features and endurance): **about 1.5x per minute** of a
+  short race ("~1.5x per minute (Recommended)").
+- Still open: questions 4-16 below, plus Hot Lap events in circuit class
+  1 (added Dec 2: one lap against a target time, like a track day).
+
 ## Questions for the owner (Dec 3 morning)
 1. **Normal circuit race length:** (a) 2-3 min (Recommended); (b) 3-4 min;
    (c) other.
