@@ -36,10 +36,12 @@ the top of each section.
   tests. **Owner's notes (Dec 1-2, playing 4a), in this order:** (1) the
   racing line: shipped Dec 2, it starts at your car's nose
   (`docs/features/racing-line.md`); (2) car contact: "cars sink into each
-  other" (`docs/features/car-contact.md`, round 2); (3) difficulty in the
-  races you drive (`docs/features/difficulty.md`): approved Easy / Normal /
-  Hard, rivals make their mistakes, the entry screen shows where your car
-  stands, harder pays more (the pay sizes still to ask). Then step 5
+  other": shipped Dec 2, a hard stop at 3 cm (`docs/features/car-contact.md`,
+  round 2); (3) difficulty in the races you drive
+  (`docs/features/difficulty.md`): approved Easy / Normal / Hard (rivals 4%
+  slower on Easy, 2.5% quicker on Hard), rivals make their mistakes, the
+  entry screen shows where your car stands, harder pays more (Easy −20%,
+  Hard +25%); built after 4c ships. Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.

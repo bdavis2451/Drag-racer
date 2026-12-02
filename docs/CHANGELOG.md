@@ -2,6 +2,18 @@
 
 Short notes for testing, newest first.
 
+## Cars no longer sink into each other
+
+- Cars now stop at their bodywork: in a bump or when two cars lean on
+  each other they overlap by 3 cm at most (it was up to 20 cm in a tight
+  pack). Bumps still feel soft and do no damage; the knock you feel in a
+  pack is a little gentler.
+- **Try:** a race in a tight field (a downtown night race is the busiest),
+  nudge the car ahead, run side by side through a corner, and lean on a
+  rival. **Look out for:** cars that still look sunk into each other, a
+  shimmer or shaking when two cars are pressed together, or cars that
+  bounce apart harder than before.
+
 ## The racing line starts at your car's nose
 
 - The line is no longer drawn under or behind your car, so it doesn't

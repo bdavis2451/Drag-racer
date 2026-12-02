@@ -1,6 +1,7 @@
 # Car-to-car contact (drivable races)
 
-Status: **approved and built Dec 1; shipped to the tester.** Owner (Dec 1): "Can you take a closer look at our vehicle on
+Status: **approved and built Dec 1; shipped to the tester. Round 2 (cars
+sinking into each other): hard stop at 3 cm, built and shipped Dec 2.** Owner (Dec 1): "Can you take a closer look at our vehicle on
 vehicle interactions? The bumping into other cars in race seems very
 rough."
 
@@ -124,7 +125,7 @@ identical.
 | you passing the field (6 races): time touching you | - | 62 s with room, 146 s without |
 | worst bump you feel in a race | 16-27 g | 4-7 g |
 
-## Round 2 (Dec 1, open)
+## Round 2 (Dec 1-2, built)
 Owner, playing 4a: "Our collision is also still not right." Asked what
 feels wrong (rivals driving into you, bouncy hits, a touch spinning you,
 cars sinking into each other): **"Cars sink into each other"** (Dec 2).
@@ -161,6 +162,33 @@ momentum... false bounce").
 Sources: nvidia-omniverse.github.io/PhysX/physx/5.4.0/docs/AdvancedCollisionDetection.html,
 docs.unity3d.com/ScriptReference/Physics-defaultContactOffset.html,
 pybullet.org/Bullet/phpBB3/viewtopic.php?p=6202 (position correction).
+
+**Owner's choice (Dec 2): "Hard stop at 3 cm"** (offered: push starts
+12 cm early (recommended), hard stop at 3 cm, push starts 8 cm early).
+
+**Build notes (Dec 2):** one number: `D.BUMP.maxPen` 0.3 → 0.03
+(`www/js/drive.js`, the contact comment updated). The soft bumper is
+unchanged; past 3 cm of overlap the cars are put straight back to 3 cm,
+split by weight (the lighter car moves more). Walls, track limits and
+the rivals' room are untouched. Help text ("Bumping is allowed and does
+no damage") still holds.
+
+Tests (scratchpad drv/t20, t24e, t26; before → after):
+- Round 1's scenarios: overlap 19/8/7/4/12/13 cm → 3 cm in all; worst
+  one-step jolt 0.62/0.21/0.15/0.10/0.36/0.63 → 0.33/0.20/0.11/0.08/0.29/0.47
+  m/s; position shoves up to 15-16 mm per physics step (240 a second) in
+  the hardest rear-ends, 2-10 mm otherwise. Speeds after the hits the
+  same; heading changes the same within 0.4°.
+- Packed 9-car races: deepest overlap Pixel Raceway 9 → 3 cm, downtown
+  23 → 3 cm; nobody put back, nobody stuck; lap times on target (each
+  rival's laps within the usual race-to-race spread).
+- 10-car race with you starting last: P2 both ways, deepest touch with
+  you 9 → 3 cm, worst bump you feel 5.7 → 3.5 g.
+- Rival snapshot identical; browser races (contact thuds, results,
+  rewind, rentals, series, team races) run clean.
+- Watch for: the 15 mm shoves showing as a shimmer when two cars lean
+  hard on each other. If the tester sees it, the 12 cm early push is the
+  fallback (prototype in proto2.js).
 
 ## Sources
 - saemobilus.sae.org (SAE 2001 bumper-to-bumper restitution and

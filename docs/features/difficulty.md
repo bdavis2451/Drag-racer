@@ -1,7 +1,8 @@
 # Difficulty in the races you drive
 
 Status: **approved Dec 2 (items below); third in line after the racing
-line and car contact.** Pay sizes still to ask. No code yet.
+line and car contact.** Sizes and pay answered Dec 2. No code yet: built
+after 4c ships.
 
 Owner (Dec 1, playing 4a): "the career feels a bit difficult. What do
 similar games run for difficulty? What percentage off the ideal, what's
@@ -115,8 +116,12 @@ races don't change (the setting is for races you drive).
 ## Owner's answers (Dec 2)
 All four: **Easy / Normal / Hard**, **rivals make mistakes**, **show where
 your car stands**, **harder pays more**. Order: the racing line first,
-then car contact, then this. Still to ask before building: the pay on
-Easy and Hard, and the Easy / Hard sizes (proposed -4% / +2.5%).
+then car contact, then this.
+
+Sizes and pay (Dec 2): **Easy, rivals 4% slower; Hard, rivals 2.5%
+quicker** ("Easy -4%, Hard +2.5% (Recommended)"); **pay: Easy −20%, Hard
++25%** ("Easy -20%, Hard +25% (Recommended)"). Normal stays as it is now.
+Hired drivers' races are unchanged; old saves start on Normal.
 
 ## Sources
 - f1laps.com/f1-25/ai-difficulty-calculator/{bahrain,silverstone,monaco,spa}/

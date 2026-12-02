@@ -523,10 +523,12 @@
   // cars part at about a fifth of the speed they met (real low-speed hits:
   // 90-124 ms, restitution 0.3-0.5; less bounce here so cars don't
   // ping-pong). Side friction is low: cars slide along each other. An
-  // off-centre knock turns the car, at half a real car's response. Never
-  // deeper than 30 cm. A car put back on the track (D.recover) passes
+  // off-centre knock turns the car, at half a real car's response. The
+  // spring alone lets cars sink up to ~20 cm into each other in a pack, so
+  // a hard stop at 3 cm: anything deeper is pushed straight back out,
+  // split by weight. A car put back on the track (D.recover) passes
   // through others until it's clear of them.
-  var BUMP = D.BUMP = { hz: 6, zeta: 0.2, d0: 0.05, back: 0.2, mu: 0.15, rot: 0.5, maxPen: 0.3 };
+  var BUMP = D.BUMP = { hz: 6, zeta: 0.2, d0: 0.05, back: 0.2, mu: 0.15, rot: 0.5, maxPen: 0.03 };
   function boxPts(st, P) {
     var c = Math.cos(st.psi), s2 = Math.sin(st.psi), hl = P.len / 2, hw = P.width / 2;
     return [[hl, hw], [hl, -hw], [-hl, -hw], [-hl, hw]].map(function (p) { return [st.x + c * p[0] - s2 * p[1], st.y + s2 * p[0] + c * p[1]]; });
