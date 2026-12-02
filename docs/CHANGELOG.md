@@ -2,6 +2,17 @@
 
 Short notes for testing, newest first.
 
+## The racing line no longer flashes red on a straight
+
+- Flat out on a straight, close to the ideal lap's speed, the line just
+  ahead of the car could turn red for a stretch with no braking coming.
+  Fixed: the line stays green where the ideal lap is flat out; red still
+  shows ahead of a corner when it's time to brake.
+- **Try:** a lap of Route 99 Loop or Bayview Airfield (their long
+  straights showed it most), then Downtown. **Look out for:** any red on
+  a straight that isn't before a corner, or a corner where the red now
+  comes too late to brake.
+
 ## Difficulty for the races you drive, and rivals who make mistakes
 
 - **Settings > Difficulty: Easy, Normal or Hard** (next to Text size), for

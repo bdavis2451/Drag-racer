@@ -46,8 +46,9 @@ the top of each section.
   (owner, Dec 2): plan approved (Unlimited only, an ARM button, the bottle
   runs down, a 15 lb bottle; `docs/features/circuit-nitrous.md`): next;
   (5) the owner's screenshot (Dec 2): flat out on a night circuit's
-  straight, the line shows a short red stretch where there's no braking:
-  look into it soon (`docs/features/racing-line.md`). Then step 5
+  straight, the line showed a short red stretch where there's no braking:
+  **fixed Dec 2** (the ideal lap's full-throttle points stay green;
+  `docs/features/racing-line.md`, round 2). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
   dashboards, mirrors). The tester's notes on the night circuits come first
   whenever they arrive.

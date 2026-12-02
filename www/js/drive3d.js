@@ -234,8 +234,11 @@
     for (var k = 0; k < 140; k++) {
       var i = (li + k) % n, sI = seg[i];
       if (sI < 0) continue;
+      // (where the ideal lap is on full throttle its speed isn't a limit,
+      // just how far it has sped up: green. Before, driving within 2% of
+      // it turned the line just ahead red on a straight, Dec 2)
       var d = Math.max(1, k * ds), vReq = lap.v[i] * 0.98, c;
-      if (v <= vReq + 0.4) c = LC.g;
+      if (lap.state[i] === 1 || v <= vReq + 0.4) c = LC.g;
       else { var a = (v * v - vReq * vReq) / (2 * d); c = a < 0.3 * aBrk ? LC.g : a < 0.7 * aBrk ? LC.y : LC.r; }
       if (last[sI] === c) continue;
       last[sI] = c;

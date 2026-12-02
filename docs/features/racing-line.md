@@ -1,7 +1,8 @@
 # The racing line, readable
 
 Status: **shipped Dec 2: the line starts at your car's nose.** The other
-fixes were offered and parked (see below).
+fixes were offered and parked (see below). **Round 2 (Dec 2): red on a
+flat-out straight**, a bug the owner reported: found and fixed (below).
 
 Owner (Dec 1): "our racing line needs some work. It changes color right
 under the vehicle and is hard to follow."
@@ -72,3 +73,34 @@ camera are parked in the backlog.
   wheels" (Forza Motorsport braking line)
 - gran-turismo.com/us/gt7/manual/drivingoption/03 (Braking Indicator,
   quoted in search results; the page itself loads by script)
+
+## Round 2: red right ahead on a straight (Dec 2)
+Owner (Dec 2, screenshot: a night circuit, flat out in 6th on a
+straight): "it shows red for a short section of the line where it
+shouldn't."
+
+**Why:** `recolorLine` treats the ideal lap's speed at every point ahead
+as a speed limit (less 2%), and asks what braking it takes to get down to
+it from your speed now over the distance to that point. On a straight
+the ideal lap is still accelerating (state 1, full throttle): its speed
+there isn't a limit at all. Drive within 2% of it (good driving) and the
+point 3 m ahead "needs" 7-10 m/s2 of braking: red, right in front of the
+nose, while you're flat out. Measured (scratchpad drv/t63.js, a stock
+Mustang driven at the ideal lap's pace, red within 60 m ahead on full
+throttle where the ideal lap isn't braking): Downtown 3 places, Pixel 2,
+Route 99 most of its two long straights.
+
+**Fix:** points where the ideal lap is on full throttle aren't limits:
+they stay green. Corners (state 2) and braking zones (state 3) are worked
+out as before, so the red still appears ahead of a corner when you need
+to brake for it.
+
+Built (`drive3d.js` `recolorLine`: a full-throttle point of the ideal lap
+is green). Checked (scratchpad drv/t64.js, a stock Mustang at the ideal
+lap's pace, a sample every 0.05 s, red within the coloured stretch with
+no braking in the next 4 s): before / after: Downtown 6 / 0, Pixel 17 / 0,
+Route 99 263 / 0, Canyon 22 / 0, Airfield 141 / 0. The red before each
+braking point is unchanged (same lead times, 0-1 s), except where a false
+red had been showing early (Route 99 3.4 s, Airfield 6 s before the
+brakes).
+
