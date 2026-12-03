@@ -1331,3 +1331,6 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 /* first-time cards (firsttime.js) */
 .ftcard { max-width: 440px; }
 .ftcard p { margin: 6px 0; line-height: 1.35; }
+
+/* two sets of wheels and tires (wheelsets.js): the shop's switch */
+.wsetbar { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 8px; border: 2px solid #3a3d48; background: #1d1f26; }

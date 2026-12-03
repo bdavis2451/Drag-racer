@@ -1,7 +1,7 @@
 # Drag and circuit setups (two sets per car)
 
 **Status (Dec 3):** the owner picked option 2, "two setups per car" ("Go
-with 2"). Written plan below; waiting on the questions. No code yet.
+with 2"); plan approved Dec 3; built and shipped Dec 3.
 
 ## The owner's words
 - Dec 3: "How do we feel about adding a tab to select between circuit and
@@ -65,7 +65,50 @@ with 2"). Written plan below; waiting on the questions. No code yet.
   BKT: a copy from before Build 3 kept by the browser. The site serves
   Build 4 (`14b8668`); Settings shows the build a copy is running.)
 
-## Plan (Dec 3, for the owner's OK)
+## Owner's answers to the plan (Dec 3)
+- **The swap:** 30 minutes yourself, or the shop's $60 ("30 min / $60").
+- **The wrong set on at entry:** offer the swap there.
+- **The plan:** "Yes, build it".
+
+## Build notes (built Dec 3)
+- **`www/js/wheelsets.js`** (`DR.WSet` = WS), loaded after `firsttime.js`.
+  `inst.wset = { on, off: { wheels, fwheels, rtires, ftires }, wear, psi }`:
+  the set that's off the car (its parts, its tires' wear, its tire
+  pressure). No `wset`: both sets are what's on (every car before this).
+  `WS.exchange` swaps the sets in place (parts, wear, `tune.psi`, `on`), so
+  the state is always a real car with one set on; `WS.with(inst, set, fn)`
+  runs fn with a set on and swaps back; `WS.carWith(inst, set)` is a copy.
+- **The circuit side** reads the circuit set: `T.circuitCar` is wrapped
+  (ideal laps, ratings, class limits, Where you stand, races, the circuit
+  tuner); the test lap view gets `WS.carWith(inst, 'circuit')`.
+- **The race rule:** `T.enter` refuses a car whose drag set is on when the
+  sets differ (every way in); the entry screen (`circuitui.js`) says so and
+  offers the swap on Send (`WS.circuitFirst`, both cars of a team race);
+  the Night Series round button too; Drive a lap and the test day
+  (`DR.Drive.open`, `DR.Tuner.openCircuit`) offer it. Drag: `DR.Race.start`
+  (every pass in your car: tests, career, street, Kings, tuner sessions),
+  `DR.Race.raceDay` and `UI.loadUp` offer the drag set.
+- **The swap** (`WS.offer`): "Swap them myself" puts the other set on and
+  moves the clock 30 minutes, whenever (not held to the 8 PM rule for
+  garage work: it's a jack and lug nuts); "The shop" queues the half-hour
+  job and sends it (`DR.Work.toShop`): $60, in shop hours, the car away
+  till it's done. A set that doesn't fit the car as it is now (tubs,
+  fenders, brakes, ride height: `DR.wheelsTires` issues) can't go on.
+- **The shop** (`UI.Parts` wrapped; `UI.partsSlot()` added in
+  `garage.js`): in a wheel or tire slot, the bar "WHEELS & TIRES FOR ●
+  Drag set | Circuit set" (● = on the car), "On the car." or "In the
+  garage: what you fit goes on this set.", "Swap sets". With the other set
+  picked, the screen and `G.installPart` / `G.removePart` /
+  `G.partFitIssue` / `G.moveOver` run with that set on (every fit rule,
+  the shelf, the job: as on the car). Packages fit the set on the car.
+- **Build sheet:** "On the car: The drag set" and "In the garage: The
+  circuit set: <tires> on <wheels>" when they differ.
+- **Kept as they are:** car shows judge the wheels on the car; drag
+  screens (power, weight, the Tune screen) show the car as it is.
+- **Guide:** Wheels and tires (the two sets).
+- **Tested:** `tools/tests/wsets/ws1.js` (model), `ws2.js` (screens).
+
+## Plan (Dec 3: approved, built)
 - **Two sets of wheels and tires per car:** the **drag set** and the
   **circuit set**, each its own wheels, front wheels, drive tires and
   front tires. One set is on the car; the other sits in the garage with
@@ -75,8 +118,8 @@ with 2"). Written plan below; waiting on the questions. No code yet.
   endurance, test laps, Drive a lap) the circuit set. While the two sets
   are the same (every car until you fit something different) nothing
   needs swapping.
-- **The swap is a garage job:** 1 hour, done yourself (free, the clock
-  moves) or by the shop at its rate ($110), like any other job. A
+- **The swap is a garage job:** 30 minutes, done yourself (free, the
+  clock moves) or by the shop ($60 at its rate), like any other job. A
   **Swap to the circuit set / drag set** button in Upgrade > Parts >
   Wheels & Tires and on the car's build sheet.
 - **The wrong set on at entry:** the entry screen (a circuit race) or the
@@ -102,6 +145,4 @@ with 2"). Written plan below; waiting on the questions. No code yet.
   the Guide (Wheels and tires, the circuit career), saves.
 
 ## Open questions
-1. The swap job: 1 hour or the shop's $110 (proposed)?
-2. The wrong set on at entry: offer the swap there, or only point to the
-   garage?
+- None (both answered Dec 3: 30 min / $60; offer the swap at entry).

@@ -895,6 +895,8 @@
 
   // ---------------------------------------------------------------- INSTALL BAY
   var bayCat = 'intake';
+  // the slot the parts screen shows (wheelsets.js: the wheel and tire slots)
+  UI.partsSlot = function () { return bayCat; };
   function slotHasNew(c, inst) { return DR.partOptions(c, inst).some(function (o) { return o.price && G.isNewPart(c, lvlOf(o)); }); }
   UI.Parts = function (jump) {
     var inst = G.car(), S = G.spec(inst), weak = G.simMode() ? {} : DR.bottlenecks(S);
@@ -1017,7 +1019,12 @@
           sect('CHASSIS', [line('Weight', UI.kgLb(S.m) + ', ' + Math.round(S.f * 100) + '% front'), line('Chassis', o('chassis')), line('Rear suspension', o('rearsusp')),
             line('Shocks', o('shocks')), line('Wheelie bar', DR.partApplies('wheeliebar', inst) && DR.partId('wheeliebar', inst) !== 'stock' ? o('wheeliebar') : null),
             line('Ballast', DR.partApplies('ballast', inst) && DR.partId('ballast', inst) !== 'stock' ? o('ballast') : null), line('Safety', o('safety'))]),
-          sect('WHEELS & TIRES', S.wheels ? (function () {
+          sect('WHEELS & TIRES', (function () {
+            // two sets of wheels and tires (wheelsets.js): which is on, the other's in the garage
+            var W = DR.WSet; if (!W || !W.differ(inst)) return [];
+            var on = W.on(inst), off = W.other(on);
+            return [line('On the car', 'The ' + W.NAME[on]), line('In the garage', 'The ' + W.NAME[off] + ': ' + W.setText(inst, off))];
+          })().concat(S.wheels ? (function () {
             // front then rear, each wheel and tire; the drive tires' pressure and wear
             var X = S.wheels, fD = X.axD === 'front', wn = function (wh) { return wh.factory ? 'Factory ' + wh.d + 'x' + wh.w : DR.WHEEL_STYLES[wh.style].name + ' ' + wh.d + 'x' + wh.w; };
             var tn = function (t) { return t.factory ? 'Factory ' + t.size : t.name; };
@@ -1025,7 +1032,7 @@
               line('Drive tire pressure', (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new'),
               DR.partApplies('tubs', inst) && DR.partId('tubs', inst) !== 'stock' ? line('Tubs', o('tubs')) : null,
               DR.partApplies('fwells', inst) && DR.partId('fwells', inst) !== 'stock' ? line('Front wells', o('fwells')) : null];
-          })() : [line('Drive tires', DR.TIRES[S.tireId].name + ' @ ' + (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new'), line('Wheels', o('wheels'))]),
+          })() : [line('Drive tires', DR.TIRES[S.tireId].name + ' @ ' + (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new'), line('Wheels', o('wheels'))])),
           sect('TIMESLIPS', [line('Best 1/8', best.e ? best.e.toFixed(3) + ' s' : '—'), line('Best 1/4', best.q ? best.q.toFixed(3) + ' s' : '—'), line('Top trap', best.qt ? best.qt + ' mph' : '—')]))),
       mods.length ? h('div', { class: 'bss' }, h('div', { class: 'bst' }, 'MODIFICATIONS'), mods) : h('div', { class: 'dim' }, 'Bone stock.'));
     return h('div', { class: 'screen' }, UI.top('BUILD SHEET', function () { UI.show(UI.Garage); }), h('div', { class: 'content' }, sheet));

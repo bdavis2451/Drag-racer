@@ -7,6 +7,11 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- Dec 3: two sets of wheels and tires per car shipped (drag set, circuit
+  set, the swap 30 min / $60, offered at entry). The tester's phone had
+  been on a copy from before Build 3 (browser cache): reload. Next: the
+  owner's refinement pass (fewer words, unlocks as notifications, the
+  layout): ideas first.
 - Dec 2 (late): career rework Build 4 shipped (the street start for new
   games, the racers fitted to your car, first-time cards). The rework's
   plan is done; next: the balance run-throughs the owner asked for, the

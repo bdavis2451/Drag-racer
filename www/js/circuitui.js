@@ -665,7 +665,7 @@
       }));
     var body;
     if (tab === 'team') body = teamView();
-    else if (tab === 'test' && !(inst && TM().carAway(inst.uid))) body = h('div', {}, trackChips(TRACK, function (id) { TRACK = id; play = null; probe = -1; UI.refresh(); }), testLapView(inst));
+    else if (tab === 'test' && !(inst && TM().carAway(inst.uid))) body = h('div', {}, trackChips(TRACK, function (id) { TRACK = id; play = null; probe = -1; UI.refresh(); }), testLapView(DR.WSet ? DR.WSet.carWith(inst, 'circuit') : inst));
     else if (tab === 'test') body = inst && TM().carAway(inst.uid) ? h('div', { class: 'trkcard' }, h('div', {}, TM().awayText(inst.uid)), h('div', { class: 'dim gsmall' }, 'Pick another car in My Cars to run a test lap.')) : testLapView(inst);
     else {
       var r = UI.watchRace && TM().state().races.filter(function (x) { return x.id === UI.watchRace; })[0];
@@ -691,7 +691,7 @@
     UI.cleanup = engineStop;
     if (UI.circuitTestTrack) { if (UI.circuitTestTrack !== TRACK) { TRACK = UI.circuitTestTrack; play = null; probe = -1; } UI.circuitTestTrack = null; }
     if (inst && TM().carAway(inst.uid)) return h('div', { class: 'trkcard' }, h('div', {}, TM().awayText(inst.uid)), h('div', { class: 'dim gsmall' }, 'Pick another car in My Cars to run a test lap.'));
-    return h('div', {}, trackChips(TRACK, function (id) { TRACK = id; play = null; probe = -1; UI.refresh(); }), testLapView(inst));
+    return h('div', {}, trackChips(TRACK, function (id) { TRACK = id; play = null; probe = -1; UI.refresh(); }), testLapView(DR.WSet ? DR.WSet.carWith(inst, 'circuit') : inst));
   };
 
   // a track's map as a postcard (the city map's venue cards)
@@ -1011,6 +1011,8 @@
           btn((se.drv === 'you' ? 'Drive round ' : 'Run round ') + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name + (se.drv === 'you' ? ' ▶' : ''), function (e) {
             var b = e.currentTarget;
             gateC('series', 'A Night Series round', function () {
+              // the season's car needs its circuit set of wheels and tires on (wheelsets.js)
+              if (DR.WSet && !b._ws) { var sc = G.state.cars.filter(function (c) { return c.uid === se.car; })[0]; if (sc && DR.WSet.needSwap(sc, 'circuit')) return DR.WSet.offer(sc, 'circuit', function () { b._ws = true; b.click(); b._ws = false; }); }
               b.classList.add('busy'); b.textContent = 'Lining up…';
               // your season (you drive it): the 3D view loads first, then the round
               var go2 = function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
@@ -1112,6 +1114,8 @@
       var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + T.wageFor(d, cls, tid, ev); }, 0), fees = (ev ? ev.fee : T.fee(cls, tid)) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
       sum.innerHTML = '';
       if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? driveTxt : 'Send to the track';
+      // a picked car with its drag set of wheels and tires on (wheelsets.js)
+      if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (30 min).')); });
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
       // the tires it will race on (its rating is on new ones)
       (teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : []).forEach(function (uid) {
@@ -1175,6 +1179,8 @@
       if (teams ? cars2.length < 2 || drvs2.length < 2 : !selCar) return UI.toast(teams ? 'Pick two cars and two drivers' : 'No car can enter this class');
       if (endur && drvs2.length < 2) return UI.toast('Pick two drivers for the car: the first starts');
       if (!teams && !endur && !selDrv) return UI.toast(ev ? 'None of your free drivers has the license for this class (Team: the drivers\' school)' : 'Pick a driver');
+      // its circuit set of wheels and tires first (wheelsets.js)
+      if (DR.WSet && !go._ws) { var wsU = teams ? cars2.slice() : selCar && selCar !== 'rent' ? [selCar] : []; if (wsU.some(function (u) { var c = G.state.cars.filter(function (x) { return x.uid === u; })[0]; return c && DR.WSet.needSwap(c, 'circuit'); })) return DR.WSet.circuitFirst(wsU, function () { go._ws = true; go.click(); go._ws = false; }); }
       go.classList.add('busy'); go.textContent = ev && ev.theme === 'hot' ? 'Heading out…' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
       var self = selfPicked();
       // driving it yourself: the 3D view loads first (no entry if it can't)

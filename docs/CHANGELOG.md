@@ -2,6 +2,23 @@
 
 Short notes for testing, newest first.
 
+## Two sets of wheels and tires
+
+- **Reload first** (browser menu, reload): Settings should show the new
+  build. Your old copy was from before part 3.
+- **Every car can have a drag set and a circuit set** of wheels and tires.
+  In Upgrade > Parts, open a wheel or tire slot: pick **Drag set** or
+  **Circuit set** at the top and fit parts to it as usual. ● marks the set
+  on the car.
+- **Drag races need the drag set, circuit races the circuit set.** If the
+  other one is on, the race offers the swap: 30 minutes yourself, or the
+  shop for $60. Until you fit something different, the two sets are the
+  same and nothing changes.
+- **Try:** drag radials on the drag set, track tires on the circuit set;
+  enter a circuit race, then a drag race. **Look out for:** a swap offered
+  when it shouldn't be (or not offered), the circuit rating using the
+  wrong tires, and anything wordy.
+
 ## A new game starts on the street (career rework, part 4)
 
 - **New games only.** Start a new career to see it; your current save

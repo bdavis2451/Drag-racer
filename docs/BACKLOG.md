@@ -134,10 +134,13 @@ to answer later.
   balance once the career is more solid. Until then the steep ramp across
   a class's sections stays (Normal, a good drive in a class-limit car:
   section 1 won 6/6, section 3 2/6, section 5 0/6).
-- **Two sets of wheels and tires per car** (owner's idea, Dec 3: "Go with
-  2"; wheels and tires only, the swap a garage job; plan written, waiting
-  on its OK: `docs/features/shop-drag-circuit.md`). Decided: no check for
-  new builds (the tester reloads).
+- **Two sets of wheels and tires per car: shipped Dec 3**
+  (`docs/features/shop-drag-circuit.md`). Decided: no check for new builds
+  (the tester reloads).
+- **Refinement pass** (owner, Dec 3: "so many words... a lot of it should
+  be under the hood"; unlocks shown as a notification after the fact, like
+  Underground 2; look at the whole layout: strip, circuit, street,
+  practice): research and ideas next, no code until the owner picks.
 - **Career rework: Build 4 shipped Dec 2** (the street start for new
   games: two street nights and two night sprints, stock parts opened group
   by group, the racers fit your car; first-time cards; old saves get cards

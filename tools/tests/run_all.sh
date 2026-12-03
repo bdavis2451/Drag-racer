@@ -25,6 +25,10 @@ done
 for t in ss1 ss2 ss3; do
   timeout 1500 node start/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
+# two sets of wheels and tires
+for t in ws1 ws2; do
+  timeout 900 node wsets/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
+done
 # the drag side
 bash drag/runall.sh; sed 's/^/drag: /' drag/out/run.txt >> out/all.txt
 if [ -n "$SOAK" ]; then bash drag/runsoak.sh; sed 's/^/soak: /' drag/out/soak.txt >> out/all.txt; fi
