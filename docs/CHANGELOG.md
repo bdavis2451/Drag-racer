@@ -2,6 +2,24 @@
 
 Short notes for testing, newest first.
 
+## The new Race menu, and street races you can win
+
+- **The rail is This Week | Drag | Circuit | Street | Events.** Drag has
+  your strip road, King, standings, sponsors, test & tune, clubs and the
+  Kings. Circuit has the circuit road, open races, test laps and the Circuit
+  King. Events has car shows and your own events.
+- **Street is new:** the city map is gone. The four spots are cards; tap
+  one for tonight's three challengers: **Easy** (pays half your bet),
+  **Even** (pays the bet) and **Tough** (pays double). They're sized up for
+  that night, so they're beatable now. Each races you once a night.
+  Smaller bets: Downtown $100-$500, up to the Runway's $1,000-$5,000.
+- **Midnight Madness** is Wednesday's betting at the strip (it used to be
+  called Grudge Night, like the career's events).
+- **Try:** a street spot on a weeknight (all three), Midnight Madness on a
+  Wednesday, and finding things you used before (test & tune, clubs, open
+  circuit races, the Promoter). **Look out for:** anything that's hard to
+  find now, and Easy/Even/Tough that don't feel right.
+
 ## Fewer words, part 2
 
 - **Race results:** WIN or LOSE, the money and one line: what happened, or

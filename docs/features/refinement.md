@@ -420,5 +420,56 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
   driver, a street spot lost, the tour, the cards, the load-up three ways,
   the pit, the sponsor card, the entry's bar, Go).
 
+## Round 2 build notes (Dec 3, overnight; the owner: "Build and push it")
+- **The rail** (`screens.js` UI.RaceMenu): This Week | Drag | Circuit |
+  Street | Events (tab ids week, drag, circ, street, events). Career's tabs,
+  Practice and the Promoter rail are gone. `route()` takes every old way in
+  (`'career'` with `UI.careerSub`, `'map'`, `'practice'`, `'test'`,
+  `'circuit'` with `UI.circuitTab`, `'promo'`, old saved tabs) to its new
+  place; `UI.careerSub = 'cking'` is the Circuit King.
+  - **Drag:** Road (the class's sections), King, Standings, Sponsors, Test &
+    tune (and the license tests), Clubs & series, Kings (the drag Kings).
+  - **Circuit:** Road (the circuit classes, the Championship), Open races
+    (`UI.circuitEventsView`: Pixel Raceway, the street circuits, the Night
+    Series, invitations, watching), Test laps, Circuit King.
+  - **Street** (`street.js`, new): the street start while it lasts, Midnight
+    Madness, the spots as cards (each with its corner of the old city map,
+    `DR.drawCityMap` at zoom 3.2), a spot's page, the rumors.
+  - **Events:** car shows and your own events (`UI.promoterBody`).
+  - The map view, the circuit venues' panel and the old spot panel are
+    gone from `screens.js`; `citymap.js` stays for the card pictures.
+- **The street races, fixed** (`street.js` `DR.Street.challengers`): each
+  night a spot has three: Easy (about 0.35 s slower than your car on an
+  eighth), Even (about 0.05 s slower), Tough (about 0.25 s quicker; a
+  quarter takes 1.55x the gap), paying 0.5x, 1x and 2x the bet (`cfg.payMult`
+  in `race.js`); a loss costs the bet. Measured with `G.estimate` in the
+  race's own conditions (`DR.Race.cond`, the grip over the surface's base),
+  which matched simulated passes within about 0.05 s (probe, Dec 3; the old
+  `G.streetOpponents` read the street's grip as absolute and the night's
+  conditions not at all, so powerful cars looked slow). A shortlist first
+  (the regulars' quarter times scaled by your car's own quarter-to-tonight
+  ratio, 5 per tier) keeps it to about 15 estimates (all 600 took 22 s).
+  Cached per spot, night and build; the night picks among the 3 nearest by
+  a seeded draw, names and colors too. **Each challenger races you once a
+  night** (`G.state.stNight`; a forfeit counts as a loss): my call, to stop
+  farming Easy for money; the owner to confirm.
+- **Bets** (the owner): Downtown $100/$250/$500, Route 99 $250/$500/$1,000,
+  Docks $500/$1,000/$2,500, Runway $1,000/$2,500/$5,000 (`ST.BETS`, set on
+  `DR.CITY` at load).
+- **Midnight Madness** (the owner's name): Wednesday's betting at the strip
+  (slot `grudge`, Wed 6-11 PM) with the same three on the prepped eighth,
+  its stakes as before. Renamed in the card, the gate, This Week, the
+  calendar's legend and info, the Guide and the glossary (the career's
+  Grudge Night events keep their name). The old comment's "class rep"
+  wasn't in the code.
+- **Texts:** every menu path ("Career > Circuit", "Race > Practice", "Race >
+  Events > Circuit", "Race > Promoter"...) in the Guide, Ray's texts, the
+  street start, the Kings, licenses; the Guide's Race menu and Street
+  topics rewritten; This Week's footer.
+- **Tested:** `tools/tests/refine/r2.js` (the rail, every old way in, the
+  street start first in a new game, a spot's three in the night's
+  conditions, the bets, mid-game spots by class, Midnight Madness's three,
+  an Easy race won for half the bet, once a night).
+
 ## Open questions
-- None for Round 1.
+- Round 2: each street challenger once a night (my call, above): keep?

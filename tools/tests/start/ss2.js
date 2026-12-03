@@ -27,15 +27,16 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   if (!/Welcome to the street/.test(shots.toast)) bad.push('toast ' + shots.toast);
   if (!/WELCOME TO THE STREET/.test(shots.tour)) bad.push('tour ' + shots.tour);
   if (!/The street: 0 of 4 won/.test(shots.status) || !/The strip: after the street nights/.test(shots.status)) bad.push('status ' + shots.status);
-  // ---- Career > The street
+  // ---- Race > Street (the street start)
   await p.evaluate(() => DR.UI.show(DR.UI.RaceMenu, 'career'));
   await p.waitForTimeout(900);
   shots.street = (await txt('.screen')).slice(0, 4000);
   await p.screenshot({ path: SH + 'b4_street.png', fullPage: true });
   if (!/THE STREET/.test(shots.street) || (shots.street.match(/🎁/g) || []).length !== 4) bad.push('street tab');
   if (!/Win Street night 1/.test(shots.street) || !/\$50 a win/.test(shots.street) || !/Win \$80/.test(shots.street) || /First upgrades/.test(shots.street)) bad.push('street cards');
-  // the Strip tab: locked
-  await click('^Strip$', '.schips');
+  // the strip (Race > Drag since the refinement pass, Round 2): locked
+  await p.evaluate(() => DR.UI.show(DR.UI.RaceMenu, 'drag'));
+  await p.waitForTimeout(600);
   shots.strip = (await txt('.screen')).slice(0, 500);
   await p.evaluate(() => { const ns = document.querySelectorAll('.rnode'); if (ns[0]) ns[0].click(); });
   await p.waitForTimeout(400);

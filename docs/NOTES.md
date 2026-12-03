@@ -14,8 +14,10 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   session, kinds ["rate_limit_event"] (seven_day utilization). When the
   5-hour window runs out, set a send_later wake-up for just after its
   resetsAt (the owner asked for these alarms). One is set for 05:25 UTC.
-- Overnight progress: Round 1a shipped (58a4606, CI green). Round 1b built
-  and tested (refine/r1b.js); shipping after the full suite.
+- Overnight progress: Round 1a shipped (58a4606, CI green). Round 1b
+  (01f374c) and Round 2 (the rail, `street.js`) built and tested
+  (refine/r1b.js, refine/r2.js). The race menu's tabs are now week, drag,
+  circ, street, events; old names route (`screens.js` route()).
 - **If everything above is done** (owner, Dec 3): a few quick sweeps of the
   game for improvement ideas, weighed against the goal at the top of
   CLAUDE.md. Ideas only, no code: write them in

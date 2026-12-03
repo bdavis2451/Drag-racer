@@ -41,7 +41,7 @@
     var t = tech0.apply(this, arguments);
     if (t || DR.EVENT_TYPES[ev.type].theme !== 'strip') return t;
     var need = G.licenseNeed(inst), l = L();
-    if (need && !G.hasLicense(need) && l.ban[need]) return 'License: this car has run ' + DR.LICENSES[need].rule.split(',')[0] + ' and tech has you on their list: it stays out until you hold a ' + DR.LICENSES[need].name + ' (Race > Practice: Licenses)';
+    if (need && !G.hasLicense(need) && l.ban[need]) return 'License: this car has run ' + DR.LICENSES[need].rule.split(',')[0] + ' and tech has you on their list: it stays out until you hold a ' + DR.LICENSES[need].name + ' (Race > Drag > Test & tune)';
     return '';
   };
   // a run at the strip under the number, unlicensed
@@ -50,7 +50,7 @@
     var eighth = cfg.dist && cfg.dist < DR.QUARTER - 1, need = runNeed(sim.et, eighth ? 0 : (sim.trap || 0), eighth);
     if (!need || G.hasLicense(need)) return '';
     var l = L(), Lc = DR.LICENSES[need], what = sim.et.toFixed(3) + (!eighth && sim.trap ? ' @ ' + Math.round(sim.trap) + ' mph' : '');
-    if (!l.warned[need]) { l.warned[need] = true; return { msg: 'TECH WARNING: ' + what + ' without a ' + Lc.name + '. Next time it\'s a ' + DR.money(Lc.fine) + ' fine and the car is out until you\'re licensed (Race > Practice: Licenses).' }; }
+    if (!l.warned[need]) { l.warned[need] = true; return { msg: 'TECH WARNING: ' + what + ' without a ' + Lc.name + '. Next time it\'s a ' + DR.money(Lc.fine) + ' fine and the car is out until you\'re licensed (Race > Drag > Test & tune).' }; }
     l.ban[need] = true;
     return { msg: 'TECH: ' + what + ' unlicensed, again. Fined ' + DR.money(Lc.fine) + ', and a car that runs that doesn\'t race here until you hold a ' + Lc.name + '.', fine: Lc.fine };
   }

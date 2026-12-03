@@ -218,7 +218,7 @@
         if (!x.hinted[w.id] || c.stage < w.stage) return;
         var dt = CAL.date(d0); if (w.win.wd.indexOf(dt.wd) < 0) return;
         var spot = (DR.CITY || []).filter(function (p) { return p.id === w.spot; })[0];
-        out.push({ t: d0 + w.win.from, end: d0 + w.win.to, kind: 'wander', label: 'Rumor: ' + w.name + ' at ' + (spot ? spot.name : w.spot), sub: x.wander[w.id] ? 'beaten ×' + x.wander[w.id] : '', go: function () { UI.show(UI.RaceMenu, 'map'); } });
+        out.push({ t: d0 + w.win.from, end: d0 + w.win.to, kind: 'wander', label: 'Rumor: ' + w.name + ' at ' + (spot ? spot.name : w.spot), sub: x.wander[w.id] ? 'beaten ×' + x.wander[w.id] : '', go: function () { if (UI.openSpot) UI.openSpot(w.spot); UI.show(UI.RaceMenu, 'street'); } });
       });
       DR.CLUBS.forEach(function (cl) { var w = clubOn(cl, d0); if (!w) return; out.push({ t: w.start, end: w.end, kind: 'club', label: cl.name + (x.member[cl.id] ? ' (member)' : ''), sub: cl.blurb + ' Entry ' + DR.money(X.clubFee()) + ', purse ' + DR.money(X.clubPurse(cl)), go: function () { X.enterClub(cl); } }); });
       var se = x.series;

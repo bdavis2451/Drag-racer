@@ -679,7 +679,7 @@
     return h('div', { class: 'screen' }, UI.top('TEAM', function () { UI.show(UI.Garage); }),
       h('div', { class: 'content' }, teamView()));
   };
-  // the pieces, for the Race menu (Career > Circuit, Events, Practice) and the Team screen
+  // the pieces, for the Race menu (Race > Circuit, Events, Practice) and the Team screen
   UI.circuitCareerView = function (si) { return careerCard(si); };
   UI.circuitEventsView = function () {
     UI.cleanup = engineStop;
@@ -868,7 +868,7 @@
           h('td', { class: 'num' }, x.prize ? '+' + DR.money(x.prize) : '—'));
       }))));
     }
-    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time (⏩ makes it 16x).', UI.info('Circuit races', ['Races run at 4x real time; ⏩ 4× time speeds a race up 4x more (16x), from the race card or while you watch.', 'While a car is at the track it can\'t be drag raced, worked on, shown or sold.', 'Open races pay prize money; the circuit career (Career > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'])));
+    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time (⏩ makes it 16x).', UI.info('Circuit races', ['Races run at 4x real time; ⏩ 4× time speeds a race up 4x more (16x), from the race card or while you watch.', 'While a car is at the track it can\'t be drag raced, worked on, shown or sold.', 'Open races pay prize money; the circuit career (Race > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'])));
     return h('div', {}, out);
   }
 

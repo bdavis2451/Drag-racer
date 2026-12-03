@@ -176,8 +176,8 @@
     ev.groups.forEach(function (g) { s.open[g] = 1; out.unlocks.push('First upgrades: ' + SS.GROUP_TEXT[g]); });
     // by text, and NEW in the shop (the refinement pass)
     if (DR.Phone && DR.Phone.unlocked) DR.Phone.unlocked(ev.groups.map(function (g) { return 'ss:' + g; }));
-    if (ev.half === 'drag' && SS.dragDone()) { out.banner = 'THE STRIP IS OPEN: your drag career starts (Career > Strip)'; if (DR.Phone) DR.Phone.send('ray', 'ssdrag'); }
-    if (ev.half === 'circ' && SS.circDone()) { out.banner = 'THE CIRCUIT IS OPEN: your team\'s circuit career starts (Career > Circuit)'; if (DR.Phone) DR.Phone.send('ray', 'sscirc'); }
+    if (ev.half === 'drag' && SS.dragDone()) { out.banner = 'THE STRIP IS OPEN: your drag career starts (Race > Drag)'; if (DR.Phone) DR.Phone.send('ray', 'ssdrag'); }
+    if (ev.half === 'circ' && SS.circDone()) { out.banner = 'THE CIRCUIT IS OPEN: your team\'s circuit career starts (Race > Circuit)'; if (DR.Phone) DR.Phone.send('ray', 'sscirc'); }
     G.save();
     return out;
   }
@@ -199,7 +199,7 @@
   };
   // the strip career waits for the street nights, the circuit career for
   // the sprints
-  var STRIP_WAIT = 'Win the two street nights first (Career > The street)', CIRC_WAIT = 'Win the two night sprints first (Career > The street)';
+  var STRIP_WAIT = 'Win the two street nights first (Race > Street)', CIRC_WAIT = 'Win the two night sprints first (Race > Street)';
   var lock0 = G.eventLock;
   G.eventLock = function (ev, opt) {
     if (ev && ev.ss) return SS.lock(ev, opt);
@@ -312,7 +312,7 @@
     return out;
   };
 
-  // ---------------------------------------------------------------- the screen (Career > The street)
+  // ---------------------------------------------------------------- the screen (Race > Street)
   function money(x) { return DR.money(x); }
   function evCard(ev) {
     var won = SS.won(ev.id), lock = SS.lock(ev), run = !ev.cl && DR.Ladder.runFor(ev), live = ev.cl && T.active().filter(function (r) { return r.ev === ev.id; })[0];

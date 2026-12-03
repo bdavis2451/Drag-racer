@@ -30,7 +30,7 @@
       "The lights on the dash: LCK line lock, TB transbrake, 2ST 2-step, NOS nitrous spraying, TC traction control cutting power, BRK the foot brake can't hold the car. The \"?\" by the dash says the same until you touch the gas."
     ] },
     { id: 'streetstart', g: 'start', t: 'The street start', cards: ['The street'], see: ['street', 'dragcareer', 'ccareer', 'parts'], p: [
-      "A new game starts on the street, at night, before the strip and the track: two street nights and two night sprints (Race > Career > The street). A save from before keeps its career as it was.",
+      "A new game starts on the street, at night, before the strip and the track: two street nights and two night sprints (Race > Street). A save from before keeps its career as it was.",
       "Street nights (Friday nights, an eighth mile on the street): a list of callouts, three on the first night and four on the second, slowest first. One race against each; lose one at most. Every callout you beat pays $50, and there's nothing to enter. Win both nights and the strip's drag career opens (class 1).",
       "Night sprints (Saturday nights): 2 laps against five street racers, Bayview Airfield first, then the Downtown Grand Prix, from a handicap start (slowest first). Drive it yourself or send Danny. $80 to win, $50, $30, $20 and $10 behind, nothing to enter. Win both and your team's circuit career opens (Club).",
       "Your car starts on stock parts, and each street win opens a group of first-level (Street) parts in the shop: street night 1 the engine bolt-ons; night 2 a 50-shot nitrous kit and the drivetrain basics; sprint 1 wheels, tires and brake pads; sprint 2 the suspension and weight basics. A locked part's tag says which race opens it.",
@@ -93,7 +93,7 @@
       "Style pays too: every star of visual rating adds 3% to your career winnings (+30% at 10 stars)."
     ] },
     { id: 'sponsors', g: 'money', t: 'Sponsors', cards: ['Sponsors'], see: ['associates', 'kings'], p: [
-      "Sign one sponsor per class (Career > Sponsors). You get a signing bonus, a stipend every event you race, a bonus for every event you win and a discount on what they sell while you're signed.",
+      "Sign one sponsor per class (Race > Drag > Sponsors). You get a signing bonus, a stipend every event you race, a bonus for every event you win and a discount on what they sell while you're signed.",
       "Fulfill the contract for a big payout and a free car. A contract names ladder events to win (Heads-Up, Bracket, No-Prep, street list nights; in classes 1 and 2, Shootouts, Test & Tunes and Grudge Nights in their place), and some also want a star rating and a car show. No deadlines.",
       "Some sponsors want their product on the car (drag tires, a turbo, race fuel) for strip events to count. A contract counts each race once, won while you're signed; a race you won before signing counts when you rerun it. The race card says when a win would count.",
       "The class King only races you once your contract is done. The Sponsors tab shows the contract as a bar; Terms has the rest.",
@@ -114,8 +114,9 @@
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
       "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay.",
-      "Career is your class: a row of class chips, its strip and circuit progress on one line, then The street (a new game's first races, until they're won), Strip (the sections and their events), King (the King event), Standings, Sponsors, Circuit (the circuit career) and Kings.",
-      "Street is the city at night: the street spots and the wanderers, on the City Map. Practice is test & tune, the license tests on the strip, and the circuit test lap. Events are the open circuit races, the Night Series and invitations, car clubs, short series and car shows. Promoter is your own events.",
+      "Drag is the strip: the Road (your class's sections and events), King, Standings, Sponsors, Test & tune (and the license tests), Clubs & series, and the Kings.",
+      "Circuit is your team's side: the Road (the circuit career's classes and the Championship), Open races (Pixel Raceway, the street circuits, the Night Series and invitations), Test laps and the Circuit King.",
+      "Street is the city at night: a new game's first races (until they're won), Midnight Madness on Wednesdays, the four spots, and the rumors. Events are car shows and your own events.",
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
     ] },
     { id: 'dragcareer', g: 'race', t: 'The drag career', cards: ['The ladder'], see: ['fields', 'raceday', 'kings', 'ccareer'], p: [
@@ -164,10 +165,9 @@
       "The Circuit King: win the GT Pro Championship, then call out the Circuit King and their co-driver in one endurance race at Pixel Raceway, two of your drivers in your car, for their Porsche 911 GT racer and $120,000. A Night Series title won before still counts as the Circuit King's."
     ] },
     { id: 'street', g: 'race', t: 'Street racing', see: ['wanderers', 'getthere', 'calendar'], p: [
-      "Race > Street is the city's street-racing scene: bet races against locals at the green spots around town (the purple ones are the circuits). Each spot has its own distance, grip and stakes, and more open up as you move up the career.",
-      "Win and you take their bet; lose and they take yours. Street races have no tech, and a breakage ends your night.",
-      "Street spots run Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Wednesday is Grudge Night at the strip (6 to 11 PM): street racing settled legally, for a stake and class rep.",
-      "On the City Map, drag to pan, and pinch or use + and - to zoom."
+      "Race > Street is the city's street-racing scene: four spots around town, each with its own distance, surface and bets (Downtown Lights $100-$500, Route 99 $250-$1,000, Harbor Docks $500-$2,500, the Airfield Runway $1,000-$5,000). More open as you move up the drag classes.",
+      "Each night a spot has three challengers, sized up in that night's conditions: Easy runs a little slower than your car, Even about the same, Tough a little quicker. A win pays half the bet, the bet, or double; a loss costs the bet. Each races you once a night.",
+      "Street spots run Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Wednesday is Midnight Madness at the strip (6 to 11 PM): street beefs settled legally on the prepped eighth, the same three for a stake. Street races have no tech, and a breakage ends your night."
     ] },
     { id: 'wanderers', g: 'race', t: 'Wanderers, clubs and series', see: ['street', 'calendar'], p: [
       "Wanderers are lone racers who only show up at one street spot on certain nights, and only race a certain kind of car: a factory engine, something built before 1980, a turbo, under 1,300 kg, on nitrous, a truck, 40 logged passes, about as quick as theirs, all-wheel drive...",
@@ -178,7 +178,7 @@
     { id: 'calendar', g: 'race', t: 'The weekly schedule', cards: ['The weekly schedule'], see: ['clock', 'raceday'], p: [
       "Everything has its day and hour, like a real racing week. Weekdays are the garage's and the underground's; the weekend is sanctioned racing.",
       "Test & tune: any day the strip is open, noon to 10 PM on weekdays and 9 to 5 at weekends. The dyno shop: Monday to Saturday, 8 AM to 6 PM.",
-      "Street spots and callouts: Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Grudge Night at the strip: Wednesdays, 6 to 11 PM.",
+      "Street spots and callouts: Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Midnight Madness at the strip: Wednesdays, 6 to 11 PM.",
       "Friday: street night and no-prep. Saturday: the strip, afternoon and under the lights. Sunday: brackets, class races and circuit race days. Car shows: Sunday night (the Friday Night Meet on Friday).",
       "Circuit open races: Thursday nights and Sundays. The circuit career's Night races and the Night Series: Saturday nights.",
       "The class King: the 2nd and 4th Saturday night, 9 PM. The Bracket King: the last Sunday. The No-Prep King: the last Friday night."
@@ -193,7 +193,7 @@
     { id: 'licenses', g: 'race', t: 'Licenses and tech', see: ['smallstuff', 'getthere'], p: [
       "Tech inspection at the strip works like the NHRA's: a car that runs quicker than 11.50 in the quarter needs a roll bar, quicker than 10.00 a roll cage, and open cars need the roll bar from 13.50. A car that traps over 150 mph needs a parachute (Weight & Safety). Street races have no tech.",
       "Licenses, the real NHRA rule: a car that runs 9.99 or quicker in the quarter (6.39 in the eighth), or 135 mph, needs a Competition license, and 7.49 or quicker a Pro license.",
-      "Earn one at test & tune (Race > Practice > Drag strip): three clean observed passes out of five (finished, no tire shake, nothing broken), at least one at the number. Tech checks it at the strip, with the roll bar, cage and parachute."
+      "Earn one at test & tune (Race > Drag > Test & tune): three clean observed passes out of five (finished, no tire shake, nothing broken), at least one at the number. Tech checks it at the strip, with the roll bar, cage and parachute."
     ] },
     { id: 'shows', g: 'race', t: 'Car shows', cards: ['Car shows'], see: ['style'], p: [
       "Park your car at a booth. Your rating, how rare and loud the build is, and the show itself decide how many people stop by. You earn a little per visitor, and the three most-visited cars take the podium and the prize money.",
@@ -201,7 +201,7 @@
       "Each career class also has a car show on the road: place high enough to win it. Enter from the road, or from Shows in the garage."
     ] },
     { id: 'promoter', g: 'race', t: 'Promoting your own events', cards: ['Your reputation'], see: ['calendar'], p: [
-      "Host your own events (Race > Promoter). First get a promoter permit from City Hall: $500 a year, and no tickets in the last 30 days.",
+      "Host your own events (Race > Events). First get a promoter permit from City Hall: $500 a year, and no tickets in the last 30 days.",
       "Pick a venue (the Taco Shack parking lot to start; the old airfield and a weeknight rental of Pixel Dragway at 20 promoter rep; a Sunday-night invitational at 50), a date, the format (heads-up 1/8 or 1/4, a bracket, no-prep), a class rule, the entry fee, the purse and the promotion.",
       "The projection shows the field and the crowd to expect. The rental, insurance and promotion are paid when you book. The field fills by how good it looks (the purse against the fee, your rep, the promotion, the rules), and the crowd pays at the gate.",
       "On the night, race it through an eight-car ladder (write rules your car is built for), or run it from the tower and bet on a favorite. Outdoor venues can rain out (insurance pays half the rental).",
@@ -345,7 +345,7 @@
 
     // ---------------------------------------------------------------- circuit & team
     { id: 'ccareer', g: 'circuit', t: 'The circuit career', cards: ['The circuit ladder', 'Spec rules', 'The regulars'], see: ['team', 'openraces', 'corners', 'kings'], p: [
-      "The circuit is a career of its own, run by your team (Race > Career > Circuit): six classes, each with its spec series. Club (Spec Miata), Touring (Spec E46), Sport (Corvette Cup), GT (Porsche Carrera Cup), GT Pro (Lamborghini Super Trofeo) and Unlimited (the World Final).",
+      "The circuit is a career of its own, run by your team (Race > Circuit): six classes, each with its spec series. Club (Spec Miata), Touring (Spec E46), Sport (Corvette Cup), GT (Porsche Carrera Cup), GT Pro (Lamborghini Super Trofeo) and Unlimited (the World Final).",
       "Your drivers race them in your cars (you start with a rookie). A class allows cars whose ideal lap at Pixel Raceway is no quicker than its limit (Unlimited: any car; dragsters and Pro Mods can't turn, so they stay home).",
       "Each class is a road of sections of four events, then the Championship. Club has three sections of Hot Lap, Sprint, Night and Feature; the other classes have five of Sprint, Spec, Night and Feature, with Endurance in the Feature's place in Touring's last section and in sections 3 and 5 from Sport up. A section opens when 3 of its 4 are won. Win the Championship and the next circuit class opens.",
       "Hot Laps (Club, Sundays): one flying lap at Pixel Raceway from a rolling start, against the clock; beat the quickest regular's lap to win, and the regulars' laps set the places behind. Driving it yourself, the target is on screen with your gap to it (and a ghost car at its pace); a lap off the track or one you rewound doesn't count, so keep going: the next lap counts.",
@@ -369,9 +369,9 @@
       "The board gets new faces every three races, or scout now for a fee. The circuit career wants licensed drivers: the board says who comes licensed (drivers averaging 50 or more); a rookie goes to the drivers' school ($495, the next weekend at Pixel Raceway) for a novice permit, and three race weekends on it earn the full license."
     ] },
     { id: 'openraces', g: 'circuit', t: 'Open races, the Night Series and team races', cards: ['Circuit races', 'Team race', 'The season'], see: ['ccareer', 'team'], p: [
-      "Open circuit races (Race > Events > Circuit) are by class: a car may enter if its ideal lap is no quicker than the class allows, so a quick car moves up. Pick a car and a free driver, pay the entry and wage, and the race runs at 4x real time against five AI teams: a handicap start sets the grid (the quicker your car and driver, the further back), then every lap, overtake and mistake plays out on the map.",
+      "Open circuit races (Race > Circuit > Open races) are by class: a car may enter if its ideal lap is no quicker than the class allows, so a quick car moves up. Pick a car and a free driver, pay the entry and wage, and the race runs at 4x real time against five AI teams: a handicap start sets the grid (the quicker your car and driver, the further back), then every lap, overtake and mistake plays out on the map.",
       "Watch it live or go do something else; ⏩ speeds a race up four times more (16x). While a car is at the track it can't be drag raced, worked on, shown or sold.",
-      "Races run at Pixel Raceway or at four night street circuits, Underground style: Bayview Airfield (runway, cone hairpin, hangars), the Route 99 Loop (flat-out freeway and two city blocks), Canyon Run (a narrow back road with switchbacks) and the Downtown Grand Prix (square corners between the towers). Each favors different cars: power on the highway, a light, nimble car in the canyon. They're on the City Map (purple markers) too. Night races pay 25% more.",
+      "Races run at Pixel Raceway or at four night street circuits, Underground style: Bayview Airfield (runway, cone hairpin, hangars), the Route 99 Loop (flat-out freeway and two city blocks), Canyon Run (a narrow back road with switchbacks) and the Downtown Grand Prix (square corners between the towers). Each favors different cars: power on the highway, a light, nimble car in the canyon. Night races pay 25% more.",
       "The Night Series is a championship across the four street circuits: one car and driver all season against the same five rivals, points 25-18-15-12-10-8 each round, and a title prize for the top three. Run each round when you're ready; you can work on the car in between, as long as it stays in its class.",
       "Team races come by invitation: now and then another team invites yours to a 2v2v2 (a card on the Races tab and a text), at your class, and the invitation stands for four races. They never come with fewer than two circuit drivers on the team, and more often with three.",
       "Two of your cars and drivers race two AI teams of two. Every car scores 25-18-15-12-10-8 by where it finishes, and the team with the most points wins (a tie goes to the better best finish). It costs two entries and two wages; the winning team takes 1.6x the class win prize, second 0.8x, third 0.3x.",
@@ -379,12 +379,12 @@
       "Prize money goes to the same bank as drag racing, and the circuit career opens the circuit parts and road-course cars, so you can play either side of the game on its own."
     ] },
     { id: 'testlap', g: 'circuit', t: 'Test laps and setups', cards: ['Test laps'], see: ['corners', 'tuners'], p: [
-      "Race > Practice > Circuit takes your car to the test track: the team's test driver runs one flying lap of Pixel Raceway on the ideal line, braking as late as the tires allow. Watch it at 1x or 4x, or skip to the result. It's free, and each car keeps its best lap.",
+      "Race > Circuit > Test laps takes your car to the test track: the team's test driver runs one flying lap of Pixel Raceway on the ideal line, braking as late as the tires allow. Watch it at 1x or 4x, or skip to the result. It's free, and each car keeps its best lap.",
       "The test lap runs your own Tune settings: the same parts and tune as the drag strip, except anti-roll bar balance, tires and brakes matter far more here.",
       "Drive a lap ▶ (at every track; the four street circuits at night) puts you behind the wheel in 3D: the same car, parts and tune, driven by you. Steer with the arrow buttons (a tap is a small correction, holding turns harder), or switch to Slide (touch the left side and slide: the further you slide, the more it steers) or Tilt; gas and brake are on the right. CAM switches between the chase and cockpit views.",
       "The ❚❚ menu has the assists, each on or off (steering help, ABS, traction control, automatic gears), the racing line on the road, from your car's nose on (the full line, or braking and turns only; it shows your speed: green where you can take it as you are, yellow to lift, red to brake now), pedals that press harder lower down, the ghost of the ideal lap, tilt steering and auto-gas. Hold ◀◀ to rewind up to 30 seconds. Your best clean lap is kept for each car and track; a lap doesn't count if the whole car leaves the track or if you rewound during it.",
       "The street circuits are at night, lit by street lamps and floodlights and your headlights (the canyon has no lamps at all). Their walls are close: a scrape costs speed, a hard hit bounces you off, and sliding along a wall is never quicker than taking the corner. Brighter night in the ❚❚ menu lifts the dark for a bright room or a dimmed screen.",
-      "Circuit setups: a test day at Pixel Raceway (Test day on the Team screen, or Race > Practice > Circuit) with your circuit tuner, or a freelancer, and one of your circuit drivers.",
+      "Circuit setups: a test day at Pixel Raceway (Test day on the Team screen, or Race > Circuit > Test laps) with your circuit tuner, or a freelancer, and one of your circuit drivers.",
       "In stints of three laps the tuner works through what the car's parts allow, in the order a test day goes: tire pressure, ride heights, roll-bar balance, then the final drive last, and keeps what the clock says is quicker.",
       "A tuner who reads data well isn't fooled by a driver's scrappy lap; a weaker one can keep a change that only looked quicker. The setup they leave is used for circuit races only, so the drag tune stays as it is."
     ] },
@@ -421,7 +421,8 @@
     ['Heads-up', 'Racing with no handicap: both cars leave together and the first to the finish wins.', ['heads-up racing'], 'dragcareer'],
     ['Street start', 'A new game\'s first races: two street nights and two night sprints. They open your first upgrades, the strip\'s career and your team\'s circuit career.', ['the street start'], 'streetstart'],
     ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target finishes it.', ['test and tune', 'test & tunes'], 'dragcareer'],
-    ['Grudge Night', 'A night of one-on-one races at the strip, settled legally. In the career: a card of heads-up races on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
+    ['Grudge Night', 'A career night at the strip: a card of heads-up races against the class\'s regulars on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
+    ['Midnight Madness', 'Wednesday nights at the strip: street beefs settled legally, one race for a stake against an Easy, Even or Tough challenger.', [], 'street'],
     ['Shootout', 'One time trial pairs you with the regular nearest your time, then best of three, heads-up.', ['shootouts'], 'dragcareer'],
     ['Dial-in', 'In a bracket race, the ET you say you\'ll run. The slower dial leaves first, by the difference.', ['dial', 'dial-ins'], 'bracket'],
     ['Breakout', 'Running quicker than your dial-in in a bracket race. It loses the race.', ['breaks out', 'break out'], 'bracket'],

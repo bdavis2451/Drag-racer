@@ -58,7 +58,9 @@ What's what:
   the shop, the street start's first levels too; event cards as posters;
   r1b: the results' side, the tour, the first-time cards, the load-up
   remembered, the pit's warnings, the sponsor's bar, Where you stand as a
-  bar, This Week's Go in one tap).
+  bar, This Week's Go in one tap; r2: the Race menu's rail and every old
+  way in, the Street tab, Easy / Even / Tough in the night's conditions, the
+  bets, a win paying by tier, once a night, Midnight Madness).
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

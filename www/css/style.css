@@ -1366,3 +1366,16 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .spterms { display: none; flex-direction: column; gap: 2px; }
 .spterms.open { display: flex; }
 .spcard .pmore { background: none; border: none; color: #8fd0ff; font: inherit; font-size: 13px; padding: 2px 0; cursor: pointer; align-self: flex-start; }
+
+/* (the refinement pass, Round 2) the Street tab: the spots as cards, a spot's challengers */
+.spotrow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.spotcard { flex: 0 0 180px; background: #1a1b21; box-shadow: 0 0 0 2px #000; border-top: 3px solid #ff4a3a; padding: 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.spotcard.locked { border-top-color: #444; opacity: .75; }
+.spotcard .btn { align-self: flex-start; margin-top: auto; }
+.spotpic { position: relative; min-height: 60px; background: #070d1c; }
+.spotcv { width: 100%; display: block; image-rendering: pixelated; }
+.spotcv.off { filter: grayscale(1) brightness(.5); }
+.spotdist { position: absolute; top: 4px; right: 4px; background: #111; color: #ffcc00; font-size: 9px; padding: 2px 4px; }
+.spotwand { position: absolute; bottom: 4px; left: 4px; background: #ff2bd6; color: #111; font-size: 9px; padding: 2px 4px; }
+.etype.sttier { color: #111; }
+.stchal.won { opacity: .6; }

@@ -1111,7 +1111,12 @@
         }
       }
       if (cfg.mode === 'career' && win === false && !cfg.lad && DR.multiRound(ev) && !ev.hosted && !ev.special) news.push('Knocked out in round ' + (cfg.round + 1) + '. Back to round 1.');
-      if (cfg.mode === 'street') { moneyDelta = win ? cfg.bet : -cfg.bet; money.push([win ? 'Bet won' : 'Bet lost', moneyDelta]); }
+      // (the refinement pass, Round 2) a street challenger pays by tier:
+      // half the bet (Easy), the bet (Even) or double (Tough); a loss is the bet
+      if (cfg.mode === 'street') {
+        moneyDelta = win ? Math.round(cfg.bet * (cfg.payMult || 1) / 10) * 10 : -cfg.bet; money.push([win ? 'Bet won' : 'Bet lost', moneyDelta]);
+        if (cfg.stTier && DR.Street && !testDrive) DR.Street.raced(cfg.stTier, !!win, cfg.stSlot);
+      }
       // your driver: their wage for the race day, and they learn from every pass
       if (drv && !testDrive) {
         if (!(cfg.round > 0) && !cfg.sameDay && !cfg.tuner && (!cfg.lad || cfg.ladFirst)) { moneyDelta -= drv.wage; money.push([drv.name + ' (driver)', -drv.wage]); }
@@ -1302,7 +1307,7 @@
           }, 'primary') : null,
           !damaged && nextRound == null ? btn(them ? (evBack ? 'Back to Race Day' : cfg.mode === 'street' ? 'Back to Street' : 'Back to Career') : 'Run Again', function () {
             if (them && evBack) evBack.go();
-            else if (them) UI.show(UI.RaceMenu, UI.raceTab === 'map' ? 'map' : cfg.mode === 'street' ? 'street' : 'career');
+            else if (them) UI.show(UI.RaceMenu, cfg.mode === 'street' ? 'street' : 'career');
             else DR.Race.start(cfg);
           }, 'primary') : null,
           // broke something: fix it and go again from here
@@ -1317,7 +1322,7 @@
               A.cash();
               if (rh) { UI.show(UI.Garage); UI.toast('The ' + DR.CARS[inst.carId].name + ' is at the shop till ' + DR.Cal.fmt(G.now() + rh)); return; }
               if (career) DR.Race.careerEvent(ev, nextRound != null ? nextRound : 0);
-              else if (cfg.mode === 'street') UI.show(UI.RaceMenu, UI.raceTab === 'map' ? 'map' : 'street');
+              else if (cfg.mode === 'street') UI.show(UI.RaceMenu, 'street');
               else DR.Race.start(cfg);
             }, 'primary');
           })() : null,
@@ -1338,7 +1343,7 @@
       if (!testDrive && !drvAI && (you.sim.shakeMax || 0) > 0.5 && !(G.state.tips || {}).shake) setTimeout(shakeTip, 900);
       controls.style.display = 'none';
       slipEl = slip;
-      root._back = testDrive ? function () { UI.show(UI.Dealer); } : evBack ? evBack.go : function () { UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : UI.raceTab === 'map' ? 'map' : cfg.mode === 'street' ? 'street' : 'career'); };
+      root._back = testDrive ? function () { UI.show(UI.Dealer); } : evBack ? evBack.go : function () { UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career'); };
     }
 
     // unlocks as chips under three small headings, with "+N more" past a few
@@ -1358,9 +1363,9 @@
     }
     function quit() {
       if (you.sim.launched && cfg.mode === 'street' && !resultShown) {
-        UI.confirm('Leaving now forfeits your ' + DR.money(cfg.bet) + ' bet. Quit?', function () { G.earn(-cfg.bet); G.state.stats.races++; G.save(); UI.show(UI.RaceMenu, UI.raceTab === 'map' ? 'map' : 'street'); });
+        UI.confirm('Leaving now forfeits your ' + DR.money(cfg.bet) + ' bet. Quit?', function () { G.earn(-cfg.bet); G.state.stats.races++; if (cfg.stTier && DR.Street) DR.Street.raced(cfg.stTier, false, cfg.stSlot); G.save(); UI.show(UI.RaceMenu, 'street'); });
       } else if (testDrive) UI.show(UI.Dealer);
-      else UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : UI.raceTab === 'map' ? 'map' : cfg.mode === 'street' ? 'street' : 'career');
+      else UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career');
     }
 
     return root;

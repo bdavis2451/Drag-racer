@@ -142,7 +142,10 @@ to answer later.
   Where you stand as a bar, the tour's 4 pointers, one-sentence first-time
   cards, the load-up remembered, warnings only, sponsors as a bar, Go in
   one tap; the circuit entry's "You" row overlap fixed by the shorter
-  text). Next: Round 2 (the layout:
+  text). **Round 2 shipped Dec 3 overnight** (the rail, the Street tab with
+  spot cards, the money races fixed, Midnight Madness). Question for the
+  owner: each street challenger once a night (my call). Next: Round 3
+  (crews, bosses, early parts). Was: Round 2 (the layout:
   This Week | Drag | Circuit | Street | Events; the street spot cards; the
   money races fixed; Midnight Madness), then Round 3 (crews, bosses, early
   parts). Plan: `docs/features/refinement.md`.

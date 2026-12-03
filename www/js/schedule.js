@@ -2,7 +2,7 @@
 // SCHEDULE — what happens when, the rhythm of a real racing week. Weekdays
 // are the garage's and the underground's: test & tune and the dyno by day,
 // street spots and callouts Monday, Tuesday, Thursday and Friday nights,
-// and Wednesday night is Grudge Night at the strip (street racing, settled
+// and Wednesday night is Midnight Madness at the strip (street racing, settled
 // legally). The weekend's sanctioned: Friday's big street night and the
 // no-prep, Saturday at the strip (day and under the lights), Sunday's
 // brackets, class races and circuit race days, and the car shows Sunday
@@ -139,7 +139,7 @@
   wrap(DR.Race, 'raceDay', function (go, a) {
     var cfg = a[0] || {}, slot = cfg.mode === 'career' && !(cfg.round > 0) && !(cfg.lad && !cfg.ladFirst) ? DR.evSlot(cfg.ev) : cfg.grudge ? 'grudge' : cfg.mode === 'street' ? 'night' : null;
     if (!slot || cfg.hosted || cfg.wander) return go();
-    return gate(slot, cfg.grudge ? 'Grudge Night' : cfg.mode === 'street' ? 'Street racing' : DR.raceDayName ? DR.raceDayName(cfg.ev) : 'That race', go);
+    return gate(slot, cfg.grudge ? 'Midnight Madness' : cfg.mode === 'street' ? 'Street racing' : DR.raceDayName ? DR.raceDayName(cfg.ev) : 'That race', go);
   });
   wrap(DR.Race, 'careerEvent', function (go, a) { var ev = a[0], round = a[1]; if (round > 0) return go(); return gate(DR.evSlot(ev), DR.raceDayName(ev), go); });
   // test & tune passes (yours or the tuner's); a dealer test drive is any time
@@ -310,7 +310,7 @@
     }
     // the Circuit King, once the GT Pro Championship is won (cendur.js)
     if (DR.CL && DR.CL.KING_EV && !DR.CL.kingBeaten()) { var kev = DR.CL.KING_EV, kw = windowOn('cup', d0), kcur = G.slotWindow('cup');
-      if (!G.cupLock(kev, { anyWeek: kw && kcur && kw.start > kcur.start })) add('cup', 'king', 'The Circuit King: ' + DR.CL.KING.name + ' (your team)', function () { UI.careerSub = 'kings'; UI.show(UI.RaceMenu, 'career'); }, 'One endurance race for their car and ' + DR.money(DR.CL.KING.cash), true); }
+      if (!G.cupLock(kev, { anyWeek: kw && kcur && kw.start > kcur.start })) add('cup', 'king', 'The Circuit King: ' + DR.CL.KING.name + ' (your team)', function () { UI.careerSub = 'cking'; UI.show(UI.RaceMenu, 'career'); }, 'One endurance race for their car and ' + DR.money(DR.CL.KING.cash), true); }
     // a driver at the drivers' school (cspec.js)
     if (DR.Team && DR.CL && DR.CL.bookSchool) DR.Team.state().drivers.forEach(function (d) {
       var w = windowOn('school', d0);
@@ -321,7 +321,7 @@
       var iv = DR.Team.invite && DR.Team.invite(); if (iv) add('cup', 'circuit', 'Team race invitation (' + iv.team + ')', function () { UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); });
     }
     add('tnt', 'test', 'Test & tune', function () { UI.show(UI.RaceMenu, 'test'); });
-    add('grudge', 'grudge', 'Grudge Night at the strip', function () { UI.show(UI.RaceMenu, 'map'); });
+    add('grudge', 'grudge', 'Midnight Madness at the strip', function () { UI.show(UI.RaceMenu, 'street'); });
     if (CAL.date(d0).d === 1) out.push({ t: d0, end: d0, kind: 'bill', career: true, label: 'Bills due: ' + DR.money(G.weeklyBills()), go: function () { UI.show(UI.Home); } });
     if (G.bank) G.bank().loans.forEach(function (l) { if (l.kind === 'title' && CAL.dayStart(l.due) === d0) out.push({ t: l.due, end: l.due, kind: 'bill', career: true, label: 'Title loan due: ' + DR.money(G.owedOn(l)), go: function () { UI.bankModal(); } }); });
     if (G.extraAgenda) out = out.concat(G.extraAgenda(d0) || []);
@@ -352,9 +352,9 @@
           h('div', { class: 'grow' }, h('div', {}, e.label), h('div', { class: 'gsmall dim' }, (e.end > e.t ? CAL.hourText(Math.floor(e.t % 24)) + '–' + CAL.hourText(Math.floor(e.end % 24)) : '') + (e.sub ? ' • ' + e.sub : ''))),
           past ? null : why ? h('div', { class: 'row calwhy' }, h('span', { class: 'gsmall warn grow' }, '⚠ ' + why.msg), btn(why.fix[0], why.fix[1], 'small')) : on ? btn('Go', function () { e.go(); }, 'small go') : btn(e.t > now ? 'Go (' + CAL.dur(e.t - now) + ')' : 'Go', function () { if (e.t > now) return UI.goThere(e.t, e.label, e.go); e.go(); }, 'small'));
       }) : h('div', { class: 'dim' }, 'Nothing on. Wrench, rest, or race the street at night (Race > Street).'),
-      h('div', { class: 'gsmall dim', style: { marginTop: '6px' } }, 'The weekly schedule', UI.info('The weekly schedule', ['Street spots: Mon, Tue, Thu and Fri nights, 9 PM–3 AM.', 'Grudge Night: Wednesdays, 6–11 PM.', 'King nights: the 2nd and 4th Saturday, 9 PM.', 'The dyno shop: Mon–Sat, 8 AM–6 PM.'])));
+      h('div', { class: 'gsmall dim', style: { marginTop: '6px' } }, 'The weekly schedule', UI.info('The weekly schedule', ['Street spots: Mon, Tue, Thu and Fri nights, 9 PM–3 AM.', 'Midnight Madness: Wednesdays, 6–11 PM.', 'King nights: the 2nd and 4th Saturday, 9 PM.', 'The dyno shop: Mon–Sat, 8 AM–6 PM.'])));
     var nav = h('div', { class: 'row calnav' }, btn('◀', function () { calMonth--; UI.refresh(); }, 'small'), h('div', { class: 'pix acc grow', style: { textAlign: 'center' } }, CAL.MONL[m] + ' ' + y), btn('▶', function () { calMonth++; UI.refresh(); }, 'small'));
-    var legend = h('div', { class: 'gsmall callegend' }, [['drag', 'Drag race day'], ['king', 'King'], ['grudge', 'Grudge Night'], ['circuit', 'Circuit'], ['show', 'Show'], ['test', 'Test & tune'], ['host', 'Your event'], ['wander', 'Wanderer'], ['club', 'Club'], ['bill', 'Bills']].map(function (x) { return h('span', {}, h('i', { class: 'caldot', style: { background: KCOL[x[0]] } }), x[1]); }));
+    var legend = h('div', { class: 'gsmall callegend' }, [['drag', 'Drag race day'], ['king', 'King'], ['grudge', 'Midnight Madness'], ['circuit', 'Circuit'], ['show', 'Show'], ['test', 'Test & tune'], ['host', 'Your event'], ['wander', 'Wanderer'], ['club', 'Club'], ['bill', 'Bills']].map(function (x) { return h('span', {}, h('i', { class: 'caldot', style: { background: KCOL[x[0]] } }), x[1]); }));
     return h('div', { class: 'screen' }, UI.top('CALENDAR', function () { UI.show(UI.Home); }),
       h('div', { class: 'content' },
         h('div', { class: 'calwrap' }, h('div', { class: 'calleft' }, nav, grid, legend), list)));

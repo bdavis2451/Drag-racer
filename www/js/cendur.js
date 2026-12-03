@@ -133,7 +133,7 @@
   G.kingLock = function (d) { return d === 'circuit' ? G.cupLock(CLD.KING_EV) : kLock0.apply(this, arguments); };
   // (an old save's Night Series title still counts as the Circuit King's)
   G.kingWon = function (d) { return d === 'circuit' ? CLD.kingBeaten() || kWon0.apply(this, arguments) : kWon0.apply(this, arguments); };
-  if (DR.KINGS && DR.KINGS.circuit) DR.KINGS.circuit.blurb = 'Your team against the best: win the GT Pro Championship (Career > Circuit), then call out ' + CLD.KING.name + ' and ' + CLD.KING.co + ': one endurance race at Pixel Raceway, two drivers a car, for their Porsche 911 GT racer and ' + DR.money(CLD.KING.cash) + '.';
+  if (DR.KINGS && DR.KINGS.circuit) DR.KINGS.circuit.blurb = 'Your team against the best: win the GT Pro Championship (Race > Circuit), then call out ' + CLD.KING.name + ' and ' + CLD.KING.co + ': one endurance race at Pixel Raceway, two drivers a car, for their Porsche 911 GT racer and ' + DR.money(CLD.KING.cash) + '.';
   // the finish: the title, their car and the purse
   var finish0 = G.cupFinish;
   G.cupFinish = function (id, pos, r) {

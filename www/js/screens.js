@@ -11,6 +11,7 @@
   // no predicted times anywhere: you find out what a car runs by running it
   function bestText(inst) { return inst && inst.best && inst.best.q ? 'Best 1/4 ' + inst.best.q.toFixed(3) + 's' : 'No timeslip yet'; }
   function chip(label, on, fn, extra) { return btn(label, fn, 'chip' + (on ? ' on' : '') + (extra ? ' ' + extra : '')); }
+  UI.chip = chip;
   function gst(k, v, cls) { return h('div', { class: 'gst' }, h('span', { class: 'k' }, k), h('span', { class: 'v ' + (cls || '') }, v)); }
 
   // ---------------------------------------------------------------- TITLE
@@ -52,14 +53,14 @@
           btn('Choose', function () {
             G.newGame(id);
             // a new game starts on the street (streetstart.js)
-            if (DR.StreetStart) { DR.StreetStart.begin(); UI.toast('Welcome to the street! You have ' + DR.money(G.state.money) + '. Your first races: Race > Career > The street.'); }
+            if (DR.StreetStart) { DR.StreetStart.begin(); UI.toast('Welcome to the street! You have ' + DR.money(G.state.money) + '. Your first races: Race > Street.'); }
             else UI.toast('Welcome to the strip! You have ' + DR.money(G.state.money) + ' to spend.');
             UI.show(UI.Garage);
           }, 'go'))));
   };
 
   // ---------------------------------------------------------------- RACE MENU
-  var streetOpps = null, selStage = null, seenStage = null, betSel = 1000;
+  var selStage = null, seenStage = null;
   // the stage to show: the newest one as soon as it opens up (or after a
   // new game), otherwise whichever the player picked
   // the last race tab, stage, tune section, dealer category and paint tab,
@@ -67,7 +68,7 @@
   function memory() {
     var m = UI.memory('screens');
     if (!m) return;
-    if (['week', 'map', 'career', 'practice', 'events', 'promo'].indexOf(m.raceTab) >= 0) UI.raceTab = m.raceTab;
+    if (['week', 'drag', 'circ', 'street', 'events', 'map', 'career', 'practice', 'promo'].indexOf(m.raceTab) >= 0) UI.raceTab = m.raceTab;
     if (m.selStage != null) { selStage = m.selStage; seenStage = m.seenStage; }
     if (TUNE_ICONS[m.tuneGroup]) tuneGroup = m.tuneGroup;
     if (DR.CAR_CATS.indexOf(m.dealerCat) >= 0) dealerCat = m.dealerCat;
@@ -78,32 +79,50 @@
     if (selStage == null || selStage > c.stage || seenStage !== c.stage) selStage = c.stage;
     seenStage = c.stage;
   }
-  // The Race menu, by what you want to do: This Week (what's on), Career
-  // (the stage: strip and circuit), Street (the city at night), Practice
-  // (test & tune, licenses, the circuit test lap, tuners), Events (open
-  // circuit races, the Night Series, clubs, series, shows) and Promoter.
-  var practiceTab = 'drag', eventsTab = 'circuit';
+  // The Race menu (the refinement pass, Round 2, Dec 3: the owner's three
+  // worlds): This Week (what's on), Drag (the strip's road, its King,
+  // standings, sponsors, test & tune and licenses, clubs and short series,
+  // the Kings), Circuit (the circuit's road, open races and the Night
+  // Series, test laps, the Circuit King), Street (the street start while it
+  // lasts, Midnight Madness, the spots: street.js) and Events (car shows,
+  // your own events). The old names still lead in (route).
+  var dragSub = 'road', circSub = 'road', ssShown = false;
+  var DRAG_SUB = { days: 'road', ladder: 'king', king: 'king', stand: 'stand', spons: 'spons', kings: 'kings' };
+  function ssActive() { return !!(DR.StreetStart && DR.StreetStart.active() && !DR.StreetStart.done()); }
+  function route(tab) {
+    if (UI.careerSub) tab = 'career';
+    if (tab === 'map' || tab === 'street') return 'street';
+    if (tab === 'test') { dragSub = 'test'; return 'drag'; }
+    if (tab === 'practice') { dragSub = 'test'; return 'drag'; }
+    if (tab === 'promo' || tab === 'shows') return 'events';
+    if (tab === 'circuit') { circSub = UI.circuitTab === 'test' ? 'test' : 'open'; return 'circ'; }
+    if (tab === 'career') {
+      var sub = UI.careerSub; UI.careerSub = null;
+      if (sub === 'circuit') { circSub = 'road'; return 'circ'; }
+      if (sub === 'cking') { circSub = 'king'; return 'circ'; }
+      if (sub === 'street') return 'street';
+      if (sub) { dragSub = DRAG_SUB[sub] || 'road'; return 'drag'; }
+      // a new game: the street start first, while it lasts
+      if (ssActive() && !ssShown) { ssShown = true; return 'street'; }
+      dragSub = 'road'; return 'drag';
+    }
+    return ['week', 'drag', 'circ', 'street', 'events'].indexOf(tab) >= 0 ? tab : 'week';
+  }
   UI.RaceMenu = function (tab) {
     memory();
     tab = tab || UI.raceTab || 'week';
-    if (tab === 'street') tab = 'map';
-    if (tab === 'test') { tab = 'practice'; practiceTab = 'drag'; }
-    // older ways in: the Race Team's tabs
-    if (tab === 'circuit') {
-      if (UI.circuitTab === 'team') return UI.TeamScreen();
-      if (UI.circuitTab === 'test') { tab = 'practice'; practiceTab = 'circuit'; } else { tab = 'events'; eventsTab = 'circuit'; }
-    }
+    if (tab === 'circuit' && UI.circuitTab === 'team') return UI.TeamScreen();
+    tab = route(tab);
     UI.raceTab = tab;
     remember();
     var inst = G.car(), b = badges();
     var rail = h('div', { class: 'srail' },
       tagRail(railItem('u_flag', 2, 'This Week', tab === 'week', function () { UI.show(UI.RaceMenu, 'week'); }, b.week), 'week'),
-      tagRail(railItem('u_career', 2, 'Career', tab === 'career', function () { UI.show(UI.RaceMenu, 'career'); }, b.career), 'career'),
-      tagRail(railItem('u_map', 2, 'Street', tab === 'map', function () { UI.show(UI.RaceMenu, 'map'); }, b.street), 'map'),
-      tagRail(railItem('u_test', 2, 'Practice', tab === 'practice', function () { UI.show(UI.RaceMenu, 'practice'); }, b.practice), 'practice'),
-      tagRail(railItem('u_circuit', 2, 'Events', tab === 'events', function () { UI.show(UI.RaceMenu, 'events'); }, b.events), 'events'),
-      UI.promoterBody ? tagRail(railItem('g_shows', 2, 'Promoter', tab === 'promo', function () { UI.show(UI.RaceMenu, 'promo'); }, b.promo), 'promo') : null);
-    var body = tab === 'map' ? mapView(inst) : tab === 'career' ? careerView() : tab === 'practice' ? practiceView(inst) : tab === 'events' ? eventsView() : tab === 'promo' && UI.promoterBody ? UI.promoterBody() : weekView();
+      tagRail(railItem('u_career', 2, 'Drag', tab === 'drag', function () { UI.show(UI.RaceMenu, 'drag'); }, b.drag), 'drag'),
+      tagRail(railItem('u_circuit', 2, 'Circuit', tab === 'circ', function () { UI.show(UI.RaceMenu, 'circ'); }, b.circ), 'circ'),
+      tagRail(railItem('u_map', 2, 'Street', tab === 'street', function () { UI.show(UI.RaceMenu, 'street'); }, b.street), 'street'),
+      tagRail(railItem('g_shows', 2, 'Events', tab === 'events', function () { UI.show(UI.RaceMenu, 'events'); }, b.events), 'events'));
+    var body = tab === 'drag' ? dragView(inst) : tab === 'circ' ? circView(inst) : tab === 'street' ? (UI.streetTab ? UI.streetTab(inst) : null) : tab === 'events' ? eventsView() : weekView();
     return h('div', { class: 'screen' }, UI.top('RACE', function () { UI.show(UI.Garage); }, h('span', { class: 'topcar' }, bestText(inst))),
       h('div', { class: 'shopwrap' }, rail, h('div', { class: 'smain' }, body)));
   };
@@ -115,9 +134,9 @@
     return n;
   }
   function badges() {
-    var out = { week: onNow(['drag', 'king', 'circuit', 'host', 'series', 'club', 'show', 'wander']), career: onNow(['drag', 'king']), events: onNow(['circuit', 'series', 'club', 'show']) + (DR.Team ? DR.Team.active().length : 0), promo: onNow(['host']) };
-    if (DR.Extras && DR.CITY) out.street = DR.CITY.filter(function (p) { return !p.circuit && DR.Extras.wandererAt(p.id); }).length;
-    if (G.state.lic && G.state.lic.test) out.practice = '!';
+    var out = { week: onNow(['drag', 'king', 'circuit', 'host', 'series', 'club', 'show', 'wander']), drag: onNow(['drag', 'king', 'club', 'series']), circ: onNow(['circuit']) + (DR.Team ? DR.Team.active().length : 0), events: onNow(['show', 'host']) };
+    if (DR.Extras && DR.CITY) out.street = DR.CITY.filter(function (p) { return !p.circuit && DR.Extras.wandererAt(p.id); }).length + onNow(['grudge']);
+    if (G.state.lic && G.state.lic.test) out.drag = '!';
     return out;
   }
   // the career's own events, in time order (This Week, Next Up)
@@ -175,31 +194,16 @@
         btn('Month', function () { UI.show(UI.Calendar); }, 'small'), btn('Home', function () { UI.show(UI.Home); }, 'small')),
       top,
       days.length ? days : h('div', { class: 'dim' }, top ? 'Nothing else on your career this week.' : 'Nothing on your career this week.'),
-      h('div', { class: 'gsmall dim wkfoot' }, 'Test & tune: Practice • street & Grudge Night: Street • clubs, series, shows: Events'));
+      h('div', { class: 'gsmall dim wkfoot' }, 'Test & tune, clubs: Drag • open races: Circuit • spots, Midnight Madness: Street • shows: Events'));
   }
-  // Practice: the strip's test & tune and licenses, the circuit test lap
-  function practiceView(inst) {
-    var tabs = h('div', { class: 'schips' },
-      chip('Drag strip', practiceTab === 'drag', function () { practiceTab = 'drag'; UI.refresh(); }),
-      chip('Circuit', practiceTab === 'circuit', function () { practiceTab = 'circuit'; UI.refresh(); }),
-      h('span', { class: 'gsmall dim', style: { marginLeft: 'auto', alignSelf: 'center' } }, practiceTab === 'drag' ? 'Tuner: Upgrade > Setup' : 'Test day: book a tuner below'));
-    return h('div', {}, tabs, practiceTab === 'circuit' && UI.circuitTestView ? UI.circuitTestView(inst) : testView(inst));
-  }
-  // Events: open circuit races, the Night Series and invitations; clubs and
-  // series; car shows; the rumors
+  // Events: car shows and your own events (the Promoter)
   function eventsView() {
-    var tabs = h('div', { class: 'schips' },
-      chip('Circuit', eventsTab === 'circuit', function () { eventsTab = 'circuit'; UI.watchRace = null; UI.refresh(); }),
-      chip('Clubs & series', eventsTab === 'clubs', function () { eventsTab = 'clubs'; UI.refresh(); }),
-      chip('Car shows', eventsTab === 'shows', function () { eventsTab = 'shows'; UI.refresh(); }));
-    var body;
-    if (eventsTab === 'clubs') body = clubsView();
-    else if (eventsTab === 'shows') body = h('div', { class: 'trkcard' }, h('div', { class: 'pix acc' }, 'Car shows'), h('div', {}, 'Car shows (the Friday Night Meet, the rest on Sundays), judged on looks (the star rating). Placing pays; some count for your career.'), btn('Go to the shows', function () { UI.show(UI.Shows); }, 'small go'));
-    else body = UI.circuitEventsView ? UI.circuitEventsView() : null;
-    return h('div', {}, tabs, body);
+    return h('div', {},
+      h('div', { class: 'trkcard' }, h('div', { class: 'pix acc' }, 'Car shows'), h('div', { class: 'gsmall' }, 'Judged on looks (the star rating). Placing pays; some count for your career.'), btn('Go to the shows', function () { UI.show(UI.Shows); }, 'small go')),
+      UI.promoterBody ? UI.promoterBody() : null);
   }
   function clubsView() {
-    var now = G.now(), d0 = DR.Cal.dayStart(now), rows = { club: [], series: [], wander: [] };
+    var now = G.now(), d0 = DR.Cal.dayStart(now), rows = { club: [], series: [] };
     for (var k = 0; k < 35; k++) G.dayAgenda(d0 + k * 24).forEach(function (e) { if (rows[e.kind] && e.end > now && rows[e.kind].filter(function (x) { return x.label === e.label; }).length < 1) rows[e.kind].push(e); });
     function list(arr, empty) {
       return arr.length ? arr.map(function (e) {
@@ -211,14 +215,13 @@
     var se = DR.Extras && DR.Extras.state().series;
     return h('div', {},
       h('div', { class: 'plvl secthead' }, 'CAR CLUBS • monthly tournaments'), list(rows.club, 'No club meets coming up.'),
-      h('div', { class: 'plvl secthead' }, 'SHORT SERIES • three Sundays'), se && !se.done ? h('div', { class: 'gsmall acc' }, se.name + ': ' + se.pts + ' pts • rounds ' + se.rounds.map(function (r) { return r.res || '–'; }).join(' ')) : null, list(rows.series, 'No series open right now.'),
-      h('div', { class: 'plvl secthead' }, 'WANDERERS • rumors'), list(rows.wander, 'No word on the street yet. Texts come in as you move up.'));
+      h('div', { class: 'plvl secthead' }, 'SHORT SERIES • three Sundays'), se && !se.done ? h('div', { class: 'gsmall acc' }, se.name + ': ' + se.pts + ' pts • rounds ' + se.rounds.map(function (r) { return r.res || '–'; }).join(' ')) : null, list(rows.series, 'No series open right now.'));
   }
 
   function stageChips() {
     return h('div', { class: 'schips' }, DR.STAGES.map(function (st, si) {
       var un = G.stageUnlocked(si), boss = G.stageDone(si);
-      return chip((boss ? '✔ ' : un ? '' : '🔒 ') + 'Class ' + (si + 1), si === selStage, function () { if (!un) return UI.toast('Beat the King of ' + DR.STAGES[si - 1].name + ' first'); selStage = si; selPlace = null; UI.refresh(); }, un ? '' : 'nofit');
+      return chip((boss ? '✔ ' : un ? '' : '🔒 ') + 'Class ' + (si + 1), si === selStage, function () { if (!un) return UI.toast('Beat the King of ' + DR.STAGES[si - 1].name + ' first'); selStage = si; UI.refresh(); }, un ? '' : 'nofit');
     }));
   }
   function nextEvent(st) {
@@ -227,119 +230,50 @@
     return next;
   }
 
-  // the street map: the city's street-race spots. Tap one to see who is
-  // there and what they race for; more spots open up with the career.
-  var selPlace = null, cityView = null;
-  function spotOpen(p) { return G.careerState().stage >= p.stage; }
-  function mapView(inst) {
-    var pins = {};
-    DR.CITY.forEach(function (p) { pins[p.id] = p.circuit ? { circuit: true } : spotOpen(p) ? { street: true } : {}; });
-    if (!selPlace || !DR.CITY.some(function (p) { return p.id === selPlace; })) selPlace = DR.CITY[0].id;
-    var place = DR.CITY.filter(function (p) { return p.id === selPlace; })[0];
-    var cv = h('canvas', { class: 'citycv' }), t0 = Date.now(), last = -1, dirty = true;
-    if (!cityView) cityView = DR.cityView();
-    function redraw() { dirty = true; }
-    (function frame() {
-      if (!cv.isConnected && last >= 0) return;
-      var f = Math.floor((Date.now() - t0) / 80);
-      if (f !== last || dirty) { last = f; dirty = false; DR.drawCityMap(cv, pins, selPlace, (Date.now() - t0) / 1000, cityView); }
-      requestAnimationFrame(frame);
-    })();
-    var ctl = DR.cityMapControl(cv, cityView, function (p) {
-      if (!p || p.id === selPlace) return;
-      selPlace = p.id; streetOpps = null; A.click(); UI.refresh();
-    }, redraw);
-    var spots = DR.CITY.filter(function (p) { return !p.circuit; }), open = spots.filter(spotOpen).length;
-    var legend = h('div', { class: 'gsmall dim citylegend' },
-      h('span', { class: 'lg g' }, 'street race'), h('span', { class: 'lg c' }, 'circuit'), h('span', { class: 'lg' }, 'opens later'), h('span', {}, open + ' / ' + spots.length + ' spots open'), h('span', {}, 'drag / pinch to zoom'));
-    return h('div', {}, grudgeCard(inst),
-      h('div', { class: 'citywrap' }, h('div', { class: 'citymap' }, h('div', { class: 'cityframe' }, cv, zoomBar(ctl)), legend), h('div', { class: 'cityside' }, place.circuit ? circuitSpot(place) : streetView(inst, place))));
-  }
-  // Grudge Night: Wednesdays at the strip, street racing settled legally. A
-  // prepped eighth mile, no cops: pick a grudge, put up a stake. A win is
-  // class rep (it counts toward calling out the ladder); it isn't a career
-  // race.
-  var grudgeOpen = false, grudgeOpps = null, grudgeStake = null;
-  function grudgeCard(inst) {
-    var c = G.careerState(), base = DR.STAGES[Math.min(c.stage, DR.STAGES.length - 1)].base;
-    var stakes = [0.1, 0.25, 0.5].map(function (f) { return Math.max(50, Math.round(base * f / 50) * 50); });
-    if (stakes.indexOf(grudgeStake) < 0) grudgeStake = stakes[0];
-    var on = G.slotOpen && G.slotOpen('grudge'), when = G.whenText ? G.whenText('grudge') : '';
-    var head = h('div', { class: 'row grudgehead', style: { gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
-      h('div', { class: 'grow' }, h('div', {}, h('span', { class: 'pix small acc' }, 'GRUDGE NIGHT '), h('span', { class: 'gsmall' + (on ? ' good' : ' dim') }, on ? 'on now at Pixel Dragway' : 'Wed 6–11 PM • next ' + when)),
-        h('div', { class: 'gsmall dim' }, 'Street beefs settled on the strip\'s eighth mile, no cops. Win and the stake is yours.')),
-      btn(grudgeOpen ? 'Hide' : 'Open', function () { grudgeOpen = !grudgeOpen; UI.refresh(); }, 'small'));
-    if (!grudgeOpen) return h('div', { class: 'trkcard grudge' }, head);
-    if (!grudgeOpps) grudgeOpps = G.streetOpponents(G.estimate(inst, DR.EIGHTH, 1).et, DR.EIGHTH, 1);
-    var grid = h('div', { class: 'egrid' }, grudgeOpps.map(function (o) {
-      var oi = G.oppInst(o), oS = G.spec(oi);
-      return h('div', { class: 'ecard t-street' }, h('div', { class: 'ecvwrap' }, oppCanvas(oi), h('span', { class: 'etype' }, 'GRUDGE')),
-        h('div', { class: 'acc ename' }, o.name), h('div', { class: 'dim gsmall' }, DR.CARS[o.carId].name + ' • about ' + Math.round((oS.peakHp + oS.nosHp) / 25) * 25 + ' hp'),
-        h('div', { class: 'efoot' }, h('span', { class: 'price' }, 'Win ' + DR.money(grudgeStake)),
-          btn('Race', function () {
-            if (G.state.money < grudgeStake) return UI.toast('You can\'t cover a ' + DR.money(grudgeStake) + ' stake');
-            var opp = o; grudgeOpps = null;
-            DR.Race.raceDay({ mode: 'street', grudge: true, opp: opp, dist: DR.EIGHTH, theme: 'strip', grip: 1, bet: grudgeStake }, 'Grudge Night • ' + DR.money(grudgeStake));
-          }, 'small red')));
-    }));
-    return h('div', { class: 'trkcard grudge' }, head,
-      h('div', { class: 'schips' }, h('span', { class: 'pix small', style: { alignSelf: 'center' } }, 'STAKE'), stakes.map(function (b) { return chip(DR.money(b), b === grudgeStake, function () { grudgeStake = b; UI.refresh(); }, b > G.state.money ? 'disabled' : ''); })),
-      grid, h('div', { style: { marginTop: '6px' } }, btn('Other grudges', function () { grudgeOpps = null; UI.refresh(); }, 'small')));
-  }
-  function zoomBar(ctl) {
-    return h('div', { class: 'cityzoom' }, btn('+', function () { ctl.zoomBy(1.5); }, 'small'), btn('−', function () { ctl.zoomBy(1 / 1.5); }, 'small'), btn('⤢', function () { ctl.reset(); }, 'small'));
-  }
-
   // The class as a road (the owner's drawing): its sections of four
   // events, two above the road and two below, then the King event. Tap a
   // stop to see it on the right.
   var selEv = null;
   var NODE_GLYPH = { headsup: 'HU', bracket: 'BKT', noprep: 'NP', street: 'ST', testtune: 'TT', grudge: 'GR', shootout: 'SO', show: 'SHOW', boss: 'KING' };
-  var careerTab = 'days', selCStage = null, ssShown = false;
-  function careerTabs(ssOn) {
-    return h('div', { class: 'schips' },
-      ssOn ? chip('The street', careerTab === 'street', function () { careerTab = 'street'; UI.refresh(); }) : null,
-      chip('Strip', careerTab === 'days', function () { careerTab = 'days'; UI.refresh(); }),
-      chip('King', careerTab === 'king', function () { careerTab = 'king'; UI.refresh(); }),
-      chip('Standings', careerTab === 'stand', function () { careerTab = 'stand'; UI.refresh(); }),
-      UI.sponsorsView ? chip('Sponsors', careerTab === 'spons', function () { careerTab = 'spons'; UI.refresh(); }) : null,
-      chip('Circuit', careerTab === 'circuit', function () { careerTab = 'circuit'; UI.refresh(); }),
-      chip('Kings', careerTab === 'kings', function () { careerTab = 'kings'; UI.refresh(); }));
-  }
-  // the class page: its sections, its King event, its standings, and the Kings
-  function careerView() {
+  var selCStage = null;
+  // Drag: the strip's road and the rest of the drag side
+  function dragView(inst) {
     var c = G.careerState();
     pickStage(c); remember();
-    // the street start (a new game's first races): its own tab, first, and
-    // where the career opens until it's done
-    var ssOn = !!(DR.StreetStart && DR.StreetStart.active() && !DR.StreetStart.done());
-    if (ssOn && !ssShown) { careerTab = 'street'; ssShown = true; }
-    if (UI.careerSub) { careerTab = UI.careerSub === 'ladder' ? 'king' : UI.careerSub; UI.careerSub = null; }
-    if (careerTab === 'street' && !ssOn) careerTab = 'days';
-    if (careerTab === 'street') return h('div', {}, careerTabs(ssOn), UI.streetStartView());
-    var tabs = careerTabs(ssOn);
-    // the class at a glance. The strip and the circuit are two ladders: a
-    // King opens the next drag class, a Championship the next circuit class.
-    var circ = careerTab === 'circuit' && UI.circuitCareerView && G.cstage, st = DR.STAGES[selStage], kingDone = G.eventWon(st.boss), status, chips;
-    if (circ) {
-      var cs = G.cstage();
-      if (selCStage == null || selCStage > cs) selCStage = cs;
-      chips = h('div', { class: 'schips' }, DR.CSTAGES.map(function (x, si) {
-        var un = si <= cs, done = G.cupWon(si);
-        return chip((done ? '✔ ' : un ? '' : '🔒 ') + 'C' + (si + 1) + ' ' + x.cls.name, si === selCStage, function () { if (!un) return UI.toast('Win the ' + G.cupName(si - 1) + ' first'); selCStage = si; UI.refresh(); });
-      }));
-      var cupDone = G.cupWon(selCStage);
-      status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, G.cclassName(selCStage)), h('span', { class: 'gsmall' }, G.cladderLine(selCStage)),
-        h('span', { class: cupDone ? 'good' : 'dim' }, (cupDone ? '✔' : '✗') + ' ' + G.cupName(selCStage)),
-        h('span', { class: 'gsmall dim grow' }, cupDone ? 'class done' : 'the Championship opens the next circuit class'));
-    } else {
-      chips = careerTab === 'kings' ? null : stageChips();
-      status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, st.name), h('span', { class: 'gsmall' }, G.ladderLine(selStage)),
-        h('span', { class: kingDone ? 'good' : 'dim' }, (kingDone ? '✔' : '✗') + ' King'),
-        h('span', { class: 'gsmall dim grow' }, kingDone ? 'class done' : 'the King opens the next class'));
-    }
-    var body = careerTab === 'king' ? kingView(selStage) : careerTab === 'stand' ? standingsView(selStage) : careerTab === 'spons' && UI.sponsorsView ? UI.sponsorsView(selStage) : careerTab === 'kings' ? kingsView() : circ ? UI.circuitCareerView(selCStage) : sectionsView(c);
-    return h('div', {}, chips, careerTab === 'kings' ? null : status, tabs, body);
+    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['king', 'King'], ['stand', 'Standings'], ['spons', 'Sponsors'], ['test', 'Test & tune'], ['clubs', 'Clubs & series'], ['kings', 'Kings']].map(function (t) {
+      if (t[0] === 'spons' && !UI.sponsorsView) return null;
+      return chip(t[1], dragSub === t[0], function () { dragSub = t[0]; UI.refresh(); });
+    }));
+    if (dragSub === 'test') return h('div', {}, tabs, testView(inst));
+    if (dragSub === 'clubs') return h('div', {}, tabs, clubsView());
+    if (dragSub === 'kings') return h('div', {}, tabs, kingsView(function (d) { return d !== 'circuit'; }));
+    var st = DR.STAGES[selStage], kingDone = G.eventWon(st.boss);
+    var status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, st.name), h('span', { class: 'gsmall' }, G.ladderLine(selStage)),
+      h('span', { class: kingDone ? 'good' : 'dim' }, (kingDone ? '✔' : '✗') + ' King'),
+      h('span', { class: 'gsmall dim grow' }, kingDone ? 'class done' : 'the King opens the next class'));
+    var body = dragSub === 'king' ? kingView(selStage) : dragSub === 'stand' ? standingsView(selStage) : dragSub === 'spons' && UI.sponsorsView ? UI.sponsorsView(selStage) : sectionsView(c);
+    return h('div', {}, tabs, stageChips(), status, body);
+  }
+  // Circuit: the circuit's road, open races, test laps, the Circuit King
+  function circView(inst) {
+    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['open', 'Open races'], ['test', 'Test laps'], ['king', 'Circuit King']].map(function (t) {
+      return chip(t[1], circSub === t[0], function () { circSub = t[0]; if (t[0] === 'open') UI.watchRace = null; UI.refresh(); });
+    }));
+    if (circSub === 'open') return h('div', {}, tabs, UI.circuitEventsView ? UI.circuitEventsView() : null);
+    if (circSub === 'test') return h('div', {}, tabs, inst && UI.circuitTestView ? UI.circuitTestView(inst) : null);
+    if (circSub === 'king') return h('div', {}, tabs, kingsView(function (d) { return d === 'circuit'; }));
+    if (!UI.circuitCareerView || !G.cstage) return h('div', {}, tabs);
+    var cs = G.cstage();
+    if (selCStage == null || selCStage > cs) selCStage = cs;
+    var chips = h('div', { class: 'schips' }, DR.CSTAGES.map(function (x, si) {
+      var un = si <= cs, done = G.cupWon(si);
+      return chip((done ? '✔ ' : un ? '' : '🔒 ') + 'C' + (si + 1) + ' ' + x.cls.name, si === selCStage, function () { if (!un) return UI.toast('Win the ' + G.cupName(si - 1) + ' first'); selCStage = si; UI.refresh(); });
+    }));
+    var cupDone = G.cupWon(selCStage);
+    var status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, G.cclassName(selCStage)), h('span', { class: 'gsmall' }, G.cladderLine(selCStage)),
+      h('span', { class: cupDone ? 'good' : 'dim' }, (cupDone ? '✔' : '✗') + ' ' + G.cupName(selCStage)),
+      h('span', { class: 'gsmall dim grow' }, cupDone ? 'class done' : 'the Championship opens the next circuit class'));
+    return h('div', {}, tabs, chips, status, UI.circuitCareerView(selCStage));
   }
   // the King event: #5 up to #1 on King nights (a win stays won, the night
   // ends at your first loss), then the King for their car
@@ -374,8 +308,8 @@
           h('span', { class: 'gsmall' }, r.pts + ' pts'));
       }));
   }
-  function kingsView() {
-    return h('div', { class: 'kings' }, Object.keys(DR.KINGS).map(function (d) {
+  function kingsView(which) {
+    return h('div', { class: 'kings' }, Object.keys(DR.KINGS).filter(which || function () { return true; }).map(function (d) {
       var K = DR.KINGS[d], won = G.kingWon(d), lock = G.kingLock(d);
       return h('div', { class: 'kcard' + (won ? ' won' : '') },
         h('div', { class: 'pix acc' }, K.name), h('div', { class: 'dim gsmall' }, UI.brief(K.blurb, K.name, null, 'kings')),
@@ -583,47 +517,6 @@
         btn('Sign', function () { G.signSponsor(si, o); A.cash(); close(); UI.toast('Signed with ' + o.name + '! Fulfill the contract to earn a free car.'); UI.refresh(); }, 'small go'));
     });
     close = UI.modal([h('h2', {}, 'Class ' + (si + 1) + ' sponsors'), h('p', { class: 'dim' }, 'You can only sign one per class, so choose carefully.'), h('div', { class: 'col' }, rows), btn('Not yet', function () { close(); }, 'small')]);
-  }
-
-  // a circuit venue on the map: what races there, and the way in
-  function circuitSpot(p) {
-    var t = DR.TRACKS[p.circuit], T = DR.Team, live = T.active().filter(function (r) { return (r.track || 'pixel') === p.circuit; });
-    var thumb = h('canvas', { class: 'ecv', width: 600, height: 330 });
-    UI.later(function () { if (UI.circuitThumb) UI.circuitThumb(thumb, t); });
-    return h('div', {}, h('div', { class: 'stagehead' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'CIRCUIT • ' + (t.len / 1000).toFixed(2) + ' KM • ' + t.corners.length + ' CORNERS' + (t.theme ? ' • NIGHT' : '')),
-      h('div', { class: 'pix acc' }, t.name), h('div', { class: 'dim' }, p.blurb))),
-      h('div', { class: 'ecard' }, h('div', { class: 'ecvwrap' }, thumb),
-        h('div', { class: 'gsmall dim' }, live.length ? live.length + ' of your cars racing here now' : 'Open races: your hired drivers in your cars, five classes from Club Cup to Unlimited GP. The circuit career is in Career > Circuit.'),
-        h('div', { class: 'efoot' }, btn('Test lap', function () { UI.circuitTestTrack = p.circuit; practiceTab = 'circuit'; UI.show(UI.RaceMenu, 'practice'); }, 'small'),
-          btn('Race here', function () { UI.circuitTrack = p.circuit; UI.watchRace = null; eventsTab = 'circuit'; UI.show(UI.RaceMenu, 'events'); }, 'small go'))));
-  }
-  function streetView(inst, p) {
-    var head = h('div', { class: 'stagehead' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'STREET SPOT • ' + (p.dist === 'quarter' ? '1/4' : '1/8') + ' MILE • ' + (p.grip >= 0.9 ? 'NO-PREP' : 'STREET') + ' • NIGHT'),
-      h('div', { class: 'pix acc' }, p.name), h('div', { class: 'dim' }, p.blurb)));
-    if (!spotOpen(p)) return h('div', {}, head, h('div', { class: 'warnbox' }, '🔒 Opens in class ' + (p.stage + 1) + ' of the career.'));
-    var dist = p.dist === 'quarter' ? DR.QUARTER : DR.EIGHTH;
-    if (p.bets.indexOf(betSel) < 0) betSel = p.bets.filter(function (b) { return b <= G.state.money; }).pop() || p.bets[0];
-    if (!streetOpps) streetOpps = G.streetOpponents(G.estimate(inst, dist, p.grip).et, dist, p.grip);
-    var grid = h('div', { class: 'egrid' });
-    streetOpps.forEach(function (o) {
-      var oi = G.oppInst(o), oS = G.spec(oi);
-      grid.appendChild(h('div', { class: 'ecard t-street' },
-        h('div', { class: 'ecvwrap' }, oppCanvas(oi), h('span', { class: 'etype' }, 'STREET')),
-        h('div', { class: 'acc ename' }, o.name), h('div', { class: 'dim gsmall' }, DR.CARS[o.carId].name + ' • about ' + Math.round((oS.peakHp + oS.nosHp) / 25) * 25 + ' hp'),
-        h('div', { class: 'efoot' }, h('span', { class: 'price' }, 'Win ' + DR.money(betSel)),
-          btn('Race', function () {
-            if (G.state.money < betSel) return UI.toast('You can\'t cover a ' + DR.money(betSel) + ' bet');
-            var opp = o; streetOpps = null;
-            DR.Race.raceDay({ mode: 'street', opp: opp, dist: dist, theme: 'street', grip: p.grip, bet: betSel }, p.name + ' • ' + DR.money(betSel) + ' bet');
-          }, 'small red'))));
-    });
-    return h('div', {}, head,
-      h('div', { class: 'schips' }, h('span', { class: 'pix small', style: { alignSelf: 'center' } }, 'BET'), p.bets.map(function (b) {
-        return chip(DR.money(b), b === betSel, function () { betSel = b; UI.refresh(); }, b > G.state.money ? 'disabled' : '');
-      })),
-      h('div', { class: 'gsmall dim' }, 'Win and you take their ' + DR.money(betSel) + '; lose and they take yours.'),
-      UI.wanderCard ? UI.wanderCard(inst, p) : null,
-      grid, h('div', { style: { marginTop: '8px' } }, btn('New Opponents', function () { streetOpps = null; UI.refresh(); }, 'small')));
   }
 
   // little track postcards for the test & tune cards
