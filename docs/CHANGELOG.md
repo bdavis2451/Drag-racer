@@ -2,7 +2,7 @@
 
 Short notes for testing, newest first.
 
-## The 3D races: car models and dashboards
+## The 3D races: car models, dashboards and a mirror
 
 - **The rail dragster looks like one:** a narrow rail, big slicks, the
   engine behind you and the wing up high.
@@ -12,9 +12,13 @@ Short notes for testing, newest first.
   before 1980, the dash painted your car's colour, chrome gauges); race car
   (the Pro Mod and the rail: a cage, shift lights, a butterfly wheel);
   truck (a big flat dash, and you sit higher).
+- **A rear-view mirror** at the top of the cockpit view, with the cars
+  behind you in it. Switch it off in the pause menu (Mirror).
 - **Try:** the cockpit view (CAM) in a few kinds of car, and a race against
-  rivals in a pickup or the rail. **Look out for:** a dash that covers too
-  much road, numbers too small to read on the phone.
+  rivals in a pickup or the rail; watch the mirror when someone's close
+  behind. **Look out for:** a dash or mirror that covers too much road,
+  numbers too small to read on the phone, the frame rate in the cockpit
+  view (the mirror draws the scene a second time).
 
 ## Fixes: AWD tire wear, two big turbos, Style > Wheels
 

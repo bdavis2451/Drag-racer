@@ -1327,6 +1327,8 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvpad.gas.on, .drvpad.brake.on { background-image: linear-gradient(to top, rgba(255, 255, 255, 0.28) var(--p, 100%), transparent var(--p, 100%)); }
 .drvpos { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 14px; color: #fff; }
 .drvpos b { font-size: 26px; color: #ffd84a; }
+/* (step 5) under the cockpit's mirror */
+.drvhud.mirror .drvpos { top: calc(15% + 8px); }
 .drvlights { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; padding: 10px 14px; background: rgba(0, 0, 0, 0.6); border-radius: 10px; }
 .drvlights i { width: 26px; height: 26px; border-radius: 50%; background: #3a1010; border: 2px solid #000; }
 .drvlights i.on { background: #ff2a1e; box-shadow: 0 0 10px #ff2a1e; }

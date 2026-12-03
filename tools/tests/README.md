@@ -68,7 +68,8 @@ What's what:
   the two big turbos (listing, power, kept out of the packages)).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
-  four dashboards.
+  four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not
+  in the chase view) and the position under it.
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

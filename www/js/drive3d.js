@@ -16,7 +16,7 @@
   var THREE = null;
 
   // ---------------------------------------------------------------- settings
-  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false, brightNight: false };
+  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false, brightNight: false, mirror: true };
   function cfg() {
     var s = G.state.settings;
     if (!s.drive) s.drive = {};
@@ -530,11 +530,11 @@
       c.fillStyle = '#121317'; c.beginPath(); c.moveTo(cx - 56, cy + 24); c.quadraticCurveTo(cx, cy - 34, cx + 56, cy + 24); c.fill();
       gauge(c, cx - 30, cy + 6, 14, o.rr, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a', red: 0.85 });
       gauge(c, cx + 30, cy + 6, 14, o.v / o.vmax, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a' });
-      digits(c, o.gr, cx - 3, cy - 9, 14, '#ffd040'); digits(c, String(o.v), cx - 8, cy + 2, 14, '#e8f4ff');
+      digits(c, o.gr, cx - 3, cy - 10, 14, '#ffd040'); digits(c, String(o.v), cx - 7, cy + 1, 12, '#e8f4ff');
       // the centre screen
       c.fillStyle = '#0d1a2a'; c.fillRect(W * 0.58, top + 12, 42, 22); c.fillStyle = '#163a60'; c.fillRect(W * 0.58 + 2, top + 14, 38, 18);
       c.fillStyle = '#58e070'; c.fillRect(W * 0.58 + 6, top + 22, 30, 2);
-      wheelDraw(c, cx, H + 6, 40, o.ang, 'modern');
+      wheelDraw(c, cx, H + 9, 40, o.ang, 'modern');
     },
     classic: function (c, W, H, o) {
       pillars(c, W, H, 0.08, '#18161a', 8);
@@ -806,12 +806,26 @@
     var cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 4000);
     // internal resolution: 240 px tall, as wide as the screen's shape
     var IH = 240, IW = 427;
+    // (step 5) the rear-view mirror in the cockpit view: the road behind,
+    // drawn into a small picture and shown flipped (as a mirror shows it)
+    // at the top of the screen, every other frame
+    var mir = { cam: new THREE.PerspectiveCamera(11, 6, 0.5, 400), scene: new THREE.Scene(), oc: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2), rt: null, n: 0, w: 0, h: 0, x: 0, y: 0 };
+    mir.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    mir.quad.scale.x = -1; mir.quad.position.z = -1; mir.scene.add(mir.quad);
+    function mirrorSize() {
+      mir.w = Math.round(IW * 0.34); mir.h = Math.round(IH * 0.12); mir.x = Math.round((IW - mir.w) / 2); mir.y = 4;
+      if (mir.rt) mir.rt.dispose();
+      mir.rt = new THREE.WebGLRenderTarget(mir.w, mir.h, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
+      mir.quad.material.map = mir.rt.texture; mir.quad.material.needsUpdate = true;
+      mir.cam.aspect = mir.w / mir.h; mir.cam.updateProjectionMatrix();
+    }
     function resize() {
       var w = root.clientWidth || innerWidth, hh = root.clientHeight || innerHeight;
       IW = Math.round(IH * w / hh);
       renderer.setSize(IW, IH, false);
       dash.width = IW; dash.height = IH;
       cam.aspect = IW / IH; cam.updateProjectionMatrix();
+      mirrorSize();
     }
     resize();
     window.addEventListener('resize', resize);
@@ -1134,7 +1148,7 @@
           tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds; a lap you rewind in doesn\'t count as your best')));
         menu.appendChild(pick('Racing line', 'line', [['full', 'Full'], ['brake', 'Braking & turns'], ['off', 'Off']]));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Show'),
-          tog(hot ? 'Ghost (the target lap)' : 'Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound')));
+          tog(hot ? 'Ghost (the target lap)' : 'Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound'), tog('Mirror (cockpit)', 'mirror', 'The road behind, at the top of the cockpit view')));
         menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
@@ -1353,7 +1367,20 @@
       }
       place(dt);
       hudUpdate(dt);
+      var mirOn = s.cam === 'cockpit' && s.mirror !== false && mir.rt;
+      if (mirOn && (mir.n++ % 2 === 0)) {
+        var fx2 = Math.cos(run.st.psi), fy2 = Math.sin(run.st.psi);
+        mir.cam.position.copy(cam.position); mir.cam.position.y += 0.12;
+        mir.cam.lookAt(cam.position.x - fx2 * 30, cam.position.y - 0.4, cam.position.z + fy2 * 30);
+        renderer.setRenderTarget(mir.rt); renderer.render(scene, mir.cam); renderer.setRenderTarget(null);
+      }
       renderer.render(scene, cam);
+      if (mirOn) {
+        renderer.autoClear = false; renderer.setScissorTest(true);
+        renderer.setViewport(mir.x, IH - mir.y - mir.h, mir.w, mir.h); renderer.setScissor(mir.x, IH - mir.y - mir.h, mir.w, mir.h);
+        renderer.render(mir.scene, mir.oc);
+        renderer.setScissorTest(false); renderer.setViewport(0, 0, IW, IH); renderer.autoClear = true;
+      }
       drawDash();
     }
     // the car, its wheels, the ghost and the camera
@@ -1433,6 +1460,7 @@
       var c = dash.getContext('2d'), s = cfg(), st = run.st;
       c.clearRect(0, 0, IW, IH);
       if (s.cam !== 'cockpit') return;
+      if (s.mirror !== false && mir.rt) { c.fillStyle = '#111114'; c.fillRect(mir.x - 3, mir.y - 3, mir.w + 6, 3); c.fillRect(mir.x - 3, mir.y + mir.h, mir.w + 6, 3); c.fillRect(mir.x - 3, mir.y, 3, mir.h); c.fillRect(mir.x + mir.w, mir.y, 3, mir.h); c.fillRect(Math.round(IW / 2) - 3, 0, 6, mir.y); }
       DASH[dk](c, IW, IH, { rr: clamp((st.rpm - (S.idle || 900)) / (S.red - (S.idle || 900)), 0, 1), v: spd(Math.hypot(st.vx, st.vy)), vmax: kmh() ? 300 : 180,
         gr: st.gear < 0 ? 'R' : String(st.gear + 1), ang: -(st.steer || 0) * 1.6, paint: paintHex, rail: railCar });
     }
@@ -1507,6 +1535,7 @@
       if (run.nos && youDriving()) { hNos.textContent = 'N2O ' + Math.round(100 * st.nosLb / run.nos.cap) + '%'; hNos.className = 'drvnos' + (st.nosOn ? ' on' : run.nos.armed ? ' armed' : ''); }
       else hNos.textContent = '';
       hud.classList.toggle('cockpit', s.cam === 'cockpit');
+      hud.classList.toggle('mirror', s.cam === 'cockpit' && s.mirror !== false);
       if (msgT > 0) { msgT -= dt; if (msgT <= 0) hMsg.className = 'drvmsg'; }
     }
     function onVis() { if (document.hidden && !menu) openMenu(); }
@@ -1518,6 +1547,7 @@
       window.removeEventListener('resize', resize); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
       window.removeEventListener('devicemotion', onTilt); document.removeEventListener('visibilitychange', onVis);
       scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      if (mir.rt) mir.rt.dispose();
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (e) { /* fine */ }
       root.remove();
@@ -1526,7 +1556,7 @@
       UI.refresh();
     }
     D.close = close;
-    D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
+    D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, mirror: mir, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
     D.debug = { en: function () { return en; }, rent: function () { return rent; }, others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }

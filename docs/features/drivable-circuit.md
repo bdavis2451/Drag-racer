@@ -474,6 +474,21 @@ of the steering buttons.
 every model builds with four wheels and lamps, the rail's shape, the beds,
 the dash kinds, each kind drawn, the eye heights).
 
+**Part 3: the mirror and the HUD.** A rear-view mirror at the top of the
+cockpit view (`mir` in `start()`): a camera at the driver's eyes looking
+back (11 degree tall view, 400 m) draws into a small picture (34% of the
+width, 12% of the height, the game's pixel size) every other frame; it's
+shown flipped left to right, as a mirror shows it, with a dark frame and
+its mount. Mirror (cockpit) is a switch in the pause menu's Show row (on
+by default); none in the chase view. The position (P2/6) moves under the
+mirror in the cockpit view. The assist settings were already in the pause
+menu (since round 2: steering help, ABS, traction control, automatic gears,
+rewind, the racing line, controls, pedals). The rest of the HUD was
+already tidy (lap and time, last and best, ahead and behind on the left;
+the position at the top; speed, gear and revs at the bottom, hidden in the
+cockpit where the dash shows them); asked the owner if anything there
+bothers them. Test: `tools/tests/polish/hud.js`.
+
 **Engine sound:** your car's engine has played in the 3D races since step
 1 (`soundSet`, the game's engine voice following your revs, boost and
 wheelspin). Asked the owner what more it should do (rivals' engines,
