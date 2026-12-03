@@ -211,6 +211,8 @@ and boss pips, tonight's hours and a wanderer tag; a spot's page with the
 crew, the boss and tonight's three challengers (Easy / Even / Tough). (B)
 the map fitted to the screen with big pins and a panel. Claude's pick: A
 (big tap targets; B's downtown pins crowd each other on a phone).
+The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
+(A: the spots and a spot's page; B: the map; C: the map redone).
 
 ## Plan (Dec 3, for the owner's OK)
 ### Round 1: words, unlocks, under the hood (A and B; no menus move)
@@ -338,9 +340,35 @@ the map fitted to the screen with big pins and a panel. Claude's pick: A
   pressreader.com (Bandimere), dragzine.com (Pacemakers Cash Days).)
 - **Unlocks:** "Ray's text + NEW only": no UNLOCKED card; Ray texts what
   opened, the shop marks it NEW.
+- **Overnight, Dec 3:** Round 2 is built and pushed straight to the tester
+  ("Build and push it"), no preview hold.
 - **Order:** Round 1 first (words, unlocks, under the hood), then Round 2
   (the layout, the spot cards, the money races fixed), then Round 3 (crews,
   bosses, early parts).
+
+## Round 1a build notes (Dec 3)
+- **Posters** (`UI.poster` in `ui.js`): the picture and tag (or a badge),
+  the name, when (`G.whenText`), chips (`.pchip`), 🎁 when a win opens
+  something, one status line, a note, a warning, the lock shortened
+  (`DR.shortLock`: "Win both street nights", "Win 3 in section 2", "Again
+  next Saturday night"; the toast keeps the full reason), Details ▾ for the
+  rest (the blurb, the class rule, who's in it, the purse table, the cost
+  a pass). Used by the strip's event cards (`screens.js` ladderCard), the
+  circuit career's (`circuitui.js` cEventCard) and the street start's.
+  Words on a card: the street start's 27-33 (were about 130), the strip's
+  and the circuit's about 25 (were 80-100).
+- **Unlocks by text** (the owner: "Ray's text + NEW only"): `phone.js`
+  `P.unlocked(tokens)` sends Ray's "Nice win. New at the shop: Sport wheel
+  & tire parts (drag), window tint at the body shop." (urgent, a few
+  seconds after the race); `G.winEvent` (the drag ladder, the Kings, the
+  class's races) and `G.cupFinish` (the circuit) call it; the street
+  start's wins call it with their groups ("engine bolt-ons"). No unlock
+  lists any more on the slip (`race.js` unlockBox), the circuit results,
+  the race toasts, the cards or the circuit entry (a 🎁 instead).
+- **NEW in the shop** for the street start's first levels: per shop
+  section (`c.ss.seen`), till you've looked.
+- **Guide:** Parts (the 🎁, Ray's text, NEW), the Race menu (Details).
+- **Tested:** `tools/tests/refine/r1a.js`; `start/ss2.js` updated.
 
 ## Open questions
 - None for Round 1.

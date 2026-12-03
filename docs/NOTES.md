@@ -7,6 +7,21 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Overnight Dec 3 (the owner is asleep):** ship Round 1a, then Round 1b,
+  then build Round 2 and **push it** like the smaller rounds (owner: "Build
+  and push it"). **Stop when the weekly usage nears 75%** (it was 47% at
+  03:10 UTC; resets Sat Dec 5 03:00 UTC). Check it with list_events on this
+  session, kinds ["rate_limit_event"] (seven_day utilization). When the
+  5-hour window runs out, set a send_later wake-up for just after its
+  resetsAt (the owner asked for these alarms). One is set for 05:25 UTC.
+- **If everything above is done** (owner, Dec 3): a few quick sweeps of the
+  game for improvement ideas, weighed against the goal at the top of
+  CLAUDE.md. Ideas only, no code: write them in
+  `docs/features/ideas-dec4.md` for the morning chat.
+- Dec 3 (later): refinement Round 1a shipped (event cards as posters,
+  unlocks by Ray's text and NEW, short locks). The owner's plan for the
+  rest is in `docs/features/refinement.md` (Round 1b, the layout and the
+  street, crews and bosses).
 - Dec 3: two sets of wheels and tires per car shipped (drag set, circuit
   set, the swap 30 min / $60, offered at entry). The tester's phone had
   been on a copy from before Build 3 (browser cache): reload. Next: the

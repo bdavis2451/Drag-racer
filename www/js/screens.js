@@ -471,23 +471,11 @@
       : ev.fmt === 'tt' ? 'The target: ' + DR.Ladder.ttTarget(ev).toFixed(3) + ', the middle of the class\'s regulars on this strip tonight'
       : ev.fmt === 'shoot' ? 'You meet the regular whose time trial is nearest yours: they run about ' + etOf(slow).toFixed(2) + ' to ' + etOf(quick).toFixed(2) + ' on a prepped 1/4'
       : (ev.type === 'grudge' ? 'The card: ' : 'Callouts: ') + opps.map(function (o) { return o.name; }).join(' → ');
-    return h('div', { class: cls },
-      h('div', { class: 'ecvwrap' }, oppCanvas(G.oppInst(show)), h('span', { class: 'etype' }, ev.cls ? DR.CLASSES[ev.cls].name.toUpperCase() : th.name.toUpperCase()), won ? h('span', { class: 'ewon' }, 'DONE') : null,
-        isNext ? h('span', { class: 'enext' }, 'NEXT UP') : null),
-      h('div', { class: 'pix small' }, DR.raceDayName(ev)),
-      h('div', { class: 'dim gsmall' }, DR.raceDayWhen(ev) + ' • ' + (DR.SURFACES[DR.evCond(ev).surface] || {}).name + ' • ' + (ev.dist > DR.EIGHTH + 1 ? '1/4' : '1/8') + ' mile'),
-      h('div', { class: 'gsmall' }, UI.brief(DR.evBlurb ? DR.evBlurb(ev) : th.blurb, th.name || DR.raceDayName(ev), null, 'dragcareer')),
-      ev.cls ? h('div', { class: 'gsmall acc' }, 'Class rule: ' + DR.CLASSES[ev.cls].rule) : null,
-      h('div', { class: 'dim gsmall' }, who),
-      ev.stage === 1 && ev.type === 'bracket' ? h('div', { class: 'gsmall' }, 'Your first brackets: you set a dial-in, the time you expect to run. The slower dial leaves first by the difference, so any car can win; run quicker than your dial and you break out and lose. One time trial to learn your number, then 3 rounds.') : null,
-      h('div', { class: 'gsmall' }, money),
-      run ? h('div', { class: 'acc gsmall' }, '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev }) + (ev.fmt === 'card' ? ' (' + run.wins + ' won)' : '')) : lastText ? h('div', { class: 'dim gsmall' }, lastText + (rerun ? '. Run it again now' + (ev.entry ? ' for the entry' : '') + ', or next week.' : '')) : null,
-      unl.length && !won ? h('div', { class: 'gsmall eunl' }, '🔓 ' + unl.map(DR.unlockText).join(' • ')) : null,
-      lock && !run ? h('div', { class: 'warn gsmall' }, '🔒 ' + lock) : null,
-      !lock && G.countsForContract(ev) ? h('div', { class: 'acc gsmall' }, '★ Winning it counts for your ' + DR.sponsorById(G.careerState().sponsor[ev.stage].id).name + ' contract') : null,
-      !lock && issue ? h('div', { class: 'warn gsmall' }, '⚠ ' + issue) : null,
-      h('div', { class: 'efoot' }, h('span', { class: 'price' }, DR.money(ev.cash)), G.car() ? h('span', { class: 'dim gsmall' }, '−' + DR.money(DR.runCost(G.spec(G.car())).total) + ' a pass') : null,
-        btn(run ? 'Continue' : rerun ? 'Run it again' + (ev.entry ? ' ' + DR.money(ev.entry) : '') : ev.entry ? 'Enter ' + DR.money(ev.entry) : 'Race', function () {
+    // a poster (the refinement pass, Dec 3): the rest is in Details
+    var surf = { prep: 'Prepped', noprep: 'No-prep', street: 'Street' }[DR.evCond(ev).surface] || '';
+    var stake = Math.round(ev.cash * 1.25 / opps.length / 10) * 10;
+    var field = ev.fmt === 'elim' ? ev.size + ' cars' : ev.fmt === 'tt' ? 'vs the clock' : ev.fmt === 'shoot' ? 'best of 3' : opps.length + (ev.type === 'grudge' ? ' races' : ' callouts');
+    var raceBtn = btn(run ? 'Continue' : rerun ? 'Run it again' + (ev.entry ? ' ' + DR.money(ev.entry) : '') : ev.entry ? 'Enter ' + DR.money(ev.entry) : 'Race', function () {
           if ((lock && !run) || issue) return UI.toast(lock || issue);
           if (run) return UI.Pit ? UI.show(UI.Pit, ev) : DR.Ladder.go(ev);
           // still in another event today: leave it first
@@ -502,7 +490,23 @@
             UI.confirm(DR.raceDayName(ev) + ': ' + (ev.entry ? 'pay the ' + DR.money(ev.entry) + ' entry and ' : '') + (rerun ? 'run it again?' : 'go in? It\'s one entry a week.'), function () { goIn(null); }, ev.entry ? 'Enter' : 'Go');
           };
           if (G.slotGate) G.slotGate(DR.evSlot(ev), DR.raceDayName(ev), enterIt); else enterIt();
-        }, 'erace ' + ((lock && !run) || issue ? 'disabled' : 'red'))));
+        }, 'erace ' + ((lock && !run) || issue ? 'disabled' : 'red'));
+    return UI.poster({ cls: cls.replace(/^ecard /, ''),
+      art: oppCanvas(G.oppInst(show)), tag: ev.cls ? DR.CLASSES[ev.cls].name.toUpperCase() : th.name.toUpperCase(),
+      badges: [won ? h('span', { class: 'ewon' }, 'DONE') : null, isNext ? h('span', { class: 'enext' }, 'NEXT UP') : null],
+      title: DR.raceDayName(ev), when: G.whenText ? G.whenText(DR.evSlot(ev)) : DR.raceDayWhen(ev),
+      chips: [ev.dist > DR.EIGHTH + 1 ? '1/4 mi' : '1/8 mi', surf, field, ev.fmt === 'card' ? DR.money(stake) + ' a win' : 'Win ' + DR.money(ev.cash), ev.entry ? 'Entry ' + DR.money(ev.entry) : 'No entry', ev.cls ? DR.CLASSES[ev.cls].name : null],
+      gift: unl.length && !won,
+      status: run ? '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev }) + (ev.fmt === 'card' ? ' (' + run.wins + ' won)' : '') : lastText ? h('div', { class: 'dim gsmall' }, lastText + (rerun ? ' • run it again now' : '')) : null,
+      note: !lock && G.countsForContract(ev) ? '★ Counts for your ' + DR.sponsorById(G.careerState().sponsor[ev.stage].id).name + ' contract' : null,
+      warn: !lock && issue ? issue : null, lock: lock && !run ? lock : null,
+      details: [h('div', { class: 'gsmall' }, UI.brief(DR.evBlurb ? DR.evBlurb(ev) : th.blurb, th.name || DR.raceDayName(ev), 400, 'dragcareer')),
+        ev.cls ? h('div', { class: 'gsmall acc' }, 'Class rule: ' + DR.CLASSES[ev.cls].rule) : null,
+        h('div', { class: 'dim gsmall' }, who),
+        ev.stage === 1 && ev.type === 'bracket' ? 'Your first brackets: you set a dial-in, the time you expect to run. The slower dial leaves first by the difference, so any car can win; run quicker than your dial and you break out and lose.' : null,
+        h('div', { class: 'gsmall' }, money),
+        G.car() ? h('div', { class: 'dim gsmall' }, '−' + DR.money(DR.runCost(G.spec(G.car())).total) + ' a pass') : null],
+      foot: [raceBtn] });
   }
   function eventCard(ev, isNext) {
     if (ev.ladder) return ladderCard(ev, isNext);
@@ -519,7 +523,7 @@
       h('div', { class: 'acc ename' }, who),
       h('div', { class: 'dim gsmall' }, DR.CARS[o.carId].name),
       ev.cls ? h('div', { class: 'gsmall acc' }, 'Side race • ' + DR.CLASSES[ev.cls].rule) : null,
-      ev.unlocks.length && !won ? h('div', { class: 'gsmall eunl' }, '🔓 ' + ev.unlocks.map(DR.unlockText).join(' • ')) : null,
+      ev.unlocks.length && !won ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🎁')) : null,
       lock ? h('div', { class: 'warn gsmall' }, '🔒 ' + lock) : null,
       !lock && G.countsForContract(ev) ? h('div', { class: 'acc gsmall' }, '★ A win here counts for your ' + DR.sponsorById(G.careerState().sponsor[ev.stage].id).name + ' contract') : null,
       !lock && issue ? h('div', { class: 'warn gsmall' }, '⚠ ' + issue) : null,

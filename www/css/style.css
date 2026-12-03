@@ -1334,3 +1334,11 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 
 /* two sets of wheels and tires (wheelsets.js): the shop's switch */
 .wsetbar { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 8px; border: 2px solid #3a3d48; background: #1d1f26; }
+
+/* posters (the refinement pass): chips, a gift, details on a tap */
+.pchips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.pchip { font-size: 13px; line-height: 1.3; padding: 1px 6px; border-radius: 3px; background: #1a1c23; border: 1px solid #3b3f4c; white-space: nowrap; }
+.pchip.gift { border-color: #ffcc00; }
+.poster .pdet { display: none; flex-direction: column; gap: 2px; }
+.poster.open .pdet { display: flex; }
+.poster .pmore { background: none; border: none; color: #8fd0ff; font: inherit; font-size: 13px; padding: 2px 0; cursor: pointer; }

@@ -1306,7 +1306,9 @@
 
     // unlocks as chips under three small headings, with "+N more" past a few
     function unlockBox(list) {
-      if (!list || !list.length) return null;
+      // (the refinement pass, Dec 3: what a win opens arrives by Ray's text,
+      // and the shop marks it NEW: no list on the slip)
+      return null;
       var by = { parts: [], body: [], car: [] };
       list.forEach(function (u) { var c = DR.unlockChip(u); by[c.kind].push(c.text); });
       var rows = [['parts', 'Parts'], ['body', 'Body shop'], ['car', 'New cars']].filter(function (k) { return by[k[0]].length; }).map(function (k) {

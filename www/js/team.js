@@ -921,7 +921,7 @@
     var msgs = T.tick();
     if (msgs.some(function (m) { return m.prize; }) && DR.Audio && DR.Audio.cash) { DR.Audio.init(); DR.Audio.cash(); }
     msgs.forEach(function (m, i) {
-      setTimeout(function () { UI.toast('🏁 ' + m.text + (m.unl.length ? ' • UNLOCKED: ' + m.unl.join(' • ') : '')); }, i * 2600);
+      setTimeout(function () { UI.toast('🏁 ' + m.text); }, i * 2600);
     });
     if (msgs.length && UI.cur && UI.cur.fn === UI.RaceMenu) UI.refresh();
   }

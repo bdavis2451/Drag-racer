@@ -48,12 +48,15 @@
     evicted: ['ray', function () { return 'Landlord called me, kid. Couch is made up. Pay your rent first next time, then buy parts.'; }, true],
     rig: ['ray', function () { return 'Get yourself a trailer, kid. A truck in your garage with a hitch and an open car trailer (Upgrade > Pit & Trailer, about ' + DR.money(4500) + ') tows it for the gas. Cheaper than a flatbed every week, and nobody writes up a car on a trailer.'; }],
     rigback: ['ray', function () { return 'I sold that old truck and trailer of yours and put the ' + DR.money(G.state.rigRefund || 8500) + ' back in your account. Trailers are sold on their own now (Upgrade > Pit & Trailer): a small one behind any car with a hitch, a car trailer behind a truck of yours.'; }],
+    // what a win opened (the refinement pass: unlocks after the fact, by
+    // text, and NEW in the shop)
+    unlocked: ['ray', function (list) { return 'Nice win. New at the shop: ' + (list || []).join(', ') + '.'; }, true],
     ticket: ['ray', function (d) { return (d && d.fine >= 600 ? 'A ' + DR.money(d.fine) + ' stop? ' : 'Another ticket. ') + 'That\'s what trailers are for.'; }, true]
   };
   // Reactions to what just happened come straight away; the rest of the
   // story waits its turn, one text at a time, never mid-race or over a
   // dialog, the way a phone actually buzzes.
-  var URGENT = { bailout: 1, repo: 1, evicted: 1, ticket: 1, moved: 1 };
+  var URGENT = { bailout: 1, repo: 1, evicted: 1, ticket: 1, moved: 1, unlocked: 1 };
   P.GAP = 30;            // seconds between story texts
   P.GAP_URGENT = 5;      // and after anything else for a reaction
   function st() {
@@ -78,6 +81,26 @@
     G.save();
     setTimeout(pump, 400);
   };
+  // what opened, in Ray's words: "Sport wheel & tire parts (drag)",
+  // "the Mazda RX-7 at the dealer", "window tint at the body shop"
+  P.unlockWords = function (u) {
+    var p = String(u).split(':'), L = DR.LEVEL_NAMES, N = DR.UNLOCK_NAMES || {};
+    if (p[0] === 'perf' || p[0] === 'cperf') return L[+p[2]] + ' ' + (p[1] === 'all' ? 'parts of every kind' : (N[p[1]] || p[1]).toLowerCase() + ' parts') + (p[0] === 'cperf' ? ' (circuit)' : ' (drag)');
+    if (p[0] === 'car' && DR.CARS[p[1]]) return 'the ' + DR.CARS[p[1]].name + ' at the dealer';
+    if (p[0] === 'vis' && DR.visSlot && DR.visSlot(p[1])) return DR.visSlot(p[1]).name.toLowerCase() + ' at the body shop';
+    if (p[0] === 'ss' && DR.StreetStart) return DR.StreetStart.SHORT[p[1]] || p[1];
+    return DR.unlockText ? DR.unlockText(u) : String(u);
+  };
+  P.unlocked = function (list) {
+    var words = (list || []).map(P.unlockWords).filter(Boolean);
+    if (words.length) P.send('unlocked', words);
+  };
+  // career wins (the drag ladder, the Kings, the class's other races) and
+  // circuit wins: what opened goes by text
+  var win0 = G.winEvent;
+  if (win0) G.winEvent = function (ev) { var out = win0.apply(this, arguments); try { if (out && out.unlocks && out.unlocks.length) P.unlocked(out.unlocks); } catch (e) { /* ignore */ } return out; };
+  var cup0 = G.cupFinish;
+  if (cup0) G.cupFinish = function (id, pos) { var ev = G.cupEvent && G.cupEvent(id), before = ev && pos === 1 ? (G.cupUnlocks(ev) || []).slice() : [], out = cup0.apply(this, arguments); try { if (out && out.unlocks && out.unlocks.length && before.length) P.unlocked(before); } catch (e) { /* ignore */ } return out; };
   // a text still waiting to arrive taken back (a new game's intro, when
   // the street start replaces it)
   P.unsend = function (key) { var ph = G.state && G.state.phone; if (!ph || !ph.queue) return; ph.queue = ph.queue.filter(function (m) { return m.key !== key; }); delete ph.sent[key]; };

@@ -855,7 +855,7 @@
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LAPS'), h('span', { class: 'v' }, String(T.lapsAt(cls, tid)))),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'ENTRY'), h('span', { class: 'v' }, DR.money(T.fee(cls, tid)) + ' + wage')),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'WIN'), h('span', { class: 'v acc' }, DR.money(T.prize(cls, 1, tid)) + (T.isNight(tid) ? ' ☾' : ''))),
-        unl.length ? h('div', { class: 'gsmall eunl' }, '🔓 First win: ' + unl.join(' + ')) : null,
+        unl.length ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Your first win here opens something new' }, '🎁')) : null,
         h('div', { class: 'efoot' }, h('span', { class: 'gsmall dim' }, 'Field of 6 • ~' + Math.max(1, Math.round(cls.laps * (cls.floor || cls.pace) / T.SPEED / 60)) + ' min'),
           btn('Enter', function () { gateC('circ', cls.name, function () { entryModal(cls, tid); }); }, 'small go'))));
     });
@@ -921,23 +921,28 @@
   function cEventCard(ev) {
     var T = TM(), CLD = DR.CL, th = CLD.theme(ev.theme), k = T.classById(ev.cls), won = G.cevWon(ev), lock = G.cupLock(ev), tr = DR.TRACKS[ev.track];
     var live = T.active().filter(function (r) { return r.ev === ev.id; })[0], soon = !cLive(ev), unl = G.cupUnlocks(ev);
-    return h('div', { class: 'ecard clcard t-c' + ev.theme + (won ? ' won' : '') },
-      h('div', { class: 'drow' }, h('span', { class: 'clbadge' + (ev.champ ? '' : ' sm') }, ev.champ ? '🏆' : th.glyph), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, ev.name),
-        h('div', { class: 'gsmall dim' }, soon ? 'Coming soon' : tr.name + (tr.theme ? ' (night)' : '') + ' • ' + (ev.theme === 'hot' ? 'one flying lap against ' + CLD.FIELD + ' regulars' : ev.laps + ' laps • ' + (CLD.FIELD + 1) + ' cars') + (ev.theme === 'feature' || ev.champ ? ' • about ' + Math.round(T.FEATURE_S / 60) + ' min' : '') + (ev.champ ? ' • led by ' + ev.rival.name : ''))), won ? h('span', { class: 'etype good' }, '✔') : null),
-      h('div', { class: 'gsmall' }, soon ? th.soon : UI.brief(ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb, ev.name, null, 'ccareer')),
-      soon ? null : ev.theme === 'spec' ? gst('CAR', DR.CL.specOf(ev.stage).series + ': ' + DR.CARS[DR.CL.specOf(ev.stage).car].name) : gst('CARS', k.floor ? 'Ideal lap ' + T.fmtLap(k.floor) + ' or slower' : 'Any car'),
-      soon || ev.theme !== 'spec' ? null : gst('RENT', DR.money(DR.CL.rentPrice(ev)) + ' (or your own)'),
-      soon || ev.theme !== 'hot' ? null : gst('TARGET', 'The quickest regular\'s lap (on entry)'),
-      soon ? null : gst('ENTRY', DR.money(ev.fee) + ' + wage'),
-      soon ? null : gst(ev.theme === 'endur' ? 'DRIVERS' : 'DRIVER', (ev.theme === 'endur' ? 'Two, each with a ' : '') + (ev.stage === 0 ? (ev.theme === 'endur' ? 'permit or license' : 'Novice permit or license') : (ev.theme === 'endur' ? 'full license' : 'Full license')) + (selfOk(ev, ev.track) ? ', or drive it yourself' : '')),
-      soon || ev.theme !== 'endur' ? null : gst('STOP', 'One: driver change, fuel' + (TM().mechanic && TM().mechanic() ? ', your mechanic' : '')),
-      soon ? null : gst('WIN', DR.money(ev.cash), 'acc'),
-      soon ? null : gst('P2-P5', [2, 3, 4, 5].map(function (p) { return DR.money(CLD.purse(ev, p)); }).join(' / ')),
-      !soon && unl.length ? h('div', { class: 'gsmall eunl' }, '🔓 ' + (ev.champ ? '' : 'First win in this section: ') + unl.map(function (u) { return DR.unlockChip(u).text; }).join(' • ')) : null,
-      soon || ev.theme !== 'spec' ? null : h('div', { class: 'gsmall' }, specMine(ev), ' ', btn('Spec rules', function () { specRules(ev.stage); }, 'small')),
-      soon ? null : h('div', { class: 'efoot' }, lock && !live ? h('span', { class: 'gsmall dim' }, '🔒 ' + lock) : h('span', {}),
-        live ? btn('Watch', function () { UI.watchRace = live.id; UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); }, 'small go') : lock ? null :
-          btn(won ? 'Race again' : 'Enter', function () { gateC(DR.CL.slotFor(ev), 'The ' + ev.name, function () { entryModal(k, ev.track, false, false, ev); }); }, 'small go')));
+    // a poster (the refinement pass, Dec 3): the rest is in Details
+    if (soon) return UI.poster({ cls: 'clcard t-c' + ev.theme, tag: th.glyph, title: ev.name, when: 'Coming soon', details: [th.soon] });
+    var spec = ev.theme === 'spec', hot = ev.theme === 'hot', long = ev.theme === 'feature' || ev.champ;
+    var goBtn = live ? btn('Watch', function () { UI.watchRace = live.id; UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); }, 'small go') : lock ? null :
+      btn(won ? 'Race again' : 'Enter', function () { gateC(DR.CL.slotFor(ev), 'The ' + ev.name, function () { entryModal(k, ev.track, false, false, ev); }); }, 'small go');
+    return UI.poster({ cls: 'clcard t-c' + ev.theme + (won ? ' won' : ''), tag: ev.champ ? '🏆' : th.glyph, title: ev.name,
+      badges: won ? h('span', { class: 'etype good' }, '✔') : null,
+      when: tr.name + (tr.theme ? ' (night)' : '') + (G.whenText ? ' • ' + G.whenText(CLD.slotFor(ev)) : ''),
+      chips: [hot ? '1 flying lap' : ev.laps + ' laps', hot ? 'vs ' + CLD.FIELD + ' laps' : (CLD.FIELD + 1) + ' cars', long ? '~' + Math.round(T.FEATURE_S / 60) + ' min' : null, 'Win ' + DR.money(ev.cash), ev.fee ? 'Entry ' + DR.money(ev.fee) : 'No entry', spec ? DR.CL.specOf(ev.stage).series : null],
+      gift: unl.length > 0 && !won,
+      lock: lock && !live ? lock : null,
+      details: [h('div', { class: 'gsmall' }, UI.brief(ev.champ ? 'The class\'s nine best: one qualifying lap each sets the grid, then the feature race. ' + (ev.stage + 1 < DR.CSTAGES.length ? 'Win it to open the next class.' : 'The top of the circuit ladder.') : th.blurb, ev.name, 400, 'ccareer')),
+        ev.champ ? gst('RIVAL', ev.rival.name) : null,
+        spec ? gst('CAR', DR.CL.specOf(ev.stage).series + ': ' + DR.CARS[DR.CL.specOf(ev.stage).car].name) : gst('CARS', k.floor ? 'Ideal lap ' + T.fmtLap(k.floor) + ' or slower' : 'Any car'),
+        spec ? gst('RENT', DR.money(DR.CL.rentPrice(ev)) + ' (or your own)') : null,
+        hot ? gst('TARGET', 'The quickest regular\'s lap (on entry)') : null,
+        gst(ev.theme === 'endur' ? 'DRIVERS' : 'DRIVER', (ev.theme === 'endur' ? 'Two, each with a ' : '') + (ev.stage === 0 ? (ev.theme === 'endur' ? 'permit or license' : 'Novice permit or license') : (ev.theme === 'endur' ? 'full license' : 'Full license')) + (selfOk(ev, ev.track) ? ', or drive it yourself' : '')),
+        ev.theme === 'endur' ? gst('STOP', 'One: driver change, fuel' + (TM().mechanic && TM().mechanic() ? ', your mechanic' : '')) : null,
+        gst('ENTRY', DR.money(ev.fee) + ' + wage'),
+        gst('P2-P5', [2, 3, 4, 5].map(function (p) { return DR.money(CLD.purse(ev, p)); }).join(' / ')),
+        spec ? h('div', { class: 'gsmall' }, specMine(ev), ' ', btn('Spec rules', function () { specRules(ev.stage); }, 'small')) : null],
+      foot: goBtn ? [goBtn] : null });
   }
   // the Circuit King on the Kings tab: the lock, or the race (an old
   // Night Series title holder can still race them for their car)
@@ -1140,7 +1145,7 @@
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) {
         var unl = G.cupUnlocks(ev);
-        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. ' + (ev.theme === 'hot' ? 'Your lap against nine of the class\'s regulars\' laps: beat the quickest to win.' : 'The field: ' + (ev.ss ? 'five street racers' : ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')));
+        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' (and opens something new 🎁)' : '') + '. ' + (ev.theme === 'hot' ? 'Your lap against nine of the class\'s regulars\' laps: beat the quickest to win.' : 'The field: ' + (ev.ss ? 'five street racers' : ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')));
         // a Hot Lap: the target for this car and driver (yours: at the
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {
@@ -1270,7 +1275,7 @@
           prize ? h('span', { class: 'good' }, ' +' + DR.money(prize)) : null,
           cev ? h('div', { class: 'gsmall ' + (pos <= cev.top ? 'acc' : 'dim') }, cev.name + ': ' + (hist && hist.ev === r.ev && hist.note ? hist.note : pos <= cev.top ? 'won' : 'needed the win')) : null,
           hist && hist.grew && Object.keys(hist.grew).length ? h('div', { class: 'gsmall' }, 'Learned: ' + Object.keys(hist.grew).map(function (k) { return SKILLS.filter(function (s2) { return s2[0] === k; })[0][1] + ' +' + hist.grew[k]; }).join(', ')) : null,
-          hist && hist.unl && hist.unl.length ? h('div', { class: 'gsmall acc' }, 'UNLOCKED: ' + hist.unl.join(' • ')) : null,
+          null,   // (what it opened: Ray's text and NEW in the shop)
           me.e.err ? h('div', { class: 'gsmall dim' }, me.e.err + ' mistake' + (me.e.err > 1 ? 's' : '') + ' (off line or a lock-up): consistency improves with racing') : null,
           me.e.hot ? h('div', { class: 'gsmall bad' }, 'Ran hot: lost ' + me.e.hot.toFixed(1) + ' s as the engine heat-soaked and the ECU pulled timing.' + (G.simMode() ? '' : ' A bigger radiator (Bolt-Ons: Radiator & Oil Cooler) fixes it.')) : null,
           me.e.tires ? h('div', { class: 'gsmall dim' }, 'Tires went off: ' + me.e.tires.toFixed(1) + ' s over the race.') : null,

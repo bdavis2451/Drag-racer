@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## Fewer words, part 1
+
+- **Event cards are posters now:** name, when, a row of chips (distance,
+  field, pay, entry) and the button. **Details** on a card shows the rest.
+  A 🎁 means winning it opens something.
+- **Unlocks after the fact:** no more lists of what an event opens. Win,
+  and Uncle Ray texts you what's new at the shop; the shop marks it NEW.
+- Lock lines are short ("🔒 Win 3 in section 2"); tap the button for the
+  full reason.
+- **Try:** the strip's, the circuit's and the street start's cards; win an
+  event that opens parts and look for Ray's text and NEW in the shop.
+  **Look out for:** anything you miss on a card that should be up front,
+  and a win that opened something without a text.
+
 ## Two sets of wheels and tires
 
 - **Reload first** (browser menu, reload): Settings should show the new

@@ -54,6 +54,11 @@ What's what:
   rule, the swap yourself and at the shop, wear and pressure per set, a set
   that no longer fits; ws2 the screens: the shop's switch, the build sheet,
   a circuit entry's swap, a drag pass's and the load-up's offer).
+- `refine/`: the refinement pass (r1a: unlocks by Ray's text and NEW in
+  the shop, the street start's first levels too; event cards as posters).
+- `audit/`: tools, not tests: `words.js` (words on every main screen at
+  phone size), `street.js` (street spot races simulated), `streetmock.js`
+  and `mapmock.js` (the Street screen mockups).
 - `drag/`: the drag side (ltest the ladder: every class's layout and
   each kind's flow, reruns; money; web1-14 screens and races (web2,
   web5-8 and web11 in class 3: a Heads-Up day, the pit, the load-up, the

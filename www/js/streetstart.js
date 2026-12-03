@@ -34,6 +34,7 @@
   SS.count = function () { return ['SS.D1', 'SS.D2', 'SS.C1', 'SS.C2'].filter(SS.won).length; };
   // a group of parts' first level: open (always, without the street start)
   SS.groupOpen = function (g) { var s = S(); return !s || !s.on || !!(s.open && s.open[g]); };
+  SS.SHORT = { engine: 'engine bolt-ons', power: 'a 50-shot nitrous kit', drive: 'drivetrain basics', tires: 'street wheels and tires', susp: 'suspension basics', body: 'weight basics' };
   SS.GROUP_TEXT = {
     engine: 'Engine bolt-ons: filters, intake, headers, exhaust, the ECU chip and flash, fuel and ignition basics, a data logger',
     power: 'A 50-shot nitrous kit',
@@ -173,6 +174,8 @@
     if (!s || s.won[ev.id]) return out;
     s.won[ev.id] = true; s.open = s.open || {};
     ev.groups.forEach(function (g) { s.open[g] = 1; out.unlocks.push('First upgrades: ' + SS.GROUP_TEXT[g]); });
+    // by text, and NEW in the shop (the refinement pass)
+    if (DR.Phone && DR.Phone.unlocked) DR.Phone.unlocked(ev.groups.map(function (g) { return 'ss:' + g; }));
     if (ev.half === 'drag' && SS.dragDone()) { out.banner = 'THE STRIP IS OPEN: your drag career starts (Career > Strip)'; if (DR.Phone) DR.Phone.send('ray', 'ssdrag'); }
     if (ev.half === 'circ' && SS.circDone()) { out.banner = 'THE CIRCUIT IS OPEN: your team\'s circuit career starts (Career > Circuit)'; if (DR.Phone) DR.Phone.send('ray', 'sscirc'); }
     G.save();
@@ -271,6 +274,17 @@
     return uw0.apply(this, arguments);
   };
 
+  // NEW in the shop: a group the street just opened, till you've looked
+  function seenSS() { var s = S(); if (s) s.seen = s.seen || {}; return s ? s.seen : {}; }
+  // (per shop section: the engine bolt-ons and the top end are both opened
+  // by the engine group, and each is NEW till you've looked at it)
+  function ssNew(g) { var s = S(); return !!(s && s.on && s.open && s.open[g.unlock || g.id] && !seenSS()[g.id]); }
+  function shopGroup(cat) { return DR.PART_GROUPS.filter(function (g) { return g.cats.indexOf(cat) >= 0; })[0]; }
+  var ghn0 = G.groupHasNew, gseen0 = G.markGroupSeen, gnew0 = G.isNewPart;
+  if (ghn0) G.groupHasNew = function (g) { return ssNew(g) || ghn0.apply(this, arguments); };
+  if (gseen0) G.markGroupSeen = function (g) { if (ssNew(g)) { seenSS()[g.id] = 1; G.save(); } return gseen0.apply(this, arguments); };
+  if (gnew0) G.isNewPart = function (cat, lvl) { var g = shopGroup(cat); return (lvl === 1 && !!g && ssNew(g) && G.partUnlocked(cat, 1)) || gnew0.apply(this, arguments); };
+
   // ---------------------------------------------------------------- a new game
   SS.begin = function () {
     var c = C();
@@ -325,22 +339,24 @@
       var enterIt = function () { if (UI.loadUp) return UI.loadUp(ev, goIn); goIn(null); };
       if (G.slotGate) G.slotGate(slot, 'The street: ' + ev.name, enterIt); else enterIt();
     }
-    return h('div', { class: 'ecard sscard t-' + (ev.cl ? 'cnight' : 'street') + (won ? ' won' : '') + (lock && !run && !won ? ' locked' : '') },
-      h('div', { class: 'drow' }, h('span', { class: 'clbadge sm' }, ev.cl ? 'SPR' : 'ST'), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, ev.name), h('div', { class: 'gsmall dim' }, DR.slotName(slot) + ' • ' + (G.whenText ? G.whenText(slot) : ''))), won ? h('span', { class: 'etype good' }, '✔') : null),
-      h('div', { class: 'gsmall' }, what),
-      h('div', { class: 'gsmall dim' }, (ev.cl ? 'The field: ' : 'The callouts: ') + who.join(', ')),
-      h('div', { class: 'gsmall' }, pay),
-      won ? null : h('div', { class: 'gsmall eunl' }, '🔓 First upgrades: ' + ev.groups.map(function (g) { return SS.GROUP_TEXT[g]; }).join('; ')),
-      won ? null : h('div', { class: 'gsmall dim' }, ev.half === 'drag' ? 'Win both street nights to open the strip\'s career.' : 'Win both night sprints to open your team\'s circuit career.'),
-      run ? h('div', { class: 'acc gsmall' }, '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev })) : null,
-      h('div', { class: 'efoot' }, lock && !run && !won ? h('span', { class: 'gsmall dim' }, '🔒 ' + lock) : h('span', {}),
-        won && !live ? null : btn(run ? 'Continue' : live ? 'Watch' : rerun ? 'Run it again' : ev.cl ? 'Enter' : 'Race', go, 'small ' + (lock && !run && !live ? 'disabled' : 'go'))));
+    // a poster (the refinement pass, Dec 3): the rest is in Details
+    var b = won && !live ? null : btn(run ? 'Continue' : live ? 'Watch' : rerun ? 'Run it again' : ev.cl ? 'Enter' : 'Race', go, 'small ' + (lock && !run && !live ? 'disabled' : 'go'));
+    return UI.poster({ cls: 'sscard t-' + (ev.cl ? 'cnight' : 'street') + (won ? ' won' : '') + (lock && !run && !won ? ' locked' : ''),
+      tag: ev.cl ? 'SPR' : 'ST', title: ev.name, badges: won ? h('span', { class: 'etype good' }, '✔') : null,
+      when: G.whenText ? G.whenText(slot) : DR.slotName(slot),
+      chips: ev.cl ? [DR.TRACKS[ev.track].name, '2 laps', '6 cars', 'Win ' + money(ev.cash), 'No entry'] : ['1/8 mi', 'Street', ev.who.length + ' callouts', money(Math.round(ev.cash * 1.25 / ev.who.length / 10) * 10) + ' a win', 'No entry'],
+      gift: !won,
+      status: run ? '▶ In it now: ' + DR.Ladder.stepLabel({ ev: ev }) : null,
+      lock: lock && !run && !won ? lock : null,
+      details: [what, h('div', { class: 'gsmall dim' }, (ev.cl ? 'The field: ' : 'The callouts: ') + who.join(', ')), pay,
+        ev.half === 'drag' ? 'Win both street nights to open the strip\'s career.' : 'Win both night sprints to open your team\'s circuit career.'],
+      foot: b ? [b] : null });
   }
   UI.streetStartView = function () {
     var n = SS.count();
     var head = h('div', { class: 'trkcard' },
       h('div', { class: 'pix acc' }, 'THE STREET'),
-      h('div', {}, 'Before the strip and the track, the street. Win both street nights and your drag career opens at the strip; win both night sprints and your team\'s circuit career opens. Every win also opens your first upgrades.'),
+      h('div', {}, 'Street nights open the strip. Night sprints open the circuit. Every win opens new parts.'),
       h('div', { class: 'gsmall ' + (SS.done() ? 'good' : 'dim') }, n + ' of 4 won • the strip: ' + (SS.dragDone() ? 'open' : 'waiting') + ' • the circuit: ' + (SS.circDone() ? 'open' : 'waiting')));
     return h('div', { class: 'col', style: { gap: '8px' } }, head, h('div', { class: 'egrid' }, SS.EVENTS.map(evCard)));
   };

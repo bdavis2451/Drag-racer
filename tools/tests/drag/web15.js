@@ -72,7 +72,8 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tips = { done: true }; G.state.tutorial = { done: true }; DR.SCHED_OFF = true; G.state.money = 50000; G.syncUnlocks(); G.save(); DR.UI.careerSub = 'days'; DR.UI.show(DR.UI.RaceMenu, 'career'); });
   await p.waitForTimeout(900);
   const tap = async (i) => { const ns = await p.$$('.rnode'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
-  const card = () => p.evaluate(() => (document.querySelector('.rdetail .ecard') || {}).innerText || '');
+  // the card with its Details open (the refinement pass, Dec 3: the rules and the field went behind Details)
+  const card = () => p.evaluate(() => { const c = document.querySelector('.rdetail .ecard'); if (!c) return ''; const m = c.querySelector('.pmore'); if (m && !c.classList.contains('open')) m.click(); return c.innerText; });
   const shots = {};
   shots.nodes1 = await p.evaluate(() => [...document.querySelectorAll('.rnode .rglyph')].map(x => x.textContent).join(' '));
   for (const [i, n] of [[0, 'tt'], [1, 'gr'], [2, 'so']]) { await tap(i); shots[n] = (await card()).replace(/\n+/g, ' | '); await p.screenshot({ path: SH + 'b3_card_' + n + '.png', fullPage: true }); }

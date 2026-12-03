@@ -201,6 +201,47 @@
     b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); UI.infoCard(title, typeof body === 'function' ? body() : body, topic); });
     return b;
   };
+  // ---------------------------------------------------------------- posters
+  // An event as a poster (the refinement pass, Dec 3: fewer words): its
+  // picture and tag, its name, when, a row of chips (distance, field, pay),
+  // a gift when winning it opens something, one status line, a short lock or
+  // warning, the button. Everything else is in Details (a tap).
+  // o: { cls, art, tag, badges[], title, when, chips[], gift, status,
+  //      lock, warn, note, details[], foot[] }
+  UI.poster = function (o) {
+    var det = (o.details || []).filter(function (x) { return x != null && x !== ''; });
+    var card = h('div', { class: 'ecard poster ' + (o.cls || '') });
+    var body = h('div', { class: 'pdet' }, det.map(function (x) { return typeof x === 'string' ? h('div', { class: 'gsmall' }, x) : x; }));
+    var more = det.length ? h('button', { class: 'pmore', onclick: function (e) { e.stopPropagation(); card.classList.toggle('open'); more.textContent = card.classList.contains('open') ? 'Less ▴' : 'Details ▾'; } }, 'Details ▾') : null;
+    if (o.art) card.appendChild(h('div', { class: 'ecvwrap' }, o.art, o.tag ? h('span', { class: 'etype' }, o.tag) : null, o.badges || null));
+    else if (o.tag) card.appendChild(h('div', { class: 'drow' }, h('span', { class: 'clbadge sm' }, o.tag), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, o.title)), o.badges || null));
+    if (o.art) card.appendChild(h('div', { class: 'pix small' }, o.title));
+    if (o.when) card.appendChild(h('div', { class: 'dim gsmall' }, o.when));
+    var chips = (o.chips || []).filter(Boolean);
+    if (chips.length || o.gift) card.appendChild(h('div', { class: 'pchips' }, chips.map(function (c) { return h('span', { class: 'pchip' }, c); }), o.gift ? h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🎁') : null));
+    if (o.status) card.appendChild(typeof o.status === 'string' ? h('div', { class: 'acc gsmall' }, o.status) : o.status);
+    if (o.note) card.appendChild(h('div', { class: 'acc gsmall' }, o.note));
+    if (o.warn) card.appendChild(h('div', { class: 'warn gsmall' }, '⚠ ' + o.warn));
+    if (o.lock) card.appendChild(h('div', { class: 'warn gsmall' }, '🔒 ' + DR.shortLock(o.lock)));
+    card.appendChild(body);
+    card.appendChild(h('div', { class: 'efoot' }, more || h('span', {}), o.foot || null));
+    return card;
+  };
+  // a lock, shortened for a card (the full reason stays in the toast)
+  DR.shortLock = function (t) {
+    t = String(t || '');
+    var m;
+    if ((m = /^Beat the King of .* first$/.exec(t))) return 'Beat the class King first';
+    if ((m = /^Finish (\d+) events in section (\d+) first$/.exec(t))) return 'Win ' + m[1] + ' in section ' + m[2];
+    if ((m = /^Win (\d+) of the \d+ events in section (\d+) first$/.exec(t))) return 'Win ' + m[1] + ' in section ' + m[2];
+    if ((m = /^Finish the \w+ sections first$/.exec(t))) return 'Finish the sections first';
+    if ((m = /^(You raced it|Your team raced it|Raced) this week: it runs again (next .*)$/.exec(t))) return 'Again ' + m[2];
+    if ((m = /^Win the two street nights first/.exec(t))) return 'Win both street nights';
+    if ((m = /^Win the two night sprints first/.exec(t))) return 'Win both night sprints';
+    if ((m = /^Win (.*) first$/.exec(t))) return 'Win ' + m[1];
+    var s = t.split(/[:(]/)[0].trim(), w = s.split(/\s+/);
+    return w.length > 7 ? w.slice(0, 7).join(' ') + '…' : s;
+  };
   UI.infoCard = function (title, body) {
     var paras = (Array.isArray(body) ? body : [body]).filter(function (x) { return x != null && x !== ''; })
       .map(function (x) { return typeof x === 'string' ? h('p', {}, x) : x; });

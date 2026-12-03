@@ -112,7 +112,7 @@
 
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
-      "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar).",
+      "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay.",
       "Career is your class: a row of class chips, its strip and circuit progress on one line, then The street (a new game's first races, until they're won), Strip (the sections and their events), King (the King event), Standings, Sponsors, Circuit (the circuit career) and Kings.",
       "Street is the city at night: the street spots and the wanderers, on the City Map. Practice is test & tune, the license tests on the strip, and the circuit test lap. Events are the open circuit races, the Night Series and invitations, car clubs, short series and car shows. Promoter is your own events.",
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
@@ -208,7 +208,7 @@
     // ---------------------------------------------------------------- building
     { id: 'parts', g: 'build', t: 'Parts, levels and unlocks', see: ['shelf', 'packages', 'risk'], p: [
       "Spend your winnings under Upgrade > Parts: engine swaps, turbos, superchargers, nitrous, gearboxes, suspension, tires and more. A part only shows for the engines and mods it goes with.",
-      "Parts come in levels: Street, Sport, Pro, Race and Pro Mod (gray, green, blue, purple and orange). Higher levels unlock as you win career races. A new game starts on stock parts: the street start's wins open the Street level, a group at a time.",
+      "Parts come in levels: Street, Sport, Pro, Race and Pro Mod (gray, green, blue, purple and orange). Higher levels unlock as you win career races. A new game starts on stock parts: the street start's wins open the Street level, a group at a time. A 🎁 on an event means winning it opens something; when it does, Uncle Ray texts you what, and the shop marks it NEW.",
       "Drag wins open the drag and shared parts (converters, transbrakes, 2-steps, big nitrous, drag radials and slicks, ladder bars and 4-links, drag coilovers and shocks, wheelie bars, drag gears and spools, Powerglides and Lencos) and the drag cars.",
       "Circuit wins open the circuit and shared parts (anti-roll bars, aero, big brakes, track tires and road-race slicks, race coilovers and shocks, race cooling, dry sump, sequential and dual-clutch boxes) and the road-course cars (M3, S2000, RX-7, Corvette Z06, GT-R, 911 Turbo). Shared parts (engine, power adders, fuel, the rest) open with whichever side gets there first.",
       "A lock tag says where a part opens. \"Class 2, section 3\": the first two events you finish in that drag section open it. \"Circuit 2, section 3\": the first win there."

@@ -32,15 +32,15 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.waitForTimeout(900);
   shots.street = (await txt('.screen')).slice(0, 4000);
   await p.screenshot({ path: SH + 'b4_street.png', fullPage: true });
-  if (!/THE STREET/.test(shots.street) || (shots.street.match(/First upgrades/g) || []).length !== 4) bad.push('street tab');
-  if (!/Win Street night 1 first/.test(shots.street) || !/\$50 a callout won/.test(shots.street) || !/Win \$80/.test(shots.street)) bad.push('street cards');
+  if (!/THE STREET/.test(shots.street) || (shots.street.match(/🎁/g) || []).length !== 4) bad.push('street tab');
+  if (!/Win Street night 1/.test(shots.street) || !/\$50 a win/.test(shots.street) || !/Win \$80/.test(shots.street) || /First upgrades/.test(shots.street)) bad.push('street cards');
   // the Strip tab: locked
   await click('^Strip$', '.schips');
   shots.strip = (await txt('.screen')).slice(0, 500);
   await p.evaluate(() => { const ns = document.querySelectorAll('.rnode'); if (ns[0]) ns[0].click(); });
   await p.waitForTimeout(400);
   shots.stripCard = await txt('.rdetail .ecard');
-  if (!/Win the two street nights first/.test(shots.stripCard)) bad.push('strip card lock ' + shots.stripCard);
+  if (!/Win both street nights/.test(shots.stripCard)) bad.push('strip card lock ' + shots.stripCard);
   // ---- the shop: stock parts, the lock tags say where
   await p.evaluate(() => DR.UI.show(DR.UI.Shop, 'intake'));
   await p.waitForTimeout(1200);
