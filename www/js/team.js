@@ -373,6 +373,7 @@
   var wearCache = {};
   T.tireWear = function (inst, tid) {
     var w = inst && inst.wear && inst.wear.rtires ? inst.wear.rtires.w : 0;
+    if (inst && inst.wear && inst.wear.ftires && DR.driveOf(inst) === 'AWD') w = Math.max(w, inst.wear.ftires.w);   // AWD: the more worn axle
     if (!(w >= 0.05)) return null;
     tid = tid || T.TRACK;
     var c = T.circuitCar(inst), k = tid + sig(c) + w.toFixed(3);

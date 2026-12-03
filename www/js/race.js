@@ -159,7 +159,7 @@
         // (the refinement pass, Dec 3) tech and wear only when they matter
         tech ? h('div', { class: 'bad', style: { marginTop: '6px' } }, tech) : null,
         DR.Race.tractionHint(inst, S, cond),
-        ws.some(function (x) { return x.w >= 0.5; }) ? h('div', { class: 'bad gsmall', style: { marginTop: '6px' } }, ws.filter(function (x) { return x.w >= 0.5; }).map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
+        ws.some(function (x) { return x.w >= 0.5; }) ? h('div', { class: 'bad gsmall', style: { marginTop: '6px' } }, ws.filter(function (x) { return x.w >= 0.5; }).map(function (x) { return G.wearName(x.cat, inst) + ' ' + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
         h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', marginTop: '10px' } },
           btn('Not yet', function () { close(); }),
           btn('To the lanes', function () {

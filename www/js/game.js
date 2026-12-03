@@ -998,12 +998,19 @@
   // slicks stay useful for ~50 passes; see docs/features/tuner-v2.md)
   var DRAG_LIFE_K = 1.75;
   var TIRE_LIFE = { Street: 0.8 * DRAG_LIFE_K, 'Drag Radial': 0.67 * DRAG_LIFE_K, Slick: 1.25 * DRAG_LIFE_K, Track: 0.9, 'Race Slick': 0.8, 'Radial Slick': 1.6 * DRAG_LIFE_K, 'Front Runner': 1 };   // (radial slicks: longer life, M/T)
+  // AWD (the owner, Dec 4): the front tires drive too, so they wear too;
+  // the work is shared by the weight on each axle
+  G.awdShare = function (S) { return S && S.drive === 'AWD' ? S.f || 0.5 : 0; };
   G.addWear = function (inst, S, sim, passes) {
     if (inst.ai) return;
     passes = passes || 1;
     inst.wear = inst.wear || {};
-    var t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
-    t.w = Math.min(1, t.w + sim.tireE / (S.tire.m * (TIRE_LIFE[S.tire.kind] || 0.8) * 1e6)); t.n += passes;
+    var fs = G.awdShare(S), t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
+    t.w = Math.min(1, t.w + sim.tireE * (1 - fs) / (S.tire.m * (TIRE_LIFE[S.tire.kind] || 0.8) * 1e6)); t.n += passes;
+    if (fs) {
+      var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 });
+      f.w = Math.min(1, f.w + sim.tireE * fs / ((ft.m || S.tire.m) * (TIRE_LIFE[ft.kind] || 0.8) * 1e6)); f.n += passes;
+    }
     if (S.trType !== 'auto' && S.clCapNew) {
       var c = inst.wear.clutch || (inst.wear.clutch = { w: 0, n: 0 });
       c.w = Math.min(1, c.w + sim.clutchE / (S.clCapNew * 0.02e6)); c.n += passes;
@@ -1042,23 +1049,33 @@
     inst.wear = inst.wear || {};
     var t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
     t.w = Math.min(1, t.w + km / (TIRE_KM[S.tire.kind] || 500));
+    if (G.awdShare(S)) { var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 }); f.w = Math.min(1, f.w + km / (TIRE_KM[ft.kind] || 500)); }
   };
   // what fitting a fresh one costs: the same part, new
   G.servicePrice = function (inst, cat) {
     var S = G.spec(inst);
     if (cat === 'rtires') return DR.TIRES[S.tireId].price || 300;
+    if (cat === 'ftires') { var fid = DR.partId('ftires', inst), ft = DR.TIRES[fid]; return (ft && ft.price) || DR.TIRES[S.tireId].price || 300; }
     var opt = DR.getOption(cat, inst);
     return opt.price || (cat === 'clutch' ? 600 : 0);
   };
   // the consumables on a car: [{cat, name, w, n, price}]
   G.wearList = function (inst) {
     var S = G.spec(inst), out = [];
-    G.WEAR_CATS.forEach(function (cat) {
+    G.WEAR_CATS.concat(G.awdShare(S) ? ['ftires'] : []).forEach(function (cat) {
       if (cat === 'clutch' && S.trType === 'auto') return;
-      var w = inst.wear && inst.wear[cat] || { w: 0, n: 0 };
-      out.push({ cat: cat, name: cat === 'rtires' ? DR.TIRES[S.tireId].name : DR.getOption('clutch', inst).name, w: w.w, n: w.n, price: G.servicePrice(inst, cat) });
+      var w = inst.wear && inst.wear[cat] || { w: 0, n: 0 }, ft = cat === 'ftires' ? DR.TIRES[DR.partId('ftires', inst)] : null;
+      out.push({ cat: cat, name: cat === 'rtires' ? DR.TIRES[S.tireId].name : cat === 'ftires' ? (ft ? ft.name : DR.TIRES[S.tireId].name) : DR.getOption('clutch', inst).name, w: w.w, n: w.n, price: G.servicePrice(inst, cat) });
     });
     return out;
+  };
+  // what a worn part is called: "Drive tires", or "Rear tires" and "Front
+  // tires" on an AWD car; short: "tires", "front tires", "clutch"
+  G.wearName = function (cat, inst, short) {
+    if (cat === 'clutch') return short ? 'clutch' : 'Clutch';
+    var awd = inst && G.awdShare(G.spec(inst));
+    if (cat === 'ftires') return short ? 'front tires' : 'Front tires';
+    return short ? (awd ? 'rear tires' : 'tires') : awd ? 'Rear tires' : 'Drive tires';
   };
   // Fit fresh ones of the same parts; the worn ones go on the shelf, used.
   G.service = function (inst, cats) {

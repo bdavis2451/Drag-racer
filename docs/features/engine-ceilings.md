@@ -237,3 +237,26 @@ time. Waiting on the owner (audit-nov14.md question 1). Until then the
 targets above are reachable only with turbos the shop doesn't offer yet.
 Also fixed in the audit: valvetrain and oiling descriptions now give an
 engine's real gain (a 4G63's Pro Mod valvetrain: 3,900 rpm, not 2,300).
+
+## The two big turbos (Dec 4, the owner: "both")
+
+The 2JZ and the VR38 stopped at ~2,350 / ~2,450 hp (twin 7685s ran out of
+flow; the Pro Mod twins were too big to spool). The owner picked both
+options:
+
+- **102mm Turbo** (`t_102`, $28,000, lvl 5): comp 102, turbine 105, A/R
+  1.25, 80 psi, flow 3,200. Full-race 2JZ on methanol at 80 psi: **3,031
+  hp** (record ~3,000). On a V engine a single pays the crossover-pipe loss
+  (0.34), so it's weak there by design. **Shop only** (`noPkg`): in the
+  power packages' Extreme kit it would have replaced the 9498 on the big V
+  engines (V12, V10, 8.6 and 9.4 L), where it's weak; the packages were
+  checked engine by engine (720 picks, none changed).
+- **Twin 8885 Turbos** (`t_twin88`, $32,000, lvl 5): the 8891's compressor
+  (88/117) on an 85 mm, 0.90 A/R turbine, 70 psi, flow 3,300. Twin 8891s
+  (turbine 91, A/R 1.15) were tried first: each turbo gets half a six's
+  exhaust, so they never came fully on boost (2,130 hp VR38, 2,384 hp 2JZ).
+  The search over turbine and A/R gave 85 / 0.90: **2,855 hp** on a
+  full-race VR38 (record ~3,000 whp / 3,500 crank), 2,809 on a 2JZ.
+- Both are listed by the shop's usual rule (they spool once the engine is
+  built), so the 102 also shows for the high-revving 2.0 L fours and the
+  13B, like the 9498. Test: `tools/tests/refine/fixes.js`.

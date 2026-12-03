@@ -2,6 +2,22 @@
 
 Short notes for testing, newest first.
 
+## Fixes: AWD tire wear, two big turbos, Style > Wheels
+
+- **AWD cars wear their front tires too** (by the weight on them). Both
+  axles show on the car, the pit and the race-day card, and fresh tires
+  fit both; worn fronts cost grip. Rear- and front-drive cars are as before.
+- **Two turbos for a big inline six or the VR38:** the 102mm single
+  ($28,000, about 3,000 hp on a full-race 2JZ; slow to wake, and weak on a V
+  engine) and twin 8885s ($32,000, close to 3,000 hp on a full-race VR38 or
+  2JZ). Level 5, in Turbo.
+- **Style > Wheels:** "Go to Wheels & Tires" opens the wheels now (it could
+  land on the last part you looked at).
+- **Try:** an AWD car through a few passes (the wear on both axles, then
+  Fit fresh), a built 2JZ or VR38 on the new turbos at the dyno, and Style >
+  Wheels after opening another part. **Look out for:** AWD tire bills that
+  feel too high, and the 102mm on a V engine (it should feel lazy).
+
 ## From the idea sweep: the wall, texts from rivals, share your slip
 
 - **The wall** (Street): the street's names from the bottom up, the spot

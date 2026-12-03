@@ -855,7 +855,12 @@
       grid = h('div', { class: 'col' },
         h('p', {}, 'Wheels are parts now: the wheels you fit are the wheels you see, front and rear, with their sizes and weight. They add to the visual rating too (street and drag +0.5, forged +0.75, beadlock +1, both axles).'),
         h('div', { class: 'dim' }, 'Your wheels: ' + (ws ? '+' + (Math.round(ws * 100) / 100) + ' stars' : 'factory') + (inst.vis.rims ? '. Your ' + DR.RIM_NAMES[inst.vis.rims] + ' rims stay on the factory wheels.' : '.')),
-        btn('Go to Wheels & Tires', function () { DR.UI.remember({ bayCat: DR.axleOf(inst, 'wheels') === 'rear' ? 'wheels' : 'fwheels', shopGroup: 'tires', shopCat: 'wheels' }); UI.show(UI.Parts); }, 'primary'));
+        btn('Go to Wheels & Tires', function () {
+          // straight to the driven wheels (the remembered slot is read only once a
+          // game, so it landed on the last part used: fixed Dec 4)
+          var wc = DR.axleOf(inst, 'wheels') === 'rear' ? 'wheels' : 'fwheels';
+          DR.UI.remember({ bayCat: wc, shopGroup: 'tires', shopCat: 'wheels' }); UI.show(UI.Parts, wc);
+        }, 'primary'));
     }
     if (slot.id !== 'rims') visOptions(slot).forEach(function (o) {
       var on = visOn(inst, slot, o), owned = visOwned(inst, slot, o), locked = o.tier && !G.visUnlocked(slot.id, o.tier), lvl = o.tier ? o.tier + 1 : 0;
@@ -1031,10 +1036,10 @@
             var X = S.wheels, fD = X.axD === 'front', wn = function (wh) { return wh.factory ? 'Factory ' + wh.d + 'x' + wh.w : DR.WHEEL_STYLES[wh.style].name + ' ' + wh.d + 'x' + wh.w; };
             var tn = function (t) { return t.factory ? 'Factory ' + t.size : t.name; };
             return [line('Front', wn(fD ? X.wD : X.wO) + ', ' + tn(fD ? X.tD : X.tO)), line('Rear', wn(fD ? X.wO : X.wD) + ', ' + tn(fD ? X.tO : X.tD)),
-              line('Drive tire pressure', (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new'),
+              line('Drive tire pressure', (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', (w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new') + (w.ftires && S.drive === 'AWD' ? ' • fronts ' + Math.round(w.ftires.w * 100) + '%' : '')),
               DR.partApplies('tubs', inst) && DR.partId('tubs', inst) !== 'stock' ? line('Tubs', o('tubs')) : null,
               DR.partApplies('fwells', inst) && DR.partId('fwells', inst) !== 'stock' ? line('Front wells', o('fwells')) : null];
-          })() : [line('Drive tires', DR.TIRES[S.tireId].name + ' @ ' + (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new'), line('Wheels', o('wheels'))])),
+          })() : [line('Drive tires', DR.TIRES[S.tireId].name + ' @ ' + (T.psi != null ? T.psi : S.tire.optP) + ' psi'), line('Wear', (w.rtires ? Math.round(w.rtires.w * 100) + '% (' + w.rtires.n + ' passes)' : 'new') + (w.ftires && S.drive === 'AWD' ? ' • fronts ' + Math.round(w.ftires.w * 100) + '%' : '')), line('Wheels', o('wheels'))])),
           sect('TIMESLIPS', [line('Best 1/8', best.e ? best.e.toFixed(3) + ' s' : '—'), line('Best 1/4', best.q ? best.q.toFixed(3) + ' s' : '—'), line('Top trap', best.qt ? best.qt + ' mph' : '—')]))),
       mods.length ? h('div', { class: 'bss' }, h('div', { class: 'bst' }, 'MODIFICATIONS'), mods) : h('div', { class: 'dim' }, 'Bone stock.'));
     return h('div', { class: 'screen' }, UI.top('BUILD SHEET', function () { UI.show(UI.Garage); }), h('div', { class: 'content' }, sheet));

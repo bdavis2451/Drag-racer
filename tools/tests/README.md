@@ -63,7 +63,9 @@ What's what:
   bets, a win paying by tier, once a night, Midnight Madness; r3: the
   street crews and bosses, their rewards, early parts, the boss's text;
   ideas: the idea sweep's picks: short shop locks, the Upgrade tabs fit,
-  the next race on the garage, rival texts, the wall, share pictures).
+  the next race on the garage, rival texts, the wall, share pictures;
+  fixes: Style > Wheels, AWD tire wear (both axles, the tuner, service),
+  the two big turbos (listing, power, kept out of the packages)).
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

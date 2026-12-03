@@ -27,10 +27,17 @@
     t_67:        { name: '7275 Turbo',                type: 'turbo', comp: 72, cex: 96,  turb: 75, ar: 0.96, bb: true, maxBoost: 40, flow: 1000, w: 24, price: 7000, lvl: 5, desc: 'Radial-tire power with street manners on a V8.' },
     t_large:     { name: '7685 Turbo',                type: 'turbo', comp: 76, cex: 101, turb: 85, ar: 1.00, bb: true, maxBoost: 45, flow: 1250, w: 27, price: 9500, lvl: 5, desc: 'Big power, big lag. Pairs well with a 2-step.' },
     t_huge:      { name: '8891 Turbo',                type: 'turbo', comp: 88, cex: 117, turb: 91, ar: 1.15, maxBoost: 70, flow: 1750, w: 32, price: 16000, lvl: 5, desc: 'Radial-tire monster. Needs revs, a big engine and a 2-step.' },
+    // (Dec 4, the owner: both) sized for a 3.0-3.9 L six's record power:
+    // a ~102 mm single and twin 8885s; shop only (the power packages keep
+    // their picks: on a big V engine this one is weak)
+    t_102:       { name: '102mm Turbo',               type: 'turbo', comp: 102, cex: 135, turb: 105, ar: 1.25, maxBoost: 80, flow: 3200, noPkg: true, w: 44, price: 28000, lvl: 5, desc: 'One big single for a big inline six: about 3,000 hp on a full-race 2JZ. Wakes up late; on a V engine the crossover pipes cost it a lot.' },
     t_9498:      { name: '9498 Turbo',                type: 'turbo', comp: 94, cex: 125, turb: 98, ar: 1.32, maxBoost: 80, flow: 2200, w: 38, price: 24000, lvl: 5, desc: 'A big-tire single for a big-inch engine.' },
     t_twin_sm:   { name: 'Twin 4847 Turbos',          type: 'turbo', comp: 48, cex: 60,  turb: 47, ar: 0.64, bb: true, twin: true, maxBoost: 24, flow: 700,  w: 30, price: 5200,  desc: 'Two small turbos, one per bank: quick response on a six or V8.' },
     t_twin:      { name: 'Twin 6266 Turbos',          type: 'turbo', comp: 62, cex: 82,  turb: 66, ar: 0.82, bb: true, twin: true, maxBoost: 35, flow: 1600, w: 44, price: 10500, desc: 'A pair of 62mm turbos: big power that still comes in early on a V8.' },
     t_twin76:    { name: 'Twin 7685 Turbos',          type: 'turbo', comp: 76, cex: 101, turb: 85, ar: 1.00, bb: true, twin: true, maxBoost: 60, flow: 2500, w: 56, price: 19000, lvl: 5, desc: 'Big twins for big-tire and radial cars.' },
+    // (the 8891's compressor on an 85 mm, 0.90 A/R turbine: each turbo
+    // gets half a six's exhaust, so the 91 mm turbine wouldn't spool)
+    t_twin88:    { name: 'Twin 8885 Turbos',          type: 'turbo', comp: 88, cex: 117, turb: 85, ar: 0.90, twin: true, maxBoost: 70, flow: 3300, w: 62, price: 32000, lvl: 5, desc: 'Big twins sized for a 3.0-3.9 L six: close to 3,000 hp on a full-race VR38 or 2JZ, and they still spool.' },
     t_promod:    { name: 'Twin 9498 Pro Mod Turbos',  type: 'turbo', comp: 94, cex: 125, turb: 98, ar: 1.32, twin: true, maxBoost: 80, flow: 4400, w: 76, price: 45000, desc: 'Pro Mod power. Needs an anti-lag to leave.' },
     // diesel turbos (Cummins): S300 / S400-frame singles, a drop-in VGT,
     // compounds (a small high-pressure turbo fed by a big one: early spool
@@ -55,7 +62,7 @@
   // compressor efficiency at its sweet spot: cheap and small units and
   // roots blowers heat the air the most
   var ETA = { d_vgt63: 0.74, d_s366: 0.76, d_s480: 0.77, d_cmp: 0.74, d_tri: 0.75, fi_oem_s: 0.68, fi_oem_tt: 0.7, fi_oem_sc: 0.62, fi_oem_vgt: 0.72, t_budget: 0.62, t_gt28: 0.72, t_small: 0.74, t_twin_sm: 0.72,
-    t_med: 0.75, t_67: 0.76, t_large: 0.77, t_twin: 0.75, t_twin76: 0.77, t_huge: 0.77, t_9498: 0.78, t_promod: 0.78,
+    t_med: 0.75, t_67: 0.76, t_large: 0.77, t_twin: 0.75, t_twin76: 0.77, t_huge: 0.77, t_9498: 0.78, t_102: 0.78, t_twin88: 0.77, t_promod: 0.78,
     sc_m90: 0.55, sc_street: 0.68, sc_roots: 0.52, sc_screw: 0.66, sc_cent: 0.72, sc_screw2: 0.68, sc_cent2: 0.74, sc_1471: 0.6 };
   Object.keys(ETA).forEach(function (id) { if (DR.FI[id]) DR.FI[id].eta = ETA[id]; });
   Object.keys(DR.FI).forEach(function (id) { var u = DR.FI[id]; if (u.alias) DR.FI[id] = DR.FI[u.alias]; });
@@ -73,7 +80,7 @@
   // collide: it works on fours and inline sixes, not on V engines (their
   // firing order doesn't pair up on one turbo) or rotaries
   DR.twinScrollFits = function (e) { return !e.rotary && !e.diesel && (e.cyl === 4 || (e.cyl === 6 && / I6/.test(e.name))); };
-  DR.FI_SHOP = ['t_budget', 't_gt28', 't_small', 't_med', 't_67', 't_large', 't_huge', 't_9498', 't_twin_sm', 't_twin', 't_twin76', 't_promod',
+  DR.FI_SHOP = ['t_budget', 't_gt28', 't_small', 't_med', 't_67', 't_large', 't_huge', 't_9498', 't_102', 't_twin_sm', 't_twin', 't_twin76', 't_twin88', 't_promod',
     'd_vgt63', 'd_s366', 'd_s480', 'd_cmp', 'd_tri',
     'sc_m90', 'sc_street', 'sc_roots', 'sc_screw', 'sc_cent', 'sc_screw2', 'sc_cent2', 'sc_1471'];
 
@@ -1353,7 +1360,7 @@
   function turboFor(k, replace) { return function (inst) {
     if (!aftermarketFI(inst) && !replace) return null;
     var want = DR.ENGINES[inst.engine].hp * k, cur = DR.FI[DR.partId('fi', inst)];
-    var t = DR.FI_SHOP.filter(function (f) { return DR.FI[f].type === 'turbo' && !DR.FI[f].twin && (!DR.turboFits || DR.turboFits(f, inst.engine)); }).sort(function (a, b) { return DR.FI[a].flow - DR.FI[b].flow; });
+    var t = DR.FI_SHOP.filter(function (f) { return DR.FI[f].type === 'turbo' && !DR.FI[f].twin && !DR.FI[f].noPkg && (!DR.turboFits || DR.turboFits(f, inst.engine)); }).sort(function (a, b) { return DR.FI[a].flow - DR.FI[b].flow; });
     if (!t.length) return null;
     var pick = t[t.length - 1];
     for (var i = 0; i < t.length; i++) if (DR.FI[t[i]].flow >= want) { pick = t[i]; break; }

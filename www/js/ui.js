@@ -489,7 +489,7 @@
     var due = list.filter(function (x) { return x.w >= 0.5; });
     var box = h('div', { class: 'wearbox' }, list.map(function (x) {
       var pct = Math.round(x.w * 100);
-      return h('div', { class: 'wrow' }, h('span', { class: 'dim' }, x.cat === 'rtires' ? 'Drive tires' : 'Clutch'),
+      return h('div', { class: 'wrow' }, h('span', { class: 'dim' }, G.wearName(x.cat, inst)),
         h('span', { class: 'wbar' }, h('span', { class: x.w >= 0.75 ? 'bad' : x.w >= 0.5 ? 'warn' : '', style: { width: Math.max(2, pct) + '%' } })),
         h('span', { class: x.w >= 0.75 ? 'bad' : '' }, pct + '% • ' + x.n + ' pass' + (x.n === 1 ? '' : 'es')));
     }));
@@ -501,7 +501,7 @@
     }
     if (due.length) {
       var cost = due.reduce(function (a, x) { return a + x.price; }, 0);
-      box.appendChild(btn('Fit fresh ' + due.map(function (x) { return x.cat === 'rtires' ? 'tires' : 'clutch'; }).join(' & ') + ' ' + DR.money(cost), function () {
+      box.appendChild(btn('Fit fresh ' + due.map(function (x) { return G.wearName(x.cat, inst, true); }).join(' & ') + ' ' + DR.money(cost), function () {
         if (!G.service(inst, due.map(function (x) { return x.cat; }))) return UI.toast('Not enough money');
         A.cash(); UI.toast('Fresh parts fitted. The worn ones are on your shelf.');
         if (onDone) onDone(); else UI.refresh();

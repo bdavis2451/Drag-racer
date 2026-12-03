@@ -351,10 +351,16 @@
   // what the drive tires' wear costs a pass on a prepped strip (seconds):
   // the car on these tires against the same car on fresh ones
   TU.TIRES_FIRST = 0.25;    // the tuner wants fresh tires before tuning past this
+  // (an AWD car's front tires drive too: both axles count)
+  TU.tireWear = function (inst) {
+    var wr = inst.wear || {}, r = wr.rtires ? wr.rtires.w : 0;
+    return wr.ftires && G.awdShare(G.spec(inst)) ? Math.max(r, wr.ftires.w) : r;
+  };
+  TU.tireCats = function (inst) { return G.awdShare(G.spec(inst)) ? ['rtires', 'ftires'] : ['rtires']; };
   TU.tireCost = function (inst) {
-    var w = inst.wear && inst.wear.rtires;
-    if (!w || w.w < 0.05) return 0;
-    var key = w.w.toFixed(3) + JSON.stringify(inst.tune || {}) + JSON.stringify(inst.parts || {});
+    var w = inst.wear && inst.wear.rtires, fw = inst.wear && inst.wear.ftires;
+    if (TU.tireWear(inst) < 0.05) return 0;
+    var key = (w ? w.w.toFixed(3) : '-') + (fw ? fw.w.toFixed(3) : '-') + JSON.stringify(inst.tune || {}) + JSON.stringify(inst.parts || {});
     if (tcMemo.key === key && tcMemo.uid === inst.uid) return tcMemo.c;
     var cond = DR.conditions('prep', false);
     function et(S) {
@@ -367,9 +373,9 @@
       return sum / 2;
     }
     var worn = et(DR.buildSpec(inst, inst.tune));
-    inst.wear.rtires = null;
+    inst.wear.rtires = null; inst.wear.ftires = null;
     var fresh;
-    try { fresh = et(DR.buildSpec(inst, inst.tune)); } finally { inst.wear.rtires = w; }
+    try { fresh = et(DR.buildSpec(inst, inst.tune)); } finally { inst.wear.rtires = w; inst.wear.ftires = fw; if (!w) delete inst.wear.rtires; if (!fw) delete inst.wear.ftires; }
     tcMemo = { key: key, uid: inst.uid, c: Math.max(0, worn - fresh) };
     return tcMemo.c;
   };
@@ -377,8 +383,8 @@
   // a hired tuner's word on the tires, for the garage and the timeslip
   // ('' with no tuner on the team, or tires that aren't costing time)
   TU.tireHint = function (inst) {
-    var t = DR.Team && DR.Team.tuner('drag'), w = inst.wear && inst.wear.rtires;
-    if (!t || !w || w.w < TU.TIRES_FIRST) return '';
+    var t = DR.Team && DR.Team.tuner('drag');
+    if (!t || TU.tireWear(inst) < TU.TIRES_FIRST) return '';
     var c = TU.tireCost(inst);
     if (c < 0.02) return '';
     return t.name.split(' ')[0] + ': these tires cost about ' + c.toFixed(2) + ' s a pass.';
@@ -675,16 +681,16 @@
     }
     // tires first: a tune found on worn tires won't hold on fresh ones
     go = btn('Start', function () {
-      var w = inst.wear && inst.wear.rtires, trk = chosen().some(function (j) { return j !== 'engine'; });
-      if (!trk || !w || w.w < TU.TIRES_FIRST) return start();
-      var cost = G.servicePrice(inst, 'rtires'), c = TU.tireCost(inst), close2;
+      var tw = TU.tireWear(inst), cats = TU.tireCats(inst), trk = chosen().some(function (j) { return j !== 'engine'; });
+      if (!trk || tw < TU.TIRES_FIRST) return start();
+      var cost = cats.reduce(function (a, c) { return a + G.servicePrice(inst, c); }, 0), c = TU.tireCost(inst), close2;
       close2 = UI.modal([h('div', { class: 'pix acc' }, 'TIRES FIRST'),
-        h('p', {}, who().name + ': "Your drive tires are ' + Math.round(w.w * 100) + '% worn' + (c >= 0.01 ? ', costing about ' + c.toFixed(2) + ' s a pass' : '') + '. A tune I find on them won\'t hold on fresh ones: I\'d put new ones on first."'),
+        h('p', {}, who().name + ': "Your ' + (cats.length > 1 ? 'tires' : 'drive tires') + ' are ' + Math.round(tw * 100) + '% worn' + (c >= 0.01 ? ', costing about ' + c.toFixed(2) + ' s a pass' : '') + '. A tune I find on them won\'t hold on fresh ones: I\'d put new ones on first."'),
         h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' } },
           btn('Cancel', function () { close2(); }),
           btn('Tune on these', function () { close2(); start(); }),
           btn('Fit fresh tires ' + DR.money(cost), function () {
-            if (!G.service(inst, ['rtires'])) return UI.toast('Not enough money');
+            if (!G.service(inst, cats)) return UI.toast('Not enough money');
             A.cash(); close2(); start();
           }, 'primary' + (G.canAfford(cost) ? '' : ' disabled')))]);
     }, 'primary');
@@ -781,7 +787,7 @@
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('End the session', function () { close(); notes(ss); }, 'small'))]);
   }
   function pitStop(ss, due) {
-    var cost = due.reduce(function (a, x) { return a + x.price; }, 0), what = due.map(function (x) { return x.cat === 'rtires' ? 'tires' : 'clutch'; }).join(' & '), close;
+    var cost = due.reduce(function (a, x) { return a + x.price; }, 0), what = due.map(function (x) { return G.wearName(x.cat, G.car(), true); }).join(' & '), close;
     close = UI.modal([h('div', { class: 'pix acc' }, 'PIT STOP'),
       h('p', {}, due.map(function (x) { return (x.cat === 'rtires' ? 'The drive tires are ' : 'The clutch is ') + Math.round(x.w * 100) + '% worn'; }).join('; ') + '. Tuning on them would tune the car to parts that are used up.'),
       h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' } },

@@ -65,7 +65,7 @@
     var warns = [
       T > 140 ? h('div', { class: T >= 200 ? 'bad' : '' }, 'Engine ' + Math.round(T) + '°F' + (T >= 200 ? ': hot, it costs power and knocks sooner' : ': warm') + (isFinite(toNice) && toNice > 0 ? '. About ' + dur(toNice) + ' to cool (' + cool.how + ')' : '')) : null,
       S.nosHp && nosP < 0.9 ? h('div', {}, 'Nitrous bottle ' + Math.round(nosP * 100) + '% pressure') : null,
-      worn.length ? h('div', { class: 'gsmall' + (worn.some(function (x) { return x.w >= 0.75; }) ? ' bad' : '') }, worn.map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
+      worn.length ? h('div', { class: 'gsmall' + (worn.some(function (x) { return x.w >= 0.75; }) ? ' bad' : '') }, worn.map(function (x) { return G.wearName(x.cat, inst) + ' ' + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
       dmg ? h('div', { class: 'bad' }, 'BROKEN: ' + (dmg.engine ? 'the engine' : dmg.axle ? 'an axle' : dmg.chassis ? 'the chassis' : 'the transmission') + '. ' + (dmg.engine || dmg.chassis ? 'That\'s shop work: it can\'t make the call.' : 'Fix it below, or it can\'t make the call.')) : null].filter(Boolean);
     var carBox = h('div', { class: 'pitcar' },
       h('div', { class: 'plvl' }, 'YOUR CAR'),

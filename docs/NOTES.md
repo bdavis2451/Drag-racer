@@ -7,6 +7,19 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (afternoon):** Round 3 + the idea picks pushed together
+  (f16f44d; full suite clean, bundle checks clean). The fixes batch is
+  built in `/home/user/dr-fixes` (branch `fixes`, test
+  `tools/tests/refine/fixes.js`): AWD tire wear (`G.awdShare`,
+  `G.wearName`, the fronts' wear in `inst.wear.ftires`), Style > Wheels
+  opens the driven wheels, the two big turbos. The twins are **8885s, not
+  8891s**: twin 8891s couldn't spool on half a six each (2,130-2,384 hp);
+  the 8891's compressor on an 85 mm turbine gives 2,855 hp on a full-race
+  VR38. The 102 mm single: 3,031 hp on a 2JZ, weak on a V engine (the
+  crossover pipes). BACKLOG restructured: Next up, In progress, Waiting,
+  Parked, Loose ends, **Shipped** (newest first), Decided; no line lost
+  (checked line by line). Next: push the fixes, then the polish pass
+  (step 5), smallest piece first (car models), a push per piece.
 - **Dec 4 (later), the owner:** add the bigger turbos for 3.0-3.9 L
   (**both**: twin 8891s ~$32,000 and a ~102 mm single ~$28,000); AWD tire
   wear (front wear, both axles charged); fix Style > Wheels; the drivable
@@ -116,6 +129,8 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   per feature); `/home/user/dr-main` is the tester's branch. Build and
   commit in the feature worktree, fast-forward `dr-main`, push from it.
   Old worktrees pile up (20+ by Dec 2): remove merged ones now and then.
+  Dec 4: `dr-ws` (branch ws) is the main work copy; `dr-ideas` and
+  `dr-fixes` were for the idea picks and the fixes batch.
 - Tests: `tools/tests/` (see its README): `bash tools/tests/run_all.sh`
   is the regression run (~20 min). The session's scratchpad and any local
   servers vanish on a restart; keep anything worth keeping in the repo.

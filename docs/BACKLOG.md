@@ -56,74 +56,22 @@ the top of each section.
   before publishing: **shipped Dec 2** (`docs/features/dev-helpers.md`;
   not picked: tidying the old work folders). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
-  dashboards, mirrors). The tester's notes on the night circuits come first
+  dashboards, mirrors). **Started Dec 4** (owner: go, all four; see In progress). The tester's notes on the night circuits come first
   whenever they arrive.
-
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
   Euro 6 incl. the 330i and the two factory cup cars, Truck 4 incl. the
   Duramax and Power Stroke, Pro Stock + Radial vs Tire). Art: the new
   pipeline (art overhaul, parked until the PixelLab subscription). Next:
   the sheet-1 research and build plan.
-- **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
-  readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
-  2 OK'd Nov 29: **2a shipped Nov 29** (code names and legends, empty
-  sections, Text size Normal / Large); **2b shipped Nov 29** (the Guide:
-  57 topics, search, a 74-word glossary, tappable words in the Guide and
-  "?" cards, "More in the Guide" on every card). The QoL pass is done;
-  next: the tester's notes.
-
-- **Circuit ladder** (`docs/features/circuit-ladder.md`, Nov 26): a fresh
-  circuit career in the drag ladder's shape (Sprint, Spec, Endurance, Night
-  street; rent or own spec cars; shortened endurance with pit stops and a
-  driver swap; SCCA-style licenses). Detailed design approved (all A, Nov
-  27). **Build C1 shipped Nov 27:** six classes with their spec series,
-  class limits, five sections of Sprint and Night street events (Spec and
-  Endurance shown as coming), the Championship, twelve named regulars a
-  class, top-5 purses, unlocks by first wins, the circuit career restarted
-  at class 1 for old saves; also the tire-wear fix for ratings and field
-  pace (owner's yes). **Next: C2 (spec cars: rent or own; drivers'
-  school and licenses) once C1 has been played**, then C3 (endurance with
-  pit stops and driver swaps; the Night Series and Circuit King fold in).
-  **Build C2 shipped Nov 28:** Spec races (rent or own, the spec check,
-  rental damage), licenses (drivers' school, novice permit, full license),
-  2 of 3 to open a section, two new track tires (205/50R15, 305/30R20).
-  **Build C3 shipped Nov 28:** endurance races (two drivers, one stop by
-  fuel, your strategy, the mechanic at the stop), 3 of 4 to open a
-  section, the Circuit King race for their car. The circuit ladder's three
-  builds are done; next: the tester's notes. Open for the owner: the
-  class limits (a Spec Miata on the new 15 in track tires laps 1:39.7,
-  too quick for Club's 1:44, so it races only Club's Spec events).
-- **Career ladder rework** (`docs/features/career-ladder.md`, Nov 15):
-  five builds, plan approved Nov 26. **Build 1 (the ladder) shipped Nov
-  26:** 5 sections x 4 events per class (Heads-Up, Bracket, No-Prep,
-  Street list night), the King event with its ladder, weekly slots,
-  standings, generated rosters, unlocks by first wins, old saves mapped.
-  **Build 2 (race day and the pit) shipped Nov 26:** race days by the
-  clock, the pit, heat by the minute, breakage rules, a mechanic, pit
-  gear, cargo room, trailers and hitches replacing the $8,500 rig, a
-  vendor row at big events. **The drag tuner at the pit shipped Nov 27**
-  (set it up for this track, a read of every pass, the bracket dial).
-  **Build 3 (sponsors) shipped Nov 27:** ladder contracts, associates,
-  decals and contingency, track awards; its rules and amounts confirmed by
-  the owner Nov 27. **Build 4 (Bracket / No-Prep King ladders) shipped Nov
-  27:** bracket points and the King of the Track, the no-prep top-10 list
-  and its callouts. The drag ladder builds are done; the circuit ladder
-  is next (above).
 
 ## In progress
 
-- **Wheel & tire sets for street / strip / circuit**
-  (`docs/features/wheel-sets.md`): research done Nov 15, options with the
-  owner. No code.
-
-- **FWD/AWD traction** (`docs/features/awd-fwd-traction.md`): AWD tire
-  packages and the FWD update shipped (1,500 hp FWD Civic 10.3 -> 8.8; real
-  7.8, 60 ft 1.35 vs our 1.70). Remaining gap is front grip (~1.25 g max).
-  **Owner is researching the front slick sizes 7-second FWD cars run**,
-  then picks: let the wide front end take a 31x13 slick, a FWD slick
-  compound, or leave it. Follow-up: the tuner doesn't search the slider
-  clutch low enough (tuner work).
+- **Drivable races' polish pass** (step 5, `docs/features/drivable-circuit.md`;
+  owner, Dec 4: go, all four): car models (the boxy dragster and Pro Mod,
+  open pickup beds, odd shapes; rivals too), four dashboards (modern,
+  classic, race car, truck), the game's engine sound in the 3D races, a
+  rear-view mirror and a tidier HUD, assist settings in the pause menu.
 
 ## Waiting on a yes or no
 
@@ -134,9 +82,182 @@ to answer later.
   balance once the career is more solid. Until then the steep ramp across
   a class's sections stays (Normal, a good drive in a class-limit car:
   section 1 won 6/6, section 3 2/6, section 5 0/6).
-- **Two sets of wheels and tires per car: shipped Dec 3**
-  (`docs/features/shop-drag-circuit.md`). Decided: no check for new builds
-  (the tester reloads).
+- **Spare tire sets aren't checked for width at the pit** (found Nov 28):
+  the pit refuses a set that's too tall for the car now, but not one that's
+  too wide for its wheel wells; swapping that on leaves the car unable to
+  race. Same check as the height; waiting on a yes.
+- **FWD drag shocks:** Adjustable Drag Shocks adjust front rebound and rear
+  bump, which do almost nothing on a FWD car (rear rebound and spring rates
+  matter there). Make them adjust rear rebound on FWD cars instead?
+- **Front traction bar and K-member share the Front Suspension slot**, so a
+  FWD car can't have both. Split them (traction bar under Engine & Trans
+  Mounts, or a combined option)?
+- **Shelf tires are per axle:** a tire bought for the front sits on the
+  shelf as a front tire (can't go on another car's rear). Make shelf wheels
+  and tires fit either axle?
+- **Old FWD saves on a 275 drag radial** are flagged "can't race" until the
+  fenders are done, and the front end unlocks at Pro. Give those saves a
+  fitting tire swap instead?
+- **Tuner and the slider clutch:** the tuner doesn't try base pressure low
+  enough (15-20% is quicker on big turbo cars). Widen its search (tuner
+  work)?
+- **Rerun points (from career rework Builds 3-4, Dec 2):** a rerun scores no
+  "racing" points (so reruns can't farm the standings): keep?
+- **For the balance pass (from the career rework, Dec 2):** the street
+  start's pay and win rates, class 1 pay per pass, the Hot Lap targets (out
+  of reach in the starter Miata; a Hot Lap pays about twice a Sprint's
+  money per minute; numbers in `docs/features/career-rework.md`).
+- **Circuit class limits (from the circuit ladder, Nov 28):** a Spec Miata
+  on the 15 in track tires laps 1:39.7, too quick for Club's 1:44, so it
+  races only Club's Spec events.
+- **FWD/AWD traction** (`docs/features/awd-fwd-traction.md`): AWD tire
+  packages and the FWD update shipped (1,500 hp FWD Civic 10.3 -> 8.8; real
+  7.8, 60 ft 1.35 vs our 1.70). Remaining gap is front grip (~1.25 g max).
+  **Owner is researching the front slick sizes 7-second FWD cars run**,
+  then picks: let the wide front end take a 31x13 slick, a FWD slick
+  compound, or leave it. Follow-up: the tuner doesn't search the slider
+  clutch low enough (tuner work).
+- **AWD spare tires (from AWD tire wear, Dec 4):** the pit's spare tires
+  (Pit gear) are one set for the rear; on an AWD car the fronts keep their
+  wear. Pack a front set too, or leave it?
+
+## Parked ideas
+
+- **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
+  owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 4):
+  - **Liked, thinking on it (owner, Dec 4: "not sure it's a good idea to
+    prioritize them yet... make sure they fit the game feel"):** a used car
+    lot (Street Legal Racing: project cars with miles, wear and surprises);
+    dents you can see after circuit contact (ProStreet).
+  - **Parked:** a "versus" splash before the big races; highway battles on
+    Route 99 (Tokyo Xtreme Racer's SP bars, on the 3D Route 99 Loop); heat
+    and cops at the spots (Most Wanted); a "Now playing" card when the
+    music changes.
+- **An error log in the bug report** (Dec 2): the last few script errors
+  the game hit, added to the report. Offer when a bug is hard to pin down.
+- **Racing line, more** (offered Dec 2 with screenshots; the owner chose
+  only "start at your nose"): a wider line drawn over the road so it shows
+  far ahead, colours fixed to the track (red from your braking point, no
+  flicker), a GT7-style brake marker board, a higher chase camera.
+  `docs/features/racing-line.md`.
+- **Art overhaul, parked Dec 1** (`docs/features/art-overhaul.md`, "How to
+  pick it back up"): realistic cars from Gemini (one stock picture per car,
+  tires as cyan discs so the game draws every wheel, green paint key),
+  turned into pixel art and cut into modular parts with PixelLab (inpainting
+  keeps every other pixel, so parts line up) plus a universal parts set
+  (wings, lips, splitters, diffusers, side blades, scoops, tips, rims).
+  Waiting on the owner buying PixelLab (Tier 2, $24 a month; commercial use
+  allowed, you own the images). Wide Fenders (approved Nov 30,
+  `docs/features/wide-fenders.md`) ships with it. Decided: realistic style;
+  all 45 old cars redone after the new 15; no quick wheel-glitch fix.
+- **A BMW 330i (E46)** for Touring's Spec E46 events (owner, Nov 27): the
+  real series races the 330i/330Ci (225 whp cap, 2,850 lb with driver);
+  until it's added, C2 uses the M3 E46 power-capped.
+- **Audit heat soak between rounds, maybe rework it** (owner, Nov 15).
+  Nov 26: folded into the career ladder, build 2 (heat by the minute,
+  real cooling gear, a hot engine worth up to ~0.05-0.10 s).
+  Today (`game.js G.roundHeat / G.afterRound`, `physics.js knockDT`, Sim
+  `airK`): each pass adds engine heat by power vs cooling and ET, 35% carries
+  to the next round; past ~8 C it costs up to ~6% power and warms the
+  charge up to +6 C (often capped to no knock change on cool alcohol
+  charges); `race.js rollFailure` adds detonation risk past where power
+  stops; the race intro shows water temperature and "heat-soaked". Check
+  it against real between-round temps and cool-down (ice on the intake,
+  fans, time between rounds), what the player can do about it, and whether
+  it's worth keeping as is.
+- **In-app browser tip.** A one-time note to open the game in Chrome/Safari
+  when it's running inside Facebook's browser (no sound there). Owner said
+  not now (2026-11-10).
+- **Wheels & tires later:** rollout / reaction time from the front tire's
+  height, wheel offset and spacers, tire compounds, a 16 in drag wheel for
+  more big-slick choices, wheel finishes (polished, chrome) in Style.
+- **Big wheels later** (Nov 28, `docs/features/big-wheels.md`): a lift kit
+  past the coilovers' range for true donks and high-risers (24s and up on a
+  classic); a narrower 24 in tire (255/30R24) for classic fronts (no maker's
+  spec table found); 13 and 14 in tires.
+- **Diesel fuel by rpm** (a boost-referenced fuel limit on the race tune):
+  a big compound setup's hottest exhaust is at 1,500 rpm, before the big
+  turbo lights, so the single Fuel setting has to come down for the whole
+  pass (compounds + 200% injectors: 60%). Real race calibrations limit fuel
+  by boost down low. Idea only (Nov 14).
+- **Boost by rpm** (a taper setting): the knock model makes the midrange
+  give up a little at high boost; real tunes taper boost from the midrange.
+  Only boost by gear exists. Pinned for later (owner, Nov 14).
+- **Engine part wear** (turbo, internals): wanted (owner, Nov 15): "Aluminum
+  rods stretch irl, things wear. I'd like to implement that, but well and
+  not in an annoying manner." Big-power engines get freshened on a schedule
+  (Pro Mod ~20 runs; aluminum rods ~8-10 runs in nitro, ~20 blown alcohol,
+  100+ in a mild bracket engine; GRP says they grow hot and don't really
+  stretch, fatigue is the limit). Real: wear by part, faster with power,
+  rpm and pulled timing; a freshen-up resets it. Needs the general wear
+  rework first (owner, Nov 14). Until then hot exhaust from pulled timing
+  stays a per-pass engine risk.
+- **Turbo diagram view** (Drag Racing: Streets style: the turbo system laid
+  out as a flow diagram). Later (owner, Nov 12).
+- **More diesels** (Duramax, Power Stroke) with the next batch of cars
+  (owner, Nov 12). Propane and water-meth injection: later. Rework the diesel motors and
+  their upgrade paths. Research and test results done (Nov 11), options
+  waiting on the owner: `docs/features/diesel.md`.
+- **Ghost duels (online step 1).** Race a friend's recorded run from a
+  share link. Plan and 4 open questions in `docs/features/ghost-duels.md`.
+- **Engine sound by parts on recorded engines.** Recordings change with the
+  exhaust (tone, level, limiter, pops) but not headers or cams. Ideas: a
+  bigger exhaust spread with a pipe drone, cam lope at idle, header bark.
+- **Time-specific tunes for brackets.** The tuner tunes to a target ET
+  ("8.50 prepped", "9.10 street"), saved as setups. Expensive. See
+  `docs/features/street-tune.md`.
+- **Career ladder and the calendar.** How the ladder and the week's race
+  days fit together (e.g. ladder races marked on calendar days, This Week
+  flagging a ladder race you'd miss). Back burner (owner, 2026-11-10).
+  Nov 26: the ladder build 1 puts every event on a weekly slot and in the
+  week agenda; calendar-day marks are still open.
+- **Engine Simulator audio.** Real or simulated engine recordings, for when
+  the game is sold. Open question: how to give access to the tools.
+- **Free-to-use engine recordings.** Researched, nothing integrated.
+- **Ray's tab.** When you can't pay Ray on the 1st, his share goes on a tab
+  that grows with no limit and no consequence; it's paid in full on any 1st
+  you can cover it, or any time with the Pay button (Nov 15). Maybe: Ray takes a cut of race winnings once the tab gets
+  big, or a gentle nudge text at some amount.
+
+## Loose ends
+
+- **Sound check line in Settings** (from the audio fix) shows "undefined"
+  without an audio device. Check what the tester's phone shows, then remove
+  it once sound is settled.
+- **Hilborn on methanol** runs lean with the stock fuel pump: realistic, but
+  may surprise players. Revisit with the carb redo.
+
+## Shipped (moved here Dec 4; newest first)
+
+Work that shipped, kept word for word from where it sat; a note says what
+changed since.
+
+- **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
+  28 in the big-wheels build): once the parts list has been opened in a
+  session, the button lands on the last category used (e.g. Intake
+  Manifold) instead of the wheels. A small fix; waiting on a yes.
+  **Fixed Dec 4** (owner: yes): it opens the driven wheels.
+- **AWD tire wear:** only the drive tires wear and get charged for fresh
+  tires; an AWD car's front tires never wear. Add front wear and charge both
+  axles?
+  **Shipped Dec 4** (owner: yes): an AWD car's front tires wear by the
+  weight on them; both axles show and get fresh tires; the grip, the
+  tuner's "tires first" and the circuit's wear line count both; RWD and FWD
+  unchanged. Open: the pit's spare tires swap the rears only (Waiting).
+- **A bigger turbo for 3.0-3.8 L record builds.** 2JZ-GTE and VR38 stop at
+  ~2,350 / ~2,450 hp (twin 7685s run out of flow; Pro Mod twins too big to
+  spool). Records are ~3,000 / ~3,500. Option: a ~100 mm single or twin
+  8891s. Asked Nov 13. Best decided before the rebalance (it changes the
+  top of stages 5-6).
+  **Shipped Dec 4** (owner: both): a 102mm single ($28,000; 3,031 hp on
+  a full-race 2JZ) and twin 8885s ($32,000; the 8891's compressor on an
+  85 mm turbine so each spools on half a six; twin 8891s made only
+  2,130-2,384 hp; 2,855 hp on a full-race VR38). The single is weak on a V
+  engine (crossover pipes). Shop only: the power packages keep their picks
+  (the 102 would have replaced the 9498 in the Extreme kit on big V
+  engines). The shop lists them by its usual rule (they spool once the
+  engine is built), so the 102 also shows for the high-revving 2.0 L fours
+  and the 13B, like the 9498.
 - **Refinement Round 1a shipped Dec 3** (posters, unlocks by Ray's text
   and NEW, short locks). **Round 1b shipped Dec 3 overnight** (results,
   Where you stand as a bar, the tour's 4 pointers, one-sentence first-time
@@ -149,11 +270,20 @@ to answer later.
   This Week | Drag | Circuit | Street | Events; the street spot cards; the
   money races fixed; Midnight Madness), then Round 3 (crews, bosses, early
   parts). Plan: `docs/features/refinement.md`.
+  The idea sweep's picks (1, 2, 3, 5, 9, 10) shipped Dec 4 (`docs/features/ideas-dec4.md`).
 - **Refinement pass** (owner, Dec 3: "so many words... a lot of it should
   be under the hood"; unlocks shown as a notification after the fact, like
   Underground 2; look at the whole layout: strip, circuit, street,
   practice): audit and ideas written (`docs/features/refinement.md`),
   waiting on the owner's picks; no code yet.
+  Done: the owner picked "all of A and B" and the layout and street rounds; Rounds 1-3 shipped Dec 3-4.
+- **Two sets of wheels and tires per car: shipped Dec 3**
+  (`docs/features/shop-drag-circuit.md`). Decided: no check for new builds
+  (the tester reloads).
+- **Wheel & tire sets for street / strip / circuit**
+  (`docs/features/wheel-sets.md`): research done Nov 15, options with the
+  owner. No code.
+  Superseded by the two sets of wheels and tires per car (shipped Dec 3).
 - **Career rework: Build 4 shipped Dec 2** (the street start for new
   games: two street nights and two night sprints, stock parts opened group
   by group, the racers fit your car; first-time cards; old saves get cards
@@ -162,6 +292,7 @@ to answer later.
   balance pass: the street start's pay and win rates, class 1 pay per
   pass, the Hot Lap targets. Seen on the live build: the circuit entry's
   "You: drive it yourself" row overlaps at phone size (a small fix, ask).
+  The "You" row overlap was fixed in refinement Round 1b (Dec 3). The open questions moved to Waiting.
 - **Career rework: Build 3 shipped Dec 2** (the drag start: class 1 three
   sections of Test & Tune, Grudge Night, Shootout, Street; class 2 8-car
   Brackets and No-Prep with a Shootout or Grudge Night; reruns for the
@@ -185,167 +316,60 @@ to answer later.
   and test-and-tune, brackets later, heads-up ladders later, spec later,
   smaller fields, 3 sections in class 1, retries, a shared street start,
   first-time cards, old saves, sites not reached).
-
-- **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
-  28 in the big-wheels build): once the parts list has been opened in a
-  session, the button lands on the last category used (e.g. Intake
-  Manifold) instead of the wheels. A small fix; waiting on a yes.
-- **Spare tire sets aren't checked for width at the pit** (found Nov 28):
-  the pit refuses a set that's too tall for the car now, but not one that's
-  too wide for its wheel wells; swapping that on leaves the car unable to
-  race. Same check as the height; waiting on a yes.
-
-- **FWD drag shocks:** Adjustable Drag Shocks adjust front rebound and rear
-  bump, which do almost nothing on a FWD car (rear rebound and spring rates
-  matter there). Make them adjust rear rebound on FWD cars instead?
-- **Front traction bar and K-member share the Front Suspension slot**, so a
-  FWD car can't have both. Split them (traction bar under Engine & Trans
-  Mounts, or a combined option)?
-- **Claude-app preview:** keep republishing it on every push (done since
-  Nov 15), or play only the Pages link?
-- **AWD tire wear:** only the drive tires wear and get charged for fresh
-  tires; an AWD car's front tires never wear. Add front wear and charge both
-  axles?
-- **Shelf tires are per axle:** a tire bought for the front sits on the
-  shelf as a front tire (can't go on another car's rear). Make shelf wheels
-  and tires fit either axle?
-- **Old FWD saves on a 275 drag radial** are flagged "can't race" until the
-  fenders are done, and the front end unlocks at Pro. Give those saves a
-  fitting tire swap instead?
-- **Tuner and the slider clutch:** the tuner doesn't try base pressure low
-  enough (15-20% is quicker on big turbo cars). Widen its search (tuner
-  work)?
-- **A bigger turbo for 3.0-3.8 L record builds.** 2JZ-GTE and VR38 stop at
-  ~2,350 / ~2,450 hp (twin 7685s run out of flow; Pro Mod twins too big to
-  spool). Records are ~3,000 / ~3,500. Option: a ~100 mm single or twin
-  8891s. Asked Nov 13. Best decided before the rebalance (it changes the
-  top of stages 5-6).
-
-## Parked ideas
-
-- **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
-  owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 4):
-  - **Liked, thinking on it (owner, Dec 4: "not sure it's a good idea to
-    prioritize them yet... make sure they fit the game feel"):** a used car
-    lot (Street Legal Racing: project cars with miles, wear and surprises);
-    dents you can see after circuit contact (ProStreet).
-  - **Parked:** a "versus" splash before the big races; highway battles on
-    Route 99 (Tokyo Xtreme Racer's SP bars, on the 3D Route 99 Loop); heat
-    and cops at the spots (Most Wanted); a "Now playing" card when the
-    music changes.
-
-- **An error log in the bug report** (Dec 2): the last few script errors
-  the game hit, added to the report. Offer when a bug is hard to pin down.
-
-- **Racing line, more** (offered Dec 2 with screenshots; the owner chose
-  only "start at your nose"): a wider line drawn over the road so it shows
-  far ahead, colours fixed to the track (red from your braking point, no
-  flicker), a GT7-style brake marker board, a higher chase camera.
-  `docs/features/racing-line.md`.
-
-- **Art overhaul, parked Dec 1** (`docs/features/art-overhaul.md`, "How to
-  pick it back up"): realistic cars from Gemini (one stock picture per car,
-  tires as cyan discs so the game draws every wheel, green paint key),
-  turned into pixel art and cut into modular parts with PixelLab (inpainting
-  keeps every other pixel, so parts line up) plus a universal parts set
-  (wings, lips, splitters, diffusers, side blades, scoops, tips, rims).
-  Waiting on the owner buying PixelLab (Tier 2, $24 a month; commercial use
-  allowed, you own the images). Wide Fenders (approved Nov 30,
-  `docs/features/wide-fenders.md`) ships with it. Decided: realistic style;
-  all 45 old cars redone after the new 15; no quick wheel-glitch fix.
-
-- **A BMW 330i (E46)** for Touring's Spec E46 events (owner, Nov 27): the
-  real series races the 330i/330Ci (225 whp cap, 2,850 lb with driver);
-  until it's added, C2 uses the M3 E46 power-capped.
-
-- **Audit heat soak between rounds, maybe rework it** (owner, Nov 15).
-  Nov 26: folded into the career ladder, build 2 (heat by the minute,
-  real cooling gear, a hot engine worth up to ~0.05-0.10 s).
-  Today (`game.js G.roundHeat / G.afterRound`, `physics.js knockDT`, Sim
-  `airK`): each pass adds engine heat by power vs cooling and ET, 35% carries
-  to the next round; past ~8 C it costs up to ~6% power and warms the
-  charge up to +6 C (often capped to no knock change on cool alcohol
-  charges); `race.js rollFailure` adds detonation risk past where power
-  stops; the race intro shows water temperature and "heat-soaked". Check
-  it against real between-round temps and cool-down (ice on the intake,
-  fans, time between rounds), what the player can do about it, and whether
-  it's worth keeping as is.
-
-- **In-app browser tip.** A one-time note to open the game in Chrome/Safari
-  when it's running inside Facebook's browser (no sound there). Owner said
-  not now (2026-11-10).
-
-- **Wheels & tires later:** rollout / reaction time from the front tire's
-  height, wheel offset and spacers, tire compounds, a 16 in drag wheel for
-  more big-slick choices, wheel finishes (polished, chrome) in Style.
-- **Big wheels later** (Nov 28, `docs/features/big-wheels.md`): a lift kit
-  past the coilovers' range for true donks and high-risers (24s and up on a
-  classic); a narrower 24 in tire (255/30R24) for classic fronts (no maker's
-  spec table found); 13 and 14 in tires.
-
-- **Diesel fuel by rpm** (a boost-referenced fuel limit on the race tune):
-  a big compound setup's hottest exhaust is at 1,500 rpm, before the big
-  turbo lights, so the single Fuel setting has to come down for the whole
-  pass (compounds + 200% injectors: 60%). Real race calibrations limit fuel
-  by boost down low. Idea only (Nov 14).
-
-- **Boost by rpm** (a taper setting): the knock model makes the midrange
-  give up a little at high boost; real tunes taper boost from the midrange.
-  Only boost by gear exists. Pinned for later (owner, Nov 14).
-- **Engine part wear** (turbo, internals): wanted (owner, Nov 15): "Aluminum
-  rods stretch irl, things wear. I'd like to implement that, but well and
-  not in an annoying manner." Big-power engines get freshened on a schedule
-  (Pro Mod ~20 runs; aluminum rods ~8-10 runs in nitro, ~20 blown alcohol,
-  100+ in a mild bracket engine; GRP says they grow hot and don't really
-  stretch, fatigue is the limit). Real: wear by part, faster with power,
-  rpm and pulled timing; a freshen-up resets it. Needs the general wear
-  rework first (owner, Nov 14). Until then hot exhaust from pulled timing
-  stays a per-pass engine risk.
-- **Turbo diagram view** (Drag Racing: Streets style: the turbo system laid
-  out as a flow diagram). Later (owner, Nov 12).
-- **More diesels** (Duramax, Power Stroke) with the next batch of cars
-  (owner, Nov 12). Propane and water-meth injection: later. Rework the diesel motors and
-  their upgrade paths. Research and test results done (Nov 11), options
-  waiting on the owner: `docs/features/diesel.md`.
-
-- **Ghost duels (online step 1).** Race a friend's recorded run from a
-  share link. Plan and 4 open questions in `docs/features/ghost-duels.md`.
-
-- **Engine sound by parts on recorded engines.** Recordings change with the
-  exhaust (tone, level, limiter, pops) but not headers or cams. Ideas: a
-  bigger exhaust spread with a pipe drone, cam lope at idle, header bark.
-
-- **Time-specific tunes for brackets.** The tuner tunes to a target ET
-  ("8.50 prepped", "9.10 street"), saved as setups. Expensive. See
-  `docs/features/street-tune.md`.
-
-- **Career ladder and the calendar.** How the ladder and the week's race
-  days fit together (e.g. ladder races marked on calendar days, This Week
-  flagging a ladder race you'd miss). Back burner (owner, 2026-11-10).
-  Nov 26: the ladder build 1 puts every event on a weekly slot and in the
-  week agenda; calendar-day marks are still open.
-- **Engine Simulator audio.** Real or simulated engine recordings, for when
-  the game is sold. Open question: how to give access to the tools.
-- **Free-to-use engine recordings.** Researched, nothing integrated.
-- **Ray's tab.** When you can't pay Ray on the 1st, his share goes on a tab
-  that grows with no limit and no consequence; it's paid in full on any 1st
-  you can cover it, or any time with the Pay button (Nov 15). Maybe: Ray takes a cut of race winnings once the tab gets
-  big, or a gentle nudge text at some amount.
-
-## Loose ends
-
-- **Sound check line in Settings** (from the audio fix) shows "undefined"
-  without an audio device. Check what the tester's phone shows, then remove
-  it once sound is settled.
-- **Hilborn on methanol** runs lean with the stock fuel pump: realistic, but
-  may surprise players. Revisit with the carb redo.
-
+  Answered Dec 2; Builds 1-4 shipped (above).
+- **QoL pass round 2** (`docs/features/qol-pass.md`): round 1 ("?" cards,
+  readable sizes, the phone banner, the writing pass) shipped Nov 29. Round
+  2 OK'd Nov 29: **2a shipped Nov 29** (code names and legends, empty
+  sections, Text size Normal / Large); **2b shipped Nov 29** (the Guide:
+  57 topics, search, a 74-word glossary, tappable words in the Guide and
+  "?" cards, "More in the Guide" on every card). The QoL pass is done;
+  next: the tester's notes.
+- **Circuit ladder** (`docs/features/circuit-ladder.md`, Nov 26): a fresh
+  circuit career in the drag ladder's shape (Sprint, Spec, Endurance, Night
+  street; rent or own spec cars; shortened endurance with pit stops and a
+  driver swap; SCCA-style licenses). Detailed design approved (all A, Nov
+  27). **Build C1 shipped Nov 27:** six classes with their spec series,
+  class limits, five sections of Sprint and Night street events (Spec and
+  Endurance shown as coming), the Championship, twelve named regulars a
+  class, top-5 purses, unlocks by first wins, the circuit career restarted
+  at class 1 for old saves; also the tire-wear fix for ratings and field
+  pace (owner's yes). **Next: C2 (spec cars: rent or own; drivers'
+  school and licenses) once C1 has been played**, then C3 (endurance with
+  pit stops and driver swaps; the Night Series and Circuit King fold in).
+  **Build C2 shipped Nov 28:** Spec races (rent or own, the spec check,
+  rental damage), licenses (drivers' school, novice permit, full license),
+  2 of 3 to open a section, two new track tires (205/50R15, 305/30R20).
+  **Build C3 shipped Nov 28:** endurance races (two drivers, one stop by
+  fuel, your strategy, the mechanic at the stop), 3 of 4 to open a
+  section, the Circuit King race for their car. The circuit ladder's three
+  builds are done; next: the tester's notes. Open for the owner: the
+  class limits (a Spec Miata on the new 15 in track tires laps 1:39.7,
+  too quick for Club's 1:44, so it races only Club's Spec events).
+  The class-limits question moved to Waiting.
+- **Career ladder rework** (`docs/features/career-ladder.md`, Nov 15):
+  five builds, plan approved Nov 26. **Build 1 (the ladder) shipped Nov
+  26:** 5 sections x 4 events per class (Heads-Up, Bracket, No-Prep,
+  Street list night), the King event with its ladder, weekly slots,
+  standings, generated rosters, unlocks by first wins, old saves mapped.
+  **Build 2 (race day and the pit) shipped Nov 26:** race days by the
+  clock, the pit, heat by the minute, breakage rules, a mechanic, pit
+  gear, cargo room, trailers and hitches replacing the $8,500 rig, a
+  vendor row at big events. **The drag tuner at the pit shipped Nov 27**
+  (set it up for this track, a read of every pass, the bracket dial).
+  **Build 3 (sponsors) shipped Nov 27:** ladder contracts, associates,
+  decals and contingency, track awards; its rules and amounts confirmed by
+  the owner Nov 27. **Build 4 (Bracket / No-Prep King ladders) shipped Nov
+  27:** bracket points and the King of the Track, the no-prep top-10 list
+  and its callouts. The drag ladder builds are done; the circuit ladder
+  is next (above).
 ## Decided
 
+- **Claude-app preview:** keep republishing it on every push (done since
+  Nov 15), or play only the Pages link?
+  **Decided (CLAUDE.md, the owner):** the preview artifact only for huge reworks; the tester plays the Pages build.
 - **Difficulty and the Night Series title prize** (Dec 2): the round
   prizes follow your setting in a season you drive; the title prize at the
   end stays as it is (a season can mix settings). Owner: leave it.
-
 - **QoL pass** (Nov 28, `docs/features/qol-pass.md`): round 1 = "?" info
   buttons (a small card over the screen, tap anywhere to close), bigger
   text and buttons, the phone banner (about 4 s, below the top bar), the
@@ -355,7 +379,6 @@ to answer later.
   size setting. Round 2 answers (Nov 29): the Guide rewritten as short
   topics; glossary words tappable (one level); text size Normal / Large
   (about 15%); small items first (2a), then the Guide (2b).
-
 - **Big wheels and a full tire range** (Nov 28, `docs/features/big-wheels.md`):
   owner's choices: 22x9, 22x10 and 24x10 in cast and forged (by-size
   prices); all four tire groups plus 195/50R15 street and track and short
@@ -365,23 +388,19 @@ to answer later.
   sizes and skip their own lowering springs when those cost the tire; old
   saves get the fix free, once; car-show stars unchanged; 275 classes:
   street tires 275 wide or less, the 305 out.
-
 - **Pickups' factory tires** (Nov 28, `docs/features/pickup-handling.md`):
   owner's yes: each truck on its real factory tire (Lightning 295/45ZR18,
   Ram LT265/70R17, C1500 P235/75R15); rival trucks kept near their times
   with a small bolt-on each (gearing couldn't: "Give them a part instead").
-
 - **Pickups' circuit grip** (Nov 28, `docs/features/pickup-handling.md`):
   owner's yes to road-test grip: Lightning 0.83 g, Ram 2500 0.70 g, C1500
   0.74 g (their `hc`; the circuits' stock-lap tables updated for the three
   trucks only); drag side unchanged. Their factory tires: done (above).
-
 - **Circuit debug run** (Nov 28, `docs/features/debug-circuit.md`): owner's
   yes: a new game starts already converted (its first reload no longer runs
   the old-save conversions on the player's cars); a car at the circuit
   can't be entered for drag; the circuit entry and result show the tires'
   wear and what it costs a lap. The pickups' grip: done (above).
-
 - **Drag debug run** (Nov 28, `docs/features/debug-nov28.md`): owner's yes
   to fix everything found: a King night is one race day (trip, wage,
   stipend, day money once); the style bonus on the purse only; the Kings
@@ -389,19 +408,16 @@ to answer later.
   once it's done and says what would help; the hired drag driver reads the
   spin instead of holding through it for 0.35 s (and their bracket dial
   comes from their own driving).
-
 - **Circuit ladder C3** (Nov 28): the stop by fuel, your strategy (who
   starts, the stop lap, tires), 1.5x the Sprint's purse, your mechanic at
   the stops; the Circuit King race for their car and $120,000 after the
   GT Pro Championship; the Night Series stays as an extra; open and team
   races stay.
-
 - **Circuit ladder C2** (Nov 27-28): rental 1.5x the event's win; 1 in 5
   mistakes bends a rental (25% each); the M3 power-capped for Spec E46
   (a 330i parked); licenses: Danny a permit, hires 50+ licensed, rookies
   the $495 school, old saves' drivers with 3+ races licensed; 2 of 3
   events open a section; new 205/50R15 and 305/30R20 track tires.
-
 - **Circuit ladder C1** (Nov 27, `docs/features/circuit-ladder.md`): the
   detailed design (all A) and the build's own questions (sections open on
   both the Sprint and the Night race until Spec and Endurance arrive; 10
@@ -410,38 +426,31 @@ to answer later.
   rating and the field's pace (yes). Class limits and the field's pace
   steps were set in the build (numbers in the feature file), to adjust
   after play.
-
 - **Career ladder build 1** (Nov 26, `docs/features/career-ladder.md`):
   shipped. Race-day scoring (it was switched off), rep, the old callout
   ladder and side brackets are removed, folded into the ladder.
-
 - **Career ladder builds 3 and 4** (Nov 27): shipped; build 3's rules and
   amounts and build 4's design confirmed by the owner (all A).
-
 - **Career ladder build 2** (Nov 26-27): shipped, with the owner's answers
   (vendor row at the last section's Heads-Up and No-Prep; the mechanic's
   signing fee 40% of a driver's; bottles never run dry; the cargo
   estimates) and the drag tuner at the pit (1 A, 2 A).
-
 - **Tuner, knock risk, fuels, weather** (Nov 15,
   `docs/features/fuel-knock-review.md`): air temperature no longer changes
   the engine (grip only; heat soak between rounds stays); timing-pulled
   zone risk 3% x depth^2; tuners Safe at the knock point / Balanced 1/3 /
   On the edge 60%, no boost past the knock point that buys no power, notes
   state the risk; methanol and old-head limits by option G. Shipped.
-
 - **Chassis parts review** (Nov 15, `docs/features/chassis-parts-review.md`):
   fenders front and rear on every car, FWD rear suspension (stiff rear,
   lockout), FWD front traction bar, FWD halfshafts (no driveshaft),
   flexplates on automatics, diff matters on the circuit. Shipped.
-
 - **More tire sizes** (Nov 15, `docs/features/tire-sizes.md`): 9 real MT
   sizes, tires listed by the fitted wheel's diameter with the rest folded,
   26x10 corrected to its real width. Shipped.
 - **Audit Nov 15** (`docs/features/audit-nov15.md`): stale app preview
   republished; old-save matching tires and dragster runners fixed. Noted for
   later: AWD front tires never wear; shelf tires are per axle.
-
 - **Weight reduction audit** (Nov 15, `docs/features/weight-reduction.md`):
   stages rescaled to real weigh-ins (Fox 90 / 219 / 387 / 490 lb), real
   cage weights, Pro Mod / dragster can't take weight stages, cages or
@@ -455,33 +464,26 @@ to answer later.
   4 slots, 5 wheel styles, 20 tires incl. radial slicks, tubs + brake rule,
   Claude-drawn wheels, per-car limits, old saves keep over-size tires
   flagged until tubbed. Shipped Nov 15.
-
 - **Dyno work is always paid** (owner, Nov 14): "no gain, no pay" covers the
   track work only; a dyno-only booking costs what its quote says (no track
   day fee for its check pass). Shipped.
 - **Diesel head studs** (owner, Nov 14): diesel numbers, studs ~65 psi,
   O-ringed block ~100 psi (factory head ~45). Gas engines unchanged; no
   package used studs on a diesel, so packages unchanged. Shipped.
-
 - **Diesel fuel setting** (owner, Nov 14): shipped. Setup > Engine > Fuel
   (60-100%) on a tuned diesel; the tuner sets boost to the head gasket, then
   turns the fuel down for the exhaust and internals. Also fixed: the tuner's
   "never slower" check now compares with the dyno tune, not the tune from
   before the dyno (it could undo the dyno's safety work).
-
 - **Audit answers (Nov 14):** shop lists turbos the built engine can use (A);
   blowers filtered by engine; nitrous spools turbos; diesel power packages
   made safe; diesel tuner advises on EGT. Shipped. Wheels & tires questions
   held for the rework.
-
 - **Nitrous on boost lowers the knock point** (Nov 14): shipped.
-
 - **Turbo wear: no** (owner, Nov 14). Hot exhaust stays an engine risk.
-
 - **Knock model (Nov 14):** engine-aware knock point (compression, design,
   fuel, charge temperature, rpm), timing pulled past it to a plateau, then
   detonation. Shipped. `docs/features/knock-model.md`.
-
 - Tuner session clipboard (live log, ET chart, summary sheet; one pass at a
   time) when a driver runs the session (owner, Nov 12): shipped.
 - Diesel rework (Nov 12): fuel makes the power, real 370 / 800 stock, diesel
@@ -498,17 +500,13 @@ to answer later.
 - Manual burnout shifting (SHIFT on the gas, STAGE off it) and the dealer
   gearbox choice (Buy pop-up, real option prices): shipped. The free sponsor
   car gets the same choice, free either way (owner, Nov 11): shipped.
-
 - Contract line on the timeslip, This Week keeps contract races, shifter /
   valve body split, iPhone sound default Full: shipped 2026-11-10.
-
 - Tuner v2 (combination search, whole-range search, second sweep, real
   passes trusted more, never slower + refund, skill = accuracy, tires
   first, fuel limit by aggression): shipped.
-
 - Street tunes (Strip/Street/Both 1.7x, saved setups, pick pop-up, hint,
   tuner text) and the tube chassis move: shipped.
-
 - Bracket racing: hired drivers drive the stripe (lift/brake to win close
   without breaking out), pick their own dial (editable); rivals do it from
   class 3, dialing honest.

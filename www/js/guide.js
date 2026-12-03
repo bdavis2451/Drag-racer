@@ -301,7 +301,7 @@
       "Two sets: each car can have a drag set and a circuit set of wheels and tires (Upgrade > Parts, a wheel or tire slot: Drag set | Circuit set). Drag races need the drag set on, circuit races the circuit set; a race offers the swap when the other is on (30 min yourself, or the shop). Circuit ratings always read the circuit set."
     ] },
     { id: 'wear', g: 'build', t: 'Wear', see: ['wheels', 'raceday'], p: [
-      "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less; a worn clutch holds less.",
+      "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less; a worn clutch holds less. On an AWD car all four tires drive, so the fronts wear too, by the weight on them.",
       "Fit fresh ones from the garage or the timeslip; the worn ones go on your shelf. The garage, the pit and the slip show wear once it's half gone.",
       "Through the rounds of an elimination the engine and an unheated nitrous bottle don't fully recover."
     ] },
