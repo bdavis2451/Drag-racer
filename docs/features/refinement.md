@@ -475,5 +475,53 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
   conditions, the bets, mid-game spots by class, Midnight Madness's three,
   an Easy race won for half the bet, once a night).
 
+## The owner's answers (Dec 4, morning)
+- **Each street challenger once a night: keep.**
+- The ideas doc (`ideas-dec4.md`): the owner is looking; answer to come.
+- **Round 3: go** ("go ahead and start round 3").
+
+- **Round 3's purses: half the proposal** (regulars half the crew's class
+  base, the boss the base): Downtown $300 / $600, Route 99 $900 / $1,800,
+  Harbor Docks $2,500 / $5,000, Airfield Runway $6,000 / $12,000.
+- **Crew and boss races: the spot's middle bet** (Downtown $250, Route 99
+  $500, Docks $1,000, Runway $2,500); win their bet and the reward, lose
+  yours and call them out again another night.
+- **The boss: any street night** once the crew is beaten, after a callout
+  text.
+
+## Round 3 build notes (Dec 4)
+- **Crews** (`street.js` `ST.CREWS`): Downtown "The Lights" (Tony
+  "Two-Step" Vasquez, Shay Brooks, Marcus "Ghost" Lin; boss Vince "Redline"
+  Okafor), Route 99 "Ramp Runners" (Dee "Overpass" Harmon, Rocco Bianchi,
+  Nina "Nitro" Park; Big Sal Moreno), Harbor Docks "Dock Rats" (Jules Kane,
+  Pete "Wrench" Duarte, Kenji Sato; Lena "Harbor Master" Voss), Airfield
+  Runway "Airfield Aces" (Ace Callahan, Rhonda Fleet, Diego "Afterburner"
+  Cruz; Cole "Captain" Hayes). A line each; the boss's callout text.
+- **Their cars** (`ST.crewOpp`): from the drag class above the spot's,
+  every regular's five builds sorted slowest first; the three at the 30%,
+  50% and 70% marks, the boss at 97% (a different regular each); skill at
+  least .6/.68/.76, the boss .88. Downtown's: 13.87, 13.64, 13.39 s on a
+  prepped quarter (a stock starter runs about 16).
+- **Rewards** (`ST.crewResult`, called from `race.js`'s street result):
+  regular 1 a purse, regular 2 an early part, regular 3 a purse, the boss
+  an early part and a purse (`ST.PURSE`); a second win pays nothing more.
+  Beat the three and the boss texts you (sender `boss_<spot>`, its own name
+  and color; `P.SCRIPT` exposed in `phone.js`). The callout is the spot's
+  middle bet (`ST.stake`); each crew member races you once a night.
+- **Early parts** (`ST.earlyPart`): the spot's slots in order (Downtown: a
+  drag radial; the boss a cold air box or exhaust. Route 99: headers; cams
+  or an ECU. Docks: rear suspension; a converter or clutch. Runway: an
+  intercooler or fuel pump; a turbo or blower kit), one level above your
+  drag level in that group (or the one after), a drag or shared part that
+  fits your car, the cheapest. Stored in `careerState().early` ('cat:id' →
+  {lvl, seen}); `G.partUnlocked` opens that part only; NEW in the shop till
+  you look (`groupHasNew`, `isNewPart`, `markGroupSeen`); Ray texts it
+  ("... (opened early, from the street)"). None to give: the purse.
+- **Screens:** the spot's page lists the crew (who, car, line, what a first
+  win pays, Call out / Beaten / Again another night) above the money races;
+  the spot's card shows CREW ●●○ and the boss (🔒, ! when open, ♛).
+- **Guide:** the Street topic; glossary Crew, Early part.
+- **Tested:** `tools/tests/refine/r3.js`.
+
 ## Open questions
-- Round 2: each street challenger once a night (my call, above): keep?
+- None for Round 3.

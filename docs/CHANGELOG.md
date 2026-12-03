@@ -2,6 +2,21 @@
 
 Short notes for testing, newest first.
 
+## Street crews and bosses
+
+- **Each street spot has a crew:** three regulars and a boss, in cars from
+  the next class up, so they're something to build toward. Call one out for
+  the spot's middle bet.
+- **First wins pay:** regular 1 a purse, regular 2 an **early part** (one
+  part from the next level up, before you've opened it, like a drag radial
+  at Downtown), regular 3 a purse.
+- **Beat all three and the boss texts you.** Beat the boss for a bigger
+  early part and a purse. A loss costs the bet; try again another night.
+- **Try:** Downtown's crew (Street > Downtown Lights), then look for the
+  early part (NEW in the shop) and the boss's text. **Look out for:**
+  crews that feel too easy or too hard, and early parts that don't make
+  sense for your car.
+
 ## The new Race menu, and street races you can win
 
 - **The rail is This Week | Drag | Circuit | Street | Events.** Drag has

@@ -1,5 +1,9 @@
 # Ideas from the overnight sweeps (Dec 3-4)
 
+**The owner's picks (Dec 4):** build **1, 2, 3, 5, 9 and 10**. **11 and
+12** liked, but not a priority yet: the owner wants to be sure they fit the
+game's feel and is thinking on them. **4, 6, 7, 8** parked in the backlog.
+
 **Status:** ideas only, for the morning chat (the owner, Dec 3: "do a few
 quick sweeps of the game and see what you can come up with... keeping in
 mind our main goals"). Nothing here is built or agreed. Weighed against the

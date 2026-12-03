@@ -166,6 +166,7 @@
     ] },
     { id: 'street', g: 'race', t: 'Street racing', see: ['wanderers', 'getthere', 'calendar'], p: [
       "Race > Street is the city's street-racing scene: four spots around town, each with its own distance, surface and bets (Downtown Lights $100-$500, Route 99 $250-$1,000, Harbor Docks $500-$2,500, the Airfield Runway $1,000-$5,000). More open as you move up the drag classes.",
+      "Each spot has a crew of three regulars and a boss, in cars from the class above: call them out for the spot's middle bet. A first win pays a purse (the second regular pays an early part instead: one part from the next level up, before you've opened it). Beat all three and the boss texts you; beat the boss for a bigger early part and a purse. A loss costs the bet; call them out again another night.",
       "Each night a spot has three challengers, sized up in that night's conditions: Easy runs a little slower than your car, Even about the same, Tough a little quicker. A win pays half the bet, the bet, or double; a loss costs the bet. Each races you once a night.",
       "Street spots run Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Wednesday is Midnight Madness at the strip (6 to 11 PM): street beefs settled legally on the prepped eighth, the same three for a stake. Street races have no tech, and a breakage ends your night."
     ] },
@@ -422,6 +423,8 @@
     ['Street start', 'A new game\'s first races: two street nights and two night sprints. They open your first upgrades, the strip\'s career and your team\'s circuit career.', ['the street start'], 'streetstart'],
     ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target finishes it.', ['test and tune', 'test & tunes'], 'dragcareer'],
     ['Grudge Night', 'A career night at the strip: a card of heads-up races against the class\'s regulars on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
+    ['Crew', 'A street spot\'s three regulars and their boss. First wins pay a purse or an early part; beat the crew and the boss calls you out.', ['boss', 'crews'], 'street'],
+    ['Early part', 'One part from the next level up, opened before the rest of its level: won from a street crew or boss.', ['early parts'], 'street'],
     ['Midnight Madness', 'Wednesday nights at the strip: street beefs settled legally, one race for a stake against an Easy, Even or Tough challenger.', [], 'street'],
     ['Shootout', 'One time trial pairs you with the regular nearest your time, then best of three, heads-up.', ['shootouts'], 'dragcareer'],
     ['Dial-in', 'In a bracket race, the ET you say you\'ll run. The slower dial leaves first, by the difference.', ['dial', 'dial-ins'], 'bracket'],

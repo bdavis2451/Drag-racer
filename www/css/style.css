@@ -1379,3 +1379,8 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .spotwand { position: absolute; bottom: 4px; left: 4px; background: #ff2bd6; color: #111; font-size: 9px; padding: 2px 4px; }
 .etype.sttier { color: #111; }
 .stchal.won { opacity: .6; }
+
+/* (the refinement pass, Round 3) a spot's crew and boss */
+.crewbox { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; }
+.crewrow .pchip { white-space: nowrap; }
+.crewrow .lpos { min-width: 18px; text-align: center; }

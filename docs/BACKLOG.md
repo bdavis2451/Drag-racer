@@ -143,9 +143,9 @@ to answer later.
   cards, the load-up remembered, warnings only, sponsors as a bar, Go in
   one tap; the circuit entry's "You" row overlap fixed by the shorter
   text). **Round 2 shipped Dec 3 overnight** (the rail, the Street tab with
-  spot cards, the money races fixed, Midnight Madness). Question for the
-  owner: each street challenger once a night (my call). Next: Round 3
-  (crews, bosses, early parts). Was: Round 2 (the layout:
+  spot cards, the money races fixed, Midnight Madness). Each street
+  challenger once a night (owner: keep). **Round 3 shipped Dec 4** (crews,
+  bosses, early parts). Next: the idea sweep's picks (1, 2, 3, 5, 9, 10). Was: Round 2 (the layout:
   This Week | Drag | Circuit | Street | Events; the street spot cards; the
   money races fixed; Midnight Madness), then Round 3 (crews, bosses, early
   parts). Plan: `docs/features/refinement.md`.
@@ -222,6 +222,17 @@ to answer later.
   top of stages 5-6).
 
 ## Parked ideas
+
+- **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
+  owner picked 1, 2, 3, 5, 9 and 10 to build):
+  - **Liked, thinking on it (owner, Dec 4: "not sure it's a good idea to
+    prioritize them yet... make sure they fit the game feel"):** a used car
+    lot (Street Legal Racing: project cars with miles, wear and surprises);
+    dents you can see after circuit contact (ProStreet).
+  - **Parked:** a "versus" splash before the big races; highway battles on
+    Route 99 (Tokyo Xtreme Racer's SP bars, on the 3D Route 99 Loop); heat
+    and cops at the spots (Most Wanted); a "Now playing" card when the
+    music changes.
 
 - **An error log in the bug report** (Dec 2): the last few script errors
   the game hit, added to the report. Offer when a bug is hard to pin down.

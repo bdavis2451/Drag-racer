@@ -7,6 +7,13 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (morning), the owner:** keep each street challenger once a
+  night. Round 3 (crews, bosses, early parts) in progress, answers in
+  `docs/features/refinement.md`. Then the idea sweeps' picks: 1 (the shop's
+  short locks), 2 (the shop's tabs fit), 3 (a wall of names, after Round
+  3), 5 (rivals text you), 9 (next race from the garage), 10 (share a
+  timeslip or dyno sheet). 11 and 12 liked but parked; 4, 6, 7, 8 parked
+  (BACKLOG).
 - **Overnight Dec 3 (the owner is asleep):** ship Round 1a, then Round 1b,
   then build Round 2 and **push it** like the smaller rounds (owner: "Build
   and push it"). **Stop when the weekly usage nears 75%** (it was 47% at

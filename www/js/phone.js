@@ -16,7 +16,7 @@
   };
   function stageName(n) { return DR.STAGES[n] ? DR.STAGES[n].name : ''; }
   // key: [from, text(data)]; once-only unless `again`
-  var SCRIPT = {
+  var SCRIPT = P.SCRIPT = {
     intro: ['ray', function () { return 'Couch is yours, kid. Bay three too, as long as you sweep up and don\'t touch my lathe. Your car runs. Barely. Go find out how barely: the strip\'s open for test and tune most days.'; }],
     // the street start (streetstart.js): a new game's first texts
     ssstart: ['ray', function () { return 'Couch is yours, kid. Bay three too, as long as you sweep up and don\'t touch my lathe. Your car runs. Barely. Nobody at the strip knows you yet, so start where everybody starts: the street. Friday nights there\'s a list on the eighth mile, Saturday nights a couple of laps round the old airfield (Race > Street). Win and there\'s money for parts.'; }],
@@ -89,6 +89,8 @@
     if (p[0] === 'car' && DR.CARS[p[1]]) return 'the ' + DR.CARS[p[1]].name + ' at the dealer';
     if (p[0] === 'vis' && DR.visSlot && DR.visSlot(p[1])) return DR.visSlot(p[1]).name.toLowerCase() + ' at the body shop';
     if (p[0] === 'ss' && DR.StreetStart) return DR.StreetStart.SHORT[p[1]] || p[1];
+    // an early part won on the street (the refinement pass, Round 3)
+    if (p[0] === 'part') { var eo = DR.getOption && G.car() ? DR.getOption(p[1], G.car(), p[2]) : null; return (eo && eo.name ? eo.name : 'a ' + p[1] + ' part') + ' (opened early, from the street)'; }
     return DR.unlockText ? DR.unlockText(u) : String(u);
   };
   P.unlocked = function (list) {

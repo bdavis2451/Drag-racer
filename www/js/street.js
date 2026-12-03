@@ -111,6 +111,153 @@
     return h('div', { class: 'trkcard grudge' }, head, betChips(stakes, mmStake, function (b) { mmStake = b; }), grid);
   }
 
+
+  // ---------------------------------------------------------------- crews and bosses (Round 3)
+  // Each spot has a crew of three regulars and a boss: fixed builds from
+  // the drag class above the spot's (the regulars slower to quicker, the
+  // boss near the class's quickest). Call each out once, for the spot's
+  // middle bet: the first wins pay a purse, an early part, a purse; beat the
+  // three and the boss texts you; the boss pays a bigger early part and a
+  // purse (the owner, Dec 3-4: purses half the class base, the boss the base).
+  ST.CREWS = {
+    downtown: { crew: 'The Lights', col: '#ffcc00', regs: [
+      { name: 'Tony "Two-Step" Vasquez', line: 'Light goes green, I\'m gone.' },
+      { name: 'Shay Brooks', line: 'Everybody downtown knows this car.' },
+      { name: 'Marcus "Ghost" Lin', line: 'You won\'t see me after the first light.' }],
+      boss: { name: 'Vince "Redline" Okafor', line: 'Downtown has been mine for years.', call: 'Heard you went through my crew. Downtown, any night you want. Bring something real.' },
+      part: [['rtires', /radial/i]], bossPart: [['airfilter'], ['exhaust']] },
+    highway: { crew: 'Ramp Runners', col: '#3aa0ff', regs: [
+      { name: 'Dee "Overpass" Harmon', line: 'The on-ramp is my launch pad.' },
+      { name: 'Rocco Bianchi', line: 'Route 99 pays. Losing doesn\'t.' },
+      { name: 'Nina "Nitro" Park', line: 'Blink and you\'ll miss me.' }],
+      boss: { name: 'Big Sal Moreno', line: 'Nobody runs 99 without my say-so.', call: 'My crew says you\'re for real. Route 99, the on-ramp, any night. Don\'t keep me waiting.' },
+      part: [['headers']], bossPart: [['cams'], ['ecu']] },
+    docks: { crew: 'Dock Rats', col: '#4cd964', regs: [
+      { name: 'Jules Kane', line: 'Dusty concrete. Hook it if you can.' },
+      { name: 'Pete "Wrench" Duarte', line: 'Built it myself, every bolt.' },
+      { name: 'Kenji Sato', line: 'The containers don\'t move. Neither do I.' }],
+      boss: { name: 'Lena "Harbor Master" Voss', line: 'Ships come and go. I stay.', call: 'You beat my rats. The docks, any night. Hope your car hooks better than theirs did.' },
+      part: [['rearsusp']], bossPart: [['converter'], ['clutch']] },
+    runway: { crew: 'Airfield Aces', col: '#ff2bd6', regs: [
+      { name: 'Ace Callahan', line: 'A full quarter mile. Room to really run.' },
+      { name: 'Rhonda Fleet', line: 'Big power wins out here. I brought plenty.' },
+      { name: 'Diego "Afterburner" Cruz', line: 'Tower says I\'m cleared for takeoff.' }],
+      boss: { name: 'Cole "Captain" Hayes', line: 'This runway\'s been mine since the last plane left.', call: 'The Aces won\'t stop talking about you. The runway, any night. A full quarter, no excuses.' },
+      part: [['ic'], ['fuelpump']], bossPart: [['fi']] } };
+  // the purses: a regular's, the boss's
+  ST.PURSE = { downtown: [300, 600], highway: [900, 1800], docks: [2500, 5000], runway: [6000, 12000] };
+  function spotOf(id) { return DR.CITY.filter(function (x) { return x.id === id; })[0]; }
+  function crewSt(id) { var s = G.state.crews = G.state.crews || {}; return (s[id] = s[id] || { b: [0, 0, 0, 0], called: 0 }); }
+  ST.crewState = crewSt;
+  ST.bossOpen = function (id) { var b = crewSt(id).b; return !!(b[0] && b[1] && b[2]); };
+  ST.stake = function (p) { return p.bets[1]; };
+  // their cars: picked once from the class above's regulars and builds,
+  // a different regular each
+  var crewCars = {};
+  ST.crewOpp = function (p, k) {
+    var C = ST.CREWS[p.id]; if (!C) return null;
+    if (!crewCars[p.id]) {
+      var ci = Math.min(p.stage + 1, DR.ROSTER.length - 1), list = [], used = {};
+      DR.ROSTER[ci].forEach(function (R, r) { for (var s = 0; s < 5; s++) list.push({ r: r, s: s, q: R.et[s] }); });
+      list.sort(function (a, b) { return b.q - a.q; });   // slowest first
+      crewCars[p.id] = [0.3, 0.5, 0.7, 0.97].map(function (at) {
+        var i = Math.floor(at * (list.length - 1));
+        while (i < list.length - 1 && used[list[i].r]) i++;
+        used[list[i].r] = 1;
+        return { ci: ci, r: list[i].r, s: list[i].s };
+      });
+    }
+    var x = crewCars[p.id][k], o = Object.assign({}, DR.regOpp(x.ci, x.r, x.s)), who = k === 3 ? C.boss : C.regs[k];
+    o.name = who.name; o.color = C.col;
+    o.skill = k === 3 ? Math.max(o.skill || 0.5, 0.88) : Math.max(o.skill || 0.5, 0.6 + 0.08 * k);
+    return o;
+  };
+  // an early part: one level above what you've opened in that group (or the
+  // one after), a drag part that fits your car, cheapest first; null if
+  // there's none to give (then it pays the purse)
+  ST.earlyPart = function (cands, inst) {
+    var c = G.careerState(); inst = inst || G.car(); if (!inst) return null;
+    for (var i = 0; i < cands.length; i++) {
+      var cat = cands[i][0], re = cands[i][1];
+      if (DR.partApplies && !DR.partApplies(cat, inst)) continue;
+      var have = (c.perf && c.perf[DR.groupOf(cat)]) || 1;
+      for (var lvl = have + 1; lvl <= 5; lvl++) {
+        var opts = DR.partOptions(cat, inst).filter(function (o) { return o.price && (o.lvl || 0) === lvl && DR.partDisc(cat, o.id) !== 'circuit' && (!re || re.test(o.name)) && !G.partUnlocked(cat, lvl, o.id); });
+        if (opts.length) { opts.sort(function (a, b) { return a.price - b.price; }); return { cat: cat, id: opts[0].id, lvl: lvl, name: opts[0].name }; }
+      }
+    }
+    return null;
+  };
+  // opened early: that one part, till you've looked at it in the shop (NEW)
+  function early() { var c = G.careerState(); return (c.early = c.early || {}); }
+  var pu0 = G.partUnlocked;
+  G.partUnlocked = function (cat, lvl, id) { if (id && G.state && early()[cat + ':' + id]) return true; return pu0.apply(this, arguments); };
+  function earlyNew(pred) { var e = early(); return Object.keys(e).some(function (k) { return !e[k].seen && pred(k.split(':')[0], e[k]); }); }
+  var ghn0 = G.groupHasNew, gseen0 = G.markGroupSeen, gnew0 = G.isNewPart;
+  if (ghn0) G.groupHasNew = function (g) { return (G.state && earlyNew(function (cat) { return g.cats.indexOf(cat) >= 0; })) || ghn0.apply(this, arguments); };
+  if (gseen0) G.markGroupSeen = function (g) { if (G.state) { var e = early(), any = false; Object.keys(e).forEach(function (k) { if (!e[k].seen && g.cats.indexOf(k.split(':')[0]) >= 0) { e[k].seen = 1; any = true; } }); if (any) G.save(); } return gseen0.apply(this, arguments); };
+  if (gnew0) G.isNewPart = function (cat, lvl) { return (G.state && earlyNew(function (c2, x) { return c2 === cat && x.lvl === lvl; })) || gnew0.apply(this, arguments); };
+  // the boss's callout comes by text, from the boss
+  if (DR.Phone && DR.Phone.FROM && DR.Phone.SCRIPT) Object.keys(ST.CREWS).forEach(function (id) {
+    var C = ST.CREWS[id];
+    DR.Phone.FROM['boss_' + id] = { name: C.boss.name, col: C.col };
+    DR.Phone.SCRIPT['boss_' + id] = ['boss_' + id, function () { return C.boss.call; }, false];
+  });
+  // a crew race's result (race.js): the first win's purse or early part,
+  // the boss's callout once the three are beaten
+  ST.crewResult = function (cw, win) {
+    var out = { money: [], news: [] }, C = ST.CREWS[cw.spot], s = crewSt(cw.spot), p = spotOf(cw.spot);
+    ST.raced('crew:' + cw.spot + ':' + cw.k, win);
+    if (!C || !win || s.b[cw.k]) return out;
+    s.b[cw.k] = 1;
+    var boss = cw.k === 3, purse = ST.PURSE[cw.spot][boss ? 1 : 0];
+    if (cw.k === 1 || boss) {
+      var ep = ST.earlyPart(boss ? C.bossPart : C.part);
+      if (ep) {
+        early()[ep.cat + ':' + ep.id] = { lvl: ep.lvl, seen: 0 };
+        out.news.push('EARLY PART: ' + ep.name + ' (at the shop)');
+        if (DR.Phone && DR.Phone.unlocked) DR.Phone.unlocked(['part:' + ep.cat + ':' + ep.id]);
+      } else if (!boss) out.money.push([C.regs[1].name.split(' ')[0] + '\'s purse', purse]);
+    }
+    if (cw.k !== 1) out.money.push([(boss ? C.boss.name : C.regs[cw.k].name).replace(/ ".*"/, '') + '\'s purse', purse]);
+    if (boss) out.news.unshift(p.name.toUpperCase() + ' IS YOURS: ' + C.boss.name + ' beaten');
+    else if (ST.bossOpen(cw.spot) && !s.called) {
+      s.called = 1;
+      if (DR.Phone) DR.Phone.send('boss_' + cw.spot);
+      out.news.push(C.boss.name + ' wants you. Check your phone.');
+    } else out.news.push(C.crew + ': ' + (s.b[0] + s.b[1] + s.b[2]) + ' of 3 beaten');
+    G.save();
+    return out;
+  };
+  // the crew on the spot's page: who, their car, their line, what a first
+  // win pays, and the callout (the spot's middle bet)
+  function crewView(inst, p) {
+    var C = ST.CREWS[p.id]; if (!C) return null;
+    var s = crewSt(p.id), stake = ST.stake(p), purse = ST.PURSE[p.id], bossOn = ST.bossOpen(p.id);
+    function row(k) {
+      var boss = k === 3, who = boss ? C.boss : C.regs[k], o = ST.crewOpp(p, k), beat = !!s.b[k], d = done('crew:' + p.id + ':' + k, 'night');
+      var reward = boss ? '🎁 + ' + DR.money(purse[1]) : k === 1 ? '🎁 a part' : DR.money(purse[0]);
+      var act = beat ? h('span', { class: 'good gsmall' }, boss ? '♛ Beaten' : '✔ Beaten') : boss && !bossOn ? h('span', { class: 'dim gsmall' }, '🔒 Beat the crew') :
+        d ? h('span', { class: 'dim gsmall' }, 'Again another night') :
+        btn('Call out ' + DR.money(stake), function () {
+          if (G.state.money < stake) return UI.toast('You can\'t cover a ' + DR.money(stake) + ' bet');
+          DR.Race.raceDay(Object.assign(ST.cfgFor(p), { opp: ST.crewOpp(p, k), bet: stake, payMult: 1, crew: { spot: p.id, k: k }, stSlot: 'night' }), who.name + ' • ' + DR.money(stake));
+        }, 'small red');
+      return h('div', { class: 'lrow crewrow' + (boss ? ' king' : '') + (beat ? ' won' : '') },
+        h('span', { class: 'lpos' }, boss ? '♛' : beat ? '✔' : String(k + 1)),
+        h('div', { class: 'grow' }, h('div', { class: 'acc' }, who.name), h('div', { class: 'dim gsmall' }, DR.CARS[o.carId].name + ' • "' + who.line + '"')),
+        beat ? null : h('span', { class: 'pchip' + (k === 1 || boss ? ' gift' : '') }, reward), act);
+    }
+    return h('div', { class: 'crewbox' }, h('div', { class: 'row', style: { gap: '8px', alignItems: 'baseline' } }, h('span', { class: 'plvl' }, C.crew.toUpperCase()), h('span', { class: 'gsmall dim' }, 'First wins pay; each races you once a night')),
+      [0, 1, 2, 3].map(row));
+  }
+  // the crew's pips on the spot's card: ●●○ and the boss
+  function crewPips(p) {
+    var C = ST.CREWS[p.id]; if (!C) return null;
+    var b = crewSt(p.id).b, n = b[0] + b[1] + b[2];
+    return h('div', { class: 'gsmall' }, 'CREW ', h('span', { class: 'good' }, '●'.repeat(n)), h('span', { class: 'dim' }, '○'.repeat(3 - n)), '  BOSS ', h('span', { class: b[3] ? 'good' : 'dim' }, b[3] ? '♛' : n === 3 ? '!' : '🔒'));
+  }
+
   // ---------------------------------------------------------------- the spots
   var spotSel = null, betSel = {};
   function spotCard(inst, p) {
@@ -122,6 +269,7 @@
     return h('div', { class: 'spotcard' + (open ? '' : ' locked'), onclick: go },
       h('div', { class: 'spotpic' }, cv, h('span', { class: 'pix spotdist' }, (p.dist === 'quarter' ? '1/4' : '1/8') + ' MI'), w ? h('span', { class: 'pix spotwand' }, 'WANDERER TONIGHT') : null),
       h('div', { class: 'acc ename' }, p.name),
+      open ? crewPips(p) : null,
       h('div', { class: 'gsmall dim' }, open ? (on ? 'On now' : (G.whenText ? G.whenText('night') : '')) : '🔒 Drag class ' + (p.stage + 1)),
       open ? btn('Race', function (e) { if (e && e.stopPropagation) e.stopPropagation(); go(); }, 'small go') : null);
   }
@@ -140,6 +288,8 @@
         h('span', { class: 'pix acc' }, p.name.toUpperCase()),
         h('span', { class: 'gsmall dim' }, (p.dist === 'quarter' ? '1/4' : '1/8') + ' mile • ' + (p.grip >= 0.9 ? 'no-prep' : 'street') + ' • ' + (on ? 'on now' : 'next ' + (G.whenText ? G.whenText('night') : ''))),
         UI.info(p.name, [p.blurb, 'Tonight\'s three: Easy runs a little slower than your car, Even about the same, Tough a little quicker. A win pays half the bet, the bet, or double it; a loss costs the bet. Each races you once a night.'])),
+      crewView(inst, p),
+      h('div', { class: 'row secthead', style: { gap: '8px', alignItems: 'baseline' } }, h('span', { class: 'plvl' }, 'MONEY RACES'), h('span', { class: 'gsmall dim' }, 'Tonight\'s three, once each')),
       betChips(bets, bet, function (b) { betSel[p.id] = b; }),
       grid,
       UI.wanderCard ? UI.wanderCard(inst, p) : null);

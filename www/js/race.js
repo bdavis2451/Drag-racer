@@ -1116,6 +1116,8 @@
       if (cfg.mode === 'street') {
         moneyDelta = win ? Math.round(cfg.bet * (cfg.payMult || 1) / 10) * 10 : -cfg.bet; money.push([win ? 'Bet won' : 'Bet lost', moneyDelta]);
         if (cfg.stTier && DR.Street && !testDrive) DR.Street.raced(cfg.stTier, !!win, cfg.stSlot);
+        // a crew or a boss (Round 3): the first win's purse or early part
+        if (cfg.crew && DR.Street && !testDrive) { var crw = DR.Street.crewResult(cfg.crew, !!win); crw.money.forEach(function (m) { money.push(m); moneyDelta += m[1]; }); crw.news.forEach(function (n) { news.push(n); bigNews.push(n); }); }
       }
       // your driver: their wage for the race day, and they learn from every pass
       if (drv && !testDrive) {
@@ -1363,7 +1365,7 @@
     }
     function quit() {
       if (you.sim.launched && cfg.mode === 'street' && !resultShown) {
-        UI.confirm('Leaving now forfeits your ' + DR.money(cfg.bet) + ' bet. Quit?', function () { G.earn(-cfg.bet); G.state.stats.races++; if (cfg.stTier && DR.Street) DR.Street.raced(cfg.stTier, false, cfg.stSlot); G.save(); UI.show(UI.RaceMenu, 'street'); });
+        UI.confirm('Leaving now forfeits your ' + DR.money(cfg.bet) + ' bet. Quit?', function () { G.earn(-cfg.bet); G.state.stats.races++; if (cfg.stTier && DR.Street) DR.Street.raced(cfg.stTier, false, cfg.stSlot); if (cfg.crew && DR.Street) DR.Street.crewResult(cfg.crew, false); G.save(); UI.show(UI.RaceMenu, 'street'); });
       } else if (testDrive) UI.show(UI.Dealer);
       else UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career');
     }
