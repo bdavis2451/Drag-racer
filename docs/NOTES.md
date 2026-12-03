@@ -14,10 +14,13 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   session, kinds ["rate_limit_event"] (seven_day utilization). When the
   5-hour window runs out, set a send_later wake-up for just after its
   resetsAt (the owner asked for these alarms). One is set for 05:25 UTC.
-- Overnight progress: Round 1a shipped (58a4606, CI green). Round 1b
-  shipped (01f374c, CI green). Round 2 (the rail, `street.js`) built and
-  tested (refine/r2.js), in its full suite before the push. The idea
-  sweeps are in `docs/features/ideas-dec4.md` (for the morning chat).
+- **Overnight Dec 3-4, done:** Round 1a (58a4606), Round 1b (01f374c) and
+  Round 2 (ba95a22 + 0382747) shipped, every full suite clean, CI green on
+  each. The idea sweeps are in `docs/features/ideas-dec4.md` (for the
+  morning chat). Stopped there (Round 3 wasn't on the overnight list, and
+  Round 2 should be played first); the week's usage was about 56%.
+  Questions for the morning: each street challenger once a night (my
+  call, keep?); the ideas doc; Round 3 next?
   Gotcha found: `UI.refresh` replays the menu's original tab name, so a
   routed old name ('career' with careerSub) must not route again on a
   redraw (RaceMenu uses `UI.raceTab` when `UI.refreshing`). The race menu's tabs are now week, drag,
