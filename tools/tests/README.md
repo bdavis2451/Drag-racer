@@ -66,6 +66,9 @@ What's what:
   the next race on the garage, rival texts, the wall, share pictures;
   fixes: Style > Wheels, AWD tire wear (both axles, the tuner, service),
   the two big turbos (listing, power, kept out of the packages)).
+- `polish/`: the drivable races' polish (step 5): `models.js` the car
+  models (the rail, open beds, scoops, the side view read right) and the
+  four dashboards.
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

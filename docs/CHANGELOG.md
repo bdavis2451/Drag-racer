@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## The 3D races: car models and dashboards
+
+- **The rail dragster looks like one:** a narrow rail, big slicks, the
+  engine behind you and the wing up high.
+- **Pickups have open beds.** The gasser shows its blower and stacks, and
+  the Pro Mod's hood scoop is its real width.
+- **Four dashboards in the cockpit view:** modern; classic (cars from
+  before 1980, the dash painted your car's colour, chrome gauges); race car
+  (the Pro Mod and the rail: a cage, shift lights, a butterfly wheel);
+  truck (a big flat dash, and you sit higher).
+- **Try:** the cockpit view (CAM) in a few kinds of car, and a race against
+  rivals in a pickup or the rail. **Look out for:** a dash that covers too
+  much road, numbers too small to read on the phone.
+
 ## Fixes: AWD tire wear, two big turbos, Style > Wheels
 
 - **AWD cars wear their front tires too** (by the weight on them). Both

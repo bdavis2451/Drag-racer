@@ -72,11 +72,19 @@ the top of each section.
   open pickup beds, odd shapes; rivals too), four dashboards (modern,
   classic, race car, truck), the game's engine sound in the 3D races, a
   rear-view mirror and a tidier HUD, assist settings in the pause menu.
+  **Dec 3:** car models and dashboards done (part 1 and 2); next the mirror
+  and the HUD. Engine sound: a question (below).
 
 ## Waiting on a yes or no
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
+
+- **Engine sound in the 3D races (polish, Dec 3):** your own engine
+  already plays there (since step 1: the game's engine voice following
+  your revs, boost and wheelspin). What more: rivals' engines when they're
+  near, your shifts and the turbo's sounds like the drag races, tire
+  squeal in a slide, or leave it?
 
 - **Balance run-throughs (owner, Dec 2):** full career run-throughs for
   balance once the career is more solid. Until then the steep ramp across

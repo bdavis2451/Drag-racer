@@ -299,13 +299,25 @@
     function paint(c) { return c[3] > 0 && c[1] > 18 && c[1] > c[0] * 1.25 && c[1] > c[2] * 1.25; }
     function glass(c) { return c[3] > 0 && !paint(c) && c[2] > c[1] + 6 && c[2] > c[0] + 6; }
     var cols = [], beltS = [], botS = [], yMax = Math.min(H2, Math.ceil(gy) + 1);
+    // (step 5) the wheels aren't body: a lifted car (the gasser) shows a gap
+    // between its tires and fenders, which read the fenders as a wing
+    var whs = [R.wheelR, R.wheelF].filter(function (w) { return w && w.r > 0 && w.y != null; });
+    function onWheel(x, y) { for (var i = 0; i < whs.length; i++) { var w = whs[i], dx = x - w.x, dy = y - w.y; if (dx * dx + dy * dy <= (w.r + 1.5) * (w.r + 1.5)) return true; } return false; }
+    function solid(x, y) { return px(x, y)[3] >= 80 && !onWheel(x, y); }
     for (var x = x0; x < x1; x++) {
       var top = -1, bot = -1, gTop = -1, gBot = -1, red = 0, ry = 0, bright = 0, by = 0, y, c;
-      // the body: from its lowest pixel up to the first gap (a wing above a gap is separate)
-      for (y = yMax - 1; y >= 0; y--) { if (px(x, y)[3] >= 80) { bot = y; break; } }
-      if (bot >= 0) { top = bot; for (y = bot - 1; y >= 0; y--) { if (px(x, y)[3] >= 80) top = y; else if (top - y > 1) break; } }
+      // the body: the tallest unbroken run of pixels (the wheels skipped; a
+      // wing above a gap is separate, and so are a lifted car's frame rails
+      // under it)
+      var run = null, best = null;
+      for (y = yMax - 1; y >= 0; y--) {
+        if (onWheel(x, y) || !(px(x, y)[3] >= 80)) continue;
+        if (run && run.top - y <= 2) run.top = y; else { run = { bot: y, top: y }; }
+        if (!best || run.bot - run.top > best.bot - best.top) best = run;
+      }
+      if (best) { bot = best.bot; top = best.top; }
       var wTop = -1, wBot = -1;
-      for (y = 0; y < top - 1; y++) { if (px(x, y)[3] >= 80) { if (wTop < 0) wTop = y; wBot = y; } }
+      for (y = 0; y < top - 1; y++) { if (solid(x, y)) { if (wTop < 0) wTop = y; wBot = y; } }
       for (y = Math.max(0, top); y <= bot; y++) {
         c = px(x, y);
         if (c[3] < 80) continue;
@@ -322,6 +334,32 @@
     // top is the median over a few columns
     var tops = cols.map(function (c2) { return c2.top; });
     cols.forEach(function (c2, i) { var win = []; for (var k = -3; k <= 3; k++) { var t = tops[i + k]; if (t != null && t >= 0) win.push(t); } win.sort(function (p, q) { return p - q; }); if (win.length) c2.top = Math.max(c2.top, win[win.length >> 1]); });
+    // (step 5) a scoop, a blower or injector stacks through the hood: a short
+    // bump above the hood line in the front half, with the hood on both
+    // sides of it. It's drawn narrow; the body under it is the hood.
+    var scoop = null, fc = cols.filter(function (c2) { return c2.top >= 0 && c2.x >= x0 + (x1 - x0) * 0.5; });
+    if (fc.length > 10) {
+      var ft = fc.map(function (c2) { return c2.top; }).sort(function (p, q) { return p - q; }), hoodY = ft[Math.floor(ft.length * 0.6)];
+      var isB = fc.map(function (c2) { return c2.top < hoodY - 0.12 / mpp && !c2.g; });
+      for (var i0 = 1; i0 < fc.length - 1 && !scoop; i0++) {
+        if (!isB[i0] || isB[i0 - 1]) continue;
+        var i1 = i0; while (i1 + 1 < fc.length && isB[i1 + 1]) i1++;
+        // (25 cm to 1.2 m long, short of the nose; painted, a
+        // scoop; bright metal, a blower's stacks; anything else, like a
+        // mirror's dark housing, stays as it was)
+        var len = (fc[i1].x - fc[i0].x) * mpp;
+        if (i1 >= fc.length - 1 || len > 1.2 || len < 0.25) { i0 = i1; continue; }
+        // its base: the hood beside it (not the windscreen or the scoop's dark mouth), else the hood line
+        var peak = Math.min.apply(null, fc.slice(i0, i1 + 1).map(function (c2) { return c2.top; }));
+        var side = [fc[i0 - 1], fc[i1 + 1]].filter(function (c2) { return !c2.g && c2.top >= peak + 0.12 / mpp; }).map(function (c2) { return c2.top; });
+        var lvl = side.length ? Math.min.apply(null, side) : Math.max(hoodY, peak + 1);
+        var pnt = 0, met = 0, all = 0;
+        for (var q = i0; q <= i1; q++) for (y = fc[q].top; y < lvl; y++) { var cc = px(fc[q].x, y); if (cc[3] >= 80) { all++; if (paint(cc)) pnt++; else if (cc[0] > 140 && cc[1] > 140 && cc[2] > 140) met++; } }
+        if (!all || (pnt / all < 0.65 && met / all < 0.25)) { i0 = i1; continue; }
+        scoop = { x0: fc[i0].x, x1: fc[i1].x, top: peak, base: lvl, metal: pnt / all < 0.65 };
+        for (q = i0; q <= i1; q++) fc[q].top = Math.max(fc[q].top, lvl);
+      }
+    }
     // a wing: pixels above the body over a run of columns
     var wc = cols.filter(function (c2) { return c2.wTop >= 0 && c2.x < x0 + (x1 - x0) * 0.4; });
     var wing = wc.length > (x1 - x0) * 0.04 ? { x0: wc[0].x, x1: wc[wc.length - 1].x, top: wc.map(function (c2) { return c2.wTop; }).sort(function (p, q) { return p - q; })[wc.length >> 1], bot: wc.map(function (c2) { return c2.wBot; }).sort(function (p, q) { return p - q; })[wc.length >> 1] } : null;
@@ -337,11 +375,220 @@
     return {
       cols: cols, belt: LY(belt), rocker: LY(rocker), LX: LX, LY: LY, mpp: mpp,
       wing: wing ? { x0: LX(wing.x0), x1: LX(wing.x1), top: LY(wing.top), bot: LY(Math.max(wing.bot, wing.top + 1)) } : null,
+      scoop: scoop ? { x0: LX(scoop.x0), x1: LX(scoop.x1), top: LY(scoop.top), base: LY(scoop.base), metal: scoop.metal } : null,
       wheels: [{ x: LX(rx), r: R.wheelR.r * mpp }, { x: LX(fx), r: R.wheelF.r * mpp }],
       tailY: tail.length ? LY(med(tail)) : null, headY: head.length ? LY(med(head)) : null
     };
   }
+  // wheels: a tyre and a rim, the fronts steer ([rear, front]: x, r, width
+  // w, half track z)
+  function addWheels(grp, axles, ghostMat) {
+    var tireM = ghostMat || new THREE.MeshLambertMaterial({ color: 0x1b1b1e, flatShading: true }), rimM = ghostMat || new THREE.MeshLambertMaterial({ color: 0xb8bcc4, flatShading: true });
+    var wheels = [];
+    axles.forEach(function (wl, i) {
+      [-1, 1].forEach(function (sd) {
+        var piv = new THREE.Group(); piv.position.set(wl.x, wl.r, sd * wl.z);
+        var tg = new THREE.CylinderGeometry(wl.r, wl.r, wl.w, 10); tg.rotateX(Math.PI / 2);
+        var t = new THREE.Mesh(tg, tireM); piv.add(t);
+        var rg = new THREE.CylinderGeometry(wl.r * 0.62, wl.r * 0.62, 0.02, 5); rg.rotateX(Math.PI / 2); rg.translate(0, 0, sd * (wl.w / 2 + 0.005));
+        var spin = new THREE.Group(); spin.add(new THREE.Mesh(rg, rimM)); piv.add(spin);
+        grp.add(piv); wheels.push({ piv: piv, spin: spin, front: i === 1, r: wl.r });
+      });
+    });
+    return wheels;
+  }
+  // a box, and a body lofted through rectangular sections ({x, y0, y1, w}:
+  // w the half width)
+  function box(pile, x0, x1, y0, y1, z0, z1, col) {
+    pile.quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], col); pile.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], col);
+    pile.quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], col); pile.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], col);
+    pile.quad([x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], col); pile.quad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], col);
+  }
+  function loft(pile, secs, col) {
+    for (var i = 0; i + 1 < secs.length; i++) {
+      var a = secs[i], b = secs[i + 1];
+      pile.quad([a.x, a.y1, -a.w], [b.x, b.y1, -b.w], [b.x, b.y1, b.w], [a.x, a.y1, a.w], col);
+      pile.quad([a.x, a.y0, -a.w], [b.x, b.y0, -b.w], [b.x, b.y0, b.w], [a.x, a.y0, a.w], col);
+      [-1, 1].forEach(function (sd) { pile.quad([a.x, a.y0, sd * a.w], [b.x, b.y0, sd * b.w], [b.x, b.y1, sd * b.w], [a.x, a.y1, sd * a.w], col); });
+    }
+    [secs[0], secs[secs.length - 1]].forEach(function (e) { pile.quad([e.x, e.y0, -e.w], [e.x, e.y0, e.w], [e.x, e.y1, e.w], [e.x, e.y1, -e.w], col); });
+  }
+  // (step 5) a rail dragster, built by hand: the side view reads its wing
+  // as body. A narrow rail to a pointed nose, the driver's canopy, the
+  // engine and blower behind the driver ahead of the rear axle, the big
+  // rear slicks outside the rail, skinny fronts on a narrow axle, a tall
+  // rear wing on struts and a small front wing.
+  function dragsterMesh(inst, P, paintHex, ghost) {
+    var grp = new THREE.Group(), pile = new Pile(), paintC = C(paintHex), dark = C('#1c1d22'), steel = C('#9ea3ab'), alloy = C('#c9ccd1');
+    var xr = -P.b, xf = P.a, rr = (P.S && P.S.r) || 0.46, fr = 0.24, tz = P.tw / 2, nose = xf + 0.75;
+    // the rail: under the engine, the cockpit, then tapering to the nose
+    loft(pile, [{ x: xr - 0.45, y0: 0.16, y1: 0.34, w: 0.16 }, { x: xr + 0.2, y0: 0.13, y1: 0.3, w: 0.3 }], dark);
+    loft(pile, [{ x: xr + 0.2, y0: 0.12, y1: 0.26, w: 0.31 }, { x: xr + 1.2, y0: 0.12, y1: 0.26, w: 0.31 }], paintC);
+    loft(pile, [{ x: xr + 1.2, y0: 0.12, y1: 0.62, w: 0.33 }, { x: xr + 2.1, y0: 0.13, y1: 0.58, w: 0.3 }, { x: xr + 2.8, y0: 0.14, y1: 0.44, w: 0.2 },
+      { x: xf - 0.2, y0: 0.15, y1: 0.3, w: 0.11 }, { x: nose, y0: 0.17, y1: 0.22, w: 0.05 }], paintC);
+    // the canopy over the driver
+    loft(pile, [{ x: xr + 1.22, y0: 0.6, y1: 1.02, w: 0.25 }, { x: xr + 1.55, y0: 0.6, y1: 1.05, w: 0.24 }, { x: xr + 2.05, y0: 0.57, y1: 0.72, w: 0.2 }], C('#1f2a3a'));
+    // the engine: the block, the headers each side, the blower and its scoop
+    box(pile, xr + 0.25, xr + 1.15, 0.26, 0.66, -0.29, 0.29, steel);
+    [-1, 1].forEach(function (sd) {
+      box(pile, xr + 0.3, xr + 1.1, 0.4, 0.56, sd * 0.29, sd * 0.4, C('#6a6e75'));
+      for (var k = 0; k < 4; k++) box(pile, xr + 0.36 + k * 0.2, xr + 0.46 + k * 0.2, 0.52, 0.76, sd * 0.36, sd * 0.44, C('#6a6e75'));
+    });
+    box(pile, xr + 0.45, xr + 1.05, 0.66, 0.92, -0.17, 0.17, alloy);
+    box(pile, xr + 0.62, xr + 0.92, 0.92, 1.14, -0.12, 0.12, paintC);
+    // the rear axle and the chutes at the back
+    box(pile, xr - 0.06, xr + 0.06, rr - 0.06, rr + 0.06, -tz + 0.2, tz - 0.2, dark);
+    box(pile, xr - 0.68, xr - 0.42, 0.3, 0.56, -0.14, 0.14, C('#e8e8e0'));
+    // the rear wing: tilted, end plates, two struts down to the rail
+    var wx0 = xr - 0.8, wx1 = xr + 0.15, wz = tz + 0.12;
+    pile.quad([wx0, 2.02, -wz], [wx1, 1.86, -wz], [wx1, 1.86, wz], [wx0, 2.02, wz], paintC);
+    pile.quad([wx0, 1.97, -wz], [wx1, 1.81, -wz], [wx1, 1.81, wz], [wx0, 1.97, wz], dark);
+    [-1, 1].forEach(function (sd) {
+      pile.quad([wx0 - 0.05, 1.72, sd * wz], [wx1 + 0.05, 1.66, sd * wz], [wx1 + 0.05, 2.1, sd * wz], [wx0 - 0.05, 2.12, sd * wz], dark);
+      box(pile, xr - 0.42, xr - 0.32, 0.3, 1.95, sd * 0.16, sd * 0.22, dark);
+    });
+    // the front wing ahead of the front axle, and the skinny front axle
+    var fz = 0.55;
+    pile.quad([xf + 0.1, 0.38, -fz], [xf + 0.5, 0.33, -fz], [xf + 0.5, 0.33, fz], [xf + 0.1, 0.38, fz], paintC);
+    [-1, 1].forEach(function (sd) { pile.quad([xf + 0.08, 0.26, sd * fz], [xf + 0.52, 0.26, sd * fz], [xf + 0.52, 0.42, sd * fz], [xf + 0.08, 0.42, sd * fz], dark); });
+    box(pile, xf - 0.03, xf + 0.03, fr - 0.03, fr + 0.03, -0.42, 0.42, dark);
+    var mat = ghost ? new THREE.MeshLambertMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide })
+      : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+    var body = pile.mesh(mat);
+    if (ghost) body.geometry.deleteAttribute('color');
+    grp.add(body);
+    var wheels = addWheels(grp, [{ x: xr, r: rr, w: 0.44, z: tz }, { x: xf, r: fr, w: 0.09, z: 0.46 }], ghost && mat);
+    // (no headlights on a rail: the night circuits' beam starts at the nose)
+    var lamps = { head: [[nose, 0.2, -0.04], [nose, 0.2, 0.04]], tail: [[xr - 0.7, 0.44, -0.08], [xr - 0.7, 0.44, 0.08]], front: nose };
+    return { grp: grp, wheels: wheels, height: 2.12, shape: null, lamps: lamps };
+  }
+  D.carShape = carShape;   // (for the model tests)
+
+  // ---------------------------------------------------------------- dashboards
+  // (step 5) four kinds, by the car: a race car (the Pro Mod, the rail), a
+  // truck, a classic (built before 1980) and modern for the rest
+  D.dashKind = function (inst) {
+    var car = DR.CARS[inst.carId] || {}, y = +(((car.real || '').match(/(19|20)\d\d/) || ['0'])[0]);
+    if (car.body === 'dragster' || car.body === 'promod') return 'race';
+    if (car.body === 'truck') return 'truck';
+    return y && y < 1980 ? 'classic' : 'modern';
+  };
+  // the driver's eyes above the road (m), by kind: higher in a truck, lower
+  // in a race car
+  D.dashEye = { modern: 1.05, classic: 1.05, race: 0.95, truck: 1.45 };
+  function shadeHex(hex, k) {
+    var n = parseInt(String(hex).replace('#', ''), 16) || 0, r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    function f(v) { return Math.max(0, Math.min(255, Math.round(v * k))); }
+    return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+  }
+  // a round gauge: f its needle (0-1) over a 270 degree sweep
+  function gauge(c, x, y, r, f, o) {
+    c.fillStyle = o.ring; c.beginPath(); c.arc(x, y, r + 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = o.face; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    var a0 = Math.PI * 0.75, sw = Math.PI * 1.5, i;
+    if (o.red != null) { c.strokeStyle = '#d23a32'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r - 2, a0 + sw * o.red, a0 + sw); c.stroke(); }
+    c.fillStyle = o.tick;
+    for (i = 0; i <= 8; i++) { var a = a0 + sw * i / 8; c.fillRect(Math.round(x + Math.cos(a) * (r - 3)) - 1, Math.round(y + Math.sin(a) * (r - 3)) - 1, 2, 2); }
+    var an = a0 + sw * clamp(f, 0, 1);
+    c.strokeStyle = o.needle; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(an) * (r - 4), y + Math.sin(an) * (r - 4)); c.stroke();
+    c.fillStyle = o.ring; c.fillRect(x - 2, y - 2, 4, 4);
+  }
+  function pillars(c, W, H, w, col, roof) {
+    c.fillStyle = col;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(W * w, 0); c.lineTo(0, H * 0.55); c.fill();
+    c.beginPath(); c.moveTo(W, 0); c.lineTo(W * (1 - w), 0); c.lineTo(W, H * 0.55); c.fill();
+    if (roof) c.fillRect(0, 0, W, roof);
+  }
+  // the steering wheel turns with the steering: a thin rim and a chrome horn
+  // ring in a classic, a butterfly wheel in a race car
+  function wheelDraw(c, x, y, r, ang, kind) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    if (kind === 'race') {
+      c.fillStyle = '#26272c'; c.fillRect(-r, -6, r * 2, 12);
+      c.fillRect(-r - 4, -r * 0.55, 9, r * 0.9); c.fillRect(r - 5, -r * 0.55, 9, r * 0.9);
+      c.fillStyle = '#d23a32'; c.fillRect(-r + 8, -4, 5, 8); c.fillStyle = '#2f80ff'; c.fillRect(r - 13, -4, 5, 8);
+      c.fillStyle = '#ffd040'; c.fillRect(-1, -9, 3, 4);
+    } else {
+      var classic = kind === 'classic', col = classic ? '#1c1a18' : '#2a2b30';
+      c.strokeStyle = col; c.lineWidth = classic ? 3 : 7; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+      if (classic) { c.strokeStyle = '#c8ccd2'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r * 0.6, Math.PI, Math.PI * 2); c.stroke(); }
+      else { c.strokeStyle = '#3a3c44'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r - 1, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+      c.fillStyle = col; c.fillRect(-r, classic ? -2 : -4, r * 2, classic ? 4 : 8);
+      if (!classic) c.fillRect(-10, -10, 20, 16);
+      c.fillStyle = '#d23a32'; c.fillRect(-2, -r - 3, 4, 6);
+    }
+    c.restore();
+  }
+  function digits(c, txt, x, y, px, col) { c.fillStyle = col; c.font = px + 'px VT323, monospace'; c.textBaseline = 'top'; c.fillText(txt, x, y); }
+  // o: rr (revs, 0-1), v (speed shown), vmax, gr (gear), ang (the wheel), paint, rail
+  var DASH = {
+    modern: function (c, W, H, o) {
+      pillars(c, W, H, 0.1, '#121216', 10);
+      var top = H * 0.74, cx = W * 0.37, cy = top + 13;
+      c.fillStyle = '#1b1c21'; c.beginPath(); c.moveTo(0, top + 10); c.quadraticCurveTo(W / 2, top - 12, W, top + 10); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+      // the cluster under its hood, behind the wheel: the tach, the speedo, the gear and speed between
+      c.fillStyle = '#121317'; c.beginPath(); c.moveTo(cx - 56, cy + 24); c.quadraticCurveTo(cx, cy - 34, cx + 56, cy + 24); c.fill();
+      gauge(c, cx - 30, cy + 6, 14, o.rr, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a', red: 0.85 });
+      gauge(c, cx + 30, cy + 6, 14, o.v / o.vmax, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a' });
+      digits(c, o.gr, cx - 3, cy - 9, 14, '#ffd040'); digits(c, String(o.v), cx - 8, cy + 2, 14, '#e8f4ff');
+      // the centre screen
+      c.fillStyle = '#0d1a2a'; c.fillRect(W * 0.58, top + 12, 42, 22); c.fillStyle = '#163a60'; c.fillRect(W * 0.58 + 2, top + 14, 38, 18);
+      c.fillStyle = '#58e070'; c.fillRect(W * 0.58 + 6, top + 22, 30, 2);
+      wheelDraw(c, cx, H + 6, 40, o.ang, 'modern');
+    },
+    classic: function (c, W, H, o) {
+      pillars(c, W, H, 0.08, '#18161a', 8);
+      var top = H * 0.72, cx = W * 0.37, cy = top + 24;
+      // the painted metal dash, its chrome strip, a dark padded top
+      c.fillStyle = shadeHex(o.paint, 0.5); c.fillRect(0, top, W, H - top);
+      c.fillStyle = '#16141a'; c.fillRect(0, top, W, 6);
+      c.fillStyle = '#c8ccd2'; c.fillRect(0, top + 6, W, 1);
+      c.fillStyle = shadeHex(o.paint, 0.75); c.fillRect(0, top + 7, W, 2);
+      // the big round speedometer and the tach, chrome rings and cream faces' marks
+      gauge(c, cx - 21, cy, 17, o.v / o.vmax, { face: '#0e0d0c', ring: '#c8ccd2', tick: '#f0ead8', needle: '#f0ead8' });
+      gauge(c, cx + 21, cy, 14, o.rr, { face: '#0e0d0c', ring: '#c8ccd2', tick: '#f0ead8', needle: '#ff7a2a', red: 0.85 });
+      digits(c, String(o.v), cx - 29, cy + 5, 12, '#f0ead8');
+      // the gear in a chrome-framed window on the dash
+      var gx = W * 0.58; c.fillStyle = '#c8ccd2'; c.fillRect(gx - 1, top + 15, 20, 18); c.fillStyle = '#0e0d0c'; c.fillRect(gx + 1, top + 17, 16, 14);
+      digits(c, o.gr, gx + 5, top + 17, 14, '#ffd040');
+      wheelDraw(c, cx, H + 10, 46, o.ang, 'classic');
+    },
+    race: function (c, W, H, o) {
+      // the cage: tubes up the pillars and across the top
+      c.strokeStyle = '#5a5e66'; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(W * 0.03, H * 0.82); c.lineTo(W * 0.11, 0); c.stroke();
+      c.beginPath(); c.moveTo(W * 0.97, H * 0.82); c.lineTo(W * 0.89, 0); c.stroke();
+      c.fillStyle = '#5a5e66'; c.fillRect(0, 0, W, 5);
+      var top = H * 0.8, i;
+      c.fillStyle = '#121316'; c.fillRect(0, top, W, H - top);
+      c.fillStyle = '#1a1b20'; for (i = 0; i < W; i += 8) c.fillRect(i, top, 4, H - top);
+      // the digital dash: a row of shift lights, the speed, the gear big
+      var dx = Math.round(W / 2 - 52), dy = Math.round(top + 3);
+      c.fillStyle = '#050608'; c.fillRect(dx, dy, 104, 36);
+      var flash = o.rr > 0.97 && Math.floor(Date.now() / 90) % 2;
+      for (i = 0; i < 12; i++) { var on = flash || i / 12 < o.rr; c.fillStyle = !on ? '#1a1c22' : flash ? '#3a8cff' : i >= 9 ? '#ff4040' : i >= 6 ? '#ffd040' : '#58e070'; c.fillRect(dx + 5 + i * 8, dy + 3, 6, 4); }
+      digits(c, String(o.v), dx + 6, dy + 14, 16, '#e8f4ff'); digits(c, o.gr, dx + 68, dy + 9, 26, '#ffd040');
+      wheelDraw(c, o.rail ? W / 2 : W * 0.38, H - 2, 34, o.ang, 'race');
+    },
+    truck: function (c, W, H, o) {
+      pillars(c, W, H, 0.12, '#141418', 12);
+      var top = H * 0.69, cx = W * 0.37, x0 = Math.round(cx - 52), y0 = Math.round(top + 10);
+      // a big flat dash, its top, a wide rectangular cluster
+      c.fillStyle = '#2a2b2f'; c.fillRect(0, top, W, H - top);
+      c.fillStyle = '#34363b'; c.fillRect(0, top, W, 7);
+      c.fillStyle = '#4a4c54'; c.fillRect(x0 - 2, y0 - 2, 108, 38); c.fillStyle = '#0b0c10'; c.fillRect(x0, y0, 104, 34);
+      // the speedometer sweeps along the top, the tach below, the speed and gear in digits
+      var f = clamp(o.v / o.vmax, 0, 1), i;
+      for (i = 0; i < 24; i++) { c.fillStyle = i / 24 < f ? '#e8f4ff' : '#22242a'; c.fillRect(x0 + 4 + i * 4, y0 + 4, 3, 4); }
+      for (i = 0; i < 24; i++) { c.fillStyle = i / 24 < o.rr ? (i > 20 ? '#ff4040' : '#ff9a2a') : '#22242a'; c.fillRect(x0 + 4 + i * 4, y0 + 26, 3, 4); }
+      digits(c, String(o.v), x0 + 6, y0 + 9, 16, '#e8f4ff'); digits(c, o.gr, x0 + 86, y0 + 9, 16, '#ffd040');
+      // the climate panel
+      c.fillStyle = '#1c1d21'; c.fillRect(W * 0.6, top + 12, 46, 20); c.fillStyle = '#3a3c44'; for (i = 0; i < 3; i++) c.fillRect(W * 0.6 + 5 + i * 14, top + 17, 8, 8);
+      wheelDraw(c, cx, H + 14, 50, o.ang, 'truck');
+    }
+  };
   function carMesh(inst, P, paintHex, ghost) {
+    if ((DR.CARS[inst.carId] || {}).body === 'dragster') return dragsterMesh(inst, P, paintHex, ghost);
     var sh = carShape(inst, P), grp = new THREE.Group(), pile = new Pile();
     var paintC = C(paintHex), glassC = C('#1f2a3a'), dark = C('#141418'), hw = P.width / 2;
     // ~30 slices along the car
@@ -357,12 +604,34 @@
       sl.push({ x: sh.LX(c.x), bot: bot, belt: belt, top: top, g: green, w: hw * endW, tw: tw * endW });
     }
     function V(s, side, lvl) { var z = side * (lvl === 0 ? s.w * 0.97 : lvl === 1 ? s.w : s.tw), y = lvl === 0 ? s.bot : lvl === 1 ? s.belt : s.top; return [s.x, y, z]; }
+    // (step 5) a pickup's bed is open: from the tailgate to where the cab
+    // rises (bedK: the last slice of the bed)
+    var bedK = -1;
+    if ((DR.CARS[inst.carId] || {}).body === 'truck') {
+      var railY = sl.slice(1, 4).map(function (q) { return q.top; }).sort(function (p, q) { return p - q; })[1];
+      for (k = 1; k <= N; k++) if (sl[k].top > railY + 0.25) { bedK = k - 1; break; }
+      if (bedK < 4) bedK = -1;
+    }
+    function bedIn(q) { return Math.max(0.2, q.tw - 0.07); }
+    function bedFloor(q) { return Math.max(q.bot + 0.12, q.top - 0.5); }
+    var bedC = C('#2a2622');   // (a bed liner)
     for (k = 0; k < N; k++) {
       var a = sl[k], b = sl[k + 1];
       [-1, 1].forEach(function (sd) {
         pile.quad(V(a, sd, 0), V(b, sd, 0), V(b, sd, 1), V(a, sd, 1), paintC);
         pile.quad(V(a, sd, 1), V(b, sd, 1), V(b, sd, 2), V(a, sd, 2), a.g && b.g ? glassC : paintC);
       });
+      if (k + 1 <= bedK) {
+        // the bed: the rails' tops, the inner walls, the floor
+        var iA = bedIn(a), iB = bedIn(b), fA = bedFloor(a), fB = bedFloor(b);
+        [-1, 1].forEach(function (sd) {
+          pile.quad([a.x, a.top, sd * a.tw], [b.x, b.top, sd * b.tw], [b.x, b.top, sd * iB], [a.x, a.top, sd * iA], paintC);
+          pile.quad([a.x, a.top, sd * iA], [b.x, b.top, sd * iB], [b.x, fB, sd * iB], [a.x, fA, sd * iA], paintC);
+        });
+        pile.quad([a.x, fA, -iA], [b.x, fB, -iB], [b.x, fB, iB], [a.x, fA, iA], bedC);
+        pile.quad(V(a, -1, 0), V(b, -1, 0), V(b, 1, 0), V(a, 1, 0), dark);
+        continue;
+      }
       var steep = Math.abs(b.top - a.top) / Math.max(0.01, Math.abs(b.x - a.x)) > 0.3 && (a.g || b.g);
       // the top with a slight crown (roofs and hoods aren't flat)
       var ca = [a.x, a.top + (a.g ? 0.045 : 0.03), 0], cb = [b.x, b.top + (b.g ? 0.045 : 0.03), 0];
@@ -370,6 +639,7 @@
       pile.quad(ca, cb, V(b, 1, 2), V(a, 1, 2), steep ? glassC : paintC);
       pile.quad(V(a, -1, 0), V(b, -1, 0), V(b, 1, 0), V(a, 1, 0), dark);
     }
+    if (bedK > 0) { var q = sl[bedK], iq = bedIn(q); pile.quad([q.x, bedFloor(q), -iq], [q.x, bedFloor(q), iq], [q.x, q.top, iq], [q.x, q.top, -iq], paintC); }
     // the ends
     [sl[0], sl[N]].forEach(function (s, e) {
       pile.quad(V(s, -1, 0), V(s, 1, 0), V(s, 1, 1), V(s, -1, 1), paintC);
@@ -391,6 +661,16 @@
         panel(s.bot + 0.18, ly - 0.02, -w * 0.45, w * 0.45, C('#16171b'));
       }
     });
+    // a scoop (paint) or a blower with its injector stacks (metal)
+    if (sh.scoop) {
+      var so = sh.scoop, sy0 = so.base - 0.06, sh2 = so.top - so.base;
+      if (!so.metal) box(pile, so.x0, so.x1, sy0, so.top, -0.27, 0.27, paintC);
+      else {
+        var ym = so.base + sh2 * 0.55, alloyC = C('#c9ccd1'), dx = (so.x1 - so.x0) / 3;
+        box(pile, so.x0, so.x1, sy0, ym, -0.2, 0.2, C('#9ea3ab'));
+        for (var si = 0; si < 3; si++) [-1, 1].forEach(function (sd) { box(pile, so.x0 + dx * (si + 0.2), so.x0 + dx * (si + 0.8), ym, so.top, sd * 0.04, sd * 0.15, alloyC); });
+      }
+    }
     // a wing on posts (from the side view)
     if (sh.wing) {
       var wg = sh.wing, dk = C('#1c1d22');
@@ -410,19 +690,7 @@
     var body = pile.mesh(mat);
     if (ghost) { body.geometry.deleteAttribute('color'); }
     grp.add(body);
-    // wheels: a tyre and a rim, the fronts steer
-    var tireM = ghost ? mat : new THREE.MeshLambertMaterial({ color: 0x1b1b1e, flatShading: true }), rimM = ghost ? mat : new THREE.MeshLambertMaterial({ color: 0xb8bcc4, flatShading: true });
-    var wheels = [];
-    sh.wheels.forEach(function (wl, i) {
-      [-1, 1].forEach(function (sd) {
-        var piv = new THREE.Group(); piv.position.set(wl.x, wl.r, sd * (P.tw / 2));
-        var tg = new THREE.CylinderGeometry(wl.r, wl.r, 0.24, 10); tg.rotateX(Math.PI / 2);
-        var t = new THREE.Mesh(tg, tireM); piv.add(t);
-        var rg = new THREE.CylinderGeometry(wl.r * 0.62, wl.r * 0.62, 0.02, 5); rg.rotateX(Math.PI / 2); rg.translate(0, 0, sd * 0.125);
-        var spin = new THREE.Group(); spin.add(new THREE.Mesh(rg, rimM)); piv.add(spin);
-        grp.add(piv); wheels.push({ piv: piv, spin: spin, front: i === 1, r: wl.r });
-      });
-    });
+    var wheels = addWheels(grp, sh.wheels.map(function (wl) { return { x: wl.x, r: wl.r, w: 0.24, z: P.tw / 2 }; }), ghost && mat);
     // where the lamps are (car-local: x forward, z to the right): the night
     // circuits light them
     var fr = sl[N], bk = sl[0], hy = sh.headY != null ? sh.headY : fr.bot + (fr.belt - fr.bot) * 0.55, ty = sh.tailY != null ? sh.tailY : bk.bot + (bk.belt - bk.bot) * 0.7;
@@ -1138,7 +1406,7 @@
       // cameras
       var fx = Math.cos(st.psi), fy = Math.sin(st.psi);
       if (s.cam === 'cockpit') {
-        var eye = 1.05, back = -0.25;
+        var eye = D.dashEye[dk] || 1.05, back = railCar ? -0.1 : -0.25;
         cam.fov = 64;
         cam.position.set(st.x + fx * back - fy * 0.0 + shX * 0.5, eye + shY * 0.5, -(st.y + fy * back) + shZ * 0.5);
         var look = { x: st.x + fx * 20, y: st.y + fy * 20 };
@@ -1160,35 +1428,13 @@
       car.grp.visible = s.cam !== 'cockpit';
     }
     // the dash (cockpit view) at the game's pixel size
+    var dk = D.dashKind(inst), railCar = (DR.CARS[inst.carId] || {}).body === 'dragster';
     function drawDash() {
       var c = dash.getContext('2d'), s = cfg(), st = run.st;
       c.clearRect(0, 0, IW, IH);
       if (s.cam !== 'cockpit') return;
-      var Wd = IW, Hd = IH;
-      // A-pillars and the roof line
-      c.fillStyle = '#121216';
-      c.beginPath(); c.moveTo(0, 0); c.lineTo(Wd * 0.1, 0); c.lineTo(0, Hd * 0.55); c.fill();
-      c.beginPath(); c.moveTo(Wd, 0); c.lineTo(Wd * 0.9, 0); c.lineTo(Wd, Hd * 0.55); c.fill();
-      c.fillRect(0, 0, Wd, 10);
-      // the dash panel
-      var top = Hd * 0.74;
-      c.fillStyle = '#1b1c21'; c.beginPath(); c.moveTo(0, top + 10); c.quadraticCurveTo(Wd / 2, top - 12, Wd, top + 10); c.lineTo(Wd, Hd); c.lineTo(0, Hd); c.fill();
-      c.fillStyle = '#26272e'; c.fillRect(0, top + 22, Wd, 2);
-      // the gauges: revs as a bar, speed and gear as digits
-      var gx = Wd / 2 - 46, gy = top + 4;
-      c.fillStyle = '#0b0c10'; c.fillRect(gx, gy, 92, 30);
-      var rr = clamp((st.rpm - (S.idle || 900)) / (S.red - (S.idle || 900)), 0, 1);
-      for (var i = 0; i < 20; i++) { c.fillStyle = i / 20 < rr ? (i > 16 ? '#ff4040' : i > 13 ? '#ffd040' : '#58e070') : '#22242a'; c.fillRect(gx + 4 + i * 4.2, gy + 3, 3, 6); }
-      c.fillStyle = '#e8f4ff'; c.font = '16px VT323, monospace'; c.textBaseline = 'top';
-      c.fillText(String(spd(Math.hypot(st.vx, st.vy))), gx + 6, gy + 12);
-      c.fillStyle = '#ffd040'; c.fillText(st.gear < 0 ? 'R' : String(st.gear + 1), gx + 72, gy + 12);
-      // the steering wheel turns with the steering
-      var wx = Wd * 0.3, wy = Hd + 6, wr = 40, ang = -(st.steer || 0) * 1.6;
-      c.save(); c.translate(wx, wy); c.rotate(ang);
-      c.strokeStyle = '#2a2b30'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, wr, 0, Math.PI * 2); c.stroke();
-      c.strokeStyle = '#3a3c44'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, wr - 1, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
-      c.fillStyle = '#2a2b30'; c.fillRect(-wr, -4, wr * 2, 8); c.fillStyle = '#d23a32'; c.fillRect(-2, -wr - 3, 4, 6);
-      c.restore();
+      DASH[dk](c, IW, IH, { rr: clamp((st.rpm - (S.idle || 900)) / (S.red - (S.idle || 900)), 0, 1), v: spd(Math.hypot(st.vx, st.vy)), vmax: kmh() ? 300 : 180,
+        gr: st.gear < 0 ? 'R' : String(st.gear + 1), ang: -(st.steer || 0) * 1.6, paint: paintHex, rail: railCar });
     }
     // the readouts
     function hudUpdate(dt) {

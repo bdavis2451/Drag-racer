@@ -160,6 +160,10 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   `ui.js`: Settings. `guide.js`: the Guide and its glossary.
 
 ## Gotchas learned the hard way
+- **The suite isn't done until `ALLDONE`** is the last line of
+  `tools/tests/out/all.txt`: after ws2 it runs the drag side
+  (`drag/runall.sh`, lines start `drag:`). Dec 3: the fixes were pushed
+  before the drag side finished (it was checked after).
 - **Dates:** check `date -u` before writing one. Work done Dec 3 was
   first labelled Dec 4 (fixed in the docs and comments the same day; the
   file name `ideas-dec4.md` stays).

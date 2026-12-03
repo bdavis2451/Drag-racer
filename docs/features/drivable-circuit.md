@@ -426,6 +426,59 @@ Pixel Raceway and says which kind comes later.
    cockpit, a tidier race HUD, assist settings in the pause menu. Ghosts
    not picked.
 
+### Step 5 build notes (Dec 3)
+
+**Part 1: car models** (`drive3d.js`). A gallery of every car's model
+(three views each, before and after) was the check; only the cars below
+changed.
+- **The rail dragster** is built by hand (`dragsterMesh`): the side view
+  read its wing as body and made a car-wide slab. A narrow rail tapering
+  to a pointed nose, the driver's canopy, the engine (block, headers, the
+  blower and its scoop) behind the driver ahead of the rear axle, the big
+  rear slicks (0.44 m wide) outside the rail, skinny front wheels on a
+  0.92 m axle, a tilted rear wing on two struts with end plates, a small
+  front wing, the chutes. No headlights (the night beam starts at the nose).
+- **Pickups' beds are open** (body `truck`: the C1500, the Lightning, the
+  Ram): from the tailgate to where the cab rises, the rails' tops, the
+  inner walls, a bed-liner floor 0.5 m down, the bed's front wall.
+- **Reading the side view** (`carShape`): the wheels are skipped (a lifted
+  car showed a gap between tire and fender); each column's body is its
+  tallest unbroken run of pixels, not the lowest (the gasser's frame rails
+  under its lifted body had become the "body", the real body a "wing").
+- **A hood scoop or a blower** (a 25 cm to 1.2 m bump above the hood line
+  in the front half, short of the nose): painted (65% paint pixels) it's a
+  scoop, bright metal (25% bright) a blower with injector stacks; drawn
+  0.54 m / 0.4 m wide instead of the car's full width. Only the Pro Mod
+  (scoop) and the gasser (blower) have one; mirrors (dark, or short) don't
+  count. Real wings stay (Cobalt SS, Aventador, Viper).
+- The Pro Mod already looked like a Pro Mod (its scoop is now narrow).
+  Rivals use the same models.
+
+**Part 2: dashboards** (`drive3d.js` `DASH`, `D.dashKind`). Four kinds by
+the car: **race** (the Pro Mod, the rail): a roll cage up the pillars, a
+flat carbon panel, a digital dash with a row of shift lights (green,
+yellow, red, all blue flashing at the limiter), the speed and a big gear,
+a butterfly wheel (centred in the rail); **truck** (the three pickups):
+a big flat dash, a wide rectangular cluster (the speed sweeping along the
+top, the revs along the bottom, speed and gear in digits), a climate
+panel, a big wheel, the eyes at 1.45 m (1.05 in a car, 0.95 in a race
+car); **classic** (built before 1980: Beetle, Nova, Chevelle, Charger,
+Cuda, Bel Air, the gasser): the dash painted the car's colour with a
+chrome strip, two chrome-ringed round gauges, the gear in a chrome window,
+a big thin wheel with a horn ring; **modern** (the rest): a cluster hood
+with two round gauges, the gear and speed between, a centre screen, a
+three-spoke wheel with a hub. The clusters sit at 37% of the width, clear
+of the steering buttons.
+
+**Tests:** `tools/tests/polish/models.js` (the scoops and wings found,
+every model builds with four wheels and lamps, the rail's shape, the beds,
+the dash kinds, each kind drawn, the eye heights).
+
+**Engine sound:** your car's engine has played in the 3D races since step
+1 (`soundSet`, the game's engine voice following your revs, boost and
+wheelspin). Asked the owner what more it should do (rivals' engines,
+shifts and the turbo, tire squeal).
+
 ## Difficulty (honest)
 The look is the easy part. The hard parts: the feel on a phone screen
 (controls and assists, many test rounds with the tester), rivals that race
