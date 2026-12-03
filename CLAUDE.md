@@ -4,6 +4,21 @@ A drag racing game (ES5, one global `DR`, `DR.Game` = `G`) shipped to GitHub
 Pages from branch `claude/android-drag-racing-game-q2vro7`. A tester plays the
 live Pages build on an iPhone: every push reaches him (he is our tester).
 
+## The goal (owner, Dec 3)
+
+**A pixelated, in-depth, modern mobile racer with the feel of the early
+2000s, the peak era of racing games.** Every feature is weighed against it:
+
+- **Pixel art:** the look stays pixel art.
+- **In depth:** real parts, real tuning, real racing (drag, circuit and
+  street), with the depth kept under the hood so it never buries the
+  player in words.
+- **Modern mobile:** made for a phone, with big taps, short screens and
+  sessions that fit a spare few minutes.
+- **The early-2000s feel:** the era of Need for Speed: Underground 2 and
+  Tokyo Xtreme Racer. Night streets, crews and callouts, texts from your
+  people, unlocks that arrive after a win, building one car up.
+
 ## How we build a feature
 
 1. **Research and talk first.** Research the real-world side, then discuss it
