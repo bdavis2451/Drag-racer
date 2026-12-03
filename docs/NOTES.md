@@ -7,9 +7,17 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (later), the owner:** add the bigger turbos for 3.0-3.9 L
+  (**both**: twin 8891s ~$32,000 and a ~102 mm single ~$28,000); AWD tire
+  wear (front wear, both axles charged); fix Style > Wheels; the drivable
+  races' **polish pass, all four items** (car models, dashboards, engine
+  sound, mirrors and HUD); clean up the backlog without losing anything.
 - **Dec 4 (morning), the owner:** keep each street challenger once a
-  night. Round 3 (crews, bosses, early parts) in progress, answers in
-  `docs/features/refinement.md`. Then the idea sweeps' picks: 1 (the shop's
+  night. Round 3 (crews, bosses, early parts; commit 129f234) and the idea
+  picks (a9bb28e) built and tested (refine/r3.js, refine/ideas.js); one
+  full suite on both before the push. Answers in
+  `docs/features/refinement.md`, build notes there and in
+  `docs/features/ideas-dec4.md`. Then the idea sweeps' picks: 1 (the shop's
   short locks), 2 (the shop's tabs fit), 3 (a wall of names, after Round
   3), 5 (rivals text you), 9 (next race from the garage), 10 (share a
   timeslip or dyno sheet). 11 and 12 liked but parked; 4, 6, 7, 8 parked

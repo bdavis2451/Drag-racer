@@ -419,6 +419,12 @@ Pixel Raceway and says which kind comes later.
    pit lane, the stop menu, sim your co-driver's stint), the Circuit King.
 5. **Polish**: every car's model, dashboards, engine sound (the game's
    engine sound), mirrors, the HUD, assist settings, maybe ghosts.
+   **The owner (Dec 4): go, all four:** (1) car models (the boxy dragster
+   and Pro Mod, open pickup beds, odd shapes tidied; rivals use them too),
+   (2) four dashboards by kind (modern, classic, race car, truck), (3) the
+   game's engine sound in the 3D races, (4) a rear-view mirror strip in the
+   cockpit, a tidier race HUD, assist settings in the pause menu. Ghosts
+   not picked.
 
 ## Difficulty (honest)
 The look is the easy part. The hard parts: the feel on a phone screen
