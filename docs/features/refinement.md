@@ -3,7 +3,7 @@
 **Status (Dec 3):** the owner picked A (fewer words), B (under the hood),
 the street fixed with spot bosses, the map replaced by a phone-friendly
 street screen (or redone), and the layout This Week | Drag | Circuit |
-Street | Events. Plan written below; waiting on its questions. No code.
+Street | Events. Plan decided Dec 3; building Round 1.
 
 ## The owner's words (Dec 3)
 "I think we need a refinement pass. This is sooo many words. This game is
@@ -322,11 +322,25 @@ the map fitted to the screen with big pins and a panel. Claude's pick: A
   (boss). The exact parts are chosen per level from the catalog so each is
   buyable and fits the cars that race there.
 
+## The owner's decisions (Dec 3, last)
+- **The street screen: A, spot cards** (not the redone map C; the map
+  goes).
+- **Rewards:** "Yes, that mix": regular 1 a purse, regular 2 an early
+  part, regular 3 a purse, the boss a bigger early part and a purse.
+- **Money races:** Easy / Even / Tough at 0.5x / 1x / 2x, the smaller bets.
+- **Wednesday's betting night** stays, renamed: **Midnight Madness**
+  (research: real tracks' street-legal weeknight programs: Brainerd's
+  "Wednesday Night Drags - Street Legal Style", IRP's "Wild Wednesdays",
+  WWT Raceway's and Maryland's "Midnight Madness", Bandimere's "Take it to
+  the Track"; cash grudge races are "Cash Days". Sources: exploreminnesota
+  .com/event/wednesday-night-drags-street-legal-style/8873 ,
+  raceirp.com/wildwednesdays/ , wwtraceway.com (Midnight Madness),
+  pressreader.com (Bandimere), dragzine.com (Pacemakers Cash Days).)
+- **Unlocks:** "Ray's text + NEW only": no UNLOCKED card; Ray texts what
+  opened, the shop marks it NEW.
+- **Order:** Round 1 first (words, unlocks, under the hood), then Round 2
+  (the layout, the spot cards, the money races fixed), then Round 3 (crews,
+  bosses, early parts).
+
 ## Open questions
-- The street screen: the redone map (C), the spot cards (A), or more map
-  work first?
-- The rewards mix as above?
-- The money races' odds and bets?
-- Wednesday's betting night: remove it, or keep it renamed?
-- The unlock moment: the UNLOCKED card and a text and NEW, or less?
-- Which round first?
+- None for Round 1.
