@@ -259,12 +259,74 @@ the map fitted to the screen with big pins and a panel. Claude's pick: A
   The career's rivals (the snapshot) don't change.
 - Left out: street rep, a quick-race mode, the circuit venues on a map.
 
+## The owner's answers to the first plan questions (Dec 3)
+- **The street screen:** likes B's way of working (the map with a panel)
+  but "the map looks just bad": asked how good it could look with real
+  curves and a better inner city, and for a look at other games' maps.
+- **Boss rewards:** a mix of cash purses and **early parts**: "unlock a
+  part from the next set of parts that the player hasn't unlocked yet...
+  say a racer is stuck, he can come here, do these races, and leave with
+  say the race exhaust when he doesn't quite have it unlocked yet... make
+  sure the part unlocks make sense".
+- **Spots open by drag class, as now** (Downtown class 1, Route 99 class
+  2, Harbor Docks class 3, Airfield Runway class 4).
+- **Crews and bosses: all fixed builds.**
+
+## Map research (Dec 3)
+- **Mini Motorways** (Steam screenshots): flat colour, big soft land
+  shapes, thick rounded roads, only the roads that matter, bold coloured
+  blocks; its night palette (dark navy, grey roads, bright blocks) reads
+  well on a small dark screen. The look came from novelty tourist maps
+  that blow up the important roads and buildings (Dinosaur Polo Club).
+- **Tokyo Xtreme Racer (2025)** (Steam screenshots): rivals meet you with a
+  portrait and one line ("CINDERELLA PAST MIDNIGHT"): a model for the
+  bosses' callouts.
+- **Underground 2's map:** a dark GPS city with glowing freeways (what
+  ours copies); The Crew Motorfest's map was called the coolest of 2023
+  (Kotaku, Yahoo/Kotaku).
+- **Why ours looks bad:** it's drawn at 480x270 and blown up 2-3x
+  (blocky), the roads are straight runs with sharp corners, the dithering
+  is noise at phone size, every line has the same weight, and the pins are
+  small and crowd downtown.
+- **The prototype** (`tools/tests/audit/mapmock.js`,
+  `shots/mock_C_map_redone.png`): the same city drawn at the phone's own
+  resolution: coast and roads as smooth curves, freeways cyan with a glow,
+  streets amber, downtown as lit blocks on a turned grid, the harbor's
+  containers, the runway, the hills as contour lines, a soft glowing
+  shoreline, thumb-size pins with the crew's pips, the panel beside the
+  map. A day's polish could add: light trails moving on the freeways,
+  pulsing pins for what's on tonight, landmark sprites (the towers, the
+  bridge, the dragway, the raceway), the wanderer's marker on their nights,
+  a quick zoom into the district when a spot is tapped.
+- Sources: https://store.steampowered.com/app/1127500/Mini_Motorways ,
+  https://dinopoloclub.com/2023/07/23/behind-the-scenes-concepting-mini-motorways/ ,
+  https://twinfinite.net/features/mini-motorways-interview-dinosaur-polo-club-talks-aesthetics-traffic-their-name/ ,
+  https://store.steampowered.com/app/2634950/ ,
+  https://kotaku.com/the-crew-motorfest-best-cool-map-ubisoft-forza-horizon-1850829974
+
+## Boss rewards (proposal, Dec 3)
+- Each spot: three regulars and a boss, fixed builds a step above the
+  class the spot opens with. First wins pay: regular 1 a purse, regular 2
+  an **early part**, regular 3 a purse; the boss a bigger early part and a
+  purse. Later races there: the money races (Easy / Even / Tough).
+- **An early part** is one level above what the player has in that group
+  when they win it (if they have that level already, the next one up, or
+  the purse if the group's maxed). It opens that one part only, not the
+  whole level.
+- **Parts that fit the place:** Downtown (cold asphalt, 1/8): a drag
+  radial (regular) and a cold air intake or exhaust (boss); Route 99
+  (better road, bigger bets): headers (regular), a camshaft or ECU tune
+  (boss); Harbor Docks (hard to hook): traction bars or rear suspension
+  (regular), a converter or clutch (boss); Airfield Runway (1/4, big
+  power): an intercooler or fuel system (regular), a turbo or blower kit
+  (boss). The exact parts are chosen per level from the catalog so each is
+  buyable and fits the cars that race there.
+
 ## Open questions
-1. The street screen: spot cards (A) or the map redone (B)?
-2. A boss's reward: their car for sale, a unique part, cash, a pink slip?
-3. How spots open: each boss opens the next, or by drag class as now?
-4. Strength: crews fit your car and bosses fixed, all fitted, all fixed?
-5. The money races' odds and bets as above?
-6. Wednesday's betting night: remove it, or keep it renamed?
-7. The unlock moment: the UNLOCKED card and a text and NEW, or less?
-8. Which round first?
+- The street screen: the redone map (C), the spot cards (A), or more map
+  work first?
+- The rewards mix as above?
+- The money races' odds and bets?
+- Wednesday's betting night: remove it, or keep it renamed?
+- The unlock moment: the UNLOCKED card and a text and NEW, or less?
+- Which round first?
