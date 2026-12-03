@@ -47,7 +47,8 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.waitForTimeout(1200);
   shots.shop = ((await txt('.screen')).match(/FOR SALE.{0,400}/) || [''])[0];
   await p.screenshot({ path: SH + 'b4_shop.png' });
-  if (!/The street: Street night 1/.test(shots.shop)) bad.push('shop tag');
+  // (the idea sweep, Dec 4: the part cards' locks are short)
+  if (!/Street night 1/.test(shots.shop) || /The street: Street night 1/.test(shots.shop)) bad.push('shop tag');
   // ---- street night 1: the pit and its first-time cards
   // through the card's own button: the load-up, then the pit
   await p.evaluate(() => { const G = DR.Game, w = G.slotWindow('fri'); G.advanceTo(w.start + 0.3); DR.UI.careerSub = 'street'; DR.UI.show(DR.UI.RaceMenu, 'career'); });
