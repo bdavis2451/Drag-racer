@@ -1,7 +1,9 @@
+// the street start's balance: every starter car's fitted racers, and Danny's wins in each sprint over N races
+// (argv[2], default 12). PORT: a server serving www/.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto('http://localhost:8175/index.html?noframe=1'); await p.waitForTimeout(2000);
+  await p.goto('http://localhost:' + (process.env.PORT || 8131) + '/index.html?noframe=1'); await p.waitForTimeout(2000);
   const N = +(process.argv[2] || 12);
   const out = await p.evaluate((N) => {
     const G = DR.Game, SS = DR.StreetStart, T = DR.Team, rows = [];
