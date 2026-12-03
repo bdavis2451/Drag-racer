@@ -1339,7 +1339,7 @@
       // peek: slide the slip down to watch the cars coast through the shutdown
       var peekBtn = btn('▼ Watch', function () { var on = slip.classList.toggle('peek'); peekBtn.textContent = on ? '▲ Slip' : '▼ Watch'; }, 'small peekbtn');
       slip.firstChild.appendChild(peekBtn);
-      // share the slip as a picture (the idea sweep, Dec 4)
+      // share the slip as a picture (the idea sweep, Dec 3)
       if (DR.Share && !testDrive) slip.firstChild.appendChild(btn('Share', function () { DR.Share.slip(slip); }, 'small sharebtn'));
       if (win) A.cash();
       root.appendChild(slip);

@@ -27,7 +27,7 @@
     t_67:        { name: '7275 Turbo',                type: 'turbo', comp: 72, cex: 96,  turb: 75, ar: 0.96, bb: true, maxBoost: 40, flow: 1000, w: 24, price: 7000, lvl: 5, desc: 'Radial-tire power with street manners on a V8.' },
     t_large:     { name: '7685 Turbo',                type: 'turbo', comp: 76, cex: 101, turb: 85, ar: 1.00, bb: true, maxBoost: 45, flow: 1250, w: 27, price: 9500, lvl: 5, desc: 'Big power, big lag. Pairs well with a 2-step.' },
     t_huge:      { name: '8891 Turbo',                type: 'turbo', comp: 88, cex: 117, turb: 91, ar: 1.15, maxBoost: 70, flow: 1750, w: 32, price: 16000, lvl: 5, desc: 'Radial-tire monster. Needs revs, a big engine and a 2-step.' },
-    // (Dec 4, the owner: both) sized for a 3.0-3.9 L six's record power:
+    // (Dec 3, the owner: both) sized for a 3.0-3.9 L six's record power:
     // a ~102 mm single and twin 8885s; shop only (the power packages keep
     // their picks: on a big V engine this one is weak)
     t_102:       { name: '102mm Turbo',               type: 'turbo', comp: 102, cex: 135, turb: 105, ar: 1.25, maxBoost: 80, flow: 3200, noPkg: true, w: 44, price: 28000, lvl: 5, desc: 'One big single for a big inline six: about 3,000 hp on a full-race 2JZ. Wakes up late; on a V engine the crossover pipes cost it a lot.' },

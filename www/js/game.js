@@ -998,7 +998,7 @@
   // slicks stay useful for ~50 passes; see docs/features/tuner-v2.md)
   var DRAG_LIFE_K = 1.75;
   var TIRE_LIFE = { Street: 0.8 * DRAG_LIFE_K, 'Drag Radial': 0.67 * DRAG_LIFE_K, Slick: 1.25 * DRAG_LIFE_K, Track: 0.9, 'Race Slick': 0.8, 'Radial Slick': 1.6 * DRAG_LIFE_K, 'Front Runner': 1 };   // (radial slicks: longer life, M/T)
-  // AWD (the owner, Dec 4): the front tires drive too, so they wear too;
+  // AWD (the owner, Dec 3): the front tires drive too, so they wear too;
   // the work is shared by the weight on each axle
   G.awdShare = function (S) { return S && S.drive === 'AWD' ? S.f || 0.5 : 0; };
   G.addWear = function (inst, S, sim, passes) {

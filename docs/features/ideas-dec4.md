@@ -1,6 +1,6 @@
 # Ideas from the overnight sweeps (Dec 3-4)
 
-**The owner's picks (Dec 4):** build **1, 2, 3, 5, 9 and 10**. **11 and
+**The owner's picks (Dec 3):** build **1, 2, 3, 5, 9 and 10**. **11 and
 12** liked, but not a priority yet: the owner wants to be sure they fit the
 game's feel and is thinking on them. **4, 6, 7, 8** parked in the backlog.
 
@@ -62,7 +62,7 @@ duels, engine wear, the art overhaul, street rep) isn't repeated here.
     leaves pixel dents on the car till it's repaired; a bad one costs a
     little speed. **M**
 
-## Build notes (Dec 4: 1, 2, 3, 5, 9, 10)
+## Build notes (Dec 3: 1, 2, 3, 5, 9, 10)
 - **1** (`ui.js` `DR.shortWhere`, `garage.js`): the part cards' locks read
   "Street night 1", "Class 1 · S2", "Circuit 2 · S3", "Circuit 3 Champ";
   tapping a locked part still gives the full line.

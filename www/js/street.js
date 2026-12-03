@@ -231,7 +231,7 @@
     return out;
   };
 
-  // ---------------------------------------------------------------- rivals text you (the idea sweep, Dec 4)
+  // ---------------------------------------------------------------- rivals text you (the idea sweep, Dec 3)
   // After a race with a crew member, a boss or a wanderer, a short text from
   // them (UG2's SMS), once a night each, from their own number.
   ST.RV_WON = ['Run it back next week. I\'ll be ready.', 'Lucky light. Won\'t happen twice.', 'Alright, you\'re quick. Don\'t let it go to your head.', 'My car\'s going under the knife. See you soon.', 'Respect. That thing moves.'];
@@ -257,7 +257,7 @@
     P.send(k + '_say', text);
   };
 
-  // ---------------------------------------------------------------- the wall (the idea sweep, Dec 4)
+  // ---------------------------------------------------------------- the wall (the idea sweep, Dec 3)
   // The street's names on one board (Most Wanted's Blacklist): the spot
   // bosses, the wanderers and the Kings, ranked from the bottom (#N) to the
   // top (#1), beaten or not. A wanderer you haven't heard of is "???".

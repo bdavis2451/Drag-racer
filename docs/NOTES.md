@@ -7,7 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
-- **Dec 4 (afternoon):** Round 3 + the idea picks pushed together
+- **Dec 3 (evening, UTC):** Round 3 + the idea picks pushed together
   (f16f44d; full suite clean, bundle checks clean). The fixes batch is
   built in `/home/user/dr-fixes` (branch `fixes`, test
   `tools/tests/refine/fixes.js`): AWD tire wear (`G.awdShare`,
@@ -20,12 +20,12 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   Parked, Loose ends, **Shipped** (newest first), Decided; no line lost
   (checked line by line). Next: push the fixes, then the polish pass
   (step 5), smallest piece first (car models), a push per piece.
-- **Dec 4 (later), the owner:** add the bigger turbos for 3.0-3.9 L
+- **Dec 3 (later), the owner:** add the bigger turbos for 3.0-3.9 L
   (**both**: twin 8891s ~$32,000 and a ~102 mm single ~$28,000); AWD tire
   wear (front wear, both axles charged); fix Style > Wheels; the drivable
   races' **polish pass, all four items** (car models, dashboards, engine
   sound, mirrors and HUD); clean up the backlog without losing anything.
-- **Dec 4 (morning), the owner:** keep each street challenger once a
+- **Dec 3 (morning), the owner:** keep each street challenger once a
   night. Round 3 (crews, bosses, early parts; commit 129f234) and the idea
   picks (a9bb28e) built and tested (refine/r3.js, refine/ideas.js); one
   full suite on both before the push. Answers in
@@ -35,14 +35,14 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   3), 5 (rivals text you), 9 (next race from the garage), 10 (share a
   timeslip or dyno sheet). 11 and 12 liked but parked; 4, 6, 7, 8 parked
   (BACKLOG).
-- **Overnight Dec 3 (the owner is asleep):** ship Round 1a, then Round 1b,
+- **Overnight Dec 2-3 (the owner is asleep):** ship Round 1a, then Round 1b,
   then build Round 2 and **push it** like the smaller rounds (owner: "Build
   and push it"). **Stop when the weekly usage nears 75%** (it was 47% at
   03:10 UTC; resets Sat Dec 5 03:00 UTC). Check it with list_events on this
   session, kinds ["rate_limit_event"] (seven_day utilization). When the
   5-hour window runs out, set a send_later wake-up for just after its
   resetsAt (the owner asked for these alarms). One is set for 05:25 UTC.
-- **Overnight Dec 3-4, done:** Round 1a (58a4606), Round 1b (01f374c) and
+- **Overnight Dec 2-3, done:** Round 1a (58a4606), Round 1b (01f374c) and
   Round 2 (ba95a22 + 0382747) shipped, every full suite clean, CI green on
   each. The idea sweeps are in `docs/features/ideas-dec4.md` (for the
   morning chat). Stopped there (Round 3 wasn't on the overnight list, and
@@ -129,7 +129,7 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   per feature); `/home/user/dr-main` is the tester's branch. Build and
   commit in the feature worktree, fast-forward `dr-main`, push from it.
   Old worktrees pile up (20+ by Dec 2): remove merged ones now and then.
-  Dec 4: `dr-ws` (branch ws) is the main work copy; `dr-ideas` and
+  Dec 3: `dr-ws` (branch ws) is the main work copy; `dr-ideas` and
   `dr-fixes` were for the idea picks and the fixes batch.
 - Tests: `tools/tests/` (see its README): `bash tools/tests/run_all.sh`
   is the regression run (~20 min). The session's scratchpad and any local
@@ -160,6 +160,9 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   `ui.js`: Settings. `guide.js`: the Guide and its glossary.
 
 ## Gotchas learned the hard way
+- **Dates:** check `date -u` before writing one. Work done Dec 3 was
+  first labelled Dec 4 (fixed in the docs and comments the same day; the
+  file name `ideas-dec4.md` stays).
 - `st.sAlong` isn't measured from the start line: use the distance since
   the car crossed it.
 - From the chase camera the car hides the first few metres ahead; check

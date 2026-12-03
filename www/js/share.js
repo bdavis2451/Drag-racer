@@ -1,5 +1,5 @@
 // ===========================================================================
-// SHARE (the idea sweep, Dec 4: "share a timeslip or dyno sheet"): the
+// SHARE (the idea sweep, Dec 3: "share a timeslip or dyno sheet"): the
 // timeslip or the dyno graph as a picture, in the game's pixel font, to the
 // phone's share sheet (iPhone, Android browsers) or, where there's none, a
 // download.

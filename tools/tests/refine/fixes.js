@@ -1,4 +1,4 @@
-// The fixes batch (Dec 4): Style > Wheels' "Go to Wheels & Tires" lands on the wheels (it landed on the last part
+// The fixes batch (Dec 3): Style > Wheels' "Go to Wheels & Tires" lands on the wheels (it landed on the last part
 // used); AWD tire wear (the front tires wear by the weight on them, both axles show and get fresh tires, the grip
 // counts them, the tuner's "tires first" too; RWD unchanged); the two big turbos for 3.0-3.9 L sixes (listed
 // for them, near 3,000 hp built; shop only, the power packages keep their picks).

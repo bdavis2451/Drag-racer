@@ -1385,15 +1385,15 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .crewrow .pchip { white-space: nowrap; }
 .crewrow .lpos { min-width: 18px; text-align: center; }
 
-/* (the idea sweep, Dec 4) the Upgrade header: the short clock, so the tabs fit */
+/* (the idea sweep, Dec 3) the Upgrade header: the short clock, so the tabs fit */
 .top.sectop .clockchip .ck-full { display: none; }
 .top.sectop .clockchip .ck-short { display: inline; }
-/* (the idea sweep, Dec 4) the next race on the garage, with its Go */
+/* (the idea sweep, Dec 3) the next race on the garage, with its Go */
 .gwrap.hub .gstatus.gnext { cursor: default; box-shadow: var(--edge), inset 0 0 0 3px #2f8f3a; }
 .gwrap.hub .gstatus.gnext .btn { padding: 3px 8px; font-size: 9px; }
 .gwrap.hub .gstatus.gnext.blocked { box-shadow: var(--edge), inset 0 0 0 3px #a8742a; }
 
-/* (the idea sweep, Dec 4) the wall of names */
+/* (the idea sweep, Dec 3) the wall of names */
 .wallline { cursor: pointer; }
 .wallist { gap: 3px; max-height: 60vh; overflow: auto; }
 .wallrow { gap: 8px; }
@@ -1401,5 +1401,5 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .wallcv { width: 72px; flex: none; }
 .wallcv.q { display: inline-flex; align-items: center; justify-content: center; height: 30px; background: #22242c; color: #666; font-family: 'Press Start 2P', monospace; }
 
-/* (the idea sweep, Dec 4) share the slip */
+/* (the idea sweep, Dec 3) share the slip */
 .slip .sharebtn { position: absolute; right: 88px; top: 6px; font-size: 8px; padding: 4px 8px; }

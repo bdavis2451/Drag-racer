@@ -857,7 +857,7 @@
         h('div', { class: 'dim' }, 'Your wheels: ' + (ws ? '+' + (Math.round(ws * 100) / 100) + ' stars' : 'factory') + (inst.vis.rims ? '. Your ' + DR.RIM_NAMES[inst.vis.rims] + ' rims stay on the factory wheels.' : '.')),
         btn('Go to Wheels & Tires', function () {
           // straight to the driven wheels (the remembered slot is read only once a
-          // game, so it landed on the last part used: fixed Dec 4)
+          // game, so it landed on the last part used: fixed Dec 3)
           var wc = DR.axleOf(inst, 'wheels') === 'rear' ? 'wheels' : 'fwheels';
           DR.UI.remember({ bayCat: wc, shopGroup: 'tires', shopCat: 'wheels' }); UI.show(UI.Parts, wc);
         }, 'primary'));

@@ -1,4 +1,4 @@
-// The idea sweep's picks (Dec 4): 1 the shop's short lock lines, 2 the Upgrade tabs fit a phone's width, 9 the
+// The idea sweep's picks (Dec 3): 1 the shop's short lock lines, 2 the Upgrade tabs fit a phone's width, 9 the
 // next race on the garage, 5 rivals text you (crews, bosses, wanderers; once a night each), 3 the wall of names,
 // 10 the timeslip and the dyno sheet as pictures to share.
 const { chromium } = require('playwright');

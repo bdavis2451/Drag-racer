@@ -808,7 +808,7 @@
     S.m = chassis + e.w + fiW + extraRear + extraFront + extraMid;
     var front = chassisFront + e.w * share + extraFront + extraMid * 0.5;
     S.f = clamp(front / S.m, 0.2, 0.72);
-    // (Dec 4) AWD: the front tires' wear counts by the weight on them
+    // (Dec 3) AWD: the front tires' wear counts by the weight on them
     if (S.drive === 'AWD' && !ai && inst.wear && inst.wear.ftires) { S.tireWear = (1 - S.f) * S.tireWear + S.f * inst.wear.ftires.w; S.wearK = 1 - 0.2 * Math.pow(S.tireWear, 1.5); }
     // AWD on its own front tires: the front axle's share of the grip comes
     // from them (front runners on an AWD car are drive tires too)

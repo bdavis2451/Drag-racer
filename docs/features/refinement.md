@@ -475,7 +475,7 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
   conditions, the bets, mid-game spots by class, Midnight Madness's three,
   an Easy race won for half the bet, once a night).
 
-## The owner's answers (Dec 4, morning)
+## The owner's answers (Dec 3, morning)
 - **Each street challenger once a night: keep.**
 - The ideas doc (`ideas-dec4.md`): the owner is looking; answer to come.
 - **Round 3: go** ("go ahead and start round 3").
@@ -489,7 +489,7 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
 - **The boss: any street night** once the crew is beaten, after a callout
   text.
 
-## Round 3 build notes (Dec 4)
+## Round 3 build notes (Dec 3)
 - **Crews** (`street.js` `ST.CREWS`): Downtown "The Lights" (Tony
   "Two-Step" Vasquez, Shay Brooks, Marcus "Ghost" Lin; boss Vince "Redline"
   Okafor), Route 99 "Ramp Runners" (Dee "Overpass" Harmon, Rocco Bianchi,

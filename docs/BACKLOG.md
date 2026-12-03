@@ -56,7 +56,7 @@ the top of each section.
   before publishing: **shipped Dec 2** (`docs/features/dev-helpers.md`;
   not picked: tidying the old work folders). Then step 5
   (polish: every car's model, incl. the boxy dragster and Pro Mod,
-  dashboards, mirrors). **Started Dec 4** (owner: go, all four; see In progress). The tester's notes on the night circuits come first
+  dashboards, mirrors). **Started Dec 3** (owner: go, all four; see In progress). The tester's notes on the night circuits come first
   whenever they arrive.
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
   30): list approved as proposed (Muscle 4, JDM 5, Classic 4, Compact 5,
@@ -68,7 +68,7 @@ the top of each section.
 ## In progress
 
 - **Drivable races' polish pass** (step 5, `docs/features/drivable-circuit.md`;
-  owner, Dec 4: go, all four): car models (the boxy dragster and Pro Mod,
+  owner, Dec 3: go, all four): car models (the boxy dragster and Pro Mod,
   open pickup beds, odd shapes; rivals too), four dashboards (modern,
   classic, race car, truck), the game's engine sound in the 3D races, a
   rear-view mirror and a tidier HUD, assist settings in the pause menu.
@@ -117,15 +117,15 @@ to answer later.
   then picks: let the wide front end take a 31x13 slick, a FWD slick
   compound, or leave it. Follow-up: the tuner doesn't search the slider
   clutch low enough (tuner work).
-- **AWD spare tires (from AWD tire wear, Dec 4):** the pit's spare tires
+- **AWD spare tires (from AWD tire wear, Dec 3):** the pit's spare tires
   (Pit gear) are one set for the rear; on an AWD car the fronts keep their
   wear. Pack a front set too, or leave it?
 
 ## Parked ideas
 
 - **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
-  owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 4):
-  - **Liked, thinking on it (owner, Dec 4: "not sure it's a good idea to
+  owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 3):
+  - **Liked, thinking on it (owner, Dec 3: "not sure it's a good idea to
     prioritize them yet... make sure they fit the game feel"):** a used car
     lot (Street Legal Racing: project cars with miles, wear and surprises);
     dents you can see after circuit contact (ProStreet).
@@ -227,7 +227,7 @@ to answer later.
 - **Hilborn on methanol** runs lean with the stock fuel pump: realistic, but
   may surprise players. Revisit with the carb redo.
 
-## Shipped (moved here Dec 4; newest first)
+## Shipped (moved here Dec 3; newest first)
 
 Work that shipped, kept word for word from where it sat; a note says what
 changed since.
@@ -236,11 +236,11 @@ changed since.
   28 in the big-wheels build): once the parts list has been opened in a
   session, the button lands on the last category used (e.g. Intake
   Manifold) instead of the wheels. A small fix; waiting on a yes.
-  **Fixed Dec 4** (owner: yes): it opens the driven wheels.
+  **Fixed Dec 3** (owner: yes): it opens the driven wheels.
 - **AWD tire wear:** only the drive tires wear and get charged for fresh
   tires; an AWD car's front tires never wear. Add front wear and charge both
   axles?
-  **Shipped Dec 4** (owner: yes): an AWD car's front tires wear by the
+  **Shipped Dec 3** (owner: yes): an AWD car's front tires wear by the
   weight on them; both axles show and get fresh tires; the grip, the
   tuner's "tires first" and the circuit's wear line count both; RWD and FWD
   unchanged. Open: the pit's spare tires swap the rears only (Waiting).
@@ -249,7 +249,7 @@ changed since.
   spool). Records are ~3,000 / ~3,500. Option: a ~100 mm single or twin
   8891s. Asked Nov 13. Best decided before the rebalance (it changes the
   top of stages 5-6).
-  **Shipped Dec 4** (owner: both): a 102mm single ($28,000; 3,031 hp on
+  **Shipped Dec 3** (owner: both): a 102mm single ($28,000; 3,031 hp on
   a full-race 2JZ) and twin 8885s ($32,000; the 8891's compressor on an
   85 mm turbine so each spools on half a six; twin 8891s made only
   2,130-2,384 hp; 2,855 hp on a full-race VR38). The single is weak on a V
@@ -265,12 +265,12 @@ changed since.
   one tap; the circuit entry's "You" row overlap fixed by the shorter
   text). **Round 2 shipped Dec 3 overnight** (the rail, the Street tab with
   spot cards, the money races fixed, Midnight Madness). Each street
-  challenger once a night (owner: keep). **Round 3 shipped Dec 4** (crews,
+  challenger once a night (owner: keep). **Round 3 shipped Dec 3** (crews,
   bosses, early parts). Next: the idea sweep's picks (1, 2, 3, 5, 9, 10). Was: Round 2 (the layout:
   This Week | Drag | Circuit | Street | Events; the street spot cards; the
   money races fixed; Midnight Madness), then Round 3 (crews, bosses, early
   parts). Plan: `docs/features/refinement.md`.
-  The idea sweep's picks (1, 2, 3, 5, 9, 10) shipped Dec 4 (`docs/features/ideas-dec4.md`).
+  The idea sweep's picks (1, 2, 3, 5, 9, 10) shipped Dec 3 (`docs/features/ideas-dec4.md`).
 - **Refinement pass** (owner, Dec 3: "so many words... a lot of it should
   be under the hood"; unlocks shown as a notification after the fact, like
   Underground 2; look at the whole layout: strip, circuit, street,

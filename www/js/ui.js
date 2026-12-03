@@ -228,7 +228,7 @@
     return card;
   };
   // a lock, shortened for a card (the full reason stays in the toast)
-  // where a part opens, short for the shop's cards (the idea sweep, Dec 4:
+  // where a part opens, short for the shop's cards (the idea sweep, Dec 3:
   // "Street night 1", "Class 1 · S2", "Circuit 2 · S3"; the full line on a tap)
   DR.shortWhere = function (t) {
     t = String(t || '');

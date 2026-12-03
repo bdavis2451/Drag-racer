@@ -238,7 +238,7 @@ targets above are reachable only with turbos the shop doesn't offer yet.
 Also fixed in the audit: valvetrain and oiling descriptions now give an
 engine's real gain (a 4G63's Pro Mod valvetrain: 3,900 rpm, not 2,300).
 
-## The two big turbos (Dec 4, the owner: "both")
+## The two big turbos (Dec 3, the owner: "both")
 
 The 2JZ and the VR38 stopped at ~2,350 / ~2,450 hp (twin 7685s ran out of
 flow; the Pro Mod twins were too big to spool). The owner picked both

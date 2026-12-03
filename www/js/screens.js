@@ -171,7 +171,7 @@
         h('div', {}, best.label), why ? h('div', { class: 'gsmall warn' }, '⚠ ' + why.msg) : best.sub ? h('div', { class: 'gsmall dim' }, best.sub) : null),
       skip, why ? btn(why.fix[0], why.fix[1], 'small go') : goBtn(best));
   };
-  // the next thing to race, for the garage (the idea sweep, Dec 4: "next
+  // the next thing to race, for the garage (the idea sweep, Dec 3: "next
   // race from the garage"): one line and its Go (or what's in the way)
   UI.nextChip = function () {
     if (!G.dayAgenda) return null;
