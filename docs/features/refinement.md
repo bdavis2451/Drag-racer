@@ -1,8 +1,9 @@
 # Refinement pass (fewer words, complexity under the hood, layout)
 
-**Status (Dec 3):** the owner picked all of A (fewer words) and B (under
-the hood); talking about the layout, the city map and the street races
-before a plan. No code.
+**Status (Dec 3):** the owner picked A (fewer words), B (under the hood),
+the street fixed with spot bosses, the map replaced by a phone-friendly
+street screen (or redone), and the layout This Week | Drag | Circuit |
+Street | Events. Plan written below; waiting on its questions. No code.
 
 ## The owner's words (Dec 3)
 "I think we need a refinement pass. This is sooo many words. This game is
@@ -177,12 +178,93 @@ Events > Car shows).
   (both drag: strip ladders and class series) and the car shows; the
   Promoter is its own rail.
 
+## The owner's answers (Dec 3, later)
+- The street: "go with 2: Fix it and add spot bosses".
+- The map: "remove the map and make a new street screen that is more
+  mobile friendly, or redo the map to be more mobile friendly. open to
+  opinions and ideas here."
+- Event hosting: "keep it in Meets but change Meets to Events".
+
+## Research for the street (Dec 3)
+- **Tokyo Xtreme Racer:** rivals are grouped in teams; beat every member
+  and the team's leader challenges you; in TXR3, beating a leader or a
+  wanderer lets you buy their car. Wanderers belong to no team.
+  (speedrun.com TXR guide; Wikipedia, Tokyo Xtreme Racer 3; Gameranx.)
+- **Most Wanted's Blacklist:** each rival opens with so many race wins
+  and milestones; after beating one you pick 2 of 6 reward markers.
+  (StrategyWiki; NFS wiki; TrueAchievements.)
+- **Street Outlaws' list:** call out the driver directly above you, once
+  a week. (Wikipedia; fan rules on the Forza forum.) The game's No-Prep
+  King list already works this way (Drag).
+- Sources: https://www.speedrun.com/tokyo_xtreme_racer/guide/661yx ,
+  https://www.wikipedia.com/wiki/Tokyo_Xtreme_Racer_3 ,
+  https://gameranx.com/features/id/526540/article/tokyo-xtreme-racer-how-to-unlock-all-wanderers/ ,
+  https://www.strategywiki.org/wiki/Need_for_Speed:_Most_Wanted/Game_modes ,
+  https://nfs.fandom.com/wiki/Blacklist_Duel ,
+  https://Www.wikipedia.org/wiki/Street_Outlaws ,
+  https://forums.forza.net/t/street-outlaws/54187
+
+## Street screen mockups (Dec 3)
+`tools/tests/audit/streetmock.js` (screenshots `shots/mock_*.png`): (A)
+spot cards, each with its piece of the city map as its picture, the crew
+and boss pips, tonight's hours and a wanderer tag; a spot's page with the
+crew, the boss and tonight's three challengers (Easy / Even / Tough). (B)
+the map fitted to the screen with big pins and a panel. Claude's pick: A
+(big tap targets; B's downtown pins crowd each other on a phone).
+
+## Plan (Dec 3, for the owner's OK)
+### Round 1: words, unlocks, under the hood (A and B; no menus move)
+- **Event cards as posters** (the career's cards, the street start's,
+  This Week's): name, when, a line of chips (distance, field, pay), 🎁 when
+  there's something to win, the button. The rest on a tap.
+- **Unlocks after the fact:** after a win, an UNLOCKED card with the parts'
+  icons and names (or the car), Ray's text ("New at the shop: ..."), NEW in
+  the shop. No unlock lists on cards, entry screens or slips.
+- **Locks in five words**; numbers as chips; **Where you stand** as a bar;
+  **results**: WIN or LOSE, the money, one tip, Details for the rest.
+- **The tour:** 4 pointers; **first-time cards:** one sentence each.
+- **The load-up** goes with your last choice ("Change" to pick); heat,
+  pressure, wear, licenses and pit gear only as warnings when they matter;
+  **sponsors** as a progress bar with the terms on a tap.
+- **A text budget** for every screen: about 40 words on its first view
+  (lists aside).
+### Round 2: the layout, and the street fixed
+- **The rail: This Week | Drag | Circuit | Street | Events.**
+  - Drag: the road (sections, the King), standings and sponsors, test &
+    tune and licenses, clubs and short series, the drag Kings.
+  - Circuit: the road (sections, the Championship), open races (Pixel
+    Raceway and the street circuits), the Night Series and invitations,
+    test laps and test days, the Circuit King.
+  - Street: the new spot screen (the map goes), the street start while it
+    lasts, the four spots, the wanderers on their nights.
+  - Events: car shows and your own events (the Promoter).
+  - Career's tabs, Practice and the Promoter rail go; This Week stays.
+- **The street races, fixed:** each night, three challengers measured in
+  the night's real conditions: Easy, Even and Tough, paying 0.5x, 1x and
+  2x the bet; smaller bets (Downtown $100-$500, Route 99 $250-$1,000,
+  Docks $500-$2,500, Runway $1,000-$5,000).
+### Round 3: crews and bosses
+- **Each spot has a crew** of three regulars (names, cars, a line each)
+  and a **boss**. Call out each regular once (a bet race); beat all three
+  and the boss texts you a callout; beat the boss for the reward
+  (question) and the next spot opens (question).
+- **Strength:** the crews fitted to your car when the spot opens (so
+  they're winnable), the bosses fixed builds to build toward (question).
+- **Wanderers** stay, at their spots on their nights.
+- **Wednesday's betting night at the strip** ("Grudge Night", the same
+  name as the career's events): folded into the spots and removed
+  (question).
+### Saves, rivals, left out
+- Old saves keep everything they've won; the street's crews start fresh.
+  The career's rivals (the snapshot) don't change.
+- Left out: street rep, a quick-race mode, the circuit venues on a map.
+
 ## Open questions
-- The street: fix the spots as a fair side event (pick your odds: Easy /
-  Even / Tough), add spot ladders with a boss each, or remove the spots
-  (keeping the street start and the career's street nights)?
-- The city map: the Street's screen only, remove it, or the hub of
-  everything?
-- The layout: This Week | Drag | Circuit | Street | Meets (Meets: car shows
-  and your own events), or keep the menus and only cut words?
-- Where the Promoter goes: Meets (with car shows), Home, or Drag?
+1. The street screen: spot cards (A) or the map redone (B)?
+2. A boss's reward: their car for sale, a unique part, cash, a pink slip?
+3. How spots open: each boss opens the next, or by drag class as now?
+4. Strength: crews fit your car and bosses fixed, all fitted, all fixed?
+5. The money races' odds and bets as above?
+6. Wednesday's betting night: remove it, or keep it renamed?
+7. The unlock moment: the UNLOCKED card and a text and NEW, or less?
+8. Which round first?
