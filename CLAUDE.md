@@ -62,6 +62,12 @@ questions, the plan as it stands, research notes with sources, and build
 notes (where the code lives, what was tested). It's mainly for Claude to
 work from across sessions; update it whenever a decision is made.
 
+**Notes that survive a compaction (owner, Dec 3).** Keep `docs/NOTES.md`
+current as we go (every decision, every ship, any long task's progress),
+never only at the end: a compaction can come at any time. Right after one,
+a hook (`.claude/settings.json`) tells Claude to read the notes and the
+feature file, then bring the notes up to date before anything else.
+
 ## Conventions
 
 - **Show options only where they fit.** A part appears for the engines and

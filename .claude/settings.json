@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"The conversation was just compacted. Before any other work: read docs/NOTES.md and the docs/features/ file for the work in progress, then bring docs/NOTES.md up to date from the summary (where we are, what is pending, decisions made, anything only the summary holds) so nothing from before the compaction is lost.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}
