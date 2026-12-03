@@ -134,6 +134,14 @@ to answer later.
   balance once the career is more solid. Until then the steep ramp across
   a class's sections stays (Normal, a good drive in a class-limit car:
   section 1 won 6/6, section 3 2/6, section 5 0/6).
+- **Career rework: Build 4 shipped Dec 2** (the street start for new
+  games: two street nights and two night sprints, stock parts opened group
+  by group, the racers fit your car; first-time cards; old saves get cards
+  for the new kinds only). That finishes the rework's plan. Still waiting
+  on the owner: rerun points (a rerun scores no "racing" points). For the
+  balance pass: the street start's pay and win rates, class 1 pay per
+  pass, the Hot Lap targets. Seen on the live build: the circuit entry's
+  "You: drive it yourself" row overlaps at phone size (a small fix, ask).
 - **Career rework: Build 3 shipped Dec 2** (the drag start: class 1 three
   sections of Test & Tune, Grudge Night, Shootout, Street; class 2 8-car
   Brackets and No-Prep with a Shootout or Grudge Night; reruns for the

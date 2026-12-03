@@ -440,11 +440,13 @@
     // the hub: what you're working toward on top, the car in the middle,
     // the five places to go along the bottom (Race on the right, under the thumb)
     var c = G.careerState(), st = DR.STAGES[c.stage], sp = c.sponsor[c.stage];
+    // the street start (a new game's first races) first, while it lasts
+    var SSm = DR.StreetStart, ssOn = !!(SSm && SSm.active() && !SSm.done());
     var status = h('div', { class: 'gstatus gcareer', onclick: function () { UI.show(UI.RaceMenu, 'career'); } },
-      h('span', { class: 'acc' }, 'Class ' + (c.stage + 1) + ': ' + st.name),
-      h('span', {}, G.ladderLine(c.stage)),
-      G.csec && G.cstage ? h('span', { class: '' }, 'Circuit ' + (G.cstage() + 1) + ': ' + (G.csec(G.cstage()) >= DR.CL.secCount(G.cstage()) ? 'Championship' : 'section ' + (G.csec(G.cstage()) + 1))) : null,
-      h('span', { class: sp ? '' : 'warn' }, sp ? DR.sponsorById(sp.id).name : 'No sponsor yet'));
+      ssOn ? h('span', { class: 'acc' }, 'The street: ' + SSm.count() + ' of 4 won') : null,
+      ssOn && !SSm.dragDone() ? h('span', { class: 'dim' }, 'The strip: after the street nights') : [h('span', { class: 'acc' }, 'Class ' + (c.stage + 1) + ': ' + st.name), h('span', {}, G.ladderLine(c.stage))],
+      ssOn && !SSm.circDone() ? h('span', { class: 'dim' }, 'The circuit: after the night sprints') : G.csec && G.cstage ? h('span', { class: '' }, 'Circuit ' + (G.cstage() + 1) + ': ' + (G.csec(G.cstage()) >= DR.CL.secCount(G.cstage()) ? 'Championship' : 'section ' + (G.csec(G.cstage()) + 1))) : null,
+      ssOn ? null : h('span', { class: sp ? '' : 'warn' }, sp ? DR.sponsorById(sp.id).name : 'No sponsor yet'));
     // the race team at a glance: how many cars are out racing
     var live = DR.Team ? DR.Team.active().length : 0;
     var teamChip = DR.Team && DR.Team.state().drivers.length ? h('div', { class: 'gstatus gteam', onclick: function () { UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); } },

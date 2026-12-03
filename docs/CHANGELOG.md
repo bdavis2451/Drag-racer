@@ -2,6 +2,36 @@
 
 Short notes for testing, newest first.
 
+## A new game starts on the street (career rework, part 4)
+
+- **New games only.** Start a new career to see it; your current save
+  plays as before.
+- **The street start:** before the strip and the track, four races at
+  night (Race > Career > The street). Two **street nights** on Friday
+  nights: a list of callouts (three, then four), slowest first, one race
+  each, lose one at most, $50 for every callout you beat. Two **night
+  sprints** on Saturday nights: 2 laps of Bayview Airfield, then the
+  Downtown Grand Prix, from the back of a handicap start. Drive it
+  yourself or send Danny. $80 to win. Nothing to enter.
+- **You start on stock parts.** Each street win opens a group of Street
+  level parts: night 1 the engine bolt-ons, night 2 the 50-shot and the
+  drivetrain basics, sprint 1 wheels, tires and pads, sprint 2 the
+  suspension and weight basics. The shop's lock tags say which race.
+- **Both street nights open the strip's career; both sprints open your
+  team's circuit career.**
+- **The street racers fit the car you pick,** so every starter can win.
+- **First-time cards:** the first time you meet something (the pit, a
+  list night, Test & Tune, a Shootout, the handicap start, Hot Laps,
+  nitrous...), a short card says what it is. An old save only gets them
+  for the new kinds: Hot Lap, Feature, Test & Tune, Shootout, Grudge Night
+  and the handicap start.
+- **Try:** a new career with the Beetle or the Metro, and one with a quick
+  starter (the Camaro V6); lose a street night and run it again; drive a
+  sprint and send Danny to the other. **Look out for:** a race you can't
+  win, the cards (too many? the right moment?), the shop's lock tags,
+  Ray's texts, and anything that still sends a new player to the strip
+  first.
+
 ## The drag career's new start (career rework, part 3)
 
 - **Drag class 1 (Backroad Beaters) is three sections now**, each a

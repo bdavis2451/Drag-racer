@@ -18,6 +18,10 @@
   // key: [from, text(data)]; once-only unless `again`
   var SCRIPT = {
     intro: ['ray', function () { return 'Couch is yours, kid. Bay three too, as long as you sweep up and don\'t touch my lathe. Your car runs. Barely. Go find out how barely: the strip\'s open for test and tune most days.'; }],
+    // the street start (streetstart.js): a new game's first texts
+    ssstart: ['ray', function () { return 'Couch is yours, kid. Bay three too, as long as you sweep up and don\'t touch my lathe. Your car runs. Barely. Nobody at the strip knows you yet, so start where everybody starts: the street. Friday nights there\'s a list on the eighth mile, Saturday nights a couple of laps round the old airfield (Race > Career > The street). Win and there\'s money for parts.'; }],
+    ssdrag: ['ray', function () { return 'Two street nights, two lists. Word gets around: the strip\'s first class, the Backroad Beaters, is open to you now (Race > Career > Strip). Test & Tune on Wednesday nights is a good place to start.'; }],
+    sscirc: ['ray', function () { return 'Both night sprints! The Club series at Pixel Raceway will take you and Danny now: your team\'s circuit career is open (Race > Career > Circuit). Sundays and Saturday nights, and they pay.'; }],
     circuit: ['ray', function () { return 'Danny says he\'s ready for his first Club race. Your team\'s circuit career is under Race > Career > Circuit: Sprints on Sundays, night street races on Saturday nights, and they pay. Better drivers are on the Team board when you can afford them.'; }],
     cup: ['ray', function (n) { return 'Your team won the ' + (G.cupName ? G.cupName(n) : 'Cup') + '!' + (n < 4 ? ' The road course people will sell you their good stuff now: brakes, bars, wings.' : '') + (n + 1 < DR.STAGES.length ? ' Next up for them: ' + G.cclassName(n + 1).replace(/^Circuit \d+: /, '') + '.' : ''); }],
     cking: ['ray', function () { return 'You beat Halvorsen. Kid, you\'re the Circuit King. Their 911 is in your garage: don\'t you dare put drag radials on it.'; }],
@@ -39,7 +43,7 @@
     hint: ['street', function (t) { return t; }, true],
     streettune: ['tuner', function () { return 'Saw that one go up in smoke. The street hasn\'t got half the grip of the strip, and the car\'s set up for the strip. Book me for a street tune (Upgrade > Tune > Tuner, pick Street) and pick it before your street races.'; }],
     couchrent: ['ray', function () { return 'You\'re winning now, kid, so here\'s the deal: ' + DR.money(DR.COUCH_RENT) + ' a month toward the lights and the shop, out of your cash on the 1st. Couch stays yours. If you\'re short, I\'ll run a tab: pay it off on the Home screen.'; }],
-    nephew: ['ray', function () { return 'My nephew Danny\'s been bugging me to race. He\'s green, but he\'s on your team now: he\'ll drive your circuit races (Race > Career > Circuit) while you run the strip. I paid for his drivers\' school, so he has a novice permit for the Club races. Pays by the race. Hire better drivers when you can.'; }],
+    nephew: ['ray', function () { return 'My nephew Danny\'s been bugging me to race. He\'s green, but he\'s on your team now: ' + (DR.StreetStart && DR.StreetStart.active() && !DR.StreetStart.circDone() ? 'he\'ll drive the night sprints when you don\'t (pick him on the entry screen), and your circuit races once they open.' : 'he\'ll drive your circuit races (Race > Career > Circuit) while you run the strip.') + ' I paid for his drivers\' school, so he has a novice permit for the Club races. Pays by the race. Hire better drivers when you can.'; }],
     bailout: ['ray', function () { return 'Saw your bank balance. Put ' + DR.money(DR.BAILOUT) + ' in it. Once, kid. Next time you\'re in the red it\'s the bank, or selling something: a car, the parts on the shelf. That\'s how the rest of us did it.'; }],
     evicted: ['ray', function () { return 'Landlord called me, kid. Couch is made up. Pay your rent first next time, then buy parts.'; }, true],
     rig: ['ray', function () { return 'Get yourself a trailer, kid. A truck in your garage with a hitch and an open car trailer (Upgrade > Pit & Trailer, about ' + DR.money(4500) + ') tows it for the gas. Cheaper than a flatbed every week, and nobody writes up a car on a trailer.'; }],
@@ -69,11 +73,14 @@
     var ph = st(), id = key + (typeof data === 'number' ? data : '');
     if (!sc[2] && ph.sent[id]) return;
     ph.sent[id] = true;
-    var m = { from: sc[0], text: sc[1](data), urgent: !!URGENT[key] };
+    var m = { from: sc[0], text: sc[1](data), urgent: !!URGENT[key], key: id };
     if (m.urgent) ph.queue.unshift(m); else ph.queue.push(m);
     G.save();
     setTimeout(pump, 400);
   };
+  // a text still waiting to arrive taken back (a new game's intro, when
+  // the street start replaces it)
+  P.unsend = function (key) { var ph = G.state && G.state.phone; if (!ph || !ph.queue) return; ph.queue = ph.queue.filter(function (m) { return m.key !== key; }); delete ph.sent[key]; };
   P.unread = function () { return G.state && G.state.phone ? G.state.phone.msgs.filter(function (m) { return !m.read; }).length : 0; };
   P.pending = function () { return G.state && G.state.phone && G.state.phone.queue ? G.state.phone.queue.length : 0; };
   // a text arrives when the player can take it in
@@ -120,10 +127,12 @@
     var s = G.state, c = s.career || {}, out = [];
     function hit(key, data) { if (silent) st().sent[key + (typeof data === 'number' ? data : '')] = true; else P.send(key, data); }
     if (s.stats.races >= 1) hit('firstrace');
-    if (s.stats.races >= 2) hit('circuit');
+    // (the street start has its own: the sprints open the circuit career)
+    if (s.stats.races >= 2 && !(DR.StreetStart && DR.StreetStart.active())) hit('circuit');
     if (s.stats.wins >= 1) hit('firstwin');
     // the first loss, on a car with no nitrous: Ray says what everyone runs
-    if (s.stats.races > s.stats.wins && !(s.cars || []).some(function (x) { return x.parts && x.parts.nitrous; })) hit('nitrous');
+    // (the street start: once the 50-shot is open)
+    if (s.stats.races > s.stats.wins && !(s.cars || []).some(function (x) { return x.parts && x.parts.nitrous; }) && (!DR.StreetStart || DR.StreetStart.groupOpen('power'))) hit('nitrous');
     for (var n = 1; n <= (c.stage || 0); n++) { hit('stage', n); if (n === c.stage) hit('stageRay', n); }
     if (s.cars.length >= 2) hit('secondcar');
     if (s.cars.some(function (x) { return x.won; })) hit('pinkwon');

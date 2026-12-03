@@ -7,6 +7,10 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- Dec 2 (late): career rework Build 4 shipped (the street start for new
+  games, the racers fitted to your car, first-time cards). The rework's
+  plan is done; next: the balance run-throughs the owner asked for, the
+  rerun-points answer, then the backlog (nitrous follow-ups, new cars).
 - Dec 2 (night): career rework Build 3 shipped (the drag start: class 1
   Test & Tune, Grudge Night, Shootout, Street in three sections; class 2
   8-car Brackets and No-Prep; reruns for the entry). Next: Build 4 (the

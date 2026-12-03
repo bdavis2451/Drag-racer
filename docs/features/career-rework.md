@@ -629,6 +629,114 @@ section 3, class 1's sections done).
   15.94, 17.57 s (the last is the Stock Motor one); the stock Miata runs
   about 16.1.
 
+## Build 4 notes (built Dec 2)
+- **The street start** (`www/js/streetstart.js`, `DR.StreetStart` = SS):
+  `c.ss = { on, won, open, fit }`, set by `SS.begin()` from the car pick's
+  Choose (`screens.js`). A save without `c.ss` (every save from before, and
+  test games that call `G.newGame` alone) plays exactly as before.
+  - **Events** (`SS.EVENTS`, ids `SS.D1`, `SS.D2`, `SS.C1`, `SS.C2`): the
+    street nights are ladder list nights (`ladder: true, type: 'street',
+    fmt: 'card'`, Friday night, 1/8 mile on the street, no entry,
+    `cash` 120 / 160 so the stake is $50 a callout); the sprints are
+    circuit ladder events (`cl: true, theme: 'night', cls: 'club'`,
+    Saturday night, 2 laps of Bayview Airfield / the Downtown Grand Prix,
+    `cash` 80, `fee` 0). Night 2 and sprint 2 wait for the first.
+  - **Hooks:** `G.eventLock` / `G.cupLock` (the street's own locks; class
+    1's events, its King and callouts wait for both street nights, Club's
+    events and Championship for both sprints), `DR.Ladder.evById`,
+    `G.cupEvent`, `CLD.field`, `DR.raceDayName`, `G.finishLadderEvent` and
+    `G.cupFinish` (a win: the event, its part groups, a half done opens its
+    career with a banner and Ray's text), `G.ladderAwards` (none on the
+    street), `G.cupUnlocks`/`DR.unlockChip`/`DR.unlockText` ('ss:<group>'),
+    `G.partUnlocked`/`G.unlockWhere` (a group's level 1 waits for its
+    event: "The street: Street night 1"), `G.dayAgenda` (This Week).
+    Street ids never go into the careers' own won lists.
+  - **List nights lose one at most** (`ladder.js`): the rule is now
+    `run.n - 1` (was `ceil(0.75 n)`: the same for 4-7 callouts, and lets a
+    3-callout night lose one). A street night scores no standings.
+  - **The racers fit your car** (the owner, Dec 2, after testing found the
+    Beetle, Metro and Mustang 2.3 couldn't win: "Racers fit your car"):
+    `SS.fitFor(inst)` at the start, kept in `c.ss.fit`. The eight names
+    stay; their cars come from the cars of $12,000 or less (not Pro), by
+    their stock eighth on the street at night: night 1 three slower than
+    yours (by 0.25-0.7 s, at least 0.12; none that slow: the slowest car
+    with a sloppy driver, skill 0.25); night 2 four around your car less
+    0.08 s for bolt-ons (+0.35, +0.2, +0.05, -0.1 s). The sprints: each
+    racer keeps their drag car (Wen Li, sprints only: a car near yours,
+    not a truck), their pace worked back from your car's ideal lap there
+    (`T.fieldPace`): sprint 1 5-15% slower, sprint 2 3.5-12% slower. The
+    ladder reads `ev.opps` / `ev._card`: getters on the street nights
+    return this game's card. The cheap cars' times (0.8 s cold) are worked
+    out while the car pick is up.
+  - **A higher level opens the first** (the owner, Dec 2: "Higher opens
+    the first"): a group's level 1 waits for its street event unless a
+    career win has opened a higher level of that group (class 1's Test &
+    Tune opens Sport wheels and tires, for one).
+- **First-time cards** (`www/js/firsttime.js`, `DR.First`):
+  `G.state.ft = { v: 1, seen: {} }`. Kinds: pit, list, testtune, grudge,
+  shootout, dialin, dnos, team, license, hcap, hotlap, feature, rental,
+  pitstop, cnos. A new game sees them all (`F.fresh()` from SS.begin); a
+  save without `ft` gets the old kinds marked seen, so only Hot Lap,
+  Feature, Test & Tune, Shootout, Grudge Night and the handicap start show.
+  Hooks: `UI.show` (the pit: pit + the night's kind), `DR.Race.raceDay`
+  (a bracket's dial-in), `DR.Race.start` (nitrous on the car, your own
+  passes only), the circuit entry (`circuitui.js`: the cards first, then
+  the entry; team, license, hcap / hotlap, feature, rental, pitstop,
+  cnos). None in tests (`tips.done`) or during the tour. A card tapped
+  away counts as Got it; "More in the Guide" opens its topic.
+- **Screens and texts:** Career's "The street" tab (first, and where Career
+  opens, until both halves are won), the garage's status line, the pit
+  ("The street"), the sprint's entry ("The street", "five street racers",
+  6 cars), the result ("STREET NIGHT 1 WON: 3 of 3!"), This Week, the tour
+  (texts for a street start), Ray's texts (`ssstart` in place of the intro,
+  `ssdrag`, `sscirc`; Danny's text; no "circuit" text and no nitrous hint
+  before the 50-shot opens), the Guide ("The street start", the Race menu,
+  Parts, the glossary). The car pick says "plus $4,000 to start".
+- **Tested:** `tools/tests/start/ss1.js` (model), `ss2.js` (screens through
+  the real car pick), `ss3.js` (street night 1 with a hired drag driver;
+  sprint 1 driven in 3D). Balance probe, Danny (hired) over 16 races each:
+  sprint 1 won 10-16 of 16 for every starter, sprint 2 6-13 of 16.
+- **Seen, not changed (already on the live build):** on the circuit entry
+  screen at phone size the "You: drive it yourself" row's text overlaps.
+
+## Build 4 plan (Dec 2: answered; built: see Build 4 notes)
+**Owner's answers (Dec 2):** the street start is two street drag nights
+(list nights of 3, then 4 callouts) and two night sprints (Airfield, then
+Downtown); **each half opens its own career** (the drag nights the strip,
+the sprints the circuit); **new games must play it, existing saves skip
+it**, and it should "pay money and actually be a rewarding functional
+beginning"; on pay: "a bit less than class one and unlock the first
+upgrades": **new games start on stock parts and each street event opens one
+part group's first level** (drag night 1 the engine bolt-ons, drag night 2
+the 50-shot and a clutch, sprint 1 sport tires and pads, sprint 2 lowering
+springs and the weight delete); **$50 a callout won, $80 to win a sprint**
+(top five paid), no entry fees; **new street locals** (new names and cars,
+not class 1's regulars); first-time cards for all four groups (drag race
+days, circuit races, the team, nitrous); **existing saves get cards only for
+the new kinds** (Hot Lap, Feature, Test & Tune, Shootout, Grudge Night, the
+handicap start). Rerun points: unanswered, left as built (a rerun scores no
+racing points).
+(The plan as first written:)
+The owner didn't answer the rerun-points question with "go ahead with
+build 4": a rerun keeps scoring no racing points (my pick) until they say.
+- **The street start** (a new game's first chapter, before the strip and
+  circuit careers): four events at night on the street.
+  - Two **street drag nights** (Friday, 1/8 mile on the street): list
+    nights of 3, then 4 callouts, slowest first, lose at most one; class
+    1's slowest regulars at their first builds (no new rival builds: the
+    snapshot stays identical); small stakes.
+  - Two **night street sprints** (Saturday night): 2 laps of Bayview
+    Airfield, then the Downtown Grand Prix, a handicap start against five
+    of Club's slowest regulars at their first pace; you drive (3D) or
+    Danny does; small purses.
+  - Finishing them opens both careers (question 2); Ray's texts lead the
+    way; Career shows a "The street" card in place of the classes until
+    then; the street spots, practice and open races stay as they are.
+- **First-time cards:** a short card, once per save, the first time you
+  meet a mechanic (question 4): what it is in two or three lines and a
+  link to its Guide topic.
+- **Old saves:** question 3.
+
 ## Build 3 design outline (the drag start; after Build 2)
 - `ladder.js` builds the drag events (5 sections x Heads-Up, Bracket,
   No-Prep, Street; `DR.SECTIONS` = 5 in the gates and texts). New event

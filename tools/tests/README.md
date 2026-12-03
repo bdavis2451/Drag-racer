@@ -5,7 +5,7 @@ temporary folder). Headless Chromium + Playwright run them.
 
 - `bash tools/tests/run_all.sh`: the regression run (about 20 minutes):
   the rivals' snapshot, the drive-yourself circuit tests, the circuit
-  career tests, the drag tests. It serves `www/` itself on port 8150
+  career tests, the street start, the drag tests. It serves `www/` itself on port 8150
   (`PORT=` to change). `SOAK=1` adds the long drag soaks. Results:
   `tools/tests/out/all.txt`.
 - **Rivals' snapshot** (`snap_ai.js`, `snapai_base.txt`): the ET of every
@@ -39,6 +39,15 @@ What's what:
   and rentals, c3a endurance, c3ui the endurance entry screen, c4a the
   Build 2 layout: Club's three sections, Hot Laps, Features, endurance
   placement, old saves; c4ui its screens).
+- `start/`: the street start, career rework Build 4 (ss1 the model: an old
+  save as before, a new game's locks, stock parts, the fitted racers, both
+  street nights (lose one, a rerun), both sprints (Danny), the careers and
+  part groups opening, This Week, the phone, the first-time cards' lists;
+  ss2 the screens through the real car pick: the tour, the garage line,
+  Career > The street, the shop's tags, the pit's and a sprint's first-time
+  cards, the entry, This Week, the Guide; ss3 raced for real: street night 1
+  with a hired drag driver, night sprint 1 driven in 3D on the autopilot, K
+  and CAR to calibrate).
 - `drag/`: the drag side (ltest the ladder: every class's layout and
   each kind's flow, reruns; money; web1-14 screens and races (web2,
   web5-8 and web11 in class 3: a Heads-Up day, the pit, the load-up, the

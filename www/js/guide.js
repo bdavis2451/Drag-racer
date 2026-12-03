@@ -28,6 +28,13 @@
       "Automatics: the torque converter sets how high the engine revs on the line (low, medium or high stall). Without a transbrake you're on the foot brake, which only holds so much: the game eases off the throttle for you (BRAKES AT LIMIT) and the launch is a little softer. A transbrake holds full throttle and boost, and lets go instantly.",
       "The lights on the dash: LCK line lock, TB transbrake, 2ST 2-step, NOS nitrous spraying, TC traction control cutting power, BRK the foot brake can't hold the car. The \"?\" by the dash says the same until you touch the gas."
     ] },
+    { id: 'streetstart', g: 'start', t: 'The street start', cards: ['The street'], see: ['street', 'dragcareer', 'ccareer', 'parts'], p: [
+      "A new game starts on the street, at night, before the strip and the track: two street nights and two night sprints (Race > Career > The street). A save from before keeps its career as it was.",
+      "Street nights (Friday nights, an eighth mile on the street): a list of callouts, three on the first night and four on the second, slowest first. One race against each; lose one at most. Every callout you beat pays $50, and there's nothing to enter. Win both nights and the strip's drag career opens (class 1).",
+      "Night sprints (Saturday nights): 2 laps against five street racers, Bayview Airfield first, then the Downtown Grand Prix, from a handicap start (slowest first). Drive it yourself or send Danny. $80 to win, $50, $30, $20 and $10 behind, nothing to enter. Win both and your team's circuit career opens (Club).",
+      "Your car starts on stock parts, and each street win opens a group of first-level (Street) parts in the shop: street night 1 the engine bolt-ons; night 2 a 50-shot nitrous kit and the drivetrain basics; sprint 1 wheels, tires and brake pads; sprint 2 the suspension and weight basics. A locked part's tag says which race opens it.",
+      "Lose a street night and you can run it again at once; a sprint runs again next Saturday night. Practice, the street spots and the open circuit races are open all along."
+    ] },
     { id: 'garage', g: 'start', t: 'The garage', see: ['work', 'shelf', 'style'], p: [
       "The garage is home. Along the bottom: Upgrade (parts, packages, shelf, setup, dyno, logbook), Style (body kits and paint), Dealer, Team and Race.",
       "Use the arrows to switch cars; tap the car's name for My Cars, where you can sell a car or strip its parts.",
@@ -106,7 +113,7 @@
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
       "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar).",
-      "Career is your class: a row of class chips, its strip and circuit progress on one line, then Strip (the sections and their events), King (the King event), Standings, Sponsors, Circuit (the circuit career) and Kings.",
+      "Career is your class: a row of class chips, its strip and circuit progress on one line, then The street (a new game's first races, until they're won), Strip (the sections and their events), King (the King event), Standings, Sponsors, Circuit (the circuit career) and Kings.",
       "Street is the city at night: the street spots and the wanderers, on the City Map. Practice is test & tune, the license tests on the strip, and the circuit test lap. Events are the open circuit races, the Night Series and invitations, car clubs, short series and car shows. Promoter is your own events.",
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
     ] },
@@ -201,7 +208,7 @@
     // ---------------------------------------------------------------- building
     { id: 'parts', g: 'build', t: 'Parts, levels and unlocks', see: ['shelf', 'packages', 'risk'], p: [
       "Spend your winnings under Upgrade > Parts: engine swaps, turbos, superchargers, nitrous, gearboxes, suspension, tires and more. A part only shows for the engines and mods it goes with.",
-      "Parts come in levels: Street, Sport, Pro, Race and Pro Mod (gray, green, blue, purple and orange). Higher levels unlock as you win career races.",
+      "Parts come in levels: Street, Sport, Pro, Race and Pro Mod (gray, green, blue, purple and orange). Higher levels unlock as you win career races. A new game starts on stock parts: the street start's wins open the Street level, a group at a time.",
       "Drag wins open the drag and shared parts (converters, transbrakes, 2-steps, big nitrous, drag radials and slicks, ladder bars and 4-links, drag coilovers and shocks, wheelie bars, drag gears and spools, Powerglides and Lencos) and the drag cars.",
       "Circuit wins open the circuit and shared parts (anti-roll bars, aero, big brakes, track tires and road-race slicks, race coilovers and shocks, race cooling, dry sump, sequential and dual-clutch boxes) and the road-course cars (M3, S2000, RX-7, Corvette Z06, GT-R, 911 Turbo). Shared parts (engine, power adders, fuel, the rest) open with whichever side gets there first.",
       "A lock tag says where a part opens. \"Class 2, section 3\": the first two events you finish in that drag section open it. \"Circuit 2, section 3\": the first win there."
@@ -407,6 +414,7 @@
     ['Trap speed', 'The speed through the finish line (mph on the slip). It says how much power the car has; the ET says how well it used it.', [], 'data'],
     ['Quarter mile', 'The classic drag distance, 1,320 feet (1/4 on the slip). The eighth mile is half of it, 660 feet (1/8).', ['eighth mile', '1/4 mile', '1/8 mile'], 'dragcareer'],
     ['Heads-up', 'Racing with no handicap: both cars leave together and the first to the finish wins.', ['heads-up racing'], 'dragcareer'],
+    ['Street start', 'A new game\'s first races: two street nights and two night sprints. They open your first upgrades, the strip\'s career and your team\'s circuit career.', ['the street start'], 'streetstart'],
     ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target finishes it.', ['test and tune', 'test & tunes'], 'dragcareer'],
     ['Grudge Night', 'A night of one-on-one races at the strip, settled legally. In the career: a card of heads-up races on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
     ['Shootout', 'One time trial pairs you with the regular nearest your time, then best of three, heads-up.', ['shootouts'], 'dragcareer'],

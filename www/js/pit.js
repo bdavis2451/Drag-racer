@@ -23,7 +23,7 @@
     pitEv = ev;
     var missed = DR.Ladder.checkCall(ev), run = DR.Ladder.runFor(ev), inst = G.car();
     if (missed) setTimeout(function () { UI.toast(missed); }, 300);
-    var back = function () { UI.show(UI.RaceMenu, 'career'); };
+    var back = function () { if (ev.ss) UI.careerSub = 'street'; UI.show(UI.RaceMenu, 'career'); };
     if (!run || !inst) {
       pitEv = null;
       var last = G.careerState().lastRun;
@@ -106,10 +106,10 @@
       run.phase !== 'broke' && nc && now < nc.t ? btn('To the lanes now', function () { if (dmg) return UI.toast('The car\'s broken: it can\'t make the call'); UI.timeNews(G.advanceTo(nc.t)); DR.Ladder.go(ev); }) : null,
       run.phase !== 'broke' ? btn('Tune (10 min)', tune) : null,
       DR.Pit && DR.Pit.bigEvent(ev) && run.load && UI.vendorRow ? btn('Vendor row', function () { UI.vendorRow(ev, run); }) : null,
-      btn('Leave the event', function () { UI.confirm('Leave ' + DR.raceDayName(ev) + '? Your day ends here: points for what you raced, no purse for the rounds you don\'t run.', function () { DR.Ladder.withdraw(ev); pitEv = null; back(); }, 'Leave'); }));
+      btn('Leave the event', function () { UI.confirm('Leave ' + DR.raceDayName(ev) + '? ' + (ev.ss ? 'Your night ends here: you keep what you\'ve won.' : 'Your day ends here: points for what you raced, no purse for the rounds you don\'t run.'), function () { DR.Ladder.withdraw(ev); pitEv = null; back(); }, 'Leave'); }));
     return h('div', { class: 'screen' }, UI.top('PIT', back),
       h('div', { class: 'content pit' },
-        h('div', { class: 'pix acc' }, DR.raceDayName(ev)), h('div', { class: 'gsmall dim' }, DR.Cal.fmt(now) + ' • ' + DR.STAGES[ev.stage].name + ' • section ' + (ev.sec + 1)),
+        h('div', { class: 'pix acc' }, DR.raceDayName(ev)), h('div', { class: 'gsmall dim' }, DR.Cal.fmt(now) + ' • ' + (ev.ss ? 'The street' : DR.STAGES[ev.stage].name + ' • section ' + (ev.sec + 1))),
         head, h('div', { class: 'pitcols' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'THE DAY'), sched), carBox), read, work, btns));
   };
 })();

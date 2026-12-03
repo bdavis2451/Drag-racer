@@ -631,7 +631,7 @@
       else run.losses++;
       run.log.push([o2.name, !!res.win]);
       run.i++;
-      var need = Math.ceil(run.n * 0.75), done = run.i >= run.n || run.losses > run.n - need;
+      var need = run.n - 1, done = run.i >= run.n || run.losses > run.n - need;
       if (!done) {
         var cw = ev.type === 'grudge' ? 'race' : 'callout';
         out.news.push((res.win ? 'Won' : 'Lost') + ' ' + cw + ' ' + run.i + ' of ' + run.n + '. Next: ' + ev.opps[run.i].name + (run.losses ? ' (no more losses)' : ''));
@@ -656,10 +656,12 @@
     return endRun(ev, run, false, out);
   };
   // a list night's end: the points (you, and the callouts who beat you),
-  // done if you lost no more than one in four
+  // done if you lost no more than one (the street start's nights: no
+  // standings)
   function cardEnd(ev, run, out) {
-    var c = C(), si = ev.stage, need = Math.ceil(run.n * 0.75); c.pts = c.pts || {}; var P = c.pts[si] = c.pts[si] || { me: 0, r: {} };
-    var ok = run.wins >= need;
+    var c = C(), si = ev.stage, need = run.n - 1, ok = run.wins >= need;
+    if (ev.ss) { run.pts = 0; return endRun(ev, run, ok, out); }
+    c.pts = c.pts || {}; var P = c.pts[si] = c.pts[si] || { me: 0, r: {} };
     run.pts = (run.rerun ? 0 : DR.PTS.race) + DR.PTS.round * run.wins + (ok ? DR.PTS.win : 0); P.me += run.pts;
     run.log.forEach(function (x) { if (!x[1]) P.r[x[0]] = (P.r[x[0]] || 0) + DR.PTS.round; });
     return endRun(ev, run, ok, out);
@@ -700,7 +702,7 @@
       out.unlocks = res.unlocks || [];
       if (res.banner) out.news.push(res.banner);
       if (res.contract) out.news.push(res.contract); else if (res.contractLine) out.notes.push([/^Counted/.test(res.contractLine) ? 'good' : 'dim', res.contractLine]);
-      out.news.unshift(ev.fmt === 'card' ? (ev.type === 'grudge' ? 'GRUDGE NIGHT DONE: ' : 'LIST NIGHT DONE: ') + run.wins + ' of ' + run.n + '!' : ev.fmt === 'tt' ? 'TEST & TUNE DONE!' : 'YOU WON THE ' + (DR.raceDayName(ev)).toUpperCase() + '!');
+      out.news.unshift(ev.fmt === 'card' ? (ev.ss ? ev.name.toUpperCase() + ' WON: ' : ev.type === 'grudge' ? 'GRUDGE NIGHT DONE: ' : 'LIST NIGHT DONE: ') + run.wins + ' of ' + run.n + '!' : ev.fmt === 'tt' ? 'TEST & TUNE DONE!' : 'YOU WON THE ' + (DR.raceDayName(ev)).toUpperCase() + '!');
     } else {
       var again = 'Run it again now' + (ev.entry ? ' (the ' + DR.money(ev.entry) + ' entry)' : '') + ', or next week.';
       out.news.push(ev.fmt === 'card' ? run.losses + ' losses: the night\'s over. ' + again : again);
@@ -932,7 +934,7 @@
         var o2 = ev.opps[run.i];
         run.losses++; run.log.push([o2.name, false]); run.i++;
         out.push('Missed the ' + (ev.type === 'grudge' ? 'race' : 'callout') + ' with ' + o2.name + ': a loss.');
-        var need = Math.ceil(run.n * 0.75);
+        var need = run.n - 1;
         if (run.i >= run.n || run.losses > run.n - need) { cardEnd(ev, run, { money: [], news: [], notes: [], unlocks: [] }); break; }
       }
     }

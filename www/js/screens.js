@@ -47,9 +47,15 @@
             h('div', { class: 'gsmall dim' }, car.real), statBars(S),
           gst('ENGINE', S.eng.name), gst('POWER', Math.round(S.peakHp) + ' hp', 'acc'), gst('WEIGHT', UI.kgLb(S.m)), gst('DRIVE', S.drive)),
         h('div', { class: 'gsel' }, btn('◀', function () { cyc(-1); }, 'arrow'),
-          h('div', { class: 'gname' }, h('div', { class: 'pix acc' }, car.name), h('div', { class: 'dim' }, (starterIdx % ids.length + 1) + ' / ' + ids.length + ' • free, plus ' + DR.money(G.defaults().money) + ' for parts')),
+          h('div', { class: 'gname' }, h('div', { class: 'pix acc' }, car.name), h('div', { class: 'dim' }, (starterIdx % ids.length + 1) + ' / ' + ids.length + ' • free, plus ' + DR.money(G.defaults().money) + ' to start')),
           btn('▶', function () { cyc(1); }, 'arrow'),
-          btn('Choose', function () { G.newGame(id); UI.toast('Welcome to the strip! You have ' + DR.money(G.state.money) + ' to spend.'); UI.show(UI.Garage); }, 'go'))));
+          btn('Choose', function () {
+            G.newGame(id);
+            // a new game starts on the street (streetstart.js)
+            if (DR.StreetStart) { DR.StreetStart.begin(); UI.toast('Welcome to the street! You have ' + DR.money(G.state.money) + '. Your first races: Race > Career > The street.'); }
+            else UI.toast('Welcome to the strip! You have ' + DR.money(G.state.money) + ' to spend.');
+            UI.show(UI.Garage);
+          }, 'go'))));
   };
 
   // ---------------------------------------------------------------- RACE MENU
@@ -289,19 +295,29 @@
   // stop to see it on the right.
   var selEv = null;
   var NODE_GLYPH = { headsup: 'HU', bracket: 'BKT', noprep: 'NP', street: 'ST', testtune: 'TT', grudge: 'GR', shootout: 'SO', show: 'SHOW', boss: 'KING' };
-  var careerTab = 'days', selCStage = null;
-  // the class page: its sections, its King event, its standings, and the Kings
-  function careerView() {
-    var c = G.careerState();
-    pickStage(c); remember();
-    if (UI.careerSub) { careerTab = UI.careerSub === 'ladder' ? 'king' : UI.careerSub; UI.careerSub = null; }
-    var tabs = h('div', { class: 'schips' },
+  var careerTab = 'days', selCStage = null, ssShown = false;
+  function careerTabs(ssOn) {
+    return h('div', { class: 'schips' },
+      ssOn ? chip('The street', careerTab === 'street', function () { careerTab = 'street'; UI.refresh(); }) : null,
       chip('Strip', careerTab === 'days', function () { careerTab = 'days'; UI.refresh(); }),
       chip('King', careerTab === 'king', function () { careerTab = 'king'; UI.refresh(); }),
       chip('Standings', careerTab === 'stand', function () { careerTab = 'stand'; UI.refresh(); }),
       UI.sponsorsView ? chip('Sponsors', careerTab === 'spons', function () { careerTab = 'spons'; UI.refresh(); }) : null,
       chip('Circuit', careerTab === 'circuit', function () { careerTab = 'circuit'; UI.refresh(); }),
       chip('Kings', careerTab === 'kings', function () { careerTab = 'kings'; UI.refresh(); }));
+  }
+  // the class page: its sections, its King event, its standings, and the Kings
+  function careerView() {
+    var c = G.careerState();
+    pickStage(c); remember();
+    // the street start (a new game's first races): its own tab, first, and
+    // where the career opens until it's done
+    var ssOn = !!(DR.StreetStart && DR.StreetStart.active() && !DR.StreetStart.done());
+    if (ssOn && !ssShown) { careerTab = 'street'; ssShown = true; }
+    if (UI.careerSub) { careerTab = UI.careerSub === 'ladder' ? 'king' : UI.careerSub; UI.careerSub = null; }
+    if (careerTab === 'street' && !ssOn) careerTab = 'days';
+    if (careerTab === 'street') return h('div', {}, careerTabs(ssOn), UI.streetStartView());
+    var tabs = careerTabs(ssOn);
     // the class at a glance. The strip and the circuit are two ladders: a
     // King opens the next drag class, a Championship the next circuit class.
     var circ = careerTab === 'circuit' && UI.circuitCareerView && G.cstage, st = DR.STAGES[selStage], kingDone = G.eventWon(st.boss), status, chips;

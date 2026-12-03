@@ -1,6 +1,6 @@
 #!/bin/bash
 # The regression run: the circuit drive tests, the circuit career tests,
-# the drag tests, the rivals' snapshot. Serves ../../www itself on $PORT
+# the street start, the drag tests, the rivals' snapshot. Serves ../../www itself on $PORT
 # (default 8150). SOAK=1 adds the long drag soaks (an hour or more).
 # Results: out/all.txt (one line a test), each test's output in out/.
 cd "$(dirname "$0")"; T=$(pwd); ROOT=$(cd ../.. && pwd)
@@ -20,6 +20,10 @@ done
 # the circuit career
 for t in c1a c2a c3a c3ui c4a c4ui; do
   timeout 1500 node circuit/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
+done
+# the street start (a new game's first races) and the first-time cards
+for t in ss1 ss2 ss3; do
+  timeout 1500 node start/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the drag side
 bash drag/runall.sh; sed 's/^/drag: /' drag/out/run.txt >> out/all.txt

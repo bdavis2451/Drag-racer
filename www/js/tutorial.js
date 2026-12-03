@@ -12,20 +12,22 @@
   // where a step happens: the garage, or a tab of the Race menu
   var GAR = { fn: function () { return UI.Garage; } };
   function race(tab) { return { fn: function () { return UI.RaceMenu; }, arg: tab }; }
+  // a new game starts on the street (streetstart.js)
+  function ss() { return !!(DR.StreetStart && DR.StreetStart.active() && !DR.StreetStart.done()); }
   T.STEPS = [
-    { at: GAR, title: 'WELCOME TO THE STRIP', text: 'You start with one tired car, a little money and your uncle\'s couch. Each class has sections of events to work through (three in the first) and a King to beat; win the class and the next one opens. This tour takes a couple of minutes. Skip it any time.' },
-    { at: GAR, sel: '.gstatus.gcareer', title: 'YOUR CAREER', text: 'Where you are and what\'s next. Tap it any time for the sections, the King event and the standings.' },
-    { at: GAR, sel: '.gbb.shop', title: 'UPGRADE', text: 'Buy parts and fit them. Each job takes time: do it yourself (free, the clock moves while you wrench) or pay the shop (they keep the car till it\'s done). Tuning and the dyno live here too. Start with tires: power you can\'t put down is wasted.' },
+    { at: GAR, title: function () { return ss() ? 'WELCOME TO THE STREET' : 'WELCOME TO THE STRIP'; }, text: function () { return ss() ? 'You start with one tired car on stock parts, a little money and your uncle\'s couch. Your first races are on the street: two street nights and two night sprints. Win them for your first upgrades, and to open the strip\'s career and your team\'s circuit career. This tour takes a couple of minutes. Skip it any time.' : 'You start with one tired car, a little money and your uncle\'s couch. Each class has sections of events to work through (three in the first) and a King to beat; win the class and the next one opens. This tour takes a couple of minutes. Skip it any time.'; } },
+    { at: GAR, sel: '.gstatus.gcareer', title: 'YOUR CAREER', text: function () { return ss() ? 'Where you are and what\'s next. Tap it any time for the street, then the sections, the King event and the standings.' : 'Where you are and what\'s next. Tap it any time for the sections, the King event and the standings.'; } },
+    { at: GAR, sel: '.gbb.shop', title: 'UPGRADE', text: function () { return 'Buy parts and fit them. Each job takes time: do it yourself (free, the clock moves while you wrench) or pay the shop (they keep the car till it\'s done). Tuning and the dyno live here too. ' + (ss() ? 'Your first upgrades open as you win on the street; the shop says which win opens what.' : 'Start with tires: power you can\'t put down is wasted.'); } },
     { at: GAR, sel: '.gstatus.ghome', title: 'HOME', text: 'Sleep, your garage work, and the money. Ray\'s couch is free while you find your feet; bills come out on the 1st. The bank lends, if you must.' },
     { at: GAR, sel: '.gbb.team', title: 'TEAM', text: 'You drive the drag races. The circuit is your team\'s career: you start with Danny, Ray\'s nephew, a rookie with a novice permit who races your circuit career (Sundays and Saturday nights). Hire better drivers, and a tuner, here.' },
     { at: GAR, sel: '.phonebtn', title: 'YOUR PHONE', text: 'Uncle Ray texts now and then: advice, news, the odd invitation. A card drops in at the top when one arrives; tap it to read.' },
     { at: GAR, sel: '.gbb.race', title: 'RACE', text: 'Where the racing is. Let\'s look inside.' },
     { at: race('week'), sel: '.srail-i.rt-week', title: 'THIS WEEK', text: 'Your career\'s week, day and night: weeknights are for the street, weekends for the strip and the circuit. The clock only moves when you do something: race, wrench, sleep, or Go, which jumps ahead (it tells you what that skips first).' },
     { at: race('week'), sel: '.nextup', title: 'NEXT UP', text: 'The next thing you can race. Go takes you there: if it isn\'t on yet, the clock jumps ahead to when it is (and the bills don\'t wait).' },
-    { at: race('career'), sel: '.srail-i.rt-career', title: 'CAREER', text: 'Two ladders. The strip: your class\'s sections of events, the King event and the standings; beat the King and the next class opens. The Circuit tab is your team\'s own ladder: sections of circuit races, then the Championship for the next circuit class.' },
+    { at: race('career'), sel: '.srail-i.rt-career', title: 'CAREER', text: function () { return (ss() ? 'First, The street: two street nights on Fridays and two night sprints on Saturdays. Then two ladders.' : 'Two ladders.') + ' The strip: your class\'s sections of events, the King event and the standings; beat the King and the next class opens. The Circuit tab is your team\'s own ladder: sections of circuit races, then the Championship for the next circuit class.'; } },
     { at: race('career'), sel: '.srail-i.rt-map', title: 'STREET & EVENTS', text: 'Street is the underground: spots to race for cash on weeknights, the odd local legend, and Wednesday\'s Grudge Night at the strip. Events are the open circuit races, clubs, short series and car shows.' },
     { at: race('practice'), sel: '.srail-i.rt-practice', title: 'PRACTICE', text: 'Test & tune, any day the strip\'s open: solo passes with nothing on the line, and where the license tests are. Your best times are kept.' },
-    { at: race('practice'), sel: '.ecard.t-test .btn', title: 'YOUR FIRST PASS', text: 'Run a quarter mile and look at the slip: the 60-foot tells you how it launched, the ET what it all adds up to. Then you\'ll know what to fix first. The ? on the garage opens the Guide: every part of the game, with search and a glossary.' }
+    { at: race('practice'), sel: '.ecard.t-test .btn', title: 'YOUR FIRST PASS', text: function () { return 'Run a quarter mile and look at the slip: the 60-foot tells you how it launched, the ET what it all adds up to. Then you\'ll know what to fix first. ' + (ss() ? 'Then your first street night (Career > The street). ' : '') + 'The ? on the garage opens the Guide: every part of the game, with search and a glossary.'; } }
   ];
   var i = 0, layer = null;
   function end(done) {
@@ -62,8 +64,8 @@
     else layer.appendChild(h('div', { class: 'tut-dim' }));
     var low = r && r.top > window.innerHeight * 0.5;
     var card = h('div', { class: 'tut-card' + (low ? ' attop' : '') },
-      h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { class: 'pix acc' }, s.title), h('span', { class: 'dim gsmall' }, (i + 1) + ' / ' + T.STEPS.length)),
-      h('div', { class: 'tut-text' }, s.text),
+      h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { class: 'pix acc' }, typeof s.title === 'function' ? s.title() : s.title), h('span', { class: 'dim gsmall' }, (i + 1) + ' / ' + T.STEPS.length)),
+      h('div', { class: 'tut-text' }, typeof s.text === 'function' ? s.text() : s.text),
       h('div', { class: 'row', style: { justifyContent: 'space-between', gap: '6px', marginTop: '8px' } },
         btn('Skip tour', function () { end(false); }, 'small'),
         h('div', { class: 'row', style: { gap: '6px' } },

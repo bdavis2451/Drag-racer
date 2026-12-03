@@ -1327,3 +1327,7 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvlights i { width: 26px; height: 26px; border-radius: 50%; background: #3a1010; border: 2px solid #000; }
 .drvlights i.on { background: #ff2a1e; box-shadow: 0 0 10px #ff2a1e; }
 .drvres table { width: 100%; }
+
+/* first-time cards (firsttime.js) */
+.ftcard { max-width: 440px; }
+.ftcard p { margin: 6px 0; line-height: 1.35; }

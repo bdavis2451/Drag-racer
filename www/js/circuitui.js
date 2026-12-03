@@ -1032,7 +1032,13 @@
     return trackOk && (ev.theme === 'sprint' || ev.theme === 'night' || ev.theme === 'champ' || ev.theme === 'spec' || ev.theme === 'feature' || (ev.theme === 'endur' || ev.theme === 'hot') && tid === 'pixel');
   }
   // pick a car and a driver for a class (a team race: two of each)
+  // a career event's entry (the street start's sprints use it too)
+  UI.circuitEntry = function (ev) { entryModal(TM().classById(ev.cls), ev.track, false, false, ev); };
   function entryModal(cls, tid, series, teams, ev) {
+    // what's new about this kind of race, the first time (firsttime.js):
+    // the cards first, the entry after them
+    if (DR.First && !entryModal.carded) { var q = DR.First.forCircuit(ev, cls, tid, series, teams); if (q && q.length) { entryModal.carded = true; return DR.First.show(q, function () { entryModal(cls, tid, series, teams, ev); entryModal.carded = false; }); } }
+    entryModal.carded = false;
     var T = TM(), s = T.state(), selCar = null, selDrv = null, close, cars2 = [], drvs2 = [];
     var carBox = h('div', { class: 'col entlist' }), drvBox = h('div', { class: 'col entlist' }), sum = h('div', { class: 'entsum' }), go;
     var free = s.drivers.filter(function (d) { return !T.driverBusy(d.id); });
@@ -1130,7 +1136,7 @@
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) {
         var unl = G.cupUnlocks(ev);
-        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. ' + (ev.theme === 'hot' ? 'Your lap against nine of the class\'s regulars\' laps: beat the quickest to win.' : 'The field: ' + (ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')));
+        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' and opens ' + unl.map(function (u) { return DR.unlockChip(u).text; }).join(', ') : '') + '. ' + (ev.theme === 'hot' ? 'Your lap against nine of the class\'s regulars\' laps: beat the quickest to win.' : 'The field: ' + (ev.ss ? 'five street racers' : ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')));
         // a Hot Lap: the target for this car and driver (yours: at the
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {
@@ -1184,7 +1190,7 @@
       }
     }, 'primary');
     // ideal laps take a moment the first time: draw after the modal shows
-    close = UI.modal([h('h2', {}, ev ? ev.name + ' • ' + DR.TRACKS[tid].name : series ? cls.name + ' • Night Series' : cls.name + (teams ? ' • Team race' : '') + ' • ' + DR.TRACKS[tid].name), h('div', { class: 'gsmall dim' }, (ev ? G.cclassName(ev.stage) + ' • ' : '') + (ev && ev.theme === 'spec' && DR.CL ? DR.CL.specOf(ev.stage).series + ' cars: rent one, or your own built to the spec' : cls.floor ? 'Cars whose ideal lap at Pixel Raceway is ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car') + ' • ' + (hotEv ? 'one flying lap against ' + DR.CL.FIELD + ' regulars' : (ev ? ev.laps : T.lapsAt(cls, tid)) + ' laps • ' + (ev && ev.king ? 2 : ev ? DR.CL.FIELD + 1 : 6) + ' cars') + (teams ? ' in three teams of two' : endur ? ' • two drivers a car, one stop' : '')),
+    close = UI.modal([h('h2', {}, ev ? ev.name + ' • ' + DR.TRACKS[tid].name : series ? cls.name + ' • Night Series' : cls.name + (teams ? ' • Team race' : '') + ' • ' + DR.TRACKS[tid].name), h('div', { class: 'gsmall dim' }, (ev ? (ev.ss ? 'The street' : G.cclassName(ev.stage)) + ' • ' : '') + (ev && ev.theme === 'spec' && DR.CL ? DR.CL.specOf(ev.stage).series + ' cars: rent one, or your own built to the spec' : cls.floor ? 'Cars whose ideal lap at Pixel Raceway is ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car') + ' • ' + (hotEv ? 'one flying lap against ' + DR.CL.FIELD + ' regulars' : (ev ? ev.laps : T.lapsAt(cls, tid)) + ' laps • ' + (ev && ev.king ? 2 : ev && ev.ss ? DR.CL.field(ev).length + 1 : ev ? DR.CL.FIELD + 1 : 6) + ' cars') + (teams ? ' in three teams of two' : endur ? ' • two drivers a car, one stop' : '')),
       h('div', { class: 'plvl' }, teams ? 'CARS (pick two)' : 'CAR'), carBox, h('div', { class: 'plvl' }, teams ? 'DRIVERS (pick two)' : endur ? 'DRIVERS (pick two: the first starts)' : 'DRIVER',
         UI.info('Driver skills', ['B = braking, C = cornering, K = consistency, each out of 100 (Team shows them in full).', 'Braking and cornering decide how much of the car\'s limit the driver uses; consistency how steady the laps are.'])), drvBox, sum,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('Cancel', function () { close(); }), go)]);
