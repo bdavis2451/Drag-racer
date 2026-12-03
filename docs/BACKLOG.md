@@ -138,9 +138,11 @@ to answer later.
   (`docs/features/shop-drag-circuit.md`). Decided: no check for new builds
   (the tester reloads).
 - **Refinement Round 1a shipped Dec 3** (posters, unlocks by Ray's text
-  and NEW, short locks). Next: Round 1b (results, Where you stand as a
-  bar, the tour's 4 pointers, one-sentence first-time cards, the load-up
-  remembered, warnings only, sponsors as a bar), then Round 2 (the layout:
+  and NEW, short locks). **Round 1b shipped Dec 3 overnight** (results,
+  Where you stand as a bar, the tour's 4 pointers, one-sentence first-time
+  cards, the load-up remembered, warnings only, sponsors as a bar, Go in
+  one tap; the circuit entry's "You" row overlap fixed by the shorter
+  text). Next: Round 2 (the layout:
   This Week | Drag | Circuit | Street | Events; the street spot cards; the
   money races fixed; Midnight Madness), then Round 3 (crews, bosses, early
   parts). Plan: `docs/features/refinement.md`.

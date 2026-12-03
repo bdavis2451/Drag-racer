@@ -350,7 +350,7 @@
       lock: lock && !run && !won ? lock : null,
       details: [what, h('div', { class: 'gsmall dim' }, (ev.cl ? 'The field: ' : 'The callouts: ') + who.join(', ')), pay,
         ev.half === 'drag' ? 'Win both street nights to open the strip\'s career.' : 'Win both night sprints to open your team\'s circuit career.'],
-      foot: b ? [b] : null });
+      foot: b ? [b, !ev.cl && UI.changeLoad ? UI.changeLoad(ev, b, !run && !lock && !live) : null] : null });
   }
   UI.streetStartView = function () {
     var n = SS.count();

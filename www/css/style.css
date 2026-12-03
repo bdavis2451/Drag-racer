@@ -202,6 +202,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 22px; background: var
 .slip .slipnote { text-align: center; font-size: 15px; }
 .slip .slipnote.good { color: var(--good); }
 .slip .slipnote.bad { color: var(--bad); }
+/* (the refinement pass) the rest of the result behind Details */
+.slip .slipdet { display: none; flex-direction: column; gap: 4px; }
+.slip .slipdet.open { display: flex; }
+.slip .slipmore { align-self: center; background: none; border: none; color: #8fd0ff; font: inherit; font-size: 13px; padding: 2px 0; cursor: pointer; }
 .slip .slipnote.dim, .slip .slipnote .dim { color: var(--dim); }
 .slip .slipnote .good { color: var(--good); }
 .slip .slipnote .bad { color: var(--bad); }
@@ -1342,3 +1346,23 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .poster .pdet { display: none; flex-direction: column; gap: 2px; }
 .poster.open .pdet { display: flex; }
 .poster .pmore { background: none; border: none; color: #8fd0ff; font: inherit; font-size: 13px; padding: 2px 0; cursor: pointer; }
+
+/* (the refinement pass) Where you stand as a bar: quicker to the left */
+.standbox { display: flex; flex-direction: column; gap: 2px; }
+.standbar { position: relative; height: 12px; background: #2a2d36; border: 1px solid #3a3d48; border-radius: 3px; margin: 3px 0 1px; }
+.standbar .sb-field { position: absolute; top: 0; bottom: 0; background: rgba(255, 130, 90, .5); }
+.standbar .sb-you, .standbar .sb-best { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; }
+.standbar .sb-you { background: var(--good); }
+.standbar .sb-best { background: #8fd0ff; }
+.sb-key { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.sb-key .k-field { color: #ff9a76; }
+.sb-key .k-you { color: var(--good); }
+.sb-key .k-best { color: #8fd0ff; }
+
+/* (the refinement pass) the sponsor's contract as a bar, the terms on a tap */
+.spbar { height: 8px; background: #2a2d36; border: 1px solid #3a3d48; border-radius: 3px; margin: 4px 0 2px; overflow: hidden; }
+.spbar span { display: block; height: 100%; background: var(--accent, #ffcc00); }
+.spbar.done span { background: var(--good); }
+.spterms { display: none; flex-direction: column; gap: 2px; }
+.spterms.open { display: flex; }
+.spcard .pmore { background: none; border: none; color: #8fd0ff; font: inherit; font-size: 13px; padding: 2px 0; cursor: pointer; align-self: flex-start; }

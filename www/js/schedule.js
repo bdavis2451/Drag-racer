@@ -102,9 +102,11 @@
     var w = G.slotWindow(slot);
     if (!w || w.open) return go();
     var close;
-    close = UI.modal([h('div', { class: 'pix acc' }, 'NOT ON RIGHT NOW'),
-      h('p', {}, what + ': ' + DR.slotName(slot) + (DR.SLOTS[slot].where && DR.slotName(slot).indexOf(' at ') < 0 && what.toLowerCase().indexOf(DR.SLOTS[slot].where.replace(/^the /, '')) < 0 ? ', at ' + DR.SLOTS[slot].where : '') + '. Next: ' + CAL.fmt(w.start, { long: true }) + '.'),
-      h('p', { class: 'gsmall' }, G.skipText(w.start)),
+    // (the refinement pass, Dec 3) when it's on, and only the warnings
+    var warn = G.skipText(w.start, false, true);
+    close = UI.modal([h('div', { class: 'pix acc' }, 'NOT ON YET'),
+      h('p', {}, what + ': ' + CAL.fmt(w.start, { long: true }) + '.'),
+      warn ? h('p', { class: 'gsmall bad' }, warn) : null,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } },
         btn('Cancel', function () { close(); }),
         UI.Calendar ? btn('Calendar', function () { close(); UI.show(UI.Calendar); }) : null,
@@ -113,20 +115,21 @@
   G.slotGate = gate;
   // What jumping the clock to t skips, in a line: how long, and the 1st of
   // the month (its bills) if it passes one.
-  G.skipText = function (t, noWork) {
-    var now = G.now(), dt = t - now, out = 'The clock jumps to ' + CAL.fmt(t) + ' (' + CAL.dur(dt) + ').';
+  G.skipText = function (t, noWork, warnOnly) {
+    var now = G.now(), dt = t - now, out = warnOnly ? '' : 'The clock jumps to ' + CAL.fmt(t) + ' (' + CAL.dur(dt) + ').';
     var first = CAL.firstOfNextMonth(now);
     if (first <= t) {
       var bills = (G.billsPreview ? G.billsPreview() : []).reduce(function (a, b) { return a + (b[1] || 0); }, 0);
-      out += ' You\'ll pass the 1st' + (bills ? ': bills ' + DR.money(bills) + '.' : ' (no bills due).');
+      if (bills || !warnOnly) out += ' You\'ll pass the 1st' + (bills ? ': bills ' + DR.money(bills) + '.' : ' (no bills due).');
     }
     if (!noWork && G.benchHours && G.benchHours()) out += ' Garage work you haven\'t done waits (' + CAL.dur(G.benchHours()) + ').';
-    return out;
+    return warnOnly ? out.trim() : out;
   };
   // Go to something later: say what the jump skips first (anything within
-  // the half hour just goes)
+  // the half hour just goes). (The refinement pass, Dec 3: one tap, unless
+  // the jump passes the 1st with bills due or leaves garage work waiting.)
   UI.goThere = function (t, label, go) {
-    if (DR.SCHED_OFF || t - G.now() < 0.5) { if (t > G.now()) UI.timeNews(G.advanceTo(t)); return go(); }
+    if (DR.SCHED_OFF || t - G.now() < 0.5 || !G.skipText(t, false, true)) { if (t > G.now()) UI.timeNews(G.advanceTo(t)); return go(); }
     var close = UI.modal([h('div', { class: 'pix acc' }, 'GO TO ' + String(label).toUpperCase()), h('p', {}, G.skipText(t)),
       h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } }, btn('Cancel', function () { close(); }),
         btn('Go', function () { close(); UI.timeNews(G.advanceTo(t)); go(); }, 'primary'))]);

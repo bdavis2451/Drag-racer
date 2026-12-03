@@ -448,6 +448,14 @@
         btn('Enter', function () { if (lock || issue) return UI.toast(lock || issue); DR.enterShow(sh, ev); }, 'small ' + (lock || issue ? 'disabled' : 'go'))));
   }
   // a ladder event: what it is, who's in it, the money, where you are in it
+  // (the refinement pass, Dec 3) a race day goes with your last load: this
+  // small link opens the load-up sheet instead
+  function changeLoad(ev, raceBtn, ok) {
+    var last = DR.Pit && DR.Pit.state && DR.Pit.state().last;
+    if (!ok || !UI.loadUp || !last || !last.way) return null;
+    return h('button', { class: 'pmore', onclick: function (e) { e.stopPropagation(); UI.loadFull = ev.id; raceBtn.click(); } }, 'Change load');
+  }
+  UI.changeLoad = changeLoad;
   function ladderCard(ev, isNext) {
     var th = DR.themeById(ev.type), lock = G.eventLock(ev), won = G.eventWon(ev), run = DR.Ladder.runFor(ev), c = G.careerState();
     var issue = G.car() ? G.carIssue(G.car(), ev) : '';
@@ -506,7 +514,7 @@
         ev.stage === 1 && ev.type === 'bracket' ? 'Your first brackets: you set a dial-in, the time you expect to run. The slower dial leaves first by the difference, so any car can win; run quicker than your dial and you break out and lose.' : null,
         h('div', { class: 'gsmall' }, money),
         G.car() ? h('div', { class: 'dim gsmall' }, '−' + DR.money(DR.runCost(G.spec(G.car())).total) + ' a pass') : null],
-      foot: [raceBtn] });
+      foot: [raceBtn, changeLoad(ev, raceBtn, !run && !lock && !issue)] });
   }
   function eventCard(ev, isNext) {
     if (ev.ladder) return ladderCard(ev, isNext);

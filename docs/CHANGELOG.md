@@ -2,6 +2,25 @@
 
 Short notes for testing, newest first.
 
+## Fewer words, part 2
+
+- **Race results:** WIN or LOSE, the money and one line: what happened, or
+  after a loss a tip ("Their car ran 0.28s quicker"). **Details** has the
+  money line by line, wear and the rest.
+- **The tour** is 4 quick pointers; the first-time cards are one sentence.
+- **The load-up** comes up once. After that a race day goes the way you
+  went last time; **Change load** on the event card picks again.
+- **The pit** shows your car only when something needs you (a warm engine,
+  worn tires, damage); otherwise "Ready to race".
+- **Sponsors:** the contract is a progress bar; **Terms** has the rest.
+- **Where you stand** (circuit entry) is a bar: the rivals' range, your car,
+  your best lap. Quicker is to the left.
+- **This Week's Go** jumps straight there (it asks only if bills are due on
+  the way).
+- **Try:** a few race days in a row (the load-up only the first time), a
+  loss on the street (the tip), the Sponsors tab, a circuit entry.
+  **Look out for:** anything you miss that used to be on screen.
+
 ## Fewer words, part 1
 
 - **Event cards are posters now:** name, when, a row of chips (distance,

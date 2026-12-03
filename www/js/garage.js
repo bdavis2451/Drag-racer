@@ -473,7 +473,9 @@
       h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LOOKS'), starMeter(stars)),
       !G.simMode() && S.fiType !== 'none' && !S.diesel && S.iat > 75 ? h('div', { class: 'bad gsmall' }, '🌡 Hot intake: ' + Math.round(S.iat) + ' C at ' + S.boostSet + ' psi') : null,
       !G.simMode() && DR.riskMax(S.risk) > 0.001 ? h('div', { class: 'bad gsmall' }, '⚠ ' + Math.round(DR.riskMax(S.risk) * 100) + '% failure risk') : null,
-      UI.wearBox(inst));
+      // (the refinement pass, Dec 3) wear only when it matters: worn tires or
+      // clutch (half gone), or the tuner's word on the slicks
+      G.wearList(inst).some(function (x) { return x.w >= 0.5; }) || (DR.Tuner && DR.Tuner.tireHint && DR.Tuner.tireHint(inst)) ? UI.wearBox(inst) : null);
     var sel = h('div', { class: 'gsel' },
       cars.length > 1 ? btn('◀', function () { cycle(-1); }, 'arrow') : null,
       h('div', { class: 'gname', onclick: function () { UI.show(UI.Cars); } }, h('div', { class: 'pix acc' }, DR.CARS[inst.carId].name), h('div', { class: 'dim' }, (idx + 1) + ' / ' + cars.length + ' • My Cars ▸')),

@@ -285,7 +285,13 @@
 // ---------------------------------------------------------------- the Sponsors tab
 (function () {
   var DR = globalThis.DR, G = DR.Game, UI = DR.UI, h = UI.h, btn = UI.btn, SP = DR.Sponsor;
-  function head(t, sub) { return h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, t), sub ? h('div', { class: 'dim gsmall' }, sub) : null)); }
+  // (the refinement pass, Dec 3) a header; the explaining goes behind its ?
+  function head(t, sub) { return h('div', { class: 'stagehead', style: { marginTop: '10px' } }, h('div', { class: 'grow row', style: { gap: '6px', alignItems: 'center' } }, h('div', { class: 'plvl' }, t), sub ? UI.info(t.split(' •')[0].toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }), [sub]) : null)); }
+  // how far the contract is: each line's share (2/3, or done)
+  function contractPct(pr) {
+    if (!pr.lines.length) return pr.done ? 1 : 0;
+    return pr.lines.reduce(function (a, l) { var m = /^(\d+)\/(\d+)$/.exec(String(l[1])); return a + (l[2] ? 1 : m ? Math.min(1, +m[1] / Math.max(1, +m[2])) : 0); }, 0) / pr.lines.length;
+  }
   function brandName(id) { var b = DR.sponsorById(id); return h('span', { class: 'pix', style: { color: b.col } }, b.name); }
   UI.sponsorsView = function (si) {
     var c = SP.state(), inst = G.car(), sp = c.sponsor[si], out = [];
@@ -293,11 +299,20 @@
     out.push(head('CLASS ' + (si + 1) + ' SPONSOR', 'One per class. The King only races sponsored drivers with the contract done.'));
     if (!sp) out.push(h('div', { class: 'spcard empty' }, h('div', { class: 'dim' }, 'Not signed yet.'), UI.sponsorPicker ? btn('Choose Sponsor', function () { UI.sponsorPicker(si); }, 'small go') : null));
     else {
-      var pr = G.contractProgress(si), info = DR.sponsorById(sp.id);
-      out.push(h('div', { class: 'spcard', style: { borderLeftColor: info.col } }, brandName(sp.id),
-        h('div', { class: 'gsmall dim' }, DR.money(sp.stipend || 0) + ' every race day • ' + DR.money(sp.perWin) + ' per win • contract: ' + DR.money(sp.bonus) + ' and a free car' + (sp.paid ? ' (paid)' : '')),
+      // (the refinement pass, Dec 3) the pay, the contract as a bar and a
+      // line; the terms on a tap
+      var pr = G.contractProgress(si), info = DR.sponsorById(sp.id), pct = contractPct(pr);
+      var terms = h('div', { class: 'spterms' },
         h('div', { class: 'gsmall' }, 'Contract: ' + SP.contractText(sp.contract, sp.prod) + '.'),
-        pr.lines.map(function (l) { return h('div', { class: 'gsmall ' + (l[2] ? 'good' : '') }, (l[2] ? '✔ ' : '• ') + l[0] + ': ' + l[1]); })));
+        h('div', { class: 'gsmall dim' }, 'Done, it pays ' + DR.money(sp.bonus) + ' and a free car' + (sp.paid ? ' (paid)' : '') + ', and the King will race you.'),
+        pr.lines.map(function (l) { return h('div', { class: 'gsmall ' + (l[2] ? 'good' : '') }, (l[2] ? '✔ ' : '• ') + l[0] + ': ' + l[1]); }));
+      var tbtn = h('button', { class: 'pmore', onclick: function () { var on = terms.classList.toggle('open'); tbtn.textContent = on ? 'Less ▴' : 'Terms ▾'; } }, 'Terms ▾');
+      out.push(h('div', { class: 'spcard', style: { borderLeftColor: info.col } },
+        h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', gap: '8px' } }, brandName(sp.id), h('span', { class: 'gsmall ' + (pr.done ? 'good' : 'dim') }, pr.done ? '✔ Contract done' : Math.round(pct * 100) + '% of the contract')),
+        h('div', { class: 'gsmall dim' }, DR.money(sp.stipend || 0) + ' a race day • ' + DR.money(sp.perWin) + ' a win'),
+        h('div', { class: 'spbar' + (pr.done ? ' done' : '') }, h('span', { style: { width: Math.round(pct * 100) + '%' } })),
+        pr.lines.length ? h('div', { class: 'gsmall' }, pr.lines.map(function (l) { return (l[2] ? '✔ ' : '') + l[0].replace(/ won$/, '') + ' ' + l[1]; }).join(' • ')) : null,
+        tbtn, terms));
     }
     // associates
     var ap = SP.assocPay();

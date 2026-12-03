@@ -481,7 +481,7 @@
     var sp = st();
     if (sp.empties) { var fill = sp.empties * P.BOTTLE.fill; G.pay(fill); trip.money.push(['Nitrous bottles refilled (' + sp.empties + ')', -fill]); trip.total -= fill; sp.bottles += sp.empties; sp.empties = 0; }
     run.trip = trip;
-    st().last = { pick: pack && pack.pick ? pack.pick : null, way: { haul: w.haul, trailer: w.trailer || null }, noMech: !!(pack && pack.noMech) };
+    st().last = { pick: pack && pack.pick ? pack.pick : null, auto: !!(pack && pack.auto), way: { haul: w.haul, trailer: w.trailer || null }, noMech: !!(pack && pack.noMech) };
     G.save();
     return '';
   };
@@ -567,6 +567,21 @@
   UI.loadUp = function (ev, go) {
     var inst = G.car(), s = P.state(), ways = P.ways(inst), last = s.last || {};
     var ok = ways.filter(function (w) { return !P.towIssue(inst, w, 0); });
+    // (the refinement pass, Dec 3) it goes with your last choice: the sheet
+    // only the first time, when the last load no longer works (it doesn't
+    // fit, the money isn't there), or from a card's "Change load"
+    var full = UI.loadFull === ev.id; UI.loadFull = null;
+    if (!full && last.way) {
+      var qw = ok.filter(function (w) { return sameWay(w, last.way); })[0];
+      if (qw) {
+        var qitems = P.packable(inst), qp = {};
+        if (last.auto || !last.pick) qp = P.autoLoad(inst, qw); else qitems.forEach(function (x) { if (last.pick[x.key]) qp[x.key] = true; });
+        var qsum = P.loadSum(qitems, qp), qmech = DR.Team && DR.Team.mechanic ? DR.Team.mechanic() : null;
+        var qtotal = (ev.entry || 0) - Math.min(G.careerState().credit || 0, ev.entry || 0) + (qw.haul === 'flatbed' ? L.FLATBED : qw.haul === 'tow' ? L.TOW_TRIP : 0) +
+          (qmech && !last.noMech ? DR.Team.mechWage(qmech) : 0) + s.empties * P.BOTTLE.fill;
+        if (!P.towIssue(inst, qw, qsum.lb) && qsum.room <= P.roomFor(inst, qw) + 1e-6 && G.canAfford(qtotal)) return go({ way: qw, pick: qp, auto: !!(last.auto || !last.pick), noMech: !!last.noMech });
+      }
+    }
     var way = ok.filter(function (w) { return sameWay(w, last.way); })[0] || ok.filter(function (w) { return w.haul === L.haulFor(inst); })[0] || ok[0] || ways[0];
     var pick = P.autoLoad(inst, way), close = null, body = h('div', { class: 'col', style: { gap: '6px' } }), noMech = !!last.noMech;
     function draw() {
@@ -611,7 +626,10 @@
         btn((ev.entry ? 'Enter ' : 'Go ') + DR.money(Math.max(0, total)), function () {
           if (bad) return UI.toast(issue || 'Too much for the room you have');
           if (!G.canAfford(total)) return UI.toast('That\'s ' + DR.money(total) + ' today');
-          close(); go({ way: way, pick: pick, noMech: noMech });
+          // whether you kept the automatic load (then the next race day packs
+          // what you own then) or picked your own
+          var auto = P.autoLoad(inst, way), same = Object.keys(auto).length === Object.keys(pick).length && Object.keys(pick).every(function (k) { return auto[k]; });
+          close(); go({ way: way, pick: pick, auto: same, noMech: noMech });
         }, 'primary' + (bad ? ' disabled' : ''))));
     }
     draw();

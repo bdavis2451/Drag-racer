@@ -142,7 +142,6 @@
         seat.addEventListener('change', dialFor);
         if (seat.value) dialFor();
       }
-      var techLine = cfg.theme !== 'strip' ? 'No tech on the street' : tech ? tech : 'Passed' + (S.tech ? ' (' + ['', 'roll bar', 'roll cage'][Math.min(2, S.tech)] + ')' : '');
       close = UI.modal([h('div', { class: 'pix acc' }, 'RACE DAY'),
         h('div', { class: 'pix' }, title || (cfg.lad ? DR.raceDayName(cfg.ev) : cfg.mode === 'career' ? DR.EVENT_TYPES[cfg.ev.type].name : 'Street race')),
         cfg.lad ? h('div', { class: 'acc' }, DR.Ladder.stepLabel(cfg)) : null,
@@ -157,10 +156,10 @@
         DR.Legal && !(cfg.round > 0) && !(cfg.lad && cfg.trip) ? DR.Legal.haulPicker(inst) : null,
         DR.sideBetRow ? DR.sideBetRow(cfg) : null,
         youOnly && drivers.length ? h('div', { class: 'dim gsmall', style: { marginTop: '4px' } }, 'You drive this one yourself.') : null,
-        h('div', { class: 'plvl', style: { marginTop: '6px' } }, 'TECH'), h('div', { class: tech ? 'bad' : '' }, techLine),
+        // (the refinement pass, Dec 3) tech and wear only when they matter
+        tech ? h('div', { class: 'bad', style: { marginTop: '6px' } }, tech) : null,
         DR.Race.tractionHint(inst, S, cond),
-        h('div', { class: 'plvl', style: { marginTop: '6px' } }, 'YOUR CAR'),
-        h('div', { class: 'dim' }, ws.map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ') + ' • fuel about ' + DR.money(DR.runCost(S).total) + ' a pass'),
+        ws.some(function (x) { return x.w >= 0.5; }) ? h('div', { class: 'bad gsmall', style: { marginTop: '6px' } }, ws.filter(function (x) { return x.w >= 0.5; }).map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
         h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', marginTop: '10px' } },
           btn('Not yet', function () { close(); }),
           btn('To the lanes', function () {
@@ -1059,6 +1058,9 @@
       // what the slip shows besides the times: news (stage unlocked, next
       // round), a money breakdown, unlock chips and a few short notes
       var moneyDelta = 0, firstWin = false, news = [], money = [], unlocks = [], notes = [];
+      // (the refinement pass, Dec 3) the lines that can lead the side: what
+      // broke, the wheelspin tip, a license, the big moments of a win
+      var dmgNote = null, tipNote = null, bigNews = [];
       // lost on the street to wheelspin: the tuner offers a street tune (once)
       if (win === false && !testDrive && cfg.cond && cfg.cond.surface !== 'prep' && (you.sim.wspin || 0) > 0.4 && DR.Phone) DR.Phone.send('tuner', 'streettune');
       var damaged = you.sim.blown ? { engine: true } : you.sim.broke ? (you.sim.brokeWhat === 'axle' ? { axle: true } : you.sim.brokeWhat === 'chassis' ? { chassis: true } : { trans: true }) : null;
@@ -1095,8 +1097,8 @@
           moneyDelta = res.cash; firstWin = res.first;
           if (!(ev.special || ev.hosted) || res.purse) money.push([ev.special || ev.hosted ? 'Purse' : res.first ? 'Prize' : 'Prize (rerun)', res.purse]);
           money = money.concat(res.money);
-          if (res.banner) news.push(res.banner);
-          if (res.contract) news.push(res.contract);
+          if (res.banner) { news.push(res.banner); bigNews.push(res.banner); }
+          if (res.contract) { news.push(res.contract); bigNews.push(res.contract); }
           else if (res.contractLine) notes.push([/^Counted/.test(res.contractLine) ? 'good' : 'dim', res.contractLine]);
           unlocks = res.unlocks;
           if (res.newRaces) notes.push(['dim', res.newRaces + ' new race' + (res.newRaces > 1 ? 's' : '') + ' to run']);
@@ -1163,10 +1165,10 @@
       // being switched off)
       if (win === false && !testDrive && (you.sim.wspin || 0) > 0.6) {
         var ecuO = DR.getOption('ecu', inst), tcOn = ecuO.ecu >= 3 && (S.tune.tcSlip || 0) > 0;
-        if (ecuO.ecu >= 3 && !tcOn) notes.push(['bad', 'Lost it to wheelspin, and the traction control is off: set Traction Control in Tune.']);
+        if (ecuO.ecu >= 3 && !tcOn) notes.push(tipNote = ['bad', 'Lost it to wheelspin, and the traction control is off: set Traction Control in Tune.']);
         else if (ecuO.ecu < 3 && DR.partApplies('ecu', inst)) {
           var tcLvl = DR.getOption('ecu', inst, 'ecu3').lvl || 4;
-          notes.push(['bad', 'Lost it to wheelspin. The Race ECU + Traction Mgmt (Upgrade > Fuel & Spark > ECU) cuts power the moment the tires spin' + (G.partUnlocked('ecu', tcLvl, 'ecu3') ? ': you have it unlocked.' : ' (unlocks: ' + G.unlockWhere('ecu', tcLvl, 'ecu3') + ').')]);
+          notes.push(tipNote = ['bad', 'Lost it to wheelspin. The Race ECU + Traction Mgmt (Upgrade > Fuel & Spark > ECU) cuts power the moment the tires spin' + (G.partUnlocked('ecu', tcLvl, 'ecu3') ? ': you have it unlocked.' : ' (unlocks: ' + G.unlockWhere('ecu', tcLvl, 'ecu3') + ').')]);
         }
       }
       if (damaged) {
@@ -1175,9 +1177,9 @@
         // auto-repair (Settings): the shop fixes it straight away when you can pay
         // (not in the middle of a race day: the car's at the track, its pit
         // is where it gets fixed)
-        if (lad && lad.next) notes.push(['bad', what + ' Fix it in the pit before the next call (spares, tools, crew), or at the shop after: ' + DR.money(fix) + '.']);
-        else if (settings.autoRepair && G.canAfford(fix)) { var arh = G.repairHours ? G.repairHours(inst) : 0; if (G.repair(inst)) { notes.push(['bad', what + ' Auto-repaired: ' + DR.money(fix) + (arh ? ', at the shop for ' + DR.Cal.dur(arh) : '')]); damaged = null; } }
-        else notes.push(['bad', what + ' Repair: ' + DR.money(fix)]);
+        if (lad && lad.next) notes.push(dmgNote = ['bad', what + ' Fix it in the pit before the next call (spares, tools, crew), or at the shop after: ' + DR.money(fix) + '.']);
+        else if (settings.autoRepair && G.canAfford(fix)) { var arh = G.repairHours ? G.repairHours(inst) : 0; if (G.repair(inst)) { notes.push(dmgNote = ['bad', what + ' Auto-repaired: ' + DR.money(fix) + (arh ? ', at the shop for ' + DR.Cal.dur(arh) : '')]); damaged = null; } }
+        else notes.push(dmgNote = ['bad', what + ' Repair: ' + DR.money(fix)]);
       }
       // the clock and the race day: the run's time, its points
       if (G.afterRun && !testDrive) {
@@ -1198,6 +1200,41 @@
       }
       G.save();
 
+      // (the refinement pass, Dec 3) one line up front: what broke, a pink
+      // slip, a license or a tuner's verdict first; then after a win the big
+      // moment or the night's progress, after a loss a tip
+      var lossTip = null;
+      if (win === false && them && !cfg.qual && !cfg.noTimes && !bk && !testDrive) {
+        if (me.red) lossTip = 'Red light: you left before the green.';
+        else if (!them.red && me.total < Infinity && them.total < Infinity && me.rt != null && them.rt != null) {
+          var etGap = me.sim.et - them.sim.et;
+          lossTip = etGap <= 0 ? 'Your car was quicker: the launch lost it (reaction ' + me.rt.toFixed(3) + ' to ' + them.rt.toFixed(3) + ').' :
+            'Their car ran ' + etGap.toFixed(3) + 's quicker. Upgrade or tune to close it' + (me.rt - them.rt > 0.05 ? ', and launch sooner' : '') + '.';
+        }
+      }
+      var ladLine = lad && lad.news.length ? lad.news[0] : null;
+      var leads = [];
+      news.forEach(function (n) { if (/^PINK SLIP/.test(n)) leads.push({ text: n }); });
+      if (dmgNote) leads.push({ note: dmgNote });
+      if (ar && ar.license) leads.push({ text: ar.license });
+      news.forEach(function (n) { if (/^Tuner: /.test(n)) leads.push({ text: n }); });
+      var progress = bigNews.map(function (n) { return { text: n }; }).concat(ladLine ? [{ text: ladLine }] : [],
+        news.filter(function (n) { return /^Round \d+ of \d+ won|^Knocked out/.test(n); }).map(function (n) { return { text: n }; }));
+      var tips = (tipNote ? [{ note: tipNote }] : []).concat(lossTip ? [{ note: ['bad', lossTip] }] : []);
+      leads = leads.concat(win === false ? tips.concat(progress) : progress.concat(tips));
+      if (notes.length && notes[0][1] === 'New personal best!') leads.push({ note: notes[0] });
+      var lead = leads[0] || null;
+      // the wear box: up front only when something's worn (a warning)
+      var wearEl = !testDrive && !carGone ? (function () { var wb = UI.wearBox(inst, function () { var nb = UI.wearBox(inst); wb.parentNode.replaceChild(nb, wb); wb = nb; }); return wb; })() : null;
+      var wearDue = wearEl && (G.wearList(inst).some(function (x) { return x.w >= 0.5; }) || !!(DR.Tuner && DR.Tuner.tireHint && DR.Tuner.tireHint(inst)));
+      // Details: the rest of the news, the money line by line, the wear, the
+      // notes, your best
+      var detail = [].concat(
+        news.filter(function (n) { return !lead || lead.text !== n; }).map(function (n) { return h('div', { class: 'slipnews' }, n); }),
+        money.length > 1 ? [h('div', { class: 'slipmoney' }, money.map(function (m) { return h('div', { class: 'mrow' }, h('span', {}, m[0]), h('span', { class: m[1] < 0 ? 'bad' : '' }, (m[1] > 0 ? '+' : '') + DR.money(m[1]))); }))] : [],
+        wearEl && !wearDue ? [wearEl] : [],
+        notes.filter(function (n) { return !lead || lead.note !== n; }).map(function (n) { return h('div', { class: 'slipnote ' + n[0] }, n[1]); }),
+        pbLine ? [h('div', { class: 'slipnote dim' }, pbLine)] : []);
       var head = cfg.qual ? (you.sim.finished && !you.sim.crashed ? (ev.type === 'testtune' ? 'TEST PASS' : ev.type === 'bracket' || ev.type === 'shootout' ? 'TIME TRIAL DONE' : 'QUALIFYING PASS') : 'NO TIME') : them ? (win ? 'YOU WIN!' : 'YOU LOSE') : (you.sim.finished ? 'RUN COMPLETE' : 'DNF');
       var tbl = h('table');
       tbl.appendChild(h('tr', {}, h('th', {}, ''), h('th', {}, 'YOU'), them ? h('th', {}, opp.label) : null));
@@ -1225,14 +1262,14 @@
         h('div', { class: 'col slipside', style: { width: '38%', minWidth: '210px' } },
         h('div', { class: 'pix big ' + (win === false ? 'bad' : 'good'), style: { textAlign: 'center' } }, head),
         margin ? h('div', { class: 'margin' }, margin) : null,
-        news.map(function (n) { return h('div', { class: 'slipnews' }, n); }),
+        lead ? (lead.note ? h('div', { class: 'slipnote ' + lead.note[0] }, lead.note[1]) : h('div', { class: 'slipnews' }, lead.text)) : null,
         money.length ? h('div', { class: 'slipmoney' },
-          h('div', { class: 'pix total ' + (moneyDelta >= 0 ? 'good' : 'bad') }, (moneyDelta > 0 ? '+' : '') + DR.money(moneyDelta)),
-          money.length > 1 ? money.map(function (m) { return h('div', { class: 'mrow' }, h('span', {}, m[0]), h('span', { class: m[1] < 0 ? 'bad' : '' }, (m[1] > 0 ? '+' : '') + DR.money(m[1]))); }) : null) : null,
-        unlockBox(unlocks),
-        !testDrive && !carGone ? (function () { var wb = UI.wearBox(inst, function () { wb.parentNode.replaceChild(UI.wearBox(inst), wb); }); return wb; })() : null,
-        notes.length ? h('div', { class: 'slipnote' }, notes.map(function (n, i) { return h('span', { class: n[0] }, (i ? ' • ' : '') + n[1]); })) : null,
-        pbLine ? h('div', { class: 'slipnote dim' }, pbLine) : null,
+          h('div', { class: 'pix total ' + (moneyDelta >= 0 ? 'good' : 'bad') }, (moneyDelta > 0 ? '+' : '') + DR.money(moneyDelta))) : null,
+        wearDue ? wearEl : null,
+        detail.length ? (function () {
+          var det = h('div', { class: 'slipdet' }, detail), more = h('button', { class: 'pmore slipmore', onclick: function () { var on = det.classList.toggle('open'); more.textContent = on ? 'Less ▴' : 'Details ▾'; } }, 'Details ▾');
+          return h('div', { class: 'col' }, more, det);
+        })() : null,
         testDrive ? h('div', { class: 'col' },
           btn('Back to Dealer', function () { UI.show(UI.Dealer); }, 'primary'),
           btn('Run Again', function () { DR.Race.start(cfg); })) :
@@ -1244,7 +1281,7 @@
           // a ladder event: back to the pit for the next call, the way out of
           // a broken day (credit or points), or back to the career
           lad.choice ? h('div', { class: 'col' }, lad.choice.map(function (ch) { return btn(ch.label, function () { ch.go(); UI.show(UI.RaceMenu, 'career'); }, 'primary'); })) : null,
-          !lad.choice && lad.next ? btn(UI.Pit ? 'To the pit • next: ' + lad.next.label : lad.next.label, function () { if (UI.Pit) UI.show(UI.Pit, ev); else lad.next.go(); }, 'primary') : null,
+          !lad.choice && lad.next ? btn(UI.Pit ? 'To the pit • ' + (/^Next /.test(lad.next.label) ? lad.next.label.replace(/^Next /, 'next ') : 'next: ' + lad.next.label) : lad.next.label, function () { if (UI.Pit) UI.show(UI.Pit, ev); else lad.next.go(); }, 'primary') : null,
           !lad.choice && !lad.next ? btn('Back to Career', function () { UI.show(UI.RaceMenu, 'career'); }, damaged ? '' : 'primary') : null,
           damaged && !(lad.next && !lad.choice) ? (function () {
             var fix = G.repairCost(inst), rh = G.repairHours ? G.repairHours(inst) : 0;

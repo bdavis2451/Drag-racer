@@ -25,6 +25,7 @@
       "Keep holding GAS and tap SHIFT when the shift lights on the dash flash blue. If the tires go up in smoke, ease off the gas for a moment.",
       "Got nitrous? Tap NOS to spray. Big wheelies can flip the car: lift off the gas, or fit wheelie bars.",
       "The timeslip comes up a couple of seconds after the finish. Tap WATCH to slide it away and see the cars coast down the shutdown. The back button (or Esc) always takes you back a screen.",
+      "Beside the slip: WIN or LOSE, the money, and the one thing that matters most (after a loss, a tip). Details has the rest: the money line by line, wear, notes.",
       "Automatics: the torque converter sets how high the engine revs on the line (low, medium or high stall). Without a transbrake you're on the foot brake, which only holds so much: the game eases off the throttle for you (BRAKES AT LIMIT) and the launch is a little softer. A transbrake holds full throttle and boost, and lets go instantly.",
       "The lights on the dash: LCK line lock, TB transbrake, 2ST 2-step, NOS nitrous spraying, TC traction control cutting power, BRK the foot brake can't hold the car. The \"?\" by the dash says the same until you touch the gas."
     ] },
@@ -43,7 +44,7 @@
     ] },
     { id: 'clock', g: 'start', t: 'Time and the clock', see: ['calendar', 'home', 'work'], p: [
       "The career runs on a clock, from Friday, March 3 2006. It only moves when you do something that takes time: race (each run about half an hour, a street race an hour), wrench, sleep or wait.",
-      "Go there on an event jumps the clock to its start. It tells you first what that skips, and whether you pass the 1st, when the bills come out.",
+      "Go on This Week jumps the clock straight there. It asks first only when the jump passes the 1st with bills due, or leaves garage work waiting. Racing something that isn't on yet asks before it jumps.",
       "The clock in the top bar opens Home."
     ] },
     { id: 'home', g: 'start', t: 'Home', see: ['bills', 'work', 'messages'], p: [
@@ -56,7 +57,7 @@
       "The story comes in texts, Underground 2 style (📱 in the top bar). Uncle Ray, whose couch and shop you start in, has something to say at the moments that matter: your first slip, your first win, a new class, your first hire, a King, a ticket, an eviction.",
       "Texts come one at a time, never mid-race or over a dialog. A card slides in below the top bar for a few seconds: tap it to read. The message stays in the phone either way.",
       "Messages keeps a conversation for each sender, with the day each came in; the number shows what's unread.",
-      "The new-career tour (the garage, then the Race menu, ending on your first test & tune pass) can be replayed in Settings."
+      "The new-career tour (four pointers: Upgrade, your phone, Race and Next up) can be replayed in Settings."
     ] },
     { id: 'work', g: 'start', t: 'Garage work', cards: ['Garage work'], see: ['shelf', 'clock'], p: [
       "Fitting parts takes time, at book time: a cold-air intake half an hour, a turbo kit 14 hours, a cage 30, an engine swap a day or more.",
@@ -95,7 +96,7 @@
       "Sign one sponsor per class (Career > Sponsors). You get a signing bonus, a stipend every event you race, a bonus for every event you win and a discount on what they sell while you're signed.",
       "Fulfill the contract for a big payout and a free car. A contract names ladder events to win (Heads-Up, Bracket, No-Prep, street list nights; in classes 1 and 2, Shootouts, Test & Tunes and Grudge Nights in their place), and some also want a star rating and a car show. No deadlines.",
       "Some sponsors want their product on the car (drag tires, a turbo, race fuel) for strip events to count. A contract counts each race once, won while you're signed; a race you won before signing counts when you rerun it. The race card says when a win would count.",
-      "The class King only races you once your contract is done.",
+      "The class King only races you once your contract is done. The Sponsors tab shows the contract as a bar; Terms has the rest.",
       "The free car: pick it at the dealer from the cars marked Take free (cars up to a price that grows each class; Pro race cars are cash only), when you have a bay for it. Every contract you fulfill also opens another garage slot. An unclaimed sponsor car waits for you; a sponsor car sells for its parts only."
     ] },
     { id: 'associates', g: 'money', t: 'Associates and contingency', see: ['sponsors'], p: [
@@ -138,7 +139,8 @@
       "Races at the same place and time are one race day (Sunday at Pixel Dragway, Saturday at the strip, Friday street night). Its page lists every race on, and you can enter as many as your car fits, coming back to it after each.",
       "Between passes the engine cools: slowest with the hood up, faster with electric fans and an electric water pump, fastest with an engine chiller. A hot engine loses a little power and knocks sooner.",
       "Break in qualifying and can't fix it before round 1: take half the entry as track credit or the 20 points, and an alternate races in your place. An engine that lets go on the strip oils it down: a cleanup fine and 10 standings points. On the street, a breakage ends the night.",
-      "The class's biggest shows (the last section's Heads-Up and No-Prep) have a vendor row: parts at shop prices, and nitrous refills."
+      "The class's biggest shows (the last section's Heads-Up and No-Prep) have a vendor row: parts at shop prices, and nitrous refills.",
+      "The pit shows your car only when something needs you (a warm engine, low nitrous pressure, worn tires or clutch, damage); otherwise it says Ready to race. Pit work shows when the crew can do something with what you brought."
     ] },
     { id: 'pitgear', g: 'race', t: 'Pit gear and the crew', cards: ['Pit gear'], see: ['raceday', 'getthere', 'team'], p: [
       "What you bring is picked when you enter (Upgrade > Pit & Trailer): tools (basic, pro, or a roll cab and air tools), an engine chiller, a canopy, and spares: drive tires on their own wheels, axle shafts, full nitrous bottles, and any part on your shelf (a second clutch or transmission like the fitted one is a spare).",
@@ -185,7 +187,8 @@
       "Any car that can live in traffic is driven to the track or the street spot, Drag Week style (Race day > Getting there). No breakdowns on the way.",
       "The more illegal it is, the likelier a cop pulls it over (more so at night), and each violation they notice is a ticket: open or unmuffled exhaust, no catalytic converter, anti-lag, limo tint, underglow, racing slicks, a connected nitrous kit, a stripped interior, Lexan windows, wheelie bars. Fines are about what they run in the US.",
       "Tow it and nobody looks twice: a flatbed each trip, or your own truck (with a Class IV hitch) and a car trailer (Upgrade > Pit & Trailer), paying only the gas. A small trailer behind a car with a hitch carries spares and tools.",
-      "Pro race cars, tube chassis and builds that would overheat in traffic always go on a trailer."
+      "Pro race cars, tube chassis and builds that would overheat in traffic always go on a trailer.",
+      "The load-up (how the car gets there, what goes with it) comes up the first time; after that a race day goes the way you went last time. Change load on the event card picks again."
     ] },
     { id: 'licenses', g: 'race', t: 'Licenses and tech', see: ['smallstuff', 'getthere'], p: [
       "Tech inspection at the strip works like the NHRA's: a car that runs quicker than 11.50 in the quarter needs a roll bar, quicker than 10.00 a roll cage, and open cars need the roll bar from 13.50. A car that traps over 150 mph needs a parachute (Weight & Safety). Street races have no tech.",
@@ -297,7 +300,7 @@
     ] },
     { id: 'wear', g: 'build', t: 'Wear', see: ['wheels', 'raceday'], p: [
       "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less; a worn clutch holds less.",
-      "Fit fresh ones from the garage or the timeslip; the worn ones go on your shelf.",
+      "Fit fresh ones from the garage or the timeslip; the worn ones go on your shelf. The garage, the pit and the slip show wear once it's half gone.",
       "Through the rounds of an elimination the engine and an unheated nitrous bottle don't fully recover."
     ] },
 
@@ -348,7 +351,7 @@
       "Hot Laps (Club, Sundays): one flying lap at Pixel Raceway from a rolling start, against the clock; beat the quickest regular's lap to win, and the regulars' laps set the places behind. Driving it yourself, the target is on screen with your gap to it (and a ghost car at its pace); a lap off the track or one you rewound doesn't count, so keep going: the next lap counts.",
       "Sprints: Pixel Raceway, Sunday race days. Spec races (Sundays, from Touring): everyone in the series car, rented for the event or your own built to the series rules (Spec rules on the event card). Night races: the street circuits, Saturday nights. Features: the section's long race, about 8 minutes on a different track each section (Sundays at Pixel Raceway, Saturday nights on the street circuits), from a handicap start, paying 1.5x per minute.",
       "Drive any career race yourself (Hot Laps, Sprints, Night races, Features, Championships, Spec, Endurance, the Circuit King): on the entry screen You is picked first (no wage, no license needed; tap a driver to send them instead) and the race is yours in 3D, against the field. Sprints, Night and Spec races (and open races) are short, 2 laps (Route 99: 1), with a handicap start: the field lines up slowest first, quickest at the back, and the quicker your car the further back you start (never on pole), so every race is a fight through the pack. Features keep the handicap start over their 8 minutes; Championships (about 8 minutes too) and endurance races keep qualifying: your best lap in that car at that track (Drive a lap, in Practice) sets your place on the grid. Bumping is allowed and does no damage, and rivals leave you room when you're alongside; rewind works in races too. Retiring, or closing the game mid-race, puts you last.",
-      "Rivals make mistakes too: now and then one runs wide or brakes too early and loses one to three seconds. The entry screen shows where you stand: the rivals' pace at that track, your car's ideal lap and your best driven lap there. Difficulty (Settings) makes the rivals quicker or slower, with bigger or smaller prizes.",
+      "Rivals make mistakes too: now and then one runs wide or brakes too early and loses one to three seconds. The entry screen shows where you stand as a bar, quicker to the left: the rivals' pace at that track, your car's ideal lap and your best driven lap there. Difficulty (Settings) makes the rivals quicker or slower, with bigger or smaller prizes.",
       "Nitrous: in the Unlimited races only, ARM by PIT sprays your shot whenever you're flat out, while the bottle lasts (the dash shows what's left).",
       "A Spec race you drive yourself: in your own car built to the spec, or in the rental. A hard hit on a wall or another car (a big thud) bends the rental, a quarter of the rental fee each, charged after the race; rewind before the hit and it never happened.",
       "Endurance yourself: you and a hired co-driver share the car (Swap who starts decides who drives first). In your stint press PIT and the stop is automatic: the car boxes at the end of that lap, takes its fuel (and tires, if you chose them), and your co-driver takes it from there; watch their stint at 1x, 4x or 16x, or skip to the flag. If they start, skip to your stint and you take over at their stop. Haven't pitted by your last lap but one? The car boxes that lap. Rewind works in your own stint only.",

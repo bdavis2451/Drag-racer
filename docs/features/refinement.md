@@ -370,5 +370,55 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
 - **Guide:** Parts (the 🎁, Ray's text, NEW), the Race menu (Details).
 - **Tested:** `tools/tests/refine/r1a.js`; `start/ss2.js` updated.
 
+## Round 1b build notes (Dec 3, overnight)
+- **Results** (`race.js` showResult): the side shows WIN or LOSE, the
+  margin, one line and the money; Details ▾ has the rest (the news, the
+  money line by line, wear, notes, your best). The one line, in order: a
+  pink slip, what broke, a license, a tuner's verdict; then after a win the
+  big moment or the night's progress (the ladder's first news line), after
+  a loss a tip: the wheelspin/TC note, or a new one worked out from the
+  pass ("Your car was quicker: the launch lost it (reaction .437 to
+  .262)", "Their car ran 0.277s quicker. Upgrade or tune to close it",
+  "Red light: you left before the green"). Wear on the side only when
+  half gone. 13-14 words before Details (were 40-60). The pit button no
+  longer says "next: Next callout".
+- **The tour** (`tutorial.js`): 13 steps down to 4 pointers: Upgrade (with
+  the welcome), the phone (and the Guide's ?), Race, This Week's Next up.
+- **First-time cards** (`firsttime.js`): one sentence each.
+- **The load-up** (`gear.js` UI.loadUp): the sheet the first time; after
+  that a race day goes the way you went and packs what you packed (or the
+  automatic load, if you kept it: `last.auto`), unless that no longer fits
+  or you can't pay, then the sheet. **Change load** on the strip's cards
+  and the street start's (`screens.js` changeLoad, `UI.loadFull`) opens
+  the sheet.
+- **Warnings only:** the pit's car box (`pit.js`) shows a warm or hot
+  engine (with the cool-down), nitrous under 90%, wear from 50%, damage;
+  else "Ready to race". Pit work shows only when the crew can do a job or
+  the car's broken. The race-day card (`race.js`) shows tech and wear only
+  when there's a problem (it showed "No tech on the street" in red for a
+  car that couldn't run: now the real reason). The garage's build sheet
+  shows wear from 50%.
+- **Sponsors** (`sponsors.js`): the class sponsor's card is the pay, a
+  contract bar (each line's share), one line of the counts, Terms ▾ for the
+  contract, its payout and the King's rule. The headers' explanations
+  went behind their ? (words 392 → 277, on screen 134 → 75).
+- **Where you stand** (`circuitui.js`): a bar, quicker to the left: the
+  rivals' range shaded, your car's ideal lap (green), your best driven lap
+  (blue); one line of the times and the handicap start's slot.
+- **The clock** (`schedule.js`): This Week's Go jumps straight there,
+  asking only when the jump passes the 1st with bills due or leaves garage
+  work waiting (`G.skipText(t, noWork, warnOnly)`). "Not on yet" (racing
+  something that isn't on): when, the warnings, Go there.
+- **Text budget:** the circuit entry's lines cut (the "You" row says "in
+  3D", which also fixed its overlap from the backlog; the prizes line; the
+  car rule "Cars rated 1:44.00 or slower"). Words now: pit 57 (86), race
+  day card 56 (73), circuit entry 120 (140), sponsors 277 (392). The race
+  menu's screens carry 30-40 words of menus each: Round 2 redoes those.
+- **Guide:** the slip's side, Go, the pit, the load-up, the sponsor bar,
+  wear, Where you stand.
+- **Tested:** `tools/tests/refine/r1b.js` (a street night won with a hired
+  driver, a street spot lost, the tour, the cards, the load-up three ways,
+  the pit, the sponsor card, the entry's bar, Go).
+
 ## Open questions
 - None for Round 1.

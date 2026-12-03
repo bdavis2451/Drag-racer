@@ -1101,7 +1101,7 @@
       render.did = true;
       // you: drive the race yourself in 3D
       if (canSelf) drvBox.appendChild(h('div', { class: 'entrow' + ((teams || endur ? drvs2.indexOf('you') >= 0 : selDrv === 'you') ? ' on' : ''), onclick: function () { if (teams || endur) pick2(drvs2, 'you'); else selDrv = 'you'; render(); } },
-        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, spec && selCar === 'rent' ? 'in 3D • a hard hit bends the rental: −' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each' : (ev && ev.theme === 'hot' ? 'in 3D • one flying lap against the clock' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'in 3D • your best driven lap sets your grid slot' : 'in 3D • a handicap start: the quicker your car, the further back')), h('span', { class: 'acc' }, 'no wage')));
+        helmet('#ffcc00', 18), h('span', { class: 'grow' }, 'You: drive it yourself'), h('span', { class: 'dim' }, spec && selCar === 'rent' ? 'in 3D • a hard hit −' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) : 'in 3D'), h('span', { class: 'acc' }, 'no wage')));
       // a career race you can't drive yet: say so, so it doesn't look missing
       else if (ev && ev.cl && !selfOk(ev, tid)) {
         var later = ev.king ? 'Driving the Circuit King race yourself comes with the Endurance races, next' : ev.theme === 'endur' ? 'Driving Endurance races yourself comes next' : 'Driving this race yourself comes later';
@@ -1145,7 +1145,7 @@
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) {
         var unl = G.cupUnlocks(ev);
-        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + '. Only the win finishes the event' + (unl.length ? ' (and opens something new 🎁)' : '') + '. ' + (ev.theme === 'hot' ? 'Your lap against nine of the class\'s regulars\' laps: beat the quickest to win.' : 'The field: ' + (ev.ss ? 'five street racers' : ev.champ ? 'the class\'s nine quickest regulars, led by ' + ev.rival.name : 'nine of the class\'s regulars') + '.')));
+        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + (unl.length ? ' • a win opens something new 🎁' : '') + (ev.champ ? ' • led by ' + ev.rival.name : '')));
         // a Hot Lap: the target for this car and driver (yours: at the
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {
@@ -1172,11 +1172,26 @@
         if (yi && spec && yc !== 'rent') yi = DR.CL.specRaceCar(yi, ev.stage);
         if (yi && !T.eligible(yi, cls, ev)) {
           var dd = T.diff(), fl = ev && DR.CL && DR.CL.field ? DR.CL.field(ev) : null, one = fl && fl.length === 1, fp = T.fieldPace(cls, yi, tid, fl, ev), id0 = T.idealLap(yi, tid), bd = DR.Drive && DR.Drive.bestDriven ? DR.Drive.bestDriven(yi, tid, !T.nosOpen(cls, ev)) : null, gap = id0 - fp.lo;
-          sum.appendChild(h('div', { class: 'gsmall' }, h('b', {}, 'Where you stand'), ' (' + dd.name + '): ' + (one ? 'your rival runs about ' + T.fmtLap(fp.lo) : 'the rivals run about ' + T.fmtLap(fp.lo) + ' to ' + T.fmtLap(fp.hi)) + ' a lap here. ' +
-            (gap >= 0.05 ? (one ? 'That\'s ' : 'The quickest is ') + gap.toFixed(1) + ' s a lap quicker than your car\'s ideal lap (' + T.fmtLap(id0) + ')' : gap <= -0.05 ? 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') is ' + (-gap).toFixed(1) + ' s quicker than ' + (one ? 'theirs' : 'the quickest') : 'Your car\'s ideal lap (' + T.fmtLap(id0) + ') matches ' + (one ? 'theirs' : 'the quickest')) +
-            (bd ? '; your best driven lap here: ' + T.fmtLap(bd.t) + (bd.nos ? ' (N2O)' : '') : '') + '.' +
-            (function () { var hs = ev && (ev.champ || ev.theme === 'endur' || ev.king || ev.theme === 'hot') ? 0 : T.hcapSlot(yi, tid, fp); return hs ? ' With the handicap start you\'d start about P' + hs + ' of ' + (fp.all.length + 1) + '.' : ''; })(),
-            UI.info('Where you stand', ['The rivals\' race pace here: their cars and drivers on a clean lap. The start, cold tires and their mistakes cost them more.', 'Your car\'s ideal lap is a perfect lap; most drivers run a few percent off it.', 'Difficulty (Settings): Easy, ' + T.DIFF.easy.txt + '; Normal, ' + T.DIFF.normal.txt + '; Hard, ' + T.DIFF.hard.txt + '. Only in the races you drive.'])));
+          // (the refinement pass, Dec 3) a bar, quicker to the left: the
+          // rivals' range, your car's ideal lap, your best driven lap
+          var hs = ev && (ev.champ || ev.theme === 'endur' || ev.king || ev.theme === 'hot') ? 0 : T.hcapSlot(yi, tid, fp);
+          var tsAll = [fp.lo, fp.hi, id0].concat(bd ? [bd.t] : []), tlo = Math.min.apply(null, tsAll), thi = Math.max.apply(null, tsAll), pad = (thi - tlo) * 0.15 + 0.3;
+          var xAt = function (t) { return Math.max(0, Math.min(100, (t - tlo + pad) / (thi - tlo + 2 * pad) * 100)); };
+          var bar = h('div', { class: 'standbar' },
+            h('span', { class: 'sb-field', style: { left: xAt(fp.lo) + '%', width: Math.max(1.5, xAt(fp.hi) - xAt(fp.lo)) + '%' } }),
+            h('span', { class: 'sb-you', style: { left: xAt(id0) + '%' } }),
+            bd ? h('span', { class: 'sb-best', style: { left: xAt(bd.t) + '%' } }) : null);
+          sum.appendChild(h('div', { class: 'gsmall standbox' },
+            h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('b', {}, 'Where you stand (' + dd.name + ')'), h('span', { class: 'dim' }, '◀ quicker')),
+            bar,
+            h('div', { class: 'sb-key' },
+              h('span', { class: 'k-field' }, (one ? 'Rival ' + T.fmtLap(fp.lo) : 'Rivals ' + T.fmtLap(fp.lo) + '-' + T.fmtLap(fp.hi))),
+              h('span', { class: 'k-you' }, 'Your car ' + T.fmtLap(id0)),
+              bd ? h('span', { class: 'k-best' }, 'Your best ' + T.fmtLap(bd.t) + (bd.nos ? ' (N2O)' : '')) : null,
+              hs ? h('span', {}, 'Start ~P' + hs + ' of ' + (fp.all.length + 1)) : null),
+            UI.info('Where you stand', ['The bar: quicker to the left. The shaded part is the rivals\' race pace here; the green mark your car\'s ideal lap; the blue mark your best driven lap.', 'The rivals\' race pace here: their cars and drivers on a clean lap. The start, cold tires and their mistakes cost them more.', 'Your car\'s ideal lap is a perfect lap; most drivers run a few percent off it.', 'Difficulty (Settings): Easy, ' + T.DIFF.easy.txt + '; Normal, ' + T.DIFF.normal.txt + '; Hard, ' + T.DIFF.hard.txt + '. Only in the races you drive.'])));
+          // its ? next to the heading
+          (function () { var sb = sum.lastChild, ib = sb && sb.lastChild; if (ib && ib.classList && ib.classList.contains('infob')) { ib.style.marginLeft = '6px'; ib.style.marginRight = 'auto'; sb.firstChild.firstChild.insertAdjacentElement('afterend', ib); } })();
         }
       }
     }
@@ -1201,7 +1216,7 @@
       }
     }, 'primary');
     // ideal laps take a moment the first time: draw after the modal shows
-    close = UI.modal([h('h2', {}, ev ? ev.name + ' • ' + DR.TRACKS[tid].name : series ? cls.name + ' • Night Series' : cls.name + (teams ? ' • Team race' : '') + ' • ' + DR.TRACKS[tid].name), h('div', { class: 'gsmall dim' }, (ev ? (ev.ss ? 'The street' : G.cclassName(ev.stage)) + ' • ' : '') + (ev && ev.theme === 'spec' && DR.CL ? DR.CL.specOf(ev.stage).series + ' cars: rent one, or your own built to the spec' : cls.floor ? 'Cars whose ideal lap at Pixel Raceway is ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car') + ' • ' + (hotEv ? 'one flying lap against ' + DR.CL.FIELD + ' regulars' : (ev ? ev.laps : T.lapsAt(cls, tid)) + ' laps • ' + (ev && ev.king ? 2 : ev && ev.ss ? DR.CL.field(ev).length + 1 : ev ? DR.CL.FIELD + 1 : 6) + ' cars') + (teams ? ' in three teams of two' : endur ? ' • two drivers a car, one stop' : '')),
+    close = UI.modal([h('h2', {}, ev ? ev.name + ' • ' + DR.TRACKS[tid].name : series ? cls.name + ' • Night Series' : cls.name + (teams ? ' • Team race' : '') + ' • ' + DR.TRACKS[tid].name), h('div', { class: 'gsmall dim' }, (ev ? (ev.ss ? 'The street' : G.cclassName(ev.stage)) + ' • ' : '') + (ev && ev.theme === 'spec' && DR.CL ? DR.CL.specOf(ev.stage).series + ' cars: rent one, or your own built to the spec' : cls.floor ? 'Cars rated ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car') + ' • ' + (hotEv ? 'one flying lap against ' + DR.CL.FIELD + ' regulars' : (ev ? ev.laps : T.lapsAt(cls, tid)) + ' laps • ' + (ev && ev.king ? 2 : ev && ev.ss ? DR.CL.field(ev).length + 1 : ev ? DR.CL.FIELD + 1 : 6) + ' cars') + (teams ? ' in three teams of two' : endur ? ' • two drivers a car, one stop' : '')),
       h('div', { class: 'plvl' }, teams ? 'CARS (pick two)' : 'CAR'), carBox, h('div', { class: 'plvl' }, teams ? 'DRIVERS (pick two)' : endur ? 'DRIVERS (pick two: the first starts)' : 'DRIVER',
         UI.info('Driver skills', ['B = braking, C = cornering, K = consistency, each out of 100 (Team shows them in full).', 'Braking and cornering decide how much of the car\'s limit the driver uses; consistency how steady the laps are.'])), drvBox, sum,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('Cancel', function () { close(); }), go)]);

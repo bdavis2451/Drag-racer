@@ -59,20 +59,24 @@
     var T = DR.Ladder.engTemp(ev, inst), cool = DR.Ladder.coolTau(inst), hh = run.heat || {};
     var toNice = T > 130 ? Math.max(0, -Math.log((130 - (cool.floor != null ? cool.floor : 70)) / Math.max(1, T - (cool.floor != null ? cool.floor : 70))) * cool.tau) : 0;
     var ws = G.wearList(inst), dmg = inst.damage;
+    // (the refinement pass, Dec 3) the car: only what needs you (a hot
+    // engine, low nitrous pressure, worn tires or clutch, damage), else ready
+    var nosP = hh.nosP != null ? hh.nosP : 1, worn = ws.filter(function (x) { return x.w >= 0.5; });
+    var warns = [
+      T > 140 ? h('div', { class: T >= 200 ? 'bad' : '' }, 'Engine ' + Math.round(T) + '°F' + (T >= 200 ? ': hot, it costs power and knocks sooner' : ': warm') + (isFinite(toNice) && toNice > 0 ? '. About ' + dur(toNice) + ' to cool (' + cool.how + ')' : '')) : null,
+      S.nosHp && nosP < 0.9 ? h('div', {}, 'Nitrous bottle ' + Math.round(nosP * 100) + '% pressure') : null,
+      worn.length ? h('div', { class: 'gsmall' + (worn.some(function (x) { return x.w >= 0.75; }) ? ' bad' : '') }, worn.map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ')) : null,
+      dmg ? h('div', { class: 'bad' }, 'BROKEN: ' + (dmg.engine ? 'the engine' : dmg.axle ? 'an axle' : dmg.chassis ? 'the chassis' : 'the transmission') + '. ' + (dmg.engine || dmg.chassis ? 'That\'s shop work: it can\'t make the call.' : 'Fix it below, or it can\'t make the call.')) : null].filter(Boolean);
     var carBox = h('div', { class: 'pitcar' },
       h('div', { class: 'plvl' }, 'YOUR CAR'),
-      h('div', {}, 'Engine ' + Math.round(T) + '°F ' + (T <= 140 ? '(ready)' : T >= 200 ? '(hot: it costs power and knocks sooner)' : '(warm)')),
-      h('div', { class: 'gsmall dim' }, 'Cooling with ' + cool.how + (T > 130 && isFinite(toNice) ? ': about ' + dur(toNice) + ' to 130°F' : '')),
-      S.nosHp ? h('div', {}, 'Nitrous bottle ' + Math.round((hh.nosP != null ? hh.nosP : 1) * 100) + '% pressure') : null,
-      h('div', { class: 'gsmall' }, ws.map(function (x) { return (x.cat === 'rtires' ? 'Tires ' : 'Clutch ') + Math.round(x.w * 100) + '% worn'; }).join(' • ')),
-      dmg ? h('div', { class: 'bad' }, 'BROKEN: ' + (dmg.engine ? 'the engine' : dmg.axle ? 'an axle' : dmg.chassis ? 'the chassis' : 'the transmission') + '. ' + (dmg.engine || dmg.chassis ? 'That\'s shop work: it can\'t make the call.' : 'Fix it below, or it can\'t make the call.')) : h('div', { class: 'good gsmall' }, 'No damage'),
-      run.load ? h('div', { class: 'gsmall dim' }, 'Brought: ' + DR.Pit.loadLine(run.load)) : null);
+      warns.length ? warns : h('div', { class: 'good' }, 'Ready to race'));
     // the work: what the crew can do here, with what you brought
     var crew = DR.Pit ? DR.Pit.crew() : null, jobs = DR.Pit && run.phase !== 'broke' ? DR.Pit.jobs(ev, run, inst) : [];
     // your tuner's read of the last pass
     var lastP = (run.passes || []).slice(-1)[0], read = lastP && lastP.read ? h('div', { class: 'pitwork' }, h('div', { class: 'plvl' }, (lastP.read.who + '\'S READ OF THE LAST PASS').toUpperCase()),
       lastP.read.lines.map(function (l) { return h('div', { class: 'gsmall' }, l); })) : null;
-    var work = crew && run.load ? h('div', { class: 'pitwork' },
+    // pit work: only when there's something to do (or something broke)
+    var work = crew && run.load && (dmg || jobs.some(function (j) { return !j.why && j.hours != null; })) ? h('div', { class: 'pitwork' },
       h('div', { class: 'plvl' }, 'PIT WORK'),
       h('div', { class: 'gsmall dim' }, 'Crew: ' + crew.names.join(', ') + ' • ' + (run.load.tools ? DR.Pit.TOOLS[run.load.tools].name : 'no tools')),
       jobs.length ? h('div', { class: 'col', style: { gap: '4px', marginTop: '4px' } }, jobs.map(function (j) {

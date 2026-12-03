@@ -13,22 +13,23 @@
   var DR = globalThis.DR, G = DR.Game, UI = DR.UI, h = UI.h, btn = UI.btn;
   var F = DR.First = {};
   // kind: [title, lines, the Guide topic]
+  // (the refinement pass, Dec 3: one sentence each; the rest in the Guide)
   F.CARDS = {
-    pit: ['YOUR PIT', ['A race day runs by the clock. This is your pit: the day\'s schedule, the next call to the lanes, and your car.', 'Go to the lanes when you\'re called (miss a call and it counts as a loss). Between races, fix what broke, tune, and let the engine cool.'], 'raceday'],
-    list: ['A LIST NIGHT', ['One race against each callout on the list, slowest first. Lose one at most and the night is yours.', 'Every callout you beat pays. Break the car and the night\'s over: there\'s no fixing it on the street.'], 'dragcareer'],
-    testtune: ['TEST & TUNE', ['Three passes against the clock; the best one counts. Beat the target (the middle regular\'s time) and it\'s done at once.', 'Nothing to enter, on a prepped strip: a good night to try a tune.'], 'dragcareer'],
-    grudge: ['GRUDGE NIGHT', ['The strip\'s regulars, one heads-up race each on a prepped eighth mile, slowest first.', 'Lose one at most and the night is yours. Nothing to enter.'], 'dragcareer'],
-    shootout: ['SHOOTOUT', ['One time trial, then you\'re paired with the regular whose time is nearest yours.', 'Then best of three, heads-up: win two and it\'s yours.'], 'dragcareer'],
-    dialin: ['BRACKET RACING', ['Brackets aren\'t about the quickest car. You set a dial-in, the time you think you\'ll run, and the slower car leaves first by the difference.', 'Run closest to your dial without going under it (a breakout loses) and you win. Your logbook has your times.'], 'bracket'],
-    dnos: ['NITROUS', ['Your car has nitrous. Tap NOS to spray once the car\'s hooked up: off the line it only spins the tires.', 'Every pass drains the bottle and its pressure: spare full bottles come with the pit gear (Upgrade > Pit & Trailer), and a bottle heater keeps the pressure up.'], 'nitrous'],
-    team: ['YOUR TEAM', ['Circuit races are your team\'s. Pick a car and a driver: You (first on the list, no wage) to drive it yourself, or one of your drivers (you start with Danny, Ray\'s nephew).', 'Hired drivers are paid by the race and get better every race. Better ones are on the Team board.'], 'team'],
-    license: ['LICENSES', ['Your hired drivers need a license for the circuit career: a novice permit for Club, and three race weekends on it for the full license.', 'You don\'t need one to drive yourself.'], 'ccareer'],
-    hcap: ['HANDICAP START', ['The field lines up slowest first: the quicker your car, the further back you start.', 'Two laps to get past them. Rivals make mistakes too: keep it clean and they come back to you.'], 'ccareer'],
-    hotlap: ['HOT LAP', ['One flying lap of Pixel Raceway from a rolling start, against the clock. Beat the quickest regular\'s lap to win.', 'A lap off the track or one you rewound doesn\'t count: keep going and the next lap counts.'], 'ccareer'],
-    feature: ['FEATURE', ['The section\'s long race: about 8 minutes on a different track each section, from a handicap start.', 'It pays half as much again per minute as a short race.'], 'ccareer'],
-    rental: ['SPEC RACE', ['Everyone races the series car: rent one for the event, or bring your own built to the series rules (Spec rules on the event card).', 'A hard hit bends the rental: a quarter of the rental fee for each, charged after the race.'], 'ccareer'],
-    pitstop: ['ENDURANCE', ['The long race: two of your drivers share one car, with one stop for fuel and the driver change.', 'You pick who starts, the stop lap and new tires; your mechanic speeds the stop.'], 'ccareer'],
-    cnos: ['NITROUS ON THE TRACK', ['Nitrous is allowed in this race. Driving yourself, tap ARM: it sprays whenever you\'re flat out, while the bottle lasts.', 'A hired driver rations the bottle over the race.'], 'nitrous']
+    pit: ['YOUR PIT', ['Go to the lanes when you\'re called (a missed call is a loss); between races, fix, tune and let the engine cool.'], 'raceday'],
+    list: ['A LIST NIGHT', ['Race each callout on the list, slowest first: every win pays, and lose one at most for the night.'], 'dragcareer'],
+    testtune: ['TEST & TUNE', ['Three passes against the clock: beat the target (the middle regular\'s time) and it\'s done.'], 'dragcareer'],
+    grudge: ['GRUDGE NIGHT', ['One heads-up race against each of the strip\'s regulars, slowest first: lose one at most and the night is yours.'], 'dragcareer'],
+    shootout: ['SHOOTOUT', ['One time trial pairs you with the regular nearest your time, then it\'s best of three heads-up.'], 'dragcareer'],
+    dialin: ['BRACKET RACING', ['Set a dial-in, the time you think you\'ll run: the slower car leaves first by the difference, and running under your dial loses.'], 'bracket'],
+    dnos: ['NITROUS', ['Tap NOS once the car\'s hooked up (off the line it only spins the tires); every pass drains the bottle.'], 'nitrous'],
+    team: ['YOUR TEAM', ['Circuit races are your team\'s: pick a car and a driver, You (no wage) or one of your hired drivers.'], 'team'],
+    license: ['LICENSES', ['Hired drivers need a license for the circuit career (a novice permit for Club); you don\'t need one to drive yourself.'], 'ccareer'],
+    hcap: ['HANDICAP START', ['The slowest cars start first: the quicker your car, the further back you start, with two laps to get past them.'], 'ccareer'],
+    hotlap: ['HOT LAP', ['One flying lap against the clock: beat the quickest regular\'s lap (a lap off the track doesn\'t count).'], 'ccareer'],
+    feature: ['FEATURE', ['The section\'s long race: about 8 minutes from a handicap start, paying more a minute than a short race.'], 'ccareer'],
+    rental: ['SPEC RACE', ['Everyone races the series car: rent one (a hard hit costs part of the fee), or bring your own built to the rules.'], 'ccareer'],
+    pitstop: ['ENDURANCE', ['Two of your drivers share one car, with one stop for fuel and the driver change.'], 'ccareer'],
+    cnos: ['NITROUS ON THE TRACK', ['Nitrous is allowed: tap ARM and it sprays whenever you\'re flat out, while the bottle lasts.'], 'nitrous']
   };
   // the kinds a save from before has met already
   F.OLD = ['pit', 'list', 'dialin', 'dnos', 'team', 'license', 'rental', 'pitstop', 'cnos'];
