@@ -181,8 +181,8 @@
       G.storedCars() ? h('div', { class: 'warn' }, G.storedCars() + ' car' + (G.storedCars() > 1 ? 's' : '') + ' in storage: ' + DR.money(G.storedCars() * DR.STORAGE) + ' a month' + (s.store ? ', ' + DR.money(s.store) + ' owed' : '') + '. Move somewhere bigger or sell.') : null,
       h('div', { class: 'gsmall dim' }, 'Due on the 1st: ' + DR.money(G.weeklyBills()) + ' in bills.'),
       h('div', { class: 'col homelist' }, rows),
-      DR.Legal ? h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('span', { class: 'grow gsmall' }, DR.Legal.hasRig() ? 'Your truck and car trailer can tow a car to a race for the gas.' : 'Trailers are at Upgrade > Pit & Trailer: a small one behind any car with a hitch, a car trailer behind a truck of yours (no tickets, and race cars that can\'t be driven).'),
-        btn('Pit & Trailer', function () { close(); UI.show(UI.PitShop); }, 'small')) : null,
+      DR.Legal ? h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('span', { class: 'grow gsmall' }, DR.Legal.hasRig() ? 'Your truck and car trailer can tow a car to a race for the gas.' : 'Trailers are at Upgrade > Pit gear: a small one behind any car with a hitch, a car trailer behind a truck of yours (no tickets, and race cars that can\'t be driven).'),
+        btn('Pit gear', function () { close(); UI.show(UI.PitShop); }, 'small')) : null,
       h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, btn('Close', function () { close(); }, 'primary'))]);
   };
   // My Cars: home and bays on top

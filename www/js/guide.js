@@ -25,7 +25,7 @@
       "Keep holding GAS and tap SHIFT when the shift lights on the dash flash blue. If the tires go up in smoke, ease off the gas for a moment.",
       "Got nitrous? Tap NOS to spray. Big wheelies can flip the car: lift off the gas, or fit wheelie bars.",
       "The timeslip comes up a couple of seconds after the finish. Tap WATCH to slide it away and see the cars coast down the shutdown. The back button (or Esc) always takes you back a screen.",
-      "Beside the slip: WIN or LOSE, the money, and the one thing that matters most (after a loss, a tip). Details has the rest: the money line by line, wear, notes.",
+      "Beside the slip: WIN or LOSE, the money, and the one thing that matters most (after a loss, a tip). Details has the rest: the money line by line, wear, notes. Share sends the slip as a picture (the dyno sheet has one too).",
       "Automatics: the torque converter sets how high the engine revs on the line (low, medium or high stall). Without a transbrake you're on the foot brake, which only holds so much: the game eases off the throttle for you (BRAKES AT LIMIT) and the launch is a little softer. A transbrake holds full throttle and boost, and lets go instantly.",
       "The lights on the dash: LCK line lock, TB transbrake, 2ST 2-step, NOS nitrous spraying, TC traction control cutting power, BRK the foot brake can't hold the car. The \"?\" by the dash says the same until you touch the gas."
     ] },
@@ -113,7 +113,7 @@
 
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
-      "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay.",
+      "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay. The garage shows the next race too, with its Go.",
       "Drag is the strip: the Road (your class's sections and events), King, Standings, Sponsors, Test & tune (and the license tests), Clubs & series, and the Kings.",
       "Circuit is your team's side: the Road (the circuit career's classes and the Championship), Open races (Pixel Raceway, the street circuits, the Night Series and invitations), Test laps and the Circuit King.",
       "Street is the city at night: a new game's first races (until they're won), Midnight Madness on Wednesdays, the four spots, and the rumors. Events are car shows and your own events.",
@@ -144,7 +144,7 @@
       "The pit shows your car only when something needs you (a warm engine, low nitrous pressure, worn tires or clutch, damage); otherwise it says Ready to race. Pit work shows when the crew can do something with what you brought."
     ] },
     { id: 'pitgear', g: 'race', t: 'Pit gear and the crew', cards: ['Pit gear'], see: ['raceday', 'getthere', 'team'], p: [
-      "What you bring is picked when you enter (Upgrade > Pit & Trailer): tools (basic, pro, or a roll cab and air tools), an engine chiller, a canopy, and spares: drive tires on their own wheels, axle shafts, full nitrous bottles, and any part on your shelf (a second clutch or transmission like the fitted one is a spare).",
+      "What you bring is picked when you enter (Upgrade > Pit gear): tools (basic, pro, or a roll cab and air tools), an engine chiller, a canopy, and spares: drive tires on their own wheels, axle shafts, full nitrous bottles, and any part on your shelf (a second clutch or transmission like the fitted one is a spare).",
       "It all has to fit: the car's trunk, a tow truck's bed, or a trailer. A small trailer goes behind any car with a hitch (Parts > Weight & Safety); a car trailer behind a truck of yours with a Class IV hitch, if the trailer, the car and the load are within its tow rating.",
       "In the pit the crew swaps tires and bottles, replaces an axle (pro tools), a clutch (pro tools and someone who knows clutches) or a transmission (the roll cab and a mechanic who knows them), and fits parts you brought. Engines and chassis are shop work.",
       "You do the small jobs; your drag tuner and a hired mechanic (Team, paid by the race day) do more, faster.",
@@ -167,6 +167,7 @@
     { id: 'street', g: 'race', t: 'Street racing', see: ['wanderers', 'getthere', 'calendar'], p: [
       "Race > Street is the city's street-racing scene: four spots around town, each with its own distance, surface and bets (Downtown Lights $100-$500, Route 99 $250-$1,000, Harbor Docks $500-$2,500, the Airfield Runway $1,000-$5,000). More open as you move up the drag classes.",
       "Each spot has a crew of three regulars and a boss, in cars from the class above: call them out for the spot's middle bet. A first win pays a purse (the second regular pays an early part instead: one part from the next level up, before you've opened it). Beat all three and the boss texts you; beat the boss for a bigger early part and a purse. A loss costs the bet; call them out again another night.",
+      "The wall (Street) lists the street's names from the bottom up: the spot bosses, the wanderers and the Kings. The crews, bosses and wanderers text you after a race.",
       "Each night a spot has three challengers, sized up in that night's conditions: Easy runs a little slower than your car, Even about the same, Tough a little quicker. A win pays half the bet, the bet, or double; a loss costs the bet. Each races you once a night.",
       "Street spots run Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Wednesday is Midnight Madness at the strip (6 to 11 PM): street beefs settled legally on the prepped eighth, the same three for a stake. Street races have no tech, and a breakage ends your night."
     ] },
@@ -187,7 +188,7 @@
     { id: 'getthere', g: 'race', t: 'Getting there', see: ['pitgear', 'licenses'], p: [
       "Any car that can live in traffic is driven to the track or the street spot, Drag Week style (Race day > Getting there). No breakdowns on the way.",
       "The more illegal it is, the likelier a cop pulls it over (more so at night), and each violation they notice is a ticket: open or unmuffled exhaust, no catalytic converter, anti-lag, limo tint, underglow, racing slicks, a connected nitrous kit, a stripped interior, Lexan windows, wheelie bars. Fines are about what they run in the US.",
-      "Tow it and nobody looks twice: a flatbed each trip, or your own truck (with a Class IV hitch) and a car trailer (Upgrade > Pit & Trailer), paying only the gas. A small trailer behind a car with a hitch carries spares and tools.",
+      "Tow it and nobody looks twice: a flatbed each trip, or your own truck (with a Class IV hitch) and a car trailer (Upgrade > Pit gear), paying only the gas. A small trailer behind a car with a hitch carries spares and tools.",
       "Pro race cars, tube chassis and builds that would overheat in traffic always go on a trailer.",
       "The load-up (how the car gets there, what goes with it) comes up the first time; after that a race day goes the way you went last time. Change load on the event card picks again."
     ] },
@@ -224,7 +225,7 @@
       "Upgrade > Shelf lists every spare part: filter by the car it fits, the kind of part and its value, sell one or everything shown, and buy back anything you sold until your next race. In My Cars you can strip a car of its parts, or strip it before you sell it."
     ] },
     { id: 'packages', g: 'build', t: 'Packages', cards: ['Packages'], see: ['parts', 'tunes'], p: [
-      "In a hurry? Upgrade > Packages sells Budget, Street, Pro and Extreme kits for each group of parts, or the whole car, at 10% off.",
+      "In a hurry? Upgrade > Packs sells Budget, Street, Pro and Extreme kits for each group of parts, or the whole car, at 10% off.",
       "They fit a matched set of parts sized to your car and skip anything you already have that's as good. Parts they replace go to your shelf.",
       "Packages bring the ECU tune and the fuel parts their power needs. A locked tier shows where it opens."
     ] },

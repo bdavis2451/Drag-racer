@@ -535,7 +535,7 @@
       sel.value = cur;
       sel.addEventListener('change', function () { inst.haul = sel.value; G.save(); });
       return h('div', { class: 'row', style: { gap: '8px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' } }, h('span', { class: 'plvl' }, 'GETTING THERE'), sel,
-        L.canTow(inst) ? null : h('span', { class: 'dim gsmall' }, 'A truck with a hitch and a car trailer (Upgrade > Pit & Trailer) tows it.'),
+        L.canTow(inst) ? null : h('span', { class: 'dim gsmall' }, 'A truck with a hitch and a car trailer (Upgrade > Pit gear) tows it.'),
         c.items.length && !why ? h('span', { class: 'dim gsmall', title: c.items.map(function (x) { return x.name + ' ' + DR.money(x.fine); }).join('\n') }, c.items.length + ' thing' + (c.items.length > 1 ? 's' : '') + ' a cop could write up') : null);
     };
   }
@@ -556,7 +556,7 @@
 })();
 
 // ---------------------------------------------------------------- screens
-// The load-up at an event's entry, and the Pit & Trailer shop.
+// The load-up at an event's entry, and the Pit gear shop.
 (function () {
   var DR = globalThis.DR, G = DR.Game, UI = DR.UI, h = UI.h, btn = UI.btn, P = DR.Pit, L = DR.Legal;
   function cu(x) { return (Math.round(x * 10) / 10) + ' cu ft'; }
@@ -599,7 +599,7 @@
       var pct = room > 0 ? Math.min(100, sum.room / room * 100) : 100;
       body.appendChild(h('div', {}, h('span', { class: 'plvl' }, 'ROOM '), h('span', { class: sum.room > room + 1e-6 ? 'bad' : '' }, cu(sum.room) + ' of ' + cu(room)), h('span', { class: 'gsmall dim' }, ' • ' + sum.lb.toLocaleString() + ' lb'),
         h('div', { class: 'roombar' }, h('span', { style: { width: pct + '%' } }))));
-      if (!items.length) body.appendChild(h('div', { class: 'gsmall dim' }, UI.brief('No pit gear yet: Upgrade > Pit & Trailer sells tools, an engine chiller, spares and trailers. Without tools there\'s nothing to fix or swap at the track.', 'Pit gear')));
+      if (!items.length) body.appendChild(h('div', { class: 'gsmall dim' }, UI.brief('No pit gear yet: Upgrade > Pit gear sells tools, an engine chiller, spares and trailers. Without tools there\'s nothing to fix or swap at the track.', 'Pit gear')));
       if (P.bigEvent(ev)) body.appendChild(h('div', { class: 'gsmall good' }, 'A big event: there\'s a vendor row (parts at shop prices to fit in the pit, nitrous refills).'));
       var list = h('div', { class: 'col loadlist', style: { gap: '2px' } });
       items.forEach(function (x) {
@@ -718,5 +718,5 @@
         sec('TRAILERS', 'Small trailers go behind any car with a hitch; car trailers behind your truck.'), h('div', { class: 'gsmall dim' }, towLine), trailers,
         sec('CREW', 'You do the small jobs. Your drag tuner and a hired mechanic (Team) do more, faster.')));
   };
-  UI.SECTIONS.upgrade.push(['pit', 'Pit & Trailer', function () { UI.show(UI.PitShop); }]);
+  UI.SECTIONS.upgrade.push(['pit', 'Pit gear', function () { UI.show(UI.PitShop); }]);
 })();

@@ -1117,6 +1117,7 @@
         moneyDelta = win ? Math.round(cfg.bet * (cfg.payMult || 1) / 10) * 10 : -cfg.bet; money.push([win ? 'Bet won' : 'Bet lost', moneyDelta]);
         if (cfg.stTier && DR.Street && !testDrive) DR.Street.raced(cfg.stTier, !!win, cfg.stSlot);
         // a crew or a boss (Round 3): the first win's purse or early part
+        if (cfg.wander && DR.Street && DR.Street.rivalText && !testDrive) DR.Street.rivalText('w', cfg.wander, 0, !!win);
         if (cfg.crew && DR.Street && !testDrive) { var crw = DR.Street.crewResult(cfg.crew, !!win); crw.money.forEach(function (m) { money.push(m); moneyDelta += m[1]; }); crw.news.forEach(function (n) { news.push(n); bigNews.push(n); }); }
       }
       // your driver: their wage for the race day, and they learn from every pass
@@ -1338,6 +1339,8 @@
       // peek: slide the slip down to watch the cars coast through the shutdown
       var peekBtn = btn('▼ Watch', function () { var on = slip.classList.toggle('peek'); peekBtn.textContent = on ? '▲ Slip' : '▼ Watch'; }, 'small peekbtn');
       slip.firstChild.appendChild(peekBtn);
+      // share the slip as a picture (the idea sweep, Dec 4)
+      if (DR.Share && !testDrive) slip.firstChild.appendChild(btn('Share', function () { DR.Share.slip(slip); }, 'small sharebtn'));
       if (win) A.cash();
       root.appendChild(slip);
       if (shakeEl.classList.contains('on')) shakeEl.classList.remove('on');

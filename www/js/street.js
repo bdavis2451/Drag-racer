@@ -208,6 +208,7 @@
   ST.crewResult = function (cw, win) {
     var out = { money: [], news: [] }, C = ST.CREWS[cw.spot], s = crewSt(cw.spot), p = spotOf(cw.spot);
     ST.raced('crew:' + cw.spot + ':' + cw.k, win);
+    if (C && !s.b[cw.k]) ST.rivalText(cw.k === 3 ? 'boss' : 'crew', cw.spot, cw.k, win);
     if (!C || !win || s.b[cw.k]) return out;
     s.b[cw.k] = 1;
     var boss = cw.k === 3, purse = ST.PURSE[cw.spot][boss ? 1 : 0];
@@ -229,6 +230,76 @@
     G.save();
     return out;
   };
+
+  // ---------------------------------------------------------------- rivals text you (the idea sweep, Dec 4)
+  // After a race with a crew member, a boss or a wanderer, a short text from
+  // them (UG2's SMS), once a night each, from their own number.
+  ST.RV_WON = ['Run it back next week. I\'ll be ready.', 'Lucky light. Won\'t happen twice.', 'Alright, you\'re quick. Don\'t let it go to your head.', 'My car\'s going under the knife. See you soon.', 'Respect. That thing moves.'];
+  ST.RV_LOST = ['That all you got?', 'Come back when it\'s built.', 'Thanks for the gas money.', 'Nice try. Better luck next time out.', 'You\'re going to need more than that.'];
+  ST.RV_BOSS = { won: '{spot} is yours. For now. Enjoy it.', lost: 'Told you. {spot} is mine. Come back with something real.' };
+  function rvKey(kind, a, b) { return kind === 'boss' ? 'boss_' + a : kind === 'crew' ? 'rv_c_' + a + '_' + b : 'rv_w_' + a; }
+  // every rival's number is in the phone from the start (an old text keeps
+  // its sender after a reload)
+  (function () {
+    var P = DR.Phone; if (!P || !P.FROM || !P.SCRIPT) return;
+    function reg(k, name, col) { P.FROM[k] = P.FROM[k] || { name: name, col: col }; if (!P.SCRIPT[k + '_say']) P.SCRIPT[k + '_say'] = [k, function (t) { return t; }, true]; }
+    Object.keys(ST.CREWS).forEach(function (id) { var C = ST.CREWS[id]; C.regs.forEach(function (r, k) { reg(rvKey('crew', id, k), r.name, C.col); }); reg(rvKey('boss', id), C.boss.name, C.col); });
+    (DR.WANDERERS || []).forEach(function (w) { reg(rvKey('w', w.id), w.name, (DR.KCOL || {}).wander || '#00e5ff'); });
+  })();
+  function hash(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x); }
+  ST.rivalText = function (kind, a, b, won) {
+    var P = DR.Phone, k = rvKey(kind, a, b), n0 = nightOf('night'), s = G.state.rvNight;
+    if (!P || !P.SCRIPT || !P.SCRIPT[k + '_say']) return;
+    if (!s || s.n0 !== n0) s = G.state.rvNight = { n0: n0, sent: {} };
+    if (s.sent[k]) return;
+    s.sent[k] = 1;
+    var p = kind === 'w' ? null : spotOf(a), text = kind === 'boss' ? ST.RV_BOSS[won ? 'won' : 'lost'].replace('{spot}', p ? p.name : 'The spot') : (won ? ST.RV_WON : ST.RV_LOST)[hash(k + n0) % 5];
+    P.send(k + '_say', text);
+  };
+
+  // ---------------------------------------------------------------- the wall (the idea sweep, Dec 4)
+  // The street's names on one board (Most Wanted's Blacklist): the spot
+  // bosses, the wanderers and the Kings, ranked from the bottom (#N) to the
+  // top (#1), beaten or not. A wanderer you haven't heard of is "???".
+  ST.wall = function () {
+    var out = [], x = DR.Extras && DR.Extras.state ? DR.Extras.state() : { wander: {}, hinted: {} };
+    Object.keys(ST.CREWS).forEach(function (id) {
+      var p = spotOf(id), C = ST.CREWS[id], o = ST.crewOpp(p, 3);
+      out.push({ tier: p.stage + 0.8, name: C.boss.name, car: o.carId, where: p.name + ' boss', beat: !!crewSt(id).b[3], known: true });
+    });
+    (DR.WANDERERS || []).forEach(function (w) {
+      var p = spotOf(w.spot);
+      out.push({ tier: w.stage + 0.5, name: w.name, car: w.car, where: 'Wanderer • ' + (p ? p.name : w.spot), beat: !!(x.wander && x.wander[w.id]), known: !!(x.hinted && x.hinted[w.id]) || !!(x.wander && x.wander[w.id]) });
+    });
+    var KT = { bracket: 4.2, street: 5.5, circuit: 5.7, headsup: 6 };
+    if (DR.KINGS) Object.keys(DR.KINGS).forEach(function (d) {
+      var K = DR.KINGS[d], top = K.ev ? K.ev.opps[K.ev.opps.length - 1] : (DR.CL && DR.CL.KING ? { name: DR.CL.KING.name, carId: DR.CL.KING.car && DR.CL.KING.car.carId } : null);
+      out.push({ tier: KT[d] || 5, name: K.name, car: top && top.carId, where: d === 'circuit' ? 'Circuit King' : 'Drag King', beat: !!(G.kingWon && G.kingWon(d)), known: true });
+    });
+    out.sort(function (a, b) { return b.tier - a.tier; });   // #1 the hardest
+    out.forEach(function (r, i) { r.rank = i + 1; });
+    return out;
+  };
+  function wallLine() {
+    var w = ST.wall(), beat = w.filter(function (r) { return r.beat; }).length, next = w.slice().reverse().filter(function (r) { return !r.beat; })[0];
+    return h('div', { class: 'trkcard wallline', onclick: wallCard },
+      h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } },
+        h('span', { class: 'pix small acc' }, 'THE WALL'), h('span', { class: 'gsmall' }, beat + ' of ' + w.length + ' beaten'),
+        next ? h('span', { class: 'gsmall dim grow' }, 'Next: #' + next.rank + ' ' + (next.known ? next.name : '???')) : h('span', { class: 'gsmall good grow' }, 'All of them. The city is yours.'),
+        btn('See it', function (e) { if (e && e.stopPropagation) e.stopPropagation(); wallCard(); }, 'small')));
+  }
+  function wallCard() {
+    var w = ST.wall(), close = null;
+    close = UI.modal([h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { class: 'pix acc' }, 'THE WALL'), btn('Close', function () { close(); }, 'small')),
+      h('div', { class: 'gsmall dim' }, 'The street\'s names, from the bottom up. Beat them all.'),
+      h('div', { class: 'col wallist' }, w.slice().reverse().map(function (r) {
+        return h('div', { class: 'lrow wallrow' + (r.beat ? ' won' : '') },
+          h('span', { class: 'lpos' }, '#' + r.rank),
+          r.known && r.car && DR.CARS[r.car] ? UI.lazyPreview('wallcv', G.oppInst({ carId: r.car, parts: {}, skill: 0.5 }), { aspect: 0.42 }) : h('span', { class: 'wallcv q' }, '?'),
+          h('div', { class: 'grow' }, h('div', { class: r.beat ? 'good' : 'acc' }, (r.beat ? '✔ ' : '') + (r.known ? r.name : '???')), h('div', { class: 'gsmall dim' }, r.known ? (r.car && DR.CARS[r.car] ? DR.CARS[r.car].name + ' • ' : '') + r.where : 'Word hasn\'t reached you')));
+      }))]);
+  }
+
   // the crew on the spot's page: who, their car, their line, what a first
   // win pays, and the callout (the spot's middle bet)
   function crewView(inst, p) {
@@ -315,6 +386,7 @@
     var spots = DR.CITY.filter(function (x) { return !x.circuit; });
     return h('div', {},
       ss && UI.streetStartView ? UI.streetStartView() : null,
+      wallLine(),
       mmCard(inst),
       h('div', { class: 'row secthead', style: { gap: '8px', alignItems: 'baseline' } }, h('span', { class: 'plvl' }, 'THE SPOTS'), h('span', { class: 'gsmall dim' }, 'Mon, Tue, Thu and Fri nights, 9 PM to 3 AM')),
       h('div', { class: 'spotrow' }, spots.map(function (x) { return spotCard(inst, x); })),

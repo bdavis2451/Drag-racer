@@ -287,7 +287,7 @@
     opt('ig2', 'CDI Ignition Box', 900, { spark: 20 }, 'Lights about 20 psi more boost and 300 hp more nitrous.'),
     opt('ig3', 'Race Ignition + Crank Trigger', 2500, { lvl: 4, spark: 60 }, 'Lights anything.')
   ]};
-  // data acquisition: records every pass (Upgrade > Logbook). It doesn't
+  // data acquisition: records every pass (Upgrade > Log). It doesn't
   // tell you what to change; it shows you what the car did.
   C.logger = { name: 'Data Logger', options: [
     opt('stock', 'No Data Logger', 0, { log: 0 }, 'Just the timeslip: you see the times, not why.'),

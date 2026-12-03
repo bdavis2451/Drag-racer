@@ -171,6 +171,18 @@
         h('div', {}, best.label), why ? h('div', { class: 'gsmall warn' }, '⚠ ' + why.msg) : best.sub ? h('div', { class: 'gsmall dim' }, best.sub) : null),
       skip, why ? btn(why.fix[0], why.fix[1], 'small go') : goBtn(best));
   };
+  // the next thing to race, for the garage (the idea sweep, Dec 4: "next
+  // race from the garage"): one line and its Go (or what's in the way)
+  UI.nextChip = function () {
+    if (!G.dayAgenda) return null;
+    var now = G.now(), list = careerAgenda(10).filter(function (e) { return e.kind !== 'bill'; });
+    if (!list.length) return null;
+    var best = list[0], on = best.t <= now, why = whyOf(best);
+    return h('div', { class: 'gstatus gnext' + (why ? ' blocked' : '') },
+      h('span', { class: 'acc' }, on ? 'ON NOW' : 'NEXT'), h('span', {}, best.label),
+      why ? h('span', { class: 'warn' }, '⚠ ' + why.msg) : on ? null : h('span', { class: 'dim' }, DR.Cal.fmt(best.t)),
+      why ? btn(why.fix[0], why.fix[1], 'small') : goBtn(best));
+  };
   // This Week: the career's days (your race days, Kings, your team's
   // circuit race day, bills), each day as its Day and its Night. Side
   // events live in their tabs (Street, Events); everything's on the
@@ -813,6 +825,7 @@
     }
     var info = h('div', { class: 'tstats' },
       h('div', { class: 'row', style: { marginBottom: '6px' } }, btn('▶ Pull ' + DR.money(fee), run, 'go'),
+        DR.Share ? btn('Share', function () { if (!dy) return UI.toast('Pull it first'); DR.Share.dyno(cv, inst, dy); }, 'small') : null,
         // the turbo on the car: its spec sheet and boost curve
         (function () { var Sx = G.spec(G.car()); return Sx.tb && UI.turboSheet ? btn('Turbo specs', function () { var cl = UI.modal(h('div', { class: 'col pmodal' }, h('div', { class: 'pix acc' }, Sx.tbs && Sx.tbs.name || DR.FI[Sx.fiId].name), UI.turboSheet(G.car(), Sx.fiId, Sx, Sx), btn('Close', function () { cl(); }, 'small'))); }, 'small') : null; })()),
       dy ? gst('PEAK WHP', Math.round(dy.peakHp) + ' @ ' + dy.peakHpRpm + delta(dy.peakHp, prev && prev.peakHp), 'acc') : h('div', { class: 'dim gsmall' }, 'No pulls on this car yet.'),

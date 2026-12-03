@@ -60,7 +60,7 @@
     // a ticket gets paid, even into the red
     G.pay(fine); out.total -= fine;
     seen.forEach(function (x) { out.money.push(['Ticket: ' + x.name, -x.fine]); });
-    out.news.push('PULLED OVER on the way: ' + seen.length + ' ticket' + (seen.length > 1 ? 's' : '') + ', ' + DR.money(fine) + '.' + (L.hasRig() ? ' Your truck & trailer would have avoided it.' : ' A trailer avoids this (Upgrade > Pit & Trailer): nobody stops a car on a trailer.'));
+    out.news.push('PULLED OVER on the way: ' + seen.length + ' ticket' + (seen.length > 1 ? 's' : '') + ', ' + DR.money(fine) + '.' + (L.hasRig() ? ' Your truck & trailer would have avoided it.' : ' A trailer avoids this (Upgrade > Pit gear): nobody stops a car on a trailer.'));
     G.state.stats.tickets = (G.state.stats.tickets || 0) + 1; G.state.lastTicket = G.now ? G.now() : 0;
     if (DR.Phone) { DR.Phone.send('ray', 'ticket', { fine: fine }); if (!L.hasRig()) DR.Phone.send('ray', 'rig'); }
     G.save();

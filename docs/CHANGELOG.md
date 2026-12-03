@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## From the idea sweep: the wall, texts from rivals, share your slip
+
+- **The wall** (Street): the street's names from the bottom up, the spot
+  bosses, the wanderers and the Kings. Beat them all.
+- **Rivals text you** after you race them (crews, bosses, wanderers).
+- **Share** on the timeslip and the dyno: the slip or the dyno sheet as a
+  picture, to send to a friend.
+- **The garage shows your next race** with its Go button.
+- **The shop:** short lock lines on the part cards, and the Upgrade tabs fit
+  the screen (Packages is Packs, Logbook is Log, Pit & Trailer is Pit gear).
+- **Try:** Share on a slip (does the share sheet come up?), the wall, a
+  crew race and the text after it. **Look out for:** texts that come too
+  often, and the share on the Android app.
+
 ## Street crews and bosses
 
 - **Each street spot has a crew:** three regulars and a boss, in cars from

@@ -482,7 +482,7 @@
       cars.length > 1 ? btn('▶', function () { cycle(1); }, 'arrow') : null);
     return h('div', { class: 'screen' }, UI.top('GARAGE', function () { UI.show(UI.Title); }, h('div', { class: 'row', style: { gap: '6px' } },
         btn('?', function () { UI.show(UI.Guide, UI.Garage); }, 'small back', { title: 'Guide', 'aria-label': 'Guide' }), btn(h('span', { class: 'gearic', html: '<svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M7 0h2v2h2v1h1v1h1v2h2v4h-2v2h-1v1h-1v1H9v2H7v-2H5v-1H4v-1H3v-2H1V6h2V4h1V3h1V2h2zm0 5v1H6v4h1v1h2v-1h1V6H9V5z"/></svg>' }), function () { UI.show(UI.Settings, UI.Garage); }, 'small back', { title: 'Settings', 'aria-label': 'Settings' }))),
-      h('div', { class: 'gwrap hub' }, cv, h('div', { class: 'gstatuses' }, status, teamChip, homeChip(), bayBanner(inst)), side, sel, dmg), bar);
+      h('div', { class: 'gwrap hub' }, cv, h('div', { class: 'gstatuses' }, UI.nextChip ? UI.nextChip() : null, status, teamChip, homeChip(), bayBanner(inst)), side, sel, dmg), bar);
   };
 
   // home at a glance, and the car's work in the bay
@@ -550,7 +550,7 @@
         h('div', { class: 'row', style: { alignItems: 'center', gap: '10px' } }, h('div', { class: 'pic' }, iconEl(cat, lvl, first.id, 48)),
           h('div', { class: 'grow' }, h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl]), h('div', { class: 'pname' }, st.name),
             h('div', { class: 'dim gsmall' }, st.desc + ' ' + DR.money(G.partPrice(cat, first)) + ' a pair' + (st.big ? Object.keys(st.big).filter(function (d) { return by[k].some(function (o) { return o.d === +d; }); }).map(function (d) { return ', ' + d + ' in ' + DR.money(G.partPrice(cat, { id: k + d, price: st.big[d] })); }).join('') : '') + '.'),
-            locked ? h('span', { class: 'tag' }, '🔒 ' + G.unlockWhere(cat, lvl, first.id)) : null)),
+            locked ? h('span', { class: 'tag' }, '🔒 ' + DR.shortWhere(G.unlockWhere(cat, lvl, first.id))) : null)),
         chips));
     });
     return wrap;
@@ -594,7 +594,7 @@
         h('div', { class: 'pname' }, o.name),
         // what it does for this car, at a glance
         !locked && !installed && DR.partApplies(cat, inst) ? gainLine(inst, cat, o.id) : null,
-        h('div', { class: 'pfoot' }, tubeOn ? h('span', { class: 'tag' }, 'TUBE CHASSIS FITTED') : locked ? h('span', { class: 'tag' }, '🔒 ' + G.unlockWhere(cat, lvl, o.id)) : h('span', { class: 'price' + (G.canAfford(G.partPrice(cat, o) + (o.install || 0)) ? '' : ' bad') }, DR.money(G.partPrice(cat, o) + (o.install || 0)) + (o.install ? ' fitted' : '') + (G.partDiscount(cat) ? ' (sponsor)' : '')),
+        h('div', { class: 'pfoot' }, tubeOn ? h('span', { class: 'tag' }, 'TUBE CHASSIS FITTED') : locked ? h('span', { class: 'tag' }, '🔒 ' + DR.shortWhere(G.unlockWhere(cat, lvl, o.id))) : h('span', { class: 'price' + (G.canAfford(G.partPrice(cat, o) + (o.install || 0)) ? '' : ' bad') }, DR.money(G.partPrice(cat, o) + (o.install || 0)) + (o.install ? ' fitted' : '') + (G.partDiscount(cat) ? ' (sponsor)' : '')),
           cat === 'gears' && !locked && o.id === bestG ? h('span', { class: 'tag g' }, 'BEST FOR YOUR CAR') : installed ? h('span', { class: 'tag g' }, 'ON CAR') : !locked && G.isNewPart(cat, lvl) ? h('span', { class: 'newdot' }, 'NEW') : o.fit && o.fit.block ? h('span', { class: 'tag' }, 'NEEDS RWD') : o.tune && o.tune !== true && !tunedNow ? h('span', { class: 'tag o' }, o.tune === 'soft' ? 'BEST TUNED' : 'NEEDS TUNE') : owned ? h('span', { class: 'tag b' }, 'OWNED ×' + owned) : null)));
     });
     if (wrap) { wrap.appendChild(grid); return wrap; }

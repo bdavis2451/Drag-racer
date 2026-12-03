@@ -224,7 +224,7 @@ to answer later.
 ## Parked ideas
 
 - **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
-  owner picked 1, 2, 3, 5, 9 and 10 to build):
+  owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 4):
   - **Liked, thinking on it (owner, Dec 4: "not sure it's a good idea to
     prioritize them yet... make sure they fit the game feel"):** a used car
     lot (Street Legal Racing: project cars with miles, wear and surprises);

@@ -228,6 +228,15 @@
     return card;
   };
   // a lock, shortened for a card (the full reason stays in the toast)
+  // where a part opens, short for the shop's cards (the idea sweep, Dec 4:
+  // "Street night 1", "Class 1 · S2", "Circuit 2 · S3"; the full line on a tap)
+  DR.shortWhere = function (t) {
+    t = String(t || '');
+    var m = /^The street: (.+)$/.exec(t); if (m) return m[1];
+    m = /^(Class|Circuit) (\d+), section (\d+)$/.exec(t); if (m) return m[1] + ' ' + m[2] + ' · S' + m[3];
+    m = /^Circuit (\d+) Championship$/.exec(t); if (m) return 'Circuit ' + m[1] + ' Champ';
+    return t;
+  };
   DR.shortLock = function (t) {
     t = String(t || '');
     var m;
@@ -309,9 +318,9 @@
   // of tabs, the money. Upgrade = everything that makes the car quicker,
   // Style = everything that makes it look good.
   UI.SECTIONS = {
-    upgrade: [['parts', 'Parts', function () { UI.openShop(); }], ['pkg', 'Packages', function () { UI.openPackages(); }],
+    upgrade: [['parts', 'Parts', function () { UI.openShop(); }], ['pkg', 'Packs', function () { UI.openPackages(); }],
       ['inv', 'Shelf', function () { UI.show(UI.Inventory); }],
-      ['tune', 'Setup', function () { UI.show(UI.Tune); }], ['dyno', 'Dyno', function () { UI.show(UI.Dyno); }], ['log', 'Logbook', function () { UI.show(UI.Logbook); }]],
+      ['tune', 'Setup', function () { UI.show(UI.Tune); }], ['dyno', 'Dyno', function () { UI.show(UI.Dyno); }], ['log', 'Log', function () { UI.show(UI.Logbook); }]],
     style: [['body', 'Body Kits', function () { UI.show(UI.Body); }], ['paint', 'Paint', function () { UI.show(UI.Paint); }]]
   };
   UI.sectionTop = function (section, active, onLeave) {

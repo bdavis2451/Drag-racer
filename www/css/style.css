@@ -706,7 +706,7 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .top.sectop { gap: 8px; }
 .top.sectop .sectitle { flex: none; font-size: 11px; }
 .top.sectop .stabs { flex: 1; min-width: 0; padding: 0; gap: 4px; }
-.top.sectop .stab { position: relative; font-size: 9px; padding: 6px 9px; white-space: nowrap; flex: none; }
+.top.sectop .stab { position: relative; font-size: 9px; padding: 6px 7px; white-space: nowrap; flex: none; }
 .top.sectop .stab .tcount { margin-left: 5px; font-size: 7px; background: #ffcc00; color: #111; padding: 2px 3px; font-family: 'Press Start 2P', monospace; }
 .top.sectop .stab .newdot { position: static; margin-left: 5px; }
 @media (max-width: 900px) { .top.sectop .sectitle { display: none; } }
@@ -1384,3 +1384,22 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .crewbox { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; }
 .crewrow .pchip { white-space: nowrap; }
 .crewrow .lpos { min-width: 18px; text-align: center; }
+
+/* (the idea sweep, Dec 4) the Upgrade header: the short clock, so the tabs fit */
+.top.sectop .clockchip .ck-full { display: none; }
+.top.sectop .clockchip .ck-short { display: inline; }
+/* (the idea sweep, Dec 4) the next race on the garage, with its Go */
+.gwrap.hub .gstatus.gnext { cursor: default; box-shadow: var(--edge), inset 0 0 0 3px #2f8f3a; }
+.gwrap.hub .gstatus.gnext .btn { padding: 3px 8px; font-size: 9px; }
+.gwrap.hub .gstatus.gnext.blocked { box-shadow: var(--edge), inset 0 0 0 3px #a8742a; }
+
+/* (the idea sweep, Dec 4) the wall of names */
+.wallline { cursor: pointer; }
+.wallist { gap: 3px; max-height: 60vh; overflow: auto; }
+.wallrow { gap: 8px; }
+.wallrow .lpos { min-width: 28px; }
+.wallcv { width: 72px; flex: none; }
+.wallcv.q { display: inline-flex; align-items: center; justify-content: center; height: 30px; background: #22242c; color: #666; font-family: 'Press Start 2P', monospace; }
+
+/* (the idea sweep, Dec 4) share the slip */
+.slip .sharebtn { position: absolute; right: 88px; top: 6px; font-size: 8px; padding: 4px 8px; }

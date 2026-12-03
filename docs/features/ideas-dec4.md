@@ -62,6 +62,38 @@ duels, engine wear, the art overhaul, street rep) isn't repeated here.
     leaves pixel dents on the car till it's repaired; a bad one costs a
     little speed. **M**
 
+## Build notes (Dec 4: 1, 2, 3, 5, 9, 10)
+- **1** (`ui.js` `DR.shortWhere`, `garage.js`): the part cards' locks read
+  "Street night 1", "Class 1 · S2", "Circuit 2 · S3", "Circuit 3 Champ";
+  tapping a locked part still gives the full line.
+- **2** (`ui.js`, `gear.js`, CSS): the Upgrade tabs Parts, Packs, Shelf,
+  Setup, Dyno, Log, Pit gear ("Packages", "Logbook", "Pit & Trailer"
+  shortened, texts that named them too), a little less padding, and the
+  short clock in that header: all seven fit at 844 px; smaller phones still
+  scroll (the fade at the edge says so).
+- **9** (`screens.js` `UI.nextChip`, `garage.js`): the garage's top line
+  "NEXT • <what> • <when> • GO (12 H)", the same pick as This Week's Next
+  Up, or what's in the way and its fix.
+- **5** (`street.js` `ST.rivalText`): after a race with a crew member, a
+  boss or a wanderer, a text from them (once a night each): five lines for
+  a win, five for a loss, the bosses their own. Every rival's number is
+  registered at load (an old text keeps its sender after a reload). The
+  career's regulars don't text (too many).
+- **3** (`street.js` `ST.wall`): the street's names from #18 (the bottom)
+  to #1: the four bosses, the ten wanderers, the four Kings, ordered by
+  where they come in the game (the Heads-Up King on top). A line on the
+  Street tab ("1 of 18 beaten • Next: #17 ...") opens the list; a wanderer
+  you haven't heard of is "???". Not enforced in order: each is raced where
+  they always were.
+- **10** (`share.js`, new): Share on the timeslip and on the dyno: the slip
+  drawn in the game's pixel font on slip paper with its WIN/LOSS stamp, the
+  dyno graph with the car and its peaks; to the phone's share sheet
+  (iPhone, Android browsers) or a download. The Android app's web view may
+  have no share sheet: there it downloads, if anything (to check).
+- **Guide:** the slip and the dyno's Share, the wall, the texts, the
+  garage's next race.
+- **Tested:** `tools/tests/refine/ideas.js`.
+
 ## My pick for the morning
 - **First:** 1 and 2 (quick fixes), 4 (the versus splash) and 9 (next race
   from the garage). All small, and each makes the game feel better at once.
