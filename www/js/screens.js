@@ -110,6 +110,9 @@
   }
   UI.RaceMenu = function (tab) {
     memory();
+    // redrawn in place: the tab it's showing (an old name routed once
+    // already, e.g. 'career' with UI.careerSub, would route again wrong)
+    if (UI.refreshing && UI.cur && UI.cur.fn === UI.RaceMenu && UI.raceTab) tab = UI.raceTab;
     tab = tab || UI.raceTab || 'week';
     if (tab === 'circuit' && UI.circuitTab === 'team') return UI.TeamScreen();
     tab = route(tab);

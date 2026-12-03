@@ -23,8 +23,9 @@ const PORT = process.env.PORT || 8131;
   await p.evaluate(() => { const G = DR.Game, T = DR.Team; const cl = G.careerState().cl; T.state().drivers.forEach(d => d.lic = 'full'); cl.cls = 5; DR.CSTAGES.forEach(st => st.events.forEach(e => cl.won[e.id] = true)); cl.won[DR.CSTAGES[4].champ.id] = true; G.state.settings.difficulty = 'normal'; G.save();
     DR.UI.show(DR.UI.RaceMenu, 'career'); });
   await p.waitForTimeout(400);
-  await p.evaluate(() => { [...document.querySelectorAll('.chip')].find(x => x.textContent === 'Kings').click(); }); await p.waitForTimeout(400);
-  await p.evaluate(() => { [...document.querySelectorAll('button')].find(x => /Circuit King|for their car/.test(x.textContent)).click(); }); await p.waitForTimeout(900);
+  // (the refinement pass, Round 2: the Circuit King is under Race > Circuit)
+  await p.evaluate(() => { DR.UI.careerSub = 'cking'; DR.UI.show(DR.UI.RaceMenu, 'career'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { [...document.querySelectorAll('.kings button')].find(x => /Circuit King|for their car/.test(x.textContent)).click(); }); await p.waitForTimeout(900);
   console.log('-- king (normal):'); console.log(await modalTxt());
   await p.evaluate(() => { const m = document.querySelector('.modal'); [m, ...m.querySelectorAll('*')].forEach(x => { if (x.scrollHeight > x.clientHeight + 4) x.scrollTop = 1e5; }); }); await p.waitForTimeout(300); await p.screenshot({ path: 'shots/diff_king.png' });
   console.log('errors:', errs.join(' | ') || 'none'); await b.close();

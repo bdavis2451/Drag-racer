@@ -466,6 +466,10 @@ The owner picked A. Pictures kept in `docs/features/refinement-mockups/`
   Events > Circuit", "Race > Promoter"...) in the Guide, Ray's texts, the
   street start, the Kings, licenses; the Guide's Race menu and Street
   topics rewritten; This Week's footer.
+- **A redraw keeps its tab:** `UI.refresh` replays the original argument
+  ('career' with `UI.careerSub` already used up), so RaceMenu takes
+  `UI.raceTab` when `UI.refreshing` (found by drive/web11: tapping a
+  circuit stop bounced to Drag).
 - **Tested:** `tools/tests/refine/r2.js` (the rail, every old way in, the
   street start first in a new game, a spot's three in the night's
   conditions, the bets, mid-game spots by class, Midnight Madness's three,

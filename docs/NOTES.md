@@ -15,8 +15,12 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   5-hour window runs out, set a send_later wake-up for just after its
   resetsAt (the owner asked for these alarms). One is set for 05:25 UTC.
 - Overnight progress: Round 1a shipped (58a4606, CI green). Round 1b
-  (01f374c) and Round 2 (the rail, `street.js`) built and tested
-  (refine/r1b.js, refine/r2.js). The race menu's tabs are now week, drag,
+  shipped (01f374c, CI green). Round 2 (the rail, `street.js`) built and
+  tested (refine/r2.js), in its full suite before the push. The idea
+  sweeps are in `docs/features/ideas-dec4.md` (for the morning chat).
+  Gotcha found: `UI.refresh` replays the menu's original tab name, so a
+  routed old name ('career' with careerSub) must not route again on a
+  redraw (RaceMenu uses `UI.raceTab` when `UI.refreshing`). The race menu's tabs are now week, drag,
   circ, street, events; old names route (`screens.js` route()).
 - **If everything above is done** (owner, Dec 3): a few quick sweeps of the
   game for improvement ideas, weighed against the goal at the top of

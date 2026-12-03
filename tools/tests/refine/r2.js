@@ -34,6 +34,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
     const U = DR.UI, out = {};
     const go = (tab, pre) => { if (pre) pre(); U.show(U.RaceMenu, tab); return U.raceTab; };
     out.careerCircuit = go('career', () => { U.careerSub = 'circuit'; });
+    U.refresh(); out.afterRefresh = U.raceTab;   // a redraw stays where it is
     out.careerSpons = go('career', () => { U.careerSub = 'spons'; });
     out.careerStreet = go('career', () => { U.careerSub = 'street'; });
     out.map = go('map'); out.practice = go('practice'); out.test = go('test'); out.promo = go('promo');
@@ -41,7 +42,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
     return out;
   });
   console.log('WAYS IN', JSON.stringify(ways));
-  if (ways.careerCircuit !== 'circ' || ways.careerSpons !== 'drag' || ways.careerStreet !== 'street' || ways.map !== 'street' || ways.practice !== 'drag' || ways.test !== 'drag' || ways.promo !== 'events' || ways.circuitRaces !== 'circ') bad.push('ways in ' + JSON.stringify(ways));
+  if (ways.careerCircuit !== 'circ' || ways.afterRefresh !== 'circ' || ways.careerSpons !== 'drag' || ways.careerStreet !== 'street' || ways.map !== 'street' || ways.practice !== 'drag' || ways.test !== 'drag' || ways.promo !== 'events' || ways.circuitRaces !== 'circ') bad.push('ways in ' + JSON.stringify(ways));
   // ---- a spot's page: tonight's three in the night's conditions
   await p.evaluate(() => { DR.UI.openSpot('downtown'); DR.UI.show(DR.UI.RaceMenu, 'street'); });
   await p.waitForTimeout(1500);
