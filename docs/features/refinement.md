@@ -1,7 +1,8 @@
 # Refinement pass (fewer words, complexity under the hood, layout)
 
-**Status (Dec 3):** first conversation: audit, research and ideas for the
-owner. Nothing decided; no code.
+**Status (Dec 3):** the owner picked all of A (fewer words) and B (under
+the hood); talking about the layout, the city map and the street races
+before a plan. No code.
 
 ## The owner's words (Dec 3)
 "I think we need a refinement pass. This is sooo many words. This game is
@@ -139,6 +140,49 @@ Events > Car shows).
 3. Layout: three worlds (or the map hub), one-tap next race.
 4. Feel: the reward sequence, rival lines, icons.
 
+## The owner's answers and questions (Dec 3)
+- "All of A and B." Wants the three worlds explained more, asks where the
+  event hosting (Promoter) ends up, and suggests calling them **Drag** and
+  **Circuit** rather than Strip and Track.
+- On the city map: "Originally, the city map was supposed to be the hub,
+  but at this point I think it's kind of moved more to a calendar/time
+  aspect. I'm kind of wondering if we should just get rid of the city map."
+- On the street races: "I haven't used them in any of my testing
+  playthroughs. They're a little too challenging... my chances to win are
+  pretty much zero. I'm down to fix them and have them as a side event...
+  I'm wondering if we should just get rid of that street section. But then
+  again, I kind of like the street section. Maybe there's a better way that
+  we could just tie it in."
+
+## Findings (Dec 3)
+- **The street spots can't be won.** `G.streetOpponents` (game.js) picks
+  the regulars' builds whose estimate (`G.estimate` at the spot's grip,
+  without the night's conditions) is nearest your car's; on a real pass in
+  the night's conditions they run 0.3-0.5 s quicker. Simulated, 40 passes
+  each (`tools/tests/audit/street.js`), at Downtown Lights: an AE86, Miata,
+  Camaro V6 and Mustang 2.3 with a driver of skill .6, .75 or .9 won **0
+  of 40** against every opponent offered. Bets start at $250 (Downtown),
+  $1,000 (Route 99), $2,500 (Docks), $5,000 (Runway); the opponents are
+  random names with no story; a win counts only for the money.
+- **What the street section holds:** four bet spots on the map (Downtown
+  Lights; Route 99, Harbor Docks and the Airfield Runway open by class),
+  the wanderers (legend racers at one spot on certain nights, hinted by
+  text), Wednesday's betting "Grudge Night" at the strip (the same name as
+  the career's Grudge Night events), the No-Prep callouts and the Street
+  King (Kings).
+- **The city map** holds those four spots and five circuit venues whose
+  buttons only lead to Events > Circuit and Practice > Circuit; the
+  calendar (This Week) is what drives the game now.
+- **Events** holds the open circuit races, the car clubs and short series
+  (both drag: strip ladders and class series) and the car shows; the
+  Promoter is its own rail.
+
 ## Open questions
-- Which ideas, and in what order?
-- Layout: three worlds, the map hub, or keep the menus and only cut words?
+- The street: fix the spots as a fair side event (pick your odds: Easy /
+  Even / Tough), add spot ladders with a boss each, or remove the spots
+  (keeping the street start and the career's street nights)?
+- The city map: the Street's screen only, remove it, or the hub of
+  everything?
+- The layout: This Week | Drag | Circuit | Street | Meets (Meets: car shows
+  and your own events), or keep the menus and only cut words?
+- Where the Promoter goes: Meets (with car shows), Home, or Drag?
