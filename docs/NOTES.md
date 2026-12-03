@@ -7,6 +7,16 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 3 (night, UTC):** the fixes shipped (cfeca6e, CI green). The
+  polish pass (step 5) is built in `/home/user/dr-hud` (branch `hud`, on
+  top of `polish`): car models (c7dcbdf: the rail by hand, open beds, the
+  side view read with wheels skipped and the tallest run as body, narrow
+  scoops), four dashboards (c7dcbdf), the cockpit mirror (c815153). Tests
+  `tools/tests/polish/models.js` and `hud.js`; a model gallery script in
+  the scratchpad (not kept). Assists were already in the pause menu. Two
+  questions in BACKLOG Waiting: what more for engine sound (yours already
+  plays), and whether anything on the race HUD bothers them. Next: the
+  full suite on `hud` (wait for `ALLDONE`), bundle checks, push.
 - **Dec 3 (evening, UTC):** Round 3 + the idea picks pushed together
   (f16f44d; full suite clean, bundle checks clean). The fixes batch is
   built in `/home/user/dr-fixes` (branch `fixes`, test
