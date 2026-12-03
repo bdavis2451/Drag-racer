@@ -140,7 +140,8 @@ to answer later.
 - **Refinement pass** (owner, Dec 3: "so many words... a lot of it should
   be under the hood"; unlocks shown as a notification after the fact, like
   Underground 2; look at the whole layout: strip, circuit, street,
-  practice): research and ideas next, no code until the owner picks.
+  practice): audit and ideas written (`docs/features/refinement.md`),
+  waiting on the owner's picks; no code yet.
 - **Career rework: Build 4 shipped Dec 2** (the street start for new
   games: two street nights and two night sprints, stock parts opened group
   by group, the racers fit your car; first-time cards; old saves get cards
