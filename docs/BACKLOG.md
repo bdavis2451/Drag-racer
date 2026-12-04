@@ -81,6 +81,18 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
+- **The unlock icon (owner, Dec 4: "note for later"):** the gift/present
+  shown when a race unlocks an item reads as "you'll receive a part".
+  Change it to an open lock (or similar). Small; when the owner says go.
+- **Carb engines' rev limit (owner, Dec 4):** stock carbureted V8s stop
+  hard at the factory redline, which isn't real (a stock HEI has no
+  limiter); a rev box is how people add one (the CDI box already gives one,
+  but the shop doesn't say so). Research and options in
+  `docs/features/carb-rev-limit.md`; waiting on a talk.
+- **Tire shop in steps (owner, Dec 4):** pick the type, then the rim size,
+  then the size, instead of 63 cards. My take and questions in
+  `docs/features/tire-shop.md`; waiting on a talk.
+
 - **Engine sound in the 3D races (polish, Dec 3):** your own engine
   already plays there (since step 1: the game's engine voice following
   your revs, boost and wheelspin). What more: rivals' engines when they're

@@ -7,6 +7,15 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (02:10 UTC):** the polish (models, dashboards, mirror) shipped
+  (fa4f316; full suite clean incl. the drag side; CI green). The owner's
+  notes from a playthrough: the unlock icon (a present) should be an open
+  lock; carb engines' rev limit (research in
+  `docs/features/carb-rev-limit.md`); the tire shop in steps (my take in
+  `docs/features/tire-shop.md`). All three wait on a talk (BACKLOG). Also
+  waiting: engine sound (what more) and the race HUD. Background runs
+  stop at 30 minutes unless given `timeout` up to 7,200,000 (the full
+  suite needs ~60-90 min).
 - **Dec 3 (night, UTC):** the fixes shipped (cfeca6e, CI green). The
   polish pass (step 5) is built in `/home/user/dr-hud` (branch `hud`, on
   top of `polish`): car models (c7dcbdf: the rail by hand, open beds, the

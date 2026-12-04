@@ -1,0 +1,68 @@
+# The tire shop, step by step
+
+Status: **talk** (owner, Dec 4). No code until we agree on it.
+
+## The owner (Dec 4)
+"Can we change our tire system a bit? Separate it into a few selections:
+first select which material/type the player wants (R compound, road
+racing slick, drag radial, drag slick, economy, sport, etc.), then rim
+diameter, then width/height. This will help not overwhelm players with
+too many options. We have a unique amount of tire selections and I think
+we will probably end up adding more sizes, so I'd love to see some
+creative solutions."
+
+## What the shop has now
+- 72 tires in the catalog; **every car sees 63** (64 on a truck) on one
+  list of cards, by tier (Street, Sport, Pro), plus up to 49 wheels on
+  another list. Wheels and tires are separate parts in Wheels & Tires
+  (drive wheels, drive tires, the other axle's wheels and tires, brakes).
+- By kind: Street 22 (Economy, Sport, Performance, All-season P and LT,
+  Truck; 15-24 in), Track / R-compound 12 (15-20 in), Road Race Slick 1
+  (18 in), Drag Radial 16 (Budget and Drag Radial; 15-22 in), Radial Slick
+  5, Slick 10 (ET Street, Drag Slick, Pro Slick; 15-16 in), Front Runner 6.
+- The height check already knows which tires fit each car (wells, tubs,
+  wide fenders), and each car has a drag set and a circuit set.
+
+## My take
+Yes: the owner's three steps are the right shape (it's how a tire shop or
+a tire site works: what kind, what wheel, what size), and it scales, since
+a new size becomes one more choice in step 3 instead of one more card. A
+few things would make it better on a phone:
+1. **Start from the wheels you have.** Step 2 opens on your wheel's
+   diameter (most of the time you keep your wheels). Other diameters show
+   as "needs new wheels" and, if picked, the matching wheels are offered
+   right there, so you never buy a tire that doesn't fit your rim.
+2. **Step 1 as a few big cards grouped by use**: Street (Economy, Sport,
+   Performance, All-season, Truck), Track (R-compound, Road race slick),
+   Drag (Drag radial, Radial slick, ET street slick, Drag slick, Pro
+   slick), plus Front runners for the drag front. Each card: one line on
+   what it's for and three small bars (grip, life, street-legal). The set
+   you're shopping for decides what's shown first (the drag set opens on
+   Drag, the circuit set on Track).
+3. **Step 3 as a small grid**: widths across, heights (sidewall, or
+   overall height for a slick, like 28x10.5) down; a cell is a size, with
+   its price; sizes that won't fit your car are greyed with why (rubs the
+   wells, needs tubs). Tapping one shows what it does against what you
+   have (grip, weight, how tall it is, which changes the gearing).
+4. **"Ray's pick" / "Ask the tuner"**: one tap that picks the best size
+   for this set's job and your car, for players who don't want to choose.
+5. **Back is one tap** at every step, with a breadcrumb ("Drag > 15 in >
+   28x10.5") so it's clear where you are.
+
+Things it changes: the Parts screen's Wheels & Tires cards (the tire list
+becomes the three steps; the wheels list stays, but gets a diameter step
+too?), the packages (they pick tires by code; no change), the two sets
+(each set's tires are picked the same way), saves (no change: the parts
+are the same ids), rivals (no change).
+
+## Questions for the owner
+1. The flow: (a) the three steps as you said (type, rim, size); (b) two
+   steps (type, then the size grid), the rim following your wheels unless
+   you change it; (c) one screen with three filter rows above a short
+   list.
+2. The wheels: (a) offered in the same flow when the rim size changes;
+   (b) kept separate as now.
+3. Extras: Ray's pick; the size grid with greyed sizes; the type cards'
+   bars; the set deciding which type opens first.
+4. More sizes and types you'd like to add (and when): more R-compound and
+   road race slick sizes, more drag radials, others?
