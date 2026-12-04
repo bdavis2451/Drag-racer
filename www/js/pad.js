@@ -25,7 +25,8 @@
   function pressable(el) {
     var t = el.tagName;
     if (t === 'BUTTON' || t === 'A' || t === 'SELECT' || (t === 'INPUT' && el.type !== 'hidden')) return true;
-    return typeof el.onclick === 'function' || el.getAttribute('role') === 'button';
+    // (a tap handler from UI.h marks its element)
+    return !!el._tap || typeof el.onclick === 'function' || el.getAttribute('role') === 'button' || t === 'SUMMARY';
   }
   function shown(el) {
     if (el.disabled || el.classList.contains('disabled')) return false;
@@ -93,8 +94,28 @@
     var list = candidates();
     if (!P.focus || list.indexOf(P.focus) < 0) { setFocus(pickDefault(list)); return; }
     var el = P.focus;
-    if (el.tagName === 'SELECT' || el.tagName === 'INPUT') { el.focus(); return; }
+    // (a checkbox toggles; a text box takes the typing; sliders, number
+    // boxes and lists step with left / right, P.nudge)
+    if (el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) { el.click(); return; }
+    if (el.tagName === 'SELECT' || el.tagName === 'INPUT') { if (!stepper(el)) el.focus(); return; }
     el.click();
+  }
+  function stepper(el) { return el && (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && (el.type === 'range' || el.type === 'number'))); }
+  // left / right on a slider, a number box or a list: one step
+  function nudge(step) {
+    var el = P.focus; if (!stepper(el)) return false;
+    if (el.tagName === 'SELECT') {
+      var n = el.options.length, i = el.selectedIndex + step;
+      if (i < 0 || i >= n) return true;
+      el.selectedIndex = i;
+    } else {
+      var v0 = el.value;
+      try { if (step > 0) el.stepUp(); else el.stepDown(); } catch (e) { /* no step */ }
+      if (el.value === v0) return true;
+    }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
   }
   // B: close the card on top, or go back; in the 3D races' pause menu, drive on
   function back() {
@@ -159,8 +180,10 @@
     // the D-pad or the left stick: move, repeating while held
     var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
     var dir = btns[12] || ay < -0.6 ? 'up' : btns[13] || ay > 0.6 ? 'down' : btns[14] || ax < -0.6 ? 'left' : btns[15] || ax > 0.6 ? 'right' : null;
-    if (dir !== held.dir) { held.dir = dir; held.t = 0; if (dir) move(dir); }
-    else if (dir) { held.t += dt; if (held.t > 0.35) { held.t -= 0.12; move(dir); } }
+    // (left / right on a slider, number box or list steps it instead)
+    function go(d) { if ((d === 'left' || d === 'right') && nudge(d === 'right' ? 1 : -1)) return; move(d); }
+    if (dir !== held.dir) { held.dir = dir; held.t = 0; if (dir) go(dir); }
+    else if (dir) { held.t += dt; if (held.t > 0.35) { held.t -= 0.12; go(dir); } }
     if (edge(0)) press();
     if (edge(1)) back();
     // Start closes the 3D races' pause menu (not in the moment it opened)
@@ -179,5 +202,5 @@
   setInterval(start, 1500);
   // a touch or a click: the highlight goes away
   document.addEventListener('pointerdown', function () { setFocus(null); }, { passive: true, capture: true });
-  P.move = move; P.press = press; P.back = back; P.tab = tab; P.candidates = candidates;
+  P.move = move; P.press = press; P.nudge = nudge; P.back = back; P.tab = tab; P.candidates = candidates;
 })();

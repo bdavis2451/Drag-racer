@@ -24,11 +24,21 @@ testing").
   RT or A gas, LT or X brake, LB / RB shift, Y camera, B rewind, Start
   pause). Their pause menu is a menu here; B or Start drives on (Start not
   in the moment the menu opened).
-- What's pressable: buttons, links, inputs and anything with an onclick
-  (the game's `h()` sets them), visible and not disabled.
+- What's pressable: buttons, links, inputs, `<summary>`, role=button and
+  anything given a tap through `h()` (it marks the element `_tap`: the
+  sweep found the parts list, the race menu's rail, tuner tabs, the
+  dealer's groups, Guide topics, calendar days and the tire cards were all
+  out of reach before, Dec 4), visible and not disabled.
+- Sliders, number boxes and lists: left / right step them (`P.nudge`,
+  firing input and change as a tap would); A ticks a checkbox; a text box
+  takes focus (the phone's keyboard).
 - The Guide's Settings topic lists the buttons.
 
 ## Tests
 `tools/tests/pad/pad.js` with a pretend pad (`navigator.getGamepads`
 stubbed): moving, pressing, back, tabs, a card, a drag race with the pad
-alone to the timeslip, the 3D pause menu.
+alone to the timeslip, the 3D pause menu. `tools/tests/pad/sweep.js`
+(the sweep, Dec 4): every main screen, each race menu tab, the tire steps,
+the phone, pit gear and the title walked with the D-pad from the start
+(every button reached), nothing with a tap handler left out, and the
+slider / list / number / checkbox controls.

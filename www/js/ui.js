@@ -15,7 +15,7 @@
       if (v == null || v === false) continue;
       if (k === 'class') el.className = v;
       else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
-      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (k.slice(0, 2) === 'on') { el.addEventListener(k.slice(2), v); if (k === 'onclick') el._tap = true; }
       else if (k === 'html') el.innerHTML = v;
       else el.setAttribute(k, v);
     }
