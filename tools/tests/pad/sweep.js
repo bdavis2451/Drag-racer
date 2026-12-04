@@ -34,7 +34,7 @@ const PORT = process.env.PORT || 8131;
     document.querySelectorAll(document.querySelector('.modal') ? '.modal *' : 'body *').forEach(el => {
       if (cand.has(el) || [...cand].some(c => c.contains(el)) || el.disabled || el.closest('.disabled, [disabled]')) return;
       if (!el.__clk || el.matches('.modal, .roomcv') || el.closest('.drv')) return;
-      const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+      const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth) return; // (off the side: sliding in, like the text banner)
       odd.push(name(el) + ' <' + el.tagName.toLowerCase() + '>');
     });
     P.focus && P.focus.classList.remove('padfocus'); P.focus = null;
