@@ -2,6 +2,14 @@
 
 Status: **talk** (owner, Dec 4). No code until we agree on it.
 
+## Decisions (owner, Dec 4)
+- Flow: **type, then rim size, then size** (1a).
+- Wheels: **in the same flow** when the rim size changes.
+- Extras: asked for more explanation (sent Dec 4), waiting on picks.
+- Sizes and types: **flesh out the sizes, maybe more types**: research
+  next (real size ranges per type, candidate new types), then a list to
+  pick from.
+
 ## The owner (Dec 4)
 "Can we change our tire system a bit? Separate it into a few selections:
 first select which material/type the player wants (R compound, road
