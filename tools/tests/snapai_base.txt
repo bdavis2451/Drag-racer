@@ -23,12 +23,12 @@ car gtr 10.9300@124.89
 car m3 13.4450@104.61
 car p911 10.6600@127.73
 car lambo 10.4900@136.05
-car nova 14.4800@94.94
-car chevelle 13.5075@103.92
-car charger 13.4625@104.57
-car cuda 13.7400@104.10
-car belair 16.9275@82.40
-car willys 13.5525@102.48
+car nova 14.4200@95.36
+car chevelle 13.4200@103.78
+car charger 13.4175@104.77
+car cuda 13.7275@104.19
+car belair 16.8250@82.91
+car willys 13.5400@102.73
 car monte 16.0025@85.31
 car gnx 13.8500@100.81
 car camaro 13.0600@106.36
@@ -42,7 +42,7 @@ car hauler 16.8000@80.51
 car lightning 14.0550@99.00
 car diesel 16.1625@83.84
 car promod 7.6075@189.76
-car rail 8.8275@163.64
+car rail 8.7825@164.37
 reg 0.0.0 16.1975@84.86
 reg 0.0.1 14.6300@94.95
 reg 0.0.2 14.6300@94.95
