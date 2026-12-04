@@ -10,7 +10,7 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 - **Dec 4 (07:50 UTC), overnight done:** both docs written
   (`docs/features/ladder-presentation.md`, `docs/features/wording-audit.md`),
   the Rev Limiter hint fixed for fuel-injected cars (47ded77; carb test +
-  rivals snapshot), my "greyed" fixed. Pushed with the docs. Waiting on
+  rivals snapshot), my "greyed" fixed. Pushed with the docs (6d7ad54; full suite clean, CI green; the sweep's 7e4451f green too). Waiting on
   the owner: the two docs' questions, Ray's street-legal pick (BACKLOG
   Waiting), the AWD spare tires question. Week ~84%.
 - **Dec 4 (07:10 UTC):** shipped the tire shop (804923d: catalog + steps
