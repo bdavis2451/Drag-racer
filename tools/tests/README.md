@@ -65,11 +65,14 @@ What's what:
   ideas: the idea sweep's picks: short shop locks, the Upgrade tabs fit,
   the next race on the garage, rival texts, the wall, share pictures;
   fixes: Style > Wheels, AWD tire wear (both axles, the tuner, service),
-  the two big turbos (listing, power, kept out of the packages)).
+  the two big turbos (listing, power, kept out of the packages);
+  carb: carbureted engines' rev limit (none on a stock V8, the Beetle's
+  rotor, the rev limiter box, the CDI box, EFI conversions, rivals)).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not
-  in the chase view) and the position under it.
+  in the chase view) and the position under it; `sound.js` the 3D races'
+  sound (shifts, limiter, slides, the two nearest rivals' engines, off).
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

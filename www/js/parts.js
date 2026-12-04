@@ -291,8 +291,15 @@
   C.ignition = { name: 'Ignition', options: [
     opt('stock', 'Stock Coils & Plugs', 0, { spark: 0 }, 'Blows out the spark at high boost or a big nitrous shot.'),
     opt('ig1', 'Hot Coils + Colder Plugs', 300, { spark: 8 }, 'Lights about 8 psi more boost and 100 hp more nitrous.'),
-    opt('ig2', 'CDI Ignition Box', 900, { spark: 20 }, 'Lights about 20 psi more boost and 300 hp more nitrous.'),
-    opt('ig3', 'Race Ignition + Crank Trigger', 2500, { lvl: 4, spark: 60 }, 'Lights anything.')
+    opt('ig2', 'CDI Ignition Box', 900, { spark: 20 }, 'Lights about 20 psi more boost and 300 hp more nitrous. On a carbureted engine it has an adjustable rev limiter built in.'),
+    opt('ig3', 'Race Ignition + Crank Trigger', 2500, { lvl: 4, spark: 60 }, 'Lights anything. On a carbureted engine it has an adjustable rev limiter built in.')
+  ]};
+  // (owner, Dec 4) a stock carbureted engine has no rev limiter: it revs
+  // until the valves float. A rev control box on the ignition sets one you
+  // can adjust (the CDI box and the race ignition have one built in).
+  C.revlim = { name: 'Rev Limiter', options: [
+    opt('stock', 'No Rev Limiter', 0, { rl: 0 }, 'A stock carbureted engine has none: it revs until the valves float.'),
+    opt('rl1', 'Adjustable Rev Limiter', 200, { rl: 1 }, 'A rev control box on the ignition: set the limit in the tuner, so a missed shift or a long burnout can\'t float the valves.')
   ]};
   // data acquisition: records every pass (Upgrade > Log). It doesn't
   // tell you what to change; it shows you what the car did.
@@ -725,7 +732,7 @@
     { id: 'engine', name: 'Bolt-Ons',      icon: 'intake',  cats: ['engine', 'airfilter', 'intake', 'throttle', 'headers', 'exhaust', 'pulleys', 'cooling'] },
     { id: 'top',    name: 'Top End',       icon: 'heads',   unlock: 'engine', cats: ['heads', 'cams', 'valvetrain', 'headstud'] },
     { id: 'bottom', name: 'Bottom End',    icon: 'pistons', unlock: 'engine', cats: ['pistons', 'rods', 'crank', 'block', 'oiling'] },
-    { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'ecu', 'logger'] },
+    { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'revlim', 'ecu', 'logger'] },
     { id: 'power',  name: 'Power Adders',  icon: 'fi',      cats: ['fi', 'tmanifold', 'downpipe', 'theat', 'ic', 'wastegate', 'bov', 'wmi', 'launch', 'nitrous', 'nosctrl', 'nosheat', 'nosbottle'] },
     { id: 'drive',  name: 'Drivetrain',    icon: 'trans',   cats: ['trans', 'clutch', 'converter', 'transbrake', 'shifter', 'valvebody', 'flywheel', 'driveshaft', 'diff', 'gears', 'rearend', 'mounts', 'layout'] },
     { id: 'susp',   name: 'Suspension',    icon: 'springs', cats: ['springs', 'shocks', 'sway', 'rearsusp', 'frontsusp', 'chassis', 'tubs', 'fwells', 'wheeliebar', 'aero'] },
@@ -848,6 +855,8 @@
       var fwdCarNow = DR.CARS[inst.carId].drive === 'FWD' && DR.driveOf(inst) !== 'RWD';
       list = list.filter(function (o) { return o.id === curO || ((o.onFwd == null || o.onFwd === fwdNow) && (!o.fwdCar || fwdCarNow)); });
     }
+    // the Beetle's stock distributor rotor cuts the spark at its redline
+    if (cat === 'revlim' && list[0] && list[0].id === 'stock' && DR.ENGINES[inst.engine || DR.CARS[inst.carId].engine].revRotor) list[0] = Object.assign({}, list[0], { name: 'Factory Rev-Limiting Rotor', desc: 'The distributor rotor cuts the spark at the factory redline. A rev limiter box lets you set your own.' });
     // a hitch: the car's or the truck's kind
     if (cat === 'hitch') { var isTruck = DR.CARS[inst.carId].cat === 'Truck', curH = inst.parts && inst.parts.hitch; list = list.filter(function (o) { return o.id === curH || o.truck == null || o.truck === isTruck; }); }
     // an engine built to rev (e.rx: a 4G63, an SR20) gets more from race
@@ -1255,6 +1264,9 @@
     // a carbureted engine has no injectors, throttle body or ECU until it's
     // converted to port injection (a multiport manifold)
     if ((cat === 'injectors' || cat === 'ecu' || cat === 'throttle') && !inst.ai && DR.ENGINES[inst.engine || DR.CARS[inst.carId].engine].carb && !DR.hasMpi(inst)) return false;
+    // a rev limiter box: a carbureted engine's (a fuel-injected one has its
+    // ECU's), not after a throttle-body or port EFI conversion
+    if (cat === 'revlim') { var cbR = !inst.ai && DR.carbOf ? DR.carbOf(inst) : null; return !!cbR && !cbR.efi; }
     // a Pro Mod or a dragster is a tube-chassis race car already (players;
     // rival builds list theirs)
     if (!inst.ai && DR.RACE_CAR_NO.indexOf(cat) >= 0 && DR.CARS[inst.carId].shell === Infinity) return false;
@@ -1329,7 +1341,7 @@
     'pistons', 'rods', 'crank', 'block', 'oiling', 'fi', 'ic', 'wastegate', 'bov', 'tmanifold', 'headstud', 'pulleys',
     // made for the engine too: its injectors and coils, the ECU's calibration,
     // the turbo's downpipe and heat wrap, the flywheel bolted to its crank
-    'injectors', 'ignition', 'ecu', 'downpipe', 'theat', 'flywheel', 'carb'];
+    'injectors', 'ignition', 'revlim', 'ecu', 'downpipe', 'theat', 'flywheel', 'carb'];
   // Made for the car (its suspension pickup points, body, frame, driveline
   // length): they only go back on the same model.
   DR.CAR_BOUND = ['springs', 'shocks', 'sway', 'rearsusp', 'frontsusp', 'chassis', 'wheeliebar', 'aero', 'brakes', 'driveshaft', 'mounts', 'cooling', 'rearend', 'layout', 'fwells'];

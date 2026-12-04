@@ -92,6 +92,11 @@
         r(4, 17, 16, 3, M4); r(3, 20, 18, 1, M2); break;
       case 'fuelpump':
         r(7, 4, 10, 16, M3); r(7, 4, 10, 1, M2); r(8, 6, 8, 5, ac); r(10, 1, 4, 3, M2); r(10, 20, 4, 3, M2); r(17, 12, 5, 2, '#3a4a8a'); r(2, 12, 5, 2, '#3a4a8a'); break;
+      case 'revlim':
+        // a rev control box: a dial with its red needle, a wire off the side
+        r(3, 6, 16, 13, M4); r(3, 6, 16, 1, M3); ring(10, 12, 4, 2, M1); disc(10, 12, 1, M2);
+        x.fillStyle = '#ff4a3a'; x.fillRect(11, 10, 1, 1); x.fillRect(12, 9, 1, 1); x.fillRect(13, 8, 1, 1);
+        r(15, 10, 2, 2, ac); r(15, 14, 2, 2, M2); r(19, 9, 3, 1, M2); r(21, 9, 1, 7, M2); break;
       case 'ignition':
         r(4, 3, 7, 13, M4); r(4, 3, 7, 1, M3); r(5, 5, 5, 3, ac); r(6, 16, 3, 3, M2); r(7, 19, 1, 3, M1);
         r(14, 3, 5, 9, '#d8d8d8'); r(15, 12, 3, 4, M2); r(16, 16, 1, 4, M1);

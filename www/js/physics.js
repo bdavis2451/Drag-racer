@@ -539,12 +539,17 @@
     S.partRpm = { pistons: e.red + pist.be, rods: e.red + rods.be, crank: e.red + crank.be, oiling: e.red + oil.be };
     S.mech = Math.min(S.vtLimit, S.beLimit);
     var safeRed = Math.max(e.red, S.mech - 200);
-    S.revAdj = !!cb && efi !== 'mpfi' && ((ign.spark || 0) >= 20 || efi === 'tbi');
+    var rlb = DR.partApplies('revlim', inst) ? DR.getOption('revlim', inst) : {};
+    S.revAdj = !!cb && efi !== 'mpfi' && ((ign.spark || 0) >= 20 || efi === 'tbi' || (rlb.rl || 0) > 0);
+    // (owner, Dec 4) a stock carbureted engine has no rev limiter: it revs to
+    // where the valves float (or the bottom end says stop); the Beetle's
+    // distributor rotor cuts the spark at its redline
+    S.noLimiter = !!cb && !efi && !S.revAdj && !e.revRotor;
     if (ecu.ecu >= 2 || S.revAdj) {
       var tsrc = tuneOverride || inst.tune || {};
       S.red = tsrc.revLimit != null ? clamp(tsrc.revLimit, revMin(S), revMax(S)) : safeRed;
     } else if (ecu.ecu === 1) S.red = Math.min(safeRed, e.red + 800);
-    else S.red = e.red;
+    else S.red = S.noLimiter ? Math.max(e.red, S.mech) : e.red;
     S.red = Math.round(S.red / 50) * 50;
     S.limit = S.red;
     // the bottom end is as strong as its weakest part
@@ -1020,7 +1025,7 @@
       fmt: function (v, S) { return (v > 0 ? '+' : '') + v + ' size' + (Math.abs(v) === 1 ? '' : 's'); },
       help: 'Main jet size against the carb\'s out-of-the-box jets (each size is about 2% fuel). Bigger heads, cams and headers need bigger jets. Lean costs power and can burn a piston; a touch rich is safe.' },
     { key: 'revLimit', label: 'Rev Limiter', unit: 'rpm', step: 100, min: revMin, max: revMax,
-      show: function (S) { return S.ecu >= 2 || S.revAdj; }, req: 'Requires a Standalone ECU (a Flash tune raises it automatically), or on a carbureted engine a CDI ignition box', reqShort: 'Needs a Standalone ECU or a CDI box', group: 'Engine',
+      show: function (S) { return S.ecu >= 2 || S.revAdj; }, req: 'Requires a Standalone ECU (a Flash tune raises it automatically), or on a carbureted engine a rev limiter box or a CDI ignition box', reqShort: 'Needs a Standalone ECU, a rev limiter box or a CDI box', group: 'Engine',
       help: 'Past your valvetrain or bottom-end limit the valves float and the engine may let go.' },
     { key: 'boost', label: 'Boost Pressure', unit: 'psi', step: 0.5, min: function (S) { return S.boostMin || 0; }, max: function (S) { return S.maxBoost; },
       show: function (S) { return S.fiType !== 'none'; }, req: 'Requires a turbo or supercharger', group: 'Engine',

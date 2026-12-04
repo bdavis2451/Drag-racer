@@ -263,6 +263,7 @@
       "Older engines come carbureted (Fuel & Spark > Carburetor & Induction). The carb's airflow caps the power (about 0.82 hp per cfm), and its jets set the mixture. Bigger heads, cams and headers lean it out, so jet up after them.",
       "The Tune screen's plug reading shows where you are (a data logger adds the wideband ratio), or the tuner jets it. Vacuum secondaries open softly off the line, a double pumper hits hard, a carb far too big stumbles.",
       "Boost needs a blow-through carb (turbo, centrifugal) or blower carbs (Roots, screw); E85 and methanol need an alcohol carb; a 2-step works through a CDI ignition box.",
+      "A stock carbureted V8 has no rev limiter: it revs until the valves float. A rev limiter box (Fuel & Spark) or a CDI box gives you one to set in the tuner. The Beetle's distributor rotor cuts the spark at its redline.",
       "Or convert: a throttle-body EFI kit tunes itself (no jets), and a port EFI conversion opens up the injector, pump and ECU upgrades. A factory carb you take off is worth something to a restorer."
     ] },
     { id: 'nitrous', g: 'build', t: 'Nitrous', see: ['boostheat', 'fuel', 'tune-Nitrous'], p: [
@@ -456,6 +457,7 @@
     ['Jets', 'The metering holes in a carburetor: bigger jets, more fuel.', ['jet'], 'fuel'],
     ['ECU', 'The engine computer: fuel, timing, rev limit, boost. A flash tune or a standalone ECU lets it run bigger parts.', ['ECU tune', 'standalone ECU', 'flash tune'], 'fuel'],
     ['CDI box', 'A race ignition box for carbureted engines: a rev limiter and a 2-step.', ['CDI'], 'fuel'],
+    ['Valve float', 'Past a certain rpm the valve springs can\'t keep the valves on the cam: power falls away, and held there the valves can hit the pistons. A stock carbureted engine has no rev limiter to stop it.', ['floated the valves', 'valves float'], 'fuel'],
     ['Traction control', 'The ECU pulls timing when the drive wheels spin faster than the car is going (TC on the dash).', ['TC'], 'traction'],
     ['Wheelspin', 'Drive tires turning faster than the car is moving. A little is how a tire grips; a lot is smoke.', ['spin', 'spins'], 'wheelspin'],
     ['Tire shake', 'A violent shake when a drag tire is loaded right at its limit. Lift and get back in.', ['shake'], 'wheelspin'],

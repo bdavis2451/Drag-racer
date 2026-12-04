@@ -1167,8 +1167,45 @@
 
     // ---- sound: the game's engine sound following your revs
     var voice = null;
+    // (step 5, owner Dec 4) what a car's engine and tires are doing, for the
+    // sound: a shift lifts (the blow-off on a turbo), the limiter chops it,
+    // a slide in a corner or a locked wheel squeals the tires like wheelspin
+    function soundOf(stt, Sx) {
+      var shifting = stt.shiftLeft > 0 && Sx.trType !== 'auto', v = Math.hypot(stt.vx, stt.vy);
+      var slide = v > 5 ? clamp((Math.max(Math.abs(stt.slipF || 0), Math.abs(stt.slipR || 0)) - 0.9) / 0.6, 0, 1) : 0;
+      var lock = v > 3 ? Math.max(stt.lockF || 0, stt.lockR || 0) * 0.8 : 0;
+      return { thr: shifting ? 0.05 : Math.max(0.05, stt.thr), slip: Math.min(1, Math.max(stt.spinD || 0, slide, lock)),
+        st: { cut: !shifting && stt.rpm >= Sx.red - 40 && stt.thr > 0.5, nos: !!stt.nosOn, tire: (Sx.tire && Sx.tire.kind) || 'Street', gearWhine: Sx.trType === 'seq' } };
+    }
+    // the two nearest rivals' engines, placed left or right of you and fading
+    // with distance (a voice each, made when one comes within 70 m, dropped
+    // past 90 m)
+    var rv = { list: [], t: 0 };
+    function rivalSound(dt) {
+      if (!voice || !others.length) return;
+      var me = run.st, dist = function (o) { return Math.hypot(o.run.st.x - me.x, o.run.st.y - me.y); };
+      rv.t -= dt;
+      if (rv.t <= 0) {
+        rv.t = 0.5;
+        rv.list = rv.list.filter(function (r) { if (dist(r.o) < 90) return true; A.stopVoice(r.v); return false; });
+        others.map(function (o) { return { o: o, d: dist(o) }; }).filter(function (q) { return q.d < 70; }).sort(function (a, b) { return a.d - b.d; }).forEach(function (q) {
+          if (rv.list.length >= 2 || rv.list.some(function (r) { return r.o === q.o; })) return;
+          var S2 = q.o.P.S;
+          if (A.banksReady && !A.banksReady([S2.eng])) { if (A.whenBanks) A.whenBanks([S2.eng], function () { }); return; }
+          try { var v2 = A.engine(S2.eng, 0.4, A.buildOf(S2)); if (v2) rv.list.push({ o: q.o, v: v2, d: q.d }); } catch (e) { /* no voice */ }
+        });
+      }
+      var cs = Math.cos(me.psi), sn = Math.sin(me.psi);
+      rv.list.forEach(function (r) {
+        var o = r.o.run.st, S2 = r.o.P.S, dx = o.x - me.x, dy = o.y - me.y, d = Math.hypot(dx, dy);
+        var left = -dx * sn + dy * cs, rate = dt > 0 ? (d - r.d) / dt : 0; r.d = d;
+        var so = soundOf(o, S2);
+        so.st.pan = clamp(-left / 12, -1, 1); so.st.near = Math.pow(clamp(1 - d / 80, 0, 1), 1.5) * 0.9; so.st.doppler = clamp(1 - rate / 343, 0.93, 1.07);
+        try { A.update(r.v, o.rpm, so.thr, o.boost || 0, so.slip, S2.fiType, so.st); } catch (e) { /* sound off */ }
+      });
+    }
     function soundSet(on) {
-      if (!on) { if (voice) { try { A.stopAll(); } catch (e) { /* none */ } voice = null; if (DR.Music) DR.Music.duck(false); } return; }
+      if (!on) { if (voice) { try { A.stopAll(); } catch (e) { /* none */ } voice = null; rv.list = []; if (DR.Music) DR.Music.duck(false); } return; }
       if (voice || !A || !A.engine || !G.state.settings.sound) return;
       try {
         A.init(); A.resume();
@@ -1361,7 +1398,7 @@
           histAcc += D.DT;
           if (histAcc >= 1 / 30) { histAcc -= 1 / 30; if (youDriving() && !run.st.pitPh) { hist.push(snap()); if (hist.length > REW_N) hist.shift(); } }
         }
-        if (voice && s.sound) { try { A.update(voice, run.st.rpm, Math.max(0.05, run.st.thr), run.st.boost || 0, Math.min(1, run.st.spinD), S.fiType); } catch (e) { /* sound off */ } }
+        if (voice && s.sound) { try { var so = soundOf(run.st, S); A.update(voice, run.st.rpm, so.thr, run.st.boost || 0, so.slip, S.fiType, so.st); rivalSound(dt); } catch (e) { /* sound off */ } }
         else if (s.sound && !voice) soundSet(true);
         else if (!s.sound && voice) soundSet(false);
       }
@@ -1499,10 +1536,7 @@
         hTime.classList.remove('bad');
         var lts = lapTimes(youCross);
         rows = [['LAST', lts.length ? fmt(lts[lts.length - 1]) : '-:--.--'], ['BEST', lts.length ? fmt(Math.min.apply(null, lts)) : '-:--.--']];
-        // the cars just ahead and behind
-        var me = ord[myPos - 1];
-        if (myPos > 1) rows.push(['AHEAD', ord[myPos - 2].name.split(' ')[0]]);
-        if (myPos < ord.length) rows.push(['BEHIND', ord[myPos].name.split(' ')[0]]);
+        // (the ahead and behind names were dropped, owner Dec 4)
         // start lights: red one by one, then out for GO
         if (phase === 'grid') { var on = Math.min(3, Math.max(0, Math.floor(4 - count))); hLights.innerHTML = ''; for (var li2 = 0; li2 < 3; li2++) hLights.appendChild(h('i', { class: li2 < on ? 'on' : '' })); hLights.style.display = ''; }
         else hLights.style.display = 'none';
@@ -1557,7 +1591,7 @@
     }
     D.close = close;
     D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, mirror: mir, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
-    D.debug = { en: function () { return en; }, rent: function () { return rent; }, others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
+    D.debug = { voice: function () { return voice; }, rivalVoices: function () { return rv.list; }, soundOf: soundOf, en: function () { return en; }, rent: function () { return rent; }, others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }
 })();

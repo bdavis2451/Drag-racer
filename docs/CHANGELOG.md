@@ -2,6 +2,23 @@
 
 Short notes for testing, newest first.
 
+## Carb engines' rev limit, 3D race sounds, a cleaner race screen
+
+- **A stock carbureted V8 has no rev limiter now:** it revs past the
+  factory redline until the valves float (the Monte's 305 to 5,600). Keep
+  an eye on the shift light. The Beetle keeps its factory limiter.
+- **Adjustable Rev Limiter** ($200, Fuel & Spark, carbureted engines):
+  set your limit in the tuner. The CDI box has one built in (it says so
+  now).
+- **3D races sound like races:** your shifts (and the turbo's blow-off),
+  the limiter, the tires squealing in a slide or a lock-up, and the
+  engines of the two cars nearest you, left or right.
+- **The race screen** drops the ahead and behind names.
+- **Try:** the Monte with the stock 305 (rev it out), then the rev
+  limiter box; a race with rivals close, with sound on. **Look out for:**
+  the frame rate with three engines playing, sounds that stick after a
+  pause.
+
 ## The 3D races: car models, dashboards and a mirror
 
 - **The rail dragster looks like one:** a narrow rail, big slicks, the

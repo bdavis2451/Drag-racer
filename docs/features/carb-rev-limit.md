@@ -1,7 +1,7 @@
 # Rev limits on carbureted engines
 
-Status: **research and talk** (owner, Dec 4: "throw it in a file for now";
-found in a playthrough with the Monte Carlo SS and its 305). No code yet.
+Status: **built Dec 4** (owner picked options 1, 2 and 3; found in a
+playthrough with the Monte Carlo SS and its 305).
 
 ## The owner (Dec 4)
 "Our carb engines don't seem to have a way to change the rev limit, no ECU
@@ -79,6 +79,25 @@ factory number; the Beetle's limit is realistic.
 Open questions: which of 1-3; a price and level for the box in 2; does a
 no-limiter engine need a "valves floated" warning on the timeslip (the
 data logger already names "hit the limiter").
+
+## Build notes (Dec 4)
+- `physics.js`: `S.noLimiter` (a carb, no EFI conversion, no rev box, not
+  the Beetle's `revRotor`): the limit is `max(factory redline, S.mech)`,
+  where the valves float or the bottom end says stop (the 305: 5,200 ->
+  5,600; the 283/350 Nova 5,800 -> 6,200; the LS6 and Hemi 6,000 -> 6,400).
+  `S.revAdj` also with the box (`revlim: rl1`): the tuner's Rev Limiter
+  row, its default the safe limit (mech - 200: the 305 at 5,400 until
+  tuned). Rivals (`inst.ai`) keep the factory redline: the snapshot is
+  identical.
+- `parts.js`: `C.revlim` (No Rev Limiter / Adjustable Rev Limiter $200,
+  no level), in Fuel & Spark after Ignition, carb engines only (not after
+  a TBI or port EFI conversion), engine-bound like the ignition; the
+  Beetle's stock option reads Factory Rev-Limiting Rotor. The CDI box and
+  the Race Ignition say they have a limiter built in. An icon (a dial).
+- Texts: the tuner's locked row, the Guide's carb topic and a Valve float
+  glossary entry, the logbook ("Floated the valves in 2nd" on a car with
+  no limiter); install time 1 hour (calendar.js).
+- Test: `tools/tests/refine/carb.js`.
 
 ## Sources
 - MSD Digital Soft Touch HEI rev limiter (3,000-9,900 rpm): jegs.com/i/msd-ignition-121-8727ct-digital-soft-touch-hei-rev-limiter-for-gm-hei-distributor-v8-engines-red

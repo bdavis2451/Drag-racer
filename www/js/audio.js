@@ -369,6 +369,12 @@
   A.cash = function () { A.beep(1320, 0.08); setTimeout(function () { A.beep(1760, 0.12); }, 80); };
   A.click = function () { A.beep(660, 0.03); };
 
+  // stop one voice (a rival's going out of earshot in the 3D races)
+  A.stopVoice = function (v) {
+    if (!v) return;
+    try { if (v.node) v.node.port.postMessage('stop'); [v.osc, v.lfo, v.sub, v.en, v.tn, v.wo, v.go].forEach(function (n) { if (n) n.stop(); }); v.bus.disconnect(); } catch (e) { /* already stopped */ }
+    A.voices = A.voices.filter(function (x) { return x !== v; });
+  };
   A.stopAll = function () {
     A.voices.forEach(function (v) {
       try { if (v.node) v.node.port.postMessage('stop'); [v.osc, v.lfo, v.sub, v.en, v.tn, v.wo, v.go].forEach(function (n) { if (n) n.stop(); }); v.bus.disconnect(); } catch (e) { /* already stopped */ }

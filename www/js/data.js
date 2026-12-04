@@ -29,7 +29,7 @@ DR.FT = 0.3048;
 // ---------------------------------------------------------------------------
 DR.ENGINES = {
   i3_10:   { name: '1.0L I3 (Geo G10)', cr: 9.5,           cyl: 3,  disp: 1.0, hp: 55,   pk: 5700, tq: 3300, red: 6000, w: 68,  price: 800, lvl: 2, safe: 120, bg: 1.85, bk: 1.14, bp: 7600 },
-  f4_16:   { name: '1.6L Air-Cooled Flat-4', cr: 7.5, kd: -4,      cyl: 4,  disp: 1.6, hp: 50,   pk: 4400, tq: 2800, red: 5000, w: 105,  price: 900, lvl: 2, safe: 150, bg: 2.28, bk: 0.88,  bp: 6600, carb: { name: 'Solex 34 PICT-3', cfm: 85, sec: 'dp', small: true, val: 80 } },
+  f4_16:   { name: '1.6L Air-Cooled Flat-4', revRotor: true, cr: 7.5, kd: -4,      cyl: 4,  disp: 1.6, hp: 50,   pk: 4400, tq: 2800, red: 5000, w: 105,  price: 900, lvl: 2, safe: 150, bg: 2.28, bk: 0.88,  bp: 6600, carb: { name: 'Solex 34 PICT-3', cfm: 85, sec: 'dp', small: true, val: 80 } },
   i4_15:   { name: '1.5L I4 SOHC (D15)', cr: 9.2, kd: -3,          cyl: 4,  disp: 1.5, hp: 102,  pk: 5900, tq: 4900, red: 6800, w: 110, price: 1400, lvl: 2, safe: 220, bg: 1.5, bk: 1.11,  bp: 8000 },
   i4_23:   { name: '2.3L I4 SOHC (Lima)', cr: 9.5, kd: -3,         cyl: 4,  disp: 2.3, hp: 90,   pk: 3800, tq: 2600, red: 5000, w: 145, price: 1000, lvl: 2, safe: 170, bg: 1.85, bk: 0.73, bp: 6400, soundAs: 'i4_20' },
   i4_16:   { name: '1.6L I4 DOHC (4A-GE)', cr: 9.4,        cyl: 4,  disp: 1.6, hp: 116,  pk: 6600, tq: 5200, red: 7600, w: 120, price: 2000, lvl: 3, safe: 240, bg: 1.66, bk: 0.53,  bp: 8800 },

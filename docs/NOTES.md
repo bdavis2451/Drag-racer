@@ -7,6 +7,16 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (02:30 UTC), the owner's answers:** carb engines: no limiter on
+  a stock carbureted V8 (the Beetle keeps its factory rotor limit), a
+  $200 Adjustable Rev Limiter box in Fuel & Spark, the CDI box says it has
+  one. Engine sound in the 3D races: rivals' engines, shifts and turbo,
+  tire squeal. Race HUD: drop the ahead/behind names (done in dr-ws,
+  uncommitted). Tires: talk first (my take sent). Then, after those: the
+  Hot Lap notes (BACKLOG). Building in `/home/user/dr-ws` (branch ws).
+  Order (owner): sounds, then **controller support** (menus + drag
+  races), then the Hot Lap notes. Carb limiter + HUD built and tested
+  (refine/carb.js), not committed yet.
 - **Dec 4 (02:10 UTC):** the polish (models, dashboards, mirror) shipped
   (fa4f316; full suite clean incl. the drag side; CI green). The owner's
   notes from a playthrough: the unlock icon (a present) should be an open

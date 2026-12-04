@@ -60,7 +60,7 @@
         }
         var lr = S.tune.launchRpm || S.stall || 3000;
         if (a.bogMin < 1e8 && a.bogMin < Math.min(lr * 0.6, S.peakTqRpm ? S.peakTqRpm * 0.6 : 1e9)) return 'Bogged off the line: the revs fell to ' + Math.round(a.bogMin / 100) * 100 + '.';
-        if (a.lim !== null) return 'Hit the rev limiter in ' + GEARN[a.lim] + ': shift sooner, or a taller gear.';
+        if (a.lim !== null) return (S.noLimiter ? 'Floated the valves in ' : 'Hit the rev limiter in ') + GEARN[a.lim] + ': shift sooner, or a taller gear.';
         if (lvl >= 3 && lean > 1.03) return 'Lean at the top of the gears (' + (Math.round(12.6 * lean * 10) / 10) + ':1): the fuel system is out of breath.';
         if (lvl >= 3 && a.kn !== null && a.knMax > 6) return 'The tune pulled up to ' + Math.round(a.knMax) + '° of timing for knock (from ' + Math.round(a.kn.rpm / 100) * 100 + ' rpm, ' + Math.round(a.kn.psi) + ' psi)' + (a.knMax > 10 ? ': it detonated. Less boost, better fuel or lower compression.' : ': more boost there buys little.');
         if (a.early !== null) return 'Shifted early in ' + GEARN[a.early] + ': it pulls harder higher up.';

@@ -489,6 +489,24 @@ the position at the top; speed, gear and revs at the bottom, hidden in the
 cockpit where the dash shows them); asked the owner if anything there
 bothers them. Test: `tools/tests/polish/hud.js`.
 
+**Owner's answers (Dec 4):** engine sound: rivals' engines, shifts and the
+turbo, tire squeal; the HUD: drop the ahead and behind names (done: the
+left block is lap, time, last, best).
+
+**Part 4: the sound** (`soundOf`, `rivalSound` in `start()`; `A.stopVoice`
+in audio.js). The game's engine voice already had the turbo's whistle and
+blow-off, the limiter's chop and the tire noise; the 3D races fed it only
+revs, throttle and wheelspin. Now: a shift lifts the throttle in the
+sound (a manual or sequential box; an automatic doesn't), so a turbo
+blows off between gears; the limiter chops it (revs within 40 of the
+limit, throttle down); the tires squeal in a slide (either axle past 0.9
+of its peak slip, above 5 m/s) or a lock-up, as they do in wheelspin, by
+the tire's kind; nitrous hiss; a sequential box whines. The two nearest
+rivals' engines play (a voice each when within 70 m, dropped past 90 m,
+re-picked every half second): panned left or right of you, quieter and
+duller with distance, a little Doppler. Engine sound off (or the pause)
+stops every voice. Test: `tools/tests/polish/sound.js`.
+
 **Engine sound:** your car's engine has played in the 3D races since step
 1 (`soundSet`, the game's engine voice following your revs, boost and
 wheelspin). Asked the owner what more it should do (rivals' engines,
