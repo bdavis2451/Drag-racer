@@ -7,6 +7,19 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Overnight Dec 4 (from 03:10 UTC; the owner asleep):** shipped
+  9170a3b (carb + sound + HUD + controller + Hot Laps; full suite clean).
+  **Stop near 95% of the week** (77% at 03:06; resets Sat Dec 5 03:00
+  UTC). Order: (1) the unlock icon: an open lock instead of the present
+  (owner: yes); (2) tire catalog, part 1 of the approved plan
+  (`docs/features/tire-shop.md`), build + full suite + push; (3) a
+  controller sweep (every screen reachable, fix what isn't), push; (4) two
+  docs, **no building**: a wording audit of the whole game (miswording,
+  contradictions, over-wording) and the career ladder's presentation
+  (research, critical thinking, be creative; maybe hide locked events,
+  maybe show races like the street spots); (5) tire part 2 (the stepped
+  shop) and part 3 (Ray's pick, bars) as the budget allows, each pushed.
+  When the 5-hour window runs out, a send_later wake-up at its reset.
 - **Dec 4 (02:45 UTC):** everything tonight is on branch `hot`
   (`/home/user/dr-hot`): carb rev limit + sound + HUD (aac22f0), the
   stock-car snapshot lines (2043c80), the controller (85c5a09), Hot Laps
