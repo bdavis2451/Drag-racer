@@ -99,9 +99,11 @@ to answer later.
   hard at the factory redline. **Built Dec 4** (owner: no limiter on a
   stock carb V8, a $200 rev limiter box, the CDI box says it has one):
   `docs/features/carb-rev-limit.md`.
-- **Tire shop in steps (owner, Dec 4):** pick the type, then the rim size,
-  then the size, instead of 63 cards. My take and questions in
-  `docs/features/tire-shop.md`; waiting on a talk.
+- **Tire shop in steps (owner, Dec 4):** type, then rim size, then width,
+  then height; wheels in the same flow; Ray's pick; bars on the type cards;
+  the set picks where you start; a 200-treadwear type; sizes fleshed out.
+  **Research phase under way** (`docs/features/tire-shop.md`). Parked: the
+  size grid, if width-then-height doesn't play well.
 
 - **Engine sound in the 3D races (polish, Dec 3):** **Built Dec 4**
   (owner: rivals' engines, shifts and turbo, tire squeal). Was: your own engine

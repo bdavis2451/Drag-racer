@@ -5,10 +5,21 @@ Status: **talk** (owner, Dec 4). No code until we agree on it.
 ## Decisions (owner, Dec 4)
 - Flow: **type, then rim size, then size** (1a).
 - Wheels: **in the same flow** when the rim size changes.
-- Extras: asked for more explanation (sent Dec 4), waiting on picks.
-- Sizes and types: **flesh out the sizes, maybe more types**: research
-  next (real size ranges per type, candidate new types), then a list to
-  pick from.
+- Extras (owner, Dec 4, after the explanation): **Ray's pick** yes (one
+  tap: type, rim and size for this set's job on this car, with a one-line
+  why; the same logic as the Wheels & Tires package); **the size step:
+  pick the width, then the height** (two short steps), sizes that won't
+  fit greyed out with the reason; **the bars on the type cards** yes
+  (grip, life, street); **the set picks where you start** yes (the drag
+  set opens on Drag, the circuit set on Track).
+- **Parked (the owner's note):** the size grid (widths across, heights
+  down, one tap) instead of width-then-height. If width-then-height doesn't
+  play well, try the grid.
+- Types: **add a 200-treadwear "extreme summer" tire** (between street
+  Performance and R-compound). **Not** all-terrain or bias-ply.
+- Sizes: **flesh them out**; a big research phase first (real size ranges
+  per type from the makers' catalogs, weights, prices, grip), then a list
+  to pick from.
 
 ## The owner (Dec 4)
 "Can we change our tire system a bit? Separate it into a few selections:
