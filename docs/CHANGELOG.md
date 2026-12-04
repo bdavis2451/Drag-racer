@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+## A controller everywhere
+
+- **Menus:** the D-pad or left stick moves a yellow highlight, A presses,
+  B goes back, LB and RB switch tabs, the right stick scrolls.
+- **Drag races:** RT is the gas (as far as you press it), A, X or RB the
+  race button (stage, burnout, shift), Y the nitrous.
+- **3D races:** as before, and the pause menu works with the pad too (B or
+  Start drives on). The full list is in the Guide (Settings).
+- **Try:** a whole evening with the controller: the garage, the shop, a
+  drag race, a circuit race. **Look out for:** a button the highlight
+  can't reach, a press that does nothing, the highlight jumping somewhere
+  odd.
+
 ## Carb engines' rev limit, 3D race sounds, a cleaner race screen
 
 - **A stock carbureted V8 has no rev limiter now:** it revs past the

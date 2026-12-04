@@ -1405,3 +1405,6 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 
 /* (the idea sweep, Dec 3) share the slip */
 .slip .sharebtn { position: absolute; right: 88px; top: 6px; font-size: 8px; padding: 4px 8px; }
+
+/* (owner, Dec 4) the controller's highlight */
+.padfocus { outline: 3px solid var(--accent) !important; outline-offset: -3px; filter: brightness(1.2); }

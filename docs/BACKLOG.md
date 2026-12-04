@@ -81,10 +81,9 @@ the top of each section.
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
-- **Controller support everywhere (owner, Dec 4; next after the 3D race
-  sounds, before the Hot Lap notes):** the whole game playable with a
-  controller: the menus and the drag races (the circuit races already
-  take one). For the owner's dev testing too.
+- **Controller support everywhere (owner, Dec 4):** **Built Dec 4**
+  (`docs/features/controller.md`): menus, the drag races, the 3D races'
+  pause menu.
 - **Hot Laps (owner, Dec 4, from a playthrough; after the night's other
   items):** the Hot Lap events are difficult; not sure about the ghost
   there; a rewind doesn't make the lap count again after an off-track

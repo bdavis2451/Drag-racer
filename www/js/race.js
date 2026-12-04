@@ -469,6 +469,9 @@
     }
     var kd = function (e) { key(e, true); }, ku = function (e) { key(e, false); };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    // a controller (pad.js): the same buttons, while the run is on (the
+    // timeslip and any card over it are menus)
+    DR.Race.padIn = { input: input, live: function () { return !slipEl && !tipOpen; }, toggleNos: function () { input.nos = !input.nos; nosBtn.classList.toggle('on', input.nos); } };
 
     // ---------------------------------------------------------------- state
     var phase = 'pre', phaseT = 0, clock = 0;
@@ -640,7 +643,7 @@
     }
     raf = requestAnimationFrame(frame);
     UI.cleanup = function () {
-      cancelAnimationFrame(raf); A.stopAll();
+      cancelAnimationFrame(raf); A.stopAll(); DR.Race.padIn = null;
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
     };
 

@@ -73,6 +73,9 @@ What's what:
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not
   in the chase view) and the position under it; `sound.js` the 3D races'
   sound (shifts, limiter, slides, the two nearest rivals' engines, off).
+- `pad/`: a controller everywhere (`pad.js`, a pretend pad): menus
+  (move, press, back, tabs, a card on top), a drag race run with the pad
+  alone to the timeslip, the 3D races' pause menu.
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).
