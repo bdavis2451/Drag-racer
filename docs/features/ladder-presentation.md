@@ -1,6 +1,24 @@
 # The career ladder's presentation (doc only, no building)
 
-Status: **research and ideas, Dec 4 (overnight).** The owner asked for a doc
+Status: **approved Dec 4 (owner), building: everything at once, drag and
+circuit together.** Was: research and ideas, Dec 4 (overnight).
+
+## Decisions (owner, Dec 4)
+- **1 Race nights as cards:** yes, all of it. **Order the cards by the
+  next available: soonest event first.**
+- **2 The King as a card:** yes, but **the art is the King's car** (you
+  win the King's car), not a face. The street can stay crew-based.
+- **3 Progress line:** yes. **4 Classes only once reached, one teaser for
+  the next:** yes. **5 Fewer tabs:** yes (KING into the road, KINGS ->
+  TRACK KINGS, STANDINGS and SPONSORS behind SEASON), **on the circuit
+  too**. **6 Unlocks arrive (flip, NEW):** yes. **7 The circuit the same
+  way (the regulars behind "The field"):** yes.
+- **8 Night map:** no (more a sit-down console thing: too much time and
+  fluff for mobile). **9 Flyer skins:** hold.
+- Questions: 1 hide locked (a face-down card); 2 picture cards like the
+  street spots; 3 the King's card shows his car; 4 hidden, one teaser
+  for the next; 5 the merge; 6 both ladders at once; 7 no night map.
+ The owner asked for a doc
 only: "Look into how we may be able to make the career ladder more
 presentable... hide the locked events in some manner, perhaps have the
 races appear in a fashion like the street night spots do? dont build yet

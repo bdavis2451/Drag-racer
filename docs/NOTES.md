@@ -7,6 +7,12 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (afternoon): the ladder look approved** (decisions in
+  `docs/features/ladder-presentation.md`): ideas 1-7 on drag and circuit
+  at once; cards ordered soonest first; the King's card is his car (art =
+  the vehicle). No night map, no flyer skins. The owner wants the week's
+  limit used before it resets (Sat 03:00 UTC, 10 PM their time): no 95%
+  stop today. Spare width check still waiting.
 - **Dec 4 (late morning):** AWD spare tires (owner: go ahead): built in
   `/home/user/dr-spares` (branch `spares`): `gear.js` sets carry `ftire`,
   `fwheel`, `fwear`, `fn` on an AWD car (P.awd, setNow, setPrice,
