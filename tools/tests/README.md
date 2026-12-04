@@ -81,7 +81,10 @@ What's what:
   rewind to before a mistake makes the lap count again.
 - `tires/`: the tire shop rework (`catalog.js`: about 150 tires, their
   types, sizes, grip ladder, the moves, the life factor, DOT slicks, every
-  car's list, packages, an old save).
+  car's list, packages, an old save; `steps.js`: the shop in steps, type
+  cards, rim, width (greyed with why), heights, Back, another rim offering
+  wheels, Ray's pick and "Show me", the circuit set, every car's both
+  tires on both sets).
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

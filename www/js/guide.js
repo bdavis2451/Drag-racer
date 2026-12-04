@@ -294,6 +294,7 @@
     ] },
     { id: 'wheels', g: 'build', t: 'Wheels and tires', cards: ['Wheel sizes'], see: ['wheelspin', 'wear', 'corners'], p: [
       "Each axle has its own wheel and tire (Upgrade > Wheels & Tires). A tire goes on a wheel of its diameter and one of its widths: the shop marks what fits.",
+      "Tires are picked in steps: the type (its bars show grip, how long it lasts and how it does on the street), the rim size, the width, then the height. Sizes that won't fit are greyed with the reason; another rim size comes with wheels to buy. Ray's pick on top is the tire he'd fit for that set.",
       "Taller sidewalls (a 15 in wheel) give on the hit; a wider wheel stretches the tire and steadies it. Bias slicks grow taller down the track; radial slicks don't wrinkle and repeat pass after pass.",
       "Big brakes need big wheels (drag brakes clear 15s).",
       "Wider tires need room: rolled and pulled fenders give about an inch at either end (Suspension > Front / Rear Wheel Wells), tubs make room for big rear slicks on a rear-drive car, and a front-drive car's one-piece front end takes a big front slick.",
@@ -303,7 +304,7 @@
       "Two sets: each car can have a drag set and a circuit set of wheels and tires (Upgrade > Parts, a wheel or tire slot: Drag set | Circuit set). Drag races need the drag set on, circuit races the circuit set; a race offers the swap when the other is on (30 min yourself, or the shop). Circuit ratings always read the circuit set."
     ] },
     { id: 'wear', g: 'build', t: 'Wear', see: ['wheels', 'raceday'], p: [
-      "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less; a worn clutch holds less. On an AWD car all four tires drive, so the fronts wear too, by the weight on them.",
+      "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less (soft tires wear fastest: an Extreme or an R-compound goes much sooner than an Economy); a worn clutch holds less. On an AWD car all four tires drive, so the fronts wear too, by the weight on them.",
       "Fit fresh ones from the garage or the timeslip; the worn ones go on your shelf. The garage, the pit and the slip show wear once it's half gone.",
       "Through the rounds of an elimination the engine and an unheated nitrous bottle don't fully recover."
     ] },

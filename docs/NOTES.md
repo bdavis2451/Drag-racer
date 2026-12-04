@@ -7,6 +7,21 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (03:25 UTC), overnight progress:** in ws, not pushed yet: the
+  open-lock unlock icon (8acdbd3), tire catalog part 1 (455612a: 150
+  tires, twelve types, `tools/tests/tires/catalog.js` passes). Uncommitted
+  in dr-ws: **part 2, the stepped shop** (garage.js `tireSteps()` inside
+  `catalogGrid`: type cards with bars, rim chips, width chips greyed by
+  `DR.tireWhy`, height cards; `DR.tireSize` / `DR.tireWhy` in parts.js;
+  `.tsteps` styles) plus **Ray's pick** on the type step (part 3's core:
+  the most launch grip for the drag set, the most cornering grip for the
+  circuit set, that fits and is open; "Show me" jumps to its size). Next:
+  a steps test (`tools/tests/tires/steps.js`), docs, commit, full suite
+  (timeout 7200000, wait for ALLDONE), bundle checks, push ws -> dr-main,
+  CI (also 9170a3b's). Then the controller sweep, then the two docs (no
+  building). Usage at 03:25: week 81%, 5-hour 87% (resets 07:00 UTC;
+  wake-up trig_018SBj8XtHi5adrc1BFG6ifN at 07:05). Test server: port 8197
+  serves dr-ws/www.
 - **Overnight Dec 4 (from 03:10 UTC; the owner asleep):** shipped
   9170a3b (carb + sound + HUD + controller + Hot Laps; full suite clean).
   **Stop near 95% of the week** (77% at 03:06; resets Sat Dec 5 03:00

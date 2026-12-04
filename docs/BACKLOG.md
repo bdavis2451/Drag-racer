@@ -102,8 +102,9 @@ to answer later.
 - **Tire shop in steps (owner, Dec 4):** type, then rim size, then width,
   then height; wheels in the same flow; Ray's pick; bars on the type cards;
   the set picks where you start; a 200-treadwear type; sizes fleshed out.
-  **Research phase under way** (`docs/features/tire-shop.md`). Parked: the
-  size grid, if width-then-height doesn't play well.
+  **Built Dec 4:** the catalog (150 tires, twelve types) and the stepped
+  shop with Ray's pick and the bars (`docs/features/tire-shop.md`). Parked:
+  the size grid, if width-then-height doesn't play well.
 
 - **Engine sound in the 3D races (polish, Dec 3):** **Built Dec 4**
   (owner: rivals' engines, shifts and turbo, tire squeal). Was: your own engine

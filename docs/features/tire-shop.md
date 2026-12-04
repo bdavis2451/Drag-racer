@@ -1,6 +1,6 @@
 # The tire shop, step by step
 
-Status: **plan approved Dec 4** (owner: "I like it, lets go ahead"). Building part 1 (the catalog) first.
+Status: **built Dec 4 (overnight): parts 1-3** (the catalog, the stepped shop, Ray's pick and the bars). Waiting on the owner's play.
 
 ## Decisions (owner, Dec 4)
 - Flow: **type, then rim size, then size** (1a).
@@ -102,6 +102,33 @@ fade); `legal.js` lets a DOT slick on the street. Counts: Economy 10, Sport
 Radial 22, Street Slick 8, Radial Slick 10, Drag Slick 15, Front Runner 6,
 Truck 7. Test: `tools/tests/tires/catalog.js`. Ships with part 2 (the
 stepped shop): 144 cards on one list would be a step back.
+
+**Part 2, the stepped shop (Dec 4 night):** `garage.js` `catalogGrid` ->
+`tireSteps()` for a car with wheel data (`rtires` / `ftires`). Steps kept in
+`UI.tireStep[uid:cat]` (a new visit to the slot starts on the types; a
+refresh, such as a purchase or the set switch, keeps the step). Step 1:
+type cards in groups (`DR.TIRE_TYPES`; the set's group first: the circuit
+set on Track, else Drag), each with its line, the three bars, "N sizes,
+from $X" and ON CAR. Step 2: rim chips (your wheels marked; a rim the
+brakes block greyed). Step 3: width chips (`DR.tireSize`: metric width,
+road-race mm or a slick's inches; a width whose every height fails greyed
+with `DR.tireWhy`: brakes, too wide (needs tubs / for the wells), too
+tall). Step 4: the heights as the usual cards (`cardsFor`), a failing one
+with its reason in its group label; its window is the usual one, so
+another rim offers the wheels to buy with it. Breadcrumb + Back.
+
+**Part 3, Ray's pick (Dec 4 night):** on the type step. The pool: this
+set's tires that fit as they are (`tireWhy` empty, brakes clear) and are
+unlocked. Drive tires (rear slot, or the fronts of an AWD car): the drag
+set the highest launch grip (`mu`), street-legal only (no non-DOT slick)
+unless the car already runs one or can't be driven on the road (the drag
+set is the street set too: a decision made overnight, the owner can
+change it); the circuit set the highest cornering grip (`lat`). A
+rear-drive car's fronts on the drag set: the lightest Front Runner. Your
+wheel size gets a 4% edge; a size on another rim only if a wheel to fit it
+is on sale; ties go to the cheaper. "Show me" opens its last step. The
+bars were in part 2. Not the package's candidate lists (those only cover
+drag tires and the old ids). Test: `tools/tests/tires/steps.js`.
 
 ## Research (Dec 4): real types and sizes
 Raw tables: `tire-sizes-data.md` (this folder); earlier ones in

@@ -2,6 +2,29 @@
 
 Short notes for testing, newest first.
 
+## The tire shop in steps, and 150 tires
+
+- **Tires are picked in steps:** the type first (cards with grip, life and
+  street bars), then the rim size, then the width, then the height. A
+  breadcrumb and Back on top. Your drag set opens on the drag tires, your
+  circuit set on the track tires.
+- **Sizes that won't fit are greyed** and say why (too wide: needs tubs,
+  too tall, doesn't clear the brakes).
+- **Another rim size brings wheels:** its window offers wheels in that
+  size to buy with the tires.
+- **Ray's pick** on top: the tire he'd fit for this set (the most launch
+  grip that's street legal for the drag set, the most cornering grip for
+  the circuit set, the lightest front runner for a rear-drive car's
+  fronts). "Show me" jumps to it.
+- **150 tires in twelve types:** new Extreme (200 treadwear, between
+  Performance and R-compound), Street Slick (DOT slicks, street legal),
+  every real width step. The old A052 / RT660 sizes are Extreme now; the
+  ET Street is a Street Slick. Tires also wear by type now (Economy lasts,
+  Extreme and R-compound go fast).
+- **Try:** fit a circuit set from scratch; try a bigger rim with its
+  wheels. **Look out for:** a size you'd expect that's missing, a greyed
+  size that should fit, Ray picking something odd.
+
 ## An open lock for unlocks
 
 - **The 🎁 is now a 🔓** on event cards, the circuit entry line and the

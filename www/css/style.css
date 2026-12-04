@@ -1408,3 +1408,20 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 
 /* (owner, Dec 4) the controller's highlight */
 .padfocus { outline: 3px solid var(--accent) !important; outline-offset: -3px; filter: brightness(1.2); }
+
+/* (owner, Dec 4) the tire shop in steps */
+.tsteps .tcrumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; }
+.tsteps .tcrumb { color: var(--accent); cursor: pointer; }
+.tsteps b.tcrumb { color: #fff; cursor: default; }
+.tsteps .tchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tsteps .tchip { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 6px 10px; }
+.tsteps .tchip.off { opacity: 0.45; }
+.tsteps .ttype .tbars { margin: 4px 0; }
+.tsteps .tbar { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.tsteps .tbar span { width: 44px; color: var(--dim, #9aa); }
+.tsteps .tbar i { display: inline-flex; gap: 2px; }
+.tsteps .tbar b { width: 9px; height: 6px; background: #2c2f37; display: inline-block; }
+.tsteps .tbar b.on { background: var(--accent); }
+.tsteps .tgroup { margin: 10px 0 6px; color: var(--accent); }
+.tsteps .tchip span { font-size: 11px; opacity: 0.85; }
+.tsteps .traypick { display: flex; align-items: center; gap: 10px; border: 1px solid var(--accent); padding: 8px 10px; margin-bottom: 6px; background: rgba(255, 204, 0, 0.06); }

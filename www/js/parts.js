@@ -930,6 +930,24 @@
     var b = DR.brakeBlock(inst, axle, d);
     return !b ? '' : 'no ' + d + ' in wheel clears your ' + axle + ' brakes (' + DR.minWheel(inst, axle) + ' in or bigger)' + (b === 'drag' ? ': Lightweight Drag Brakes (Brakes) clear it' : '');
   };
+  // (tire shop steps, Dec 4) a tire's width and height as the shop's steps
+  // show them: 245/40R17 -> 245 and /40; 28x10.5-15 -> 10.5 in and 28 in
+  // tall; a road-race slick's 265/650R18 -> 265 and 650 mm tall
+  DR.tireSize = function (t) {
+    var n = t.name, m;
+    if ((m = n.match(/(\d{3})\/(\d{2})R\d{2}/))) return { w: m[1], wk: +m[1], h: '/' + m[2], hk: +m[2] };
+    if ((m = n.match(/(\d{3})\/(\d{3})R\d{2}/))) return { w: m[1], wk: +m[1], h: m[2] + ' mm tall', hk: +m[2] };
+    if ((m = n.match(/(\d{2}(?:\.\d+)?)[x\/](\d{1,2}(?:\.\d+)?)/))) return { w: (+m[2]) + ' in', wk: +m[2], h: (+m[1]) + ' in tall', hk: +m[1] };
+    return { w: t.sec + ' in', wk: t.sec, h: DR.tireOD(t) + ' in tall', hk: DR.tireOD(t) };
+  };
+  // why a tire won't go on this car's axle as it is ('' if it will)
+  DR.tireWhy = function (inst, cat, t) {
+    var ax = DR.axleOf(inst, cat);
+    if (t.rim < DR.minWheel(inst, ax)) return 'doesn\'t clear the brakes';
+    if (t.sec > DR.wellLimit(inst, ax) + 0.01) return ax === 'rear' && DR.partApplies('tubs', inst) ? 'too wide: needs tubs' : 'too wide for the wells';
+    var hi = DR.heightIssue(inst, ax, t);
+    return hi ? 'too tall' : '';
+  };
   // the widest tire (section, in) an axle's wells take
   DR.wellLimit = function (inst, axle) {
     var w = DR.CAR_WT[inst.carId], fwd = DR.CARS[inst.carId].drive === 'FWD';

@@ -560,12 +560,19 @@
     });
     return wrap;
   }
+  // the tire steps' place, per tires (the drive axle's and the other)
+  // (by car and tires)
+  var TSTEP = {};
+  UI.tireStep = TSTEP;
   function catalogGrid(inst, cat) {
     if ((cat === 'wheels' || cat === 'fwheels') && DR.CAR_WT[inst.carId]) return wheelGrid(inst, cat);
     var curId = DR.partId(cat, inst), tunedNow = G.spec(inst).tuned, bestG = cat === 'gears' && DR.bestGears ? DR.bestGears(inst, function (o) { return G.partUnlocked('gears', lvlOf(o), o.id); }) : null;
     // tires: the ones that go on the wheel fitted now first; the other
     // sizes (they come with a matching wheel) folded away, by diameter
     var opts = DR.partOptions(cat, inst);
+    // (owner, Dec 4: docs/features/tire-shop.md) the tires in steps: the
+    // type, the rim size, the width, the height; the last step is the cards
+    if ((cat === 'rtires' || cat === 'ftires') && DR.CAR_WT[inst.carId] && DR.TIRE_TYPES) return tireSteps();
     if ((cat === 'rtires' || cat === 'ftires') && DR.CAR_WT[inst.carId]) {
       var wd = DR.wheelSpec(inst, cat === 'rtires' ? 'wheels' : 'fwheels').d;
       // (by size, then by kind, so each kind is one group)
@@ -581,6 +588,102 @@
       return h('div', {}, h('h3', { class: 'pgroup' }, 'Fits your ' + wd + ' in wheels'), top, others.length ? fold : null);
     }
     return cardsFor(opts, true);
+    function tireSteps() {
+      // (a new visit to the slot starts on the types; a refresh, like a
+      // purchase or the set switch, keeps the step)
+      var sk = inst.uid + ':' + cat;
+      if (!UI.refreshing || TSTEP._last !== sk) TSTEP[sk] = {};
+      TSTEP._last = sk;
+      var st = TSTEP[sk], ax = DR.axleOf(inst, cat), wdia = DR.wheelSpec(inst, cat === 'rtires' ? 'wheels' : 'fwheels').d;
+      var sale = opts.filter(function (o) { return o.price && DR.TIRES[o.id]; }), cur = DR.TIRES[curId];
+      function T(o) { return DR.TIRES[o.id]; }
+      var box = h('div', { class: 'tsteps' });
+      // where you are, each step one tap back
+      var crumbs = [['Tires', function () { st.type = st.rim = st.w = null; UI.refresh(); }]];
+      if (st.type) crumbs.push([st.type, function () { st.rim = st.w = null; UI.refresh(); }]);
+      if (st.rim) crumbs.push([st.rim + ' in', function () { st.w = null; UI.refresh(); }]);
+      if (st.w) crumbs.push([st.w, null]);
+      box.appendChild(h('div', { class: 'tcrumbs' }, crumbs.length > 1 ? btn('◀ Back', function () { if (st.w) st.w = null; else if (st.rim) st.rim = null; else st.type = null; UI.refresh(); }, 'small') : null,
+        crumbs.map(function (c, i) { return i < crumbs.length - 1 ? h('a', { class: 'tcrumb', onclick: c[1] }, c[0] + ' ›') : h('b', { class: 'tcrumb' }, c[0]); })));
+      // ---- 1: the type, as cards in groups (the set you're fitting opens its group first)
+      if (!st.type || !sale.some(function (o) { return T(o).type === st.type; })) {
+        st.type = st.rim = st.w = null;
+        // Ray's pick: the tire for this set's job on this car that fits as it
+        // is and is open to buy: the drive tires get the most launch grip
+        // (drag set) or cornering grip (circuit set); a rear-drive car's
+        // fronts on the drag set get the lightest front runner. The drag set
+        // is the street set too: street-legal tires only, unless the car
+        // runs slicks already or never sees the street. On the wheels you
+        // have unless another size is clearly better (and has wheels to buy)
+        var circ = DR.WSet && DR.WSet.on(inst) === 'circuit', drive = cat === 'rtires' || DR.driveOf(inst) === 'AWD';
+        var fr = !drive && !circ, curT = cur || {}, slickOk = circ || (/Slick/.test(curT.kind || '') && !curT.dot) || !!(DR.Legal && DR.Legal.undrivable && DR.Legal.undrivable(inst));
+        var pool = sale.filter(function (o) {
+          var t = T(o); if (DR.tireWhy(inst, cat, t) || !G.partUnlocked(cat, lvlOf(o), o.id) || DR.brakeBlock(inst, ax, o.rim)) return false;
+          if (fr) return t.kind === 'Front Runner';
+          return t.kind !== 'Front Runner' && (slickOk || !/Slick/.test(t.kind) || t.dot);
+        });
+        var score = function (o) { return (fr ? -T(o).m : circ ? T(o).lat : T(o).mu) * (o.rim === wdia ? 1.04 : 1); };
+        pool.sort(function (a, b) { return score(b) - score(a) || G.partPrice(cat, a) - G.partPrice(cat, b); });
+        var wcat = cat === 'rtires' ? 'wheels' : 'fwheels', wopts = null;
+        var pick = pool.filter(function (o) {
+          if (o.rim === wdia) return true;
+          wopts = wopts || DR.partOptions(wcat, inst).filter(function (w) { return w.price && G.partUnlocked(wcat, lvlOf(w), w.id); });
+          return wopts.some(function (w) { return DR.tireFits(DR.tireSpec(inst, cat, o.id), DR.wheelSpec(inst, wcat, w.id)); });
+        })[0];
+        if (pick) {
+          var pt = T(pick), same = pick.rim === wdia, job = fr ? 'The lightest front runner that' : circ ? 'The most cornering grip that' : 'The most launch grip that' + (slickOk ? '' : '\'s street legal and');
+          box.appendChild(h('div', { class: 'traypick' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'RAY\'S PICK FOR YOUR ' + (circ ? 'CIRCUIT' : 'DRAG') + ' SET'),
+            h('div', {}, h('b', {}, pt.name), pick.id === curId ? ' (on the car)' : ''),
+            h('div', { class: 'gsmall dim' }, '"' + job + ' fits ' + (same ? 'your ' + wdia + 's as they are' : 'without cutting the car, on new ' + pick.rim + 's') + '."')),
+            pick.id === curId ? null : btn('Show me', function () { st.type = pt.type; st.rim = pick.rim; st.w = DR.tireSize(pt).w; UI.refresh(); }, 'small primary')));
+        }
+        var setG = DR.WSet ? (DR.WSet.on(inst) === 'circuit' ? 'Track' : 'Drag') : 'Drag';
+        var groups = ['Street', 'Track', 'Drag', 'Truck'].sort(function (a, b) { return (b === setG) - (a === setG); });
+        groups.forEach(function (g) {
+          var types = DR.TIRE_TYPES.filter(function (ty) { return ty.g === g && sale.some(function (o) { return T(o).type === ty.id; }); });
+          if (!types.length) return;
+          box.appendChild(h('div', { class: 'plvl tgroup' }, g.toUpperCase() + (g === setG ? ' • FOR YOUR ' + (DR.WSet ? DR.WSet.NAME[DR.WSet.on(inst)] : 'set').toUpperCase() : '')));
+          box.appendChild(h('div', { class: 'pgrid' }, types.map(function (ty) {
+            var mine = sale.filter(function (o) { return T(o).type === ty.id; }), lo = Math.min.apply(null, mine.map(function (o) { return G.partPrice(cat, o); }));
+            var bars = ['Grip', 'Life', 'Street'].map(function (lb, i) { var v = ty.bars[i]; return h('div', { class: 'tbar' }, h('span', {}, lb), h('i', {}, [0, 1, 2, 3, 4].map(function (k) { return h('b', { class: k < v ? 'on' : '' }); }))); });
+            return h('div', { class: 'pcard ttype' + (cur && cur.type === ty.id ? ' inst' : ''), onclick: function () { st.type = ty.id; st.rim = st.w = null; UI.refresh(); } },
+              h('div', { class: 'pname' }, ty.id), h('div', { class: 'gsmall dim' }, ty.desc), h('div', { class: 'tbars' }, bars),
+              h('div', { class: 'pfoot' }, h('span', { class: 'dim gsmall' }, mine.length + ' sizes, from ' + DR.money(lo)), cur && cur.type === ty.id ? h('span', { class: 'tag g' }, 'ON CAR') : null));
+          })));
+        });
+        return box;
+      }
+      var ofType = sale.filter(function (o) { return T(o).type === st.type; });
+      // ---- 2: the rim size (your wheels' size marked; another size comes with wheels)
+      if (!st.rim || !ofType.some(function (o) { return o.rim === st.rim; })) {
+        st.rim = st.w = null;
+        var rims = ofType.map(function (o) { return o.rim; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort(function (a, b) { return a - b; });
+        box.appendChild(h('div', { class: 'plvl tgroup' }, 'RIM SIZE'));
+        box.appendChild(h('div', { class: 'tchips' }, rims.map(function (d) {
+          var bb = DR.brakeBlock(inst, ax, d), why = bb ? (bb === 'drag' ? 'needs drag brakes' : 'too small for the brakes') : '';
+          return btn([h('b', {}, d + ' in'), h('span', { class: 'gsmall' }, d === wdia ? 'your wheels' : why || 'new wheels')], function () { if (why) { UI.toast(d + ' in: ' + why); return; } st.rim = d; st.w = null; UI.refresh(); }, 'chip tchip' + (d === wdia ? ' on' : '') + (why ? ' off' : ''));
+        })));
+        return box;
+      }
+      var ofRim = ofType.filter(function (o) { return o.rim === st.rim; });
+      // ---- 3: the width, then 4: the height (sizes that won't fit greyed, with why)
+      var parts = function (o) { return DR.tireSize(T(o)); };
+      if (!st.w || !ofRim.some(function (o) { return parts(o).w === st.w; })) {
+        st.w = null;
+        var ws = ofRim.map(function (o) { return parts(o); }).filter(function (x, i, a) { return a.map(function (y) { return y.w; }).indexOf(x.w) === i; }).sort(function (a, b) { return a.wk - b.wk; });
+        box.appendChild(h('div', { class: 'plvl tgroup' }, 'WIDTH'));
+        box.appendChild(h('div', { class: 'tchips' }, ws.map(function (x) {
+          var sizes = ofRim.filter(function (o) { return parts(o).w === x.w; }), whys = sizes.map(function (o) { return DR.tireWhy(inst, cat, T(o)); }), all = whys.every(Boolean);
+          return btn([h('b', {}, x.w), h('span', { class: 'gsmall' }, all ? whys[0] : sizes.length + (sizes.length > 1 ? ' heights' : ' height'))], function () { if (all) { UI.toast(x.w + ': ' + whys[0]); return; } st.w = x.w; UI.refresh(); }, 'chip tchip' + (all ? ' off' : '') + (cur && sizes.some(function (o) { return o.id === curId; }) ? ' on' : ''));
+        })));
+        return box;
+      }
+      var last = ofRim.filter(function (o) { return parts(o).w === st.w; }).sort(function (a, b) { return parts(a).hk - parts(b).hk; });
+      box.appendChild(h('div', { class: 'plvl tgroup' }, last.length > 1 ? 'HEIGHT' : 'YOUR SIZE'));
+      // (a size that won't fit says why on its card)
+      box.appendChild(cardsFor(last.map(function (o) { var why = DR.tireWhy(inst, cat, T(o)); return why ? Object.assign({}, o, { group: parts(o).h + ': ' + why }) : Object.assign({}, o, { group: parts(o).h }); }), false));
+      return box;
+    }
     function cardsFor(list, emptyNote) {
     var grid = h('div', { class: 'pgrid' }), wrap = null, lastGroup = null;
     list.forEach(function (o) {
