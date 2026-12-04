@@ -26,6 +26,62 @@ Status: **talk** (owner, Dec 4). No code until we agree on it.
   R-compound; **Street Slick (DOT) is its own type**; **about 150 sizes**
   (the common sizes per type, every real width step).
 
+## The plan (draft, Dec 4: waiting on the owner's yes)
+**1. The shop** (Upgrade > Parts > Wheels & Tires: the drive tires and the
+other axle's tires, for the set you're fitting):
+- **Type:** big cards in groups. Street: Economy, Sport, Performance,
+  Extreme (200TW). Track: R-Compound, Road Race Slick. Drag: Drag Radial,
+  Street Slick (DOT), Radial Slick, Drag Slick, Front Runner (the front
+  axle of a rear-drive car only). Truck (light truck, the pickups only).
+  Each card: one line on what it's for, three bars (grip, life, street),
+  your current tire's type marked. The drag set opens on Drag, the
+  circuit set on Track. **Ray's pick** at the top: type, rim and size for
+  this set's job on this car, one line of why (the package logic).
+- **Rim:** the sizes that type comes in (13-24 in); your wheels' size marked
+  "your wheels". Another size offers that size's wheels right there (the
+  styles and prices you'd see under Wheels), bought with the tires.
+- **Width**, then **height** (sidewall, or overall height for a slick):
+  sizes that won't fit greyed with the reason (rubs the wells, needs tubs,
+  too tall). Picking one shows it against yours (grip, weight, height and
+  so the gearing) and Buy.
+- A breadcrumb ("Drag > 15 in > 275 > /60") and one-tap back at every step.
+
+**2. The catalog: about 150 sizes** from the makers' tables
+(`tire-sizes-data.md`), the common sizes per type and every real width step:
+| Type | Rims | Sizes (about) | Level |
+|---|---|---|---|
+| Economy | 13-20 | 12 | 1 |
+| Sport | 15-22 | 14 | 1 |
+| Performance | 17-23 | 16 | 1-2 |
+| Extreme (200TW), new | 15-20 | 16 | 2 |
+| R-Compound | 13-21 | 18 | 2-3 |
+| Road Race Slick | 15-18 | 7 | 4 |
+| Drag Radial (DOT) | 15-22 | 18 | 1-3 |
+| Street Slick (DOT), new card | 15-17 | 8 | 3 |
+| Radial Slick | 15-20 | 10 | 3-4 |
+| Drag Slick | 13-16 | 14 | 3-5 |
+| Front Runner | 15-18 | 6 | 2 |
+| Truck (LT, highway) | 16-24 | 8 | 1 |
+Grip: today's ladder (Economy 0.84 ... R-compound 1.06-1.15, slick 1.42
+in corners; the drag tires' launch grip as today); Extreme sits between
+Performance and R-compound (about 1.04-1.10), its life between them too.
+Prices: today's ladder by type and width. Weights: the makers' where we
+have them, else by type and size as today.
+
+**3. Saves, rivals, packages:** every tire id stays with its numbers, so
+saves and the shelf are unchanged; the A052 and RT660 sizes ("Sport
+195/50R15" and kin) move to Extreme and get its grip; the ET Street slick
+moves to the Street Slick card. Rivals keep their tires (the snapshot
+stays identical). The Wheels & Tires package and Ray's pick choose from the
+bigger catalog, so a package can now fit a size it couldn't before.
+
+**4. Left out:** all-terrain, bias-ply street, wets (no rain in the game),
+an autocross compound, the size grid (parked: try it if width-then-height
+doesn't play well).
+
+**5. Build order (smallest first):** (1) the catalog: the new types and
+sizes, the moves, tests; (2) the stepped shop; (3) Ray's pick and the bars.
+
 ## Research (Dec 4): real types and sizes
 Raw tables: `tire-sizes-data.md` (this folder); earlier ones in
 `big-wheels.md`. Read by plain download from the makers' catalogs and
