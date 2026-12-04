@@ -1,6 +1,6 @@
 # The tire shop, step by step
 
-Status: **talk** (owner, Dec 4). No code until we agree on it.
+Status: **plan approved Dec 4** (owner: "I like it, lets go ahead"). Building part 1 (the catalog) first.
 
 ## Decisions (owner, Dec 4)
 - Flow: **type, then rim size, then size** (1a).
@@ -26,7 +26,7 @@ Status: **talk** (owner, Dec 4). No code until we agree on it.
   R-compound; **Street Slick (DOT) is its own type**; **about 150 sizes**
   (the common sizes per type, every real width step).
 
-## The plan (draft, Dec 4: waiting on the owner's yes)
+## The plan (approved by the owner, Dec 4)
 **1. The shop** (Upgrade > Parts > Wheels & Tires: the drive tires and the
 other axle's tires, for the set you're fitting):
 - **Type:** big cards in groups. Street: Economy, Sport, Performance,
