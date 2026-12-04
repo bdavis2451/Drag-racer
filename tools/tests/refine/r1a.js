@@ -53,7 +53,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   // ---- the posters: chips, the gift, a short lock, Details on a tap
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); DR.StreetStart.begin(); G.state.tips = { done: true }; G.state.tutorial = 'done'; DR.SCHED_OFF = true; G.save(); document.querySelectorAll('.phonenote').forEach(x => x.remove()); DR.UI.show(DR.UI.RaceMenu, 'career'); });
   await p.waitForTimeout(800);
-  const po = await p.evaluate(() => { const c = document.querySelectorAll('.poster'); const w = [...c].map(x => x.innerText.split(/\s+/).filter(Boolean).length); return { n: c.length, words: w, gifts: document.querySelectorAll('.pchip.gift').length, unl: /First upgrades|🔓/.test(document.body.innerText) }; });
+  const po = await p.evaluate(() => { const c = document.querySelectorAll('.poster'); const w = [...c].map(x => x.innerText.split(/\s+/).filter(Boolean).length); return { n: c.length, words: w, gifts: document.querySelectorAll('.pchip.gift').length, unl: /First upgrades/.test(document.body.innerText) || [...c].some(x => { const y = x.cloneNode(true); y.querySelectorAll('.pchip.gift').forEach(g => g.remove()); return /🔓/.test(y.textContent); }) }; });
   await p.screenshot({ path: SH + 'r1a_street.png' });
   await p.evaluate(() => { const m = document.querySelector('.poster .pmore'); if (m) m.click(); });
   await p.waitForTimeout(300);

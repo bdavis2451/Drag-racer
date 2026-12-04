@@ -7,6 +7,17 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (04:10 UTC):** tire shop parts 2-3 committed in ws (e68acac;
+  `tools/tests/tires/steps.js` passes on all 45 cars; bundle checks clean);
+  the full suite running on ws (out/all.txt, port 8161). The controller
+  sweep committed on branch `sweep` (`/home/user/dr-sweep`, 54a679a, on
+  top of e68acac): `h()` marks tap targets `_tap` and the pad presses them
+  (the parts list, race rail, tuner tabs, dealer, Guide topics, calendar,
+  tire cards were out of reach), left/right step sliders and lists, A
+  ticks boxes; `tools/tests/pad/sweep.js`. Ray's drag pick stays street
+  legal unless the car runs slicks already (my call overnight: tell the
+  owner). Next: suite ALLDONE clean -> push ws; merge sweep, suite, push;
+  then the two docs (wording audit; career ladder presentation).
 - **Dec 4 (03:25 UTC), overnight progress:** in ws, not pushed yet: the
   open-lock unlock icon (8acdbd3), tire catalog part 1 (455612a: 150
   tires, twelve types, `tools/tests/tires/catalog.js` passes). Uncommitted
