@@ -67,7 +67,9 @@ What's what:
   fixes: Style > Wheels, AWD tire wear (both axles, the tuner, service),
   the two big turbos (listing, power, kept out of the packages);
   carb: carbureted engines' rev limit (none on a stock V8, the Beetle's
-  rotor, the rev limiter box, the CDI box, EFI conversions, rivals)).
+  rotor, the rev limiter box, the CDI box, EFI conversions, rivals);
+  spares: the pit's spare tires by layout: front-drive the front pair, an
+  AWD car all four, an old pair on an AWD car the rears, every AWD car).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not

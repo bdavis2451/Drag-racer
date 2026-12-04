@@ -168,9 +168,6 @@ to answer later.
   then picks: let the wide front end take a 31x13 slick, a FWD slick
   compound, or leave it. Follow-up: the tuner doesn't search the slider
   clutch low enough (tuner work).
-- **AWD spare tires (from AWD tire wear, Dec 3):** the pit's spare tires
-  (Pit gear) are one set for the rear; on an AWD car the fronts keep their
-  wear. Pack a front set too, or leave it?
 
 ## Parked ideas
 
@@ -414,6 +411,13 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **AWD spare tires (owner, Dec 4: "go ahead"):** an AWD car's spare set
+  is all four (both axles' tires on their wheels: priced, packed and
+  weighed as four, an hour to swap instead of half); an old pair still
+  swaps the rears and says so. Front-drive checked: its spare set is the
+  front (drive) pair, wear and checks on the front axle (it was right).
+  Test: `tools/tests/refine/spares.js`. Still waiting: the spare set's
+  width check (Waiting).
 - **Installing on Android (owner, Dec 4):** install the web version from
   Chrome (it loads the latest push every launch); the manifest has 192 /
   512 px PNG icons and a maskable one. Not done: a fixed signing key for

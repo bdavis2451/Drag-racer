@@ -7,6 +7,13 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (late morning):** AWD spare tires (owner: go ahead): built in
+  `/home/user/dr-spares` (branch `spares`): `gear.js` sets carry `ftire`,
+  `fwheel`, `fwear`, `fn` on an AWD car (P.awd, setNow, setPrice,
+  setDims, setName, setFits, buy, the swap job, Pit gear's card and list);
+  test `tools/tests/refine/spares.js` (FWD, RWD, AWD, an old pair, all
+  seven AWD cars). FWD checked: right already. The owner is reading the
+  two docs. Pending push: Ray's pick + icons (suite on ws) and this.
 - **Dec 4 (morning):** Android install: the owner picked the web version
   installed from Chrome (auto-updates); added `icon-192.png`,
   `icon-512.png`, `icon-maskable-512.png` to `manifest.webmanifest`

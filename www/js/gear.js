@@ -79,19 +79,38 @@
   P.owns = function (id) { var s = st(); return id === 'chiller' || id === 'canopy' ? !!s[id] : s.trailers.indexOf(id) >= 0; };
 
   // ---------------------------------------------------------------- spares
-  // two drive tires on wheels: the tire and the wheel this car runs now
+  // two drive tires on wheels: the tire and the wheel this car runs now;
+  // on an AWD car all four (owner, Dec 4: the fronts drive and wear too):
+  // the other axle's tire and wheel as ftire / fwheel, its wear as fwear
+  P.awd = function (inst) { return DR.driveOf(inst) === 'AWD'; };
   function cheapest(cat, inst) { var o = DR.partOptions(cat, inst).filter(function (x) { return x.price; }).sort(function (a, b) { return a.price - b.price; })[0]; return o ? o.price : 300; }
   function partPrice(cat, inst, id) { var o = DR.getOption(cat, inst, id); return o && o.price ? (G.partPrice ? G.partPrice(cat, o) : o.price) : cheapest(cat, inst); }
-  P.setNow = function (inst) { return { tire: DR.partId('rtires', inst), wheel: DR.partId('wheels', inst) }; };
-  P.setPrice = function (inst) { var s = P.setNow(inst); return partPrice('rtires', inst, s.tire) + partPrice('wheels', inst, s.wheel); };
-  P.setDims = function (inst, s) {
-    var t = DR.tireSpec(inst, 'rtires', s.tire), w = DR.wheelSpec(inst, 'wheels', s.wheel);
-    var od = t.r ? 2 * t.r / 0.0254 : 26, wid = Math.max(w.w || 8, Math.min(t.sec || 8, 18)) + 1;
-    return { room: Math.round(2 * od * od * wid / 1728 * 10) / 10, lb: Math.round(2 * ((w.lb || 20) + (t.kind === 'Slick' ? 32 : 24))) };
+  P.setNow = function (inst) {
+    var s = { tire: DR.partId('rtires', inst), wheel: DR.partId('wheels', inst) };
+    if (P.awd(inst)) { s.ftire = DR.partId('ftires', inst); s.fwheel = DR.partId('fwheels', inst); }
+    return s;
   };
+  P.setPrice = function (inst) { var s = P.setNow(inst); return partPrice('rtires', inst, s.tire) + partPrice('wheels', inst, s.wheel) + (s.ftire ? partPrice('ftires', inst, s.ftire) + partPrice('fwheels', inst, s.fwheel) : 0); };
+  function pairDims(inst, tc, wc, tire, wheel) {
+    var t = DR.tireSpec(inst, tc, tire), w = DR.wheelSpec(inst, wc, wheel);
+    var od = t.r ? 2 * t.r / 0.0254 : 26, wid = Math.max(w.w || 8, Math.min(t.sec || 8, 18)) + 1;
+    return { room: 2 * od * od * wid / 1728, lb: 2 * ((w.lb || 20) + (t.kind === 'Slick' ? 32 : 24)) };
+  }
+  P.setDims = function (inst, s) {
+    var a = pairDims(inst, 'rtires', 'wheels', s.tire, s.wheel), b = s.ftire ? pairDims(inst, 'ftires', 'fwheels', s.ftire, s.fwheel) : { room: 0, lb: 0 };
+    return { room: Math.round((a.room + b.room) * 10) / 10, lb: Math.round(a.lb + b.lb) };
+  };
+  function pairName(inst, tc, wc, tire, wheel) {
+    var t = DR.tireSpec(inst, tc, tire), w = DR.wheelSpec(inst, wc, wheel), wo = DR.getOption(wc, inst, wheel);
+    return (t.factory ? 'factory tires ' + t.size : t.name) + ' on ' + (w.factory ? 'factory wheels' : (wo && wo.name) || (w.d + 'x' + w.w + ' wheels'));
+  }
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  // (a set of four says so; different tires front and rear say both)
   P.setName = function (inst, s) {
-    var t = DR.tireSpec(inst, 'rtires', s.tire), w = DR.wheelSpec(inst, 'wheels', s.wheel), wo = DR.getOption('wheels', inst, s.wheel);
-    return (t.factory ? 'Factory tires ' + t.size : t.name) + ' on ' + (w.factory ? 'factory wheels' : (wo && wo.name) || (w.d + 'x' + w.w + ' wheels'));
+    var r = pairName(inst, 'rtires', 'wheels', s.tire, s.wheel);
+    if (!s.ftire) return cap(r) + (P.awd(inst) ? ' (the rear pair)' : '');
+    var f = pairName(inst, 'ftires', 'fwheels', s.ftire, s.fwheel);
+    return 'All four: ' + (f === r ? r : r + ' at the back, ' + f + ' up front');
   };
   // can this set go on this car? '' if so
   P.setFits = function (inst, s) {
@@ -103,6 +122,15 @@
     if (DR.heightIssue && DR.heightIssue(inst, ax, t)) return 'Those tires are too tall for this car\'s wheel wells as it sits';
     if (DR.partOptions('rtires', inst).every(function (o) { return o.id !== s.tire; }) && s.tire !== DR.CARS[inst.carId].tire) return 'Those tires don\'t go on this car';
     if (DR.partOptions('wheels', inst).every(function (o) { return o.id !== s.wheel; })) return 'Those wheels don\'t go on this car';
+    if (s.ftire) {
+      if (!P.awd(inst)) return 'A set of four, for an all-wheel-drive car';
+      var ft = DR.tireSpec(inst, 'ftires', s.ftire), fw = DR.wheelSpec(inst, 'fwheels', s.fwheel), fa = DR.axleOf(inst, 'fwheels');
+      if (!DR.tireFits(ft, fw)) return 'The front tires don\'t fit those wheels';
+      if (fw.d < DR.minWheel(inst, fa)) return 'The front wheels don\'t clear this car\'s brakes';
+      if (DR.heightIssue && DR.heightIssue(inst, fa, ft)) return 'The front tires are too tall for this car\'s wheel wells as it sits';
+      if (DR.partOptions('ftires', inst).every(function (o) { return o.id !== s.ftire; }) && s.ftire !== DR.CARS[inst.carId].tire) return 'Those front tires don\'t go on this car';
+      if (DR.partOptions('fwheels', inst).every(function (o) { return o.id !== s.fwheel; })) return 'Those front wheels don\'t go on this car';
+    }
     return '';
   };
   P.axleId = function (inst) { return DR.partId('rearend', inst); };
@@ -126,7 +154,7 @@
     else if (kind === 'trailer') s.trailers.push(id);
     else if (kind === 'bottle') s.bottles++;
     else if (kind === 'axle') { var a = P.axleId(inst); s.axles[a] = (s.axles[a] || 0) + 1; }
-    else if (kind === 'set') { var n = P.setNow(inst); s.sets.push({ uid: G.state.uid++, car: inst.carId, tire: n.tire, wheel: n.wheel, wear: 0, n: 0, price: price }); }
+    else if (kind === 'set') { var n = P.setNow(inst), z = { uid: G.state.uid++, car: inst.carId, tire: n.tire, wheel: n.wheel, wear: 0, n: 0, price: price }; if (n.ftire) { z.ftire = n.ftire; z.fwheel = n.fwheel; z.fwear = 0; z.fn = 0; } s.sets.push(z); }
     G.save();
     return '';
   };
@@ -207,7 +235,7 @@
     var s = st(), out = [];
     for (var t = s.tools; t >= 1; t--) out.push({ key: 'tools' + t, kind: 'tools', lvl: t, name: P.TOOLS[t].name, room: P.TOOLS[t].room, lb: P.TOOLS[t].lb });
     ['chiller', 'canopy'].forEach(function (g) { if (s[g]) out.push({ key: g, kind: 'gear', id: g, name: P.GEAR[g].name, room: P.GEAR[g].room, lb: P.GEAR[g].lb }); });
-    s.sets.forEach(function (z) { if (!P.setFits(inst, z)) { var d = P.setDims(inst, z); out.push({ key: 'set' + z.uid, kind: 'set', set: z, name: 'Spare tires on wheels: ' + P.setName(inst, z) + (z.wear > 0.005 ? ' (' + Math.round(z.wear * 100) + '% worn)' : ''), room: d.room, lb: d.lb }); } });
+    s.sets.forEach(function (z) { if (!P.setFits(inst, z)) { var d = P.setDims(inst, z); out.push({ key: 'set' + z.uid, kind: 'set', set: z, name: (z.ftire ? 'Spare tires on wheels, all four: ' + P.setName(inst, z).replace(/^All four: /, '') : 'Spare tires on wheels: ' + P.setName(inst, z)) + (z.wear > 0.005 ? ' (' + Math.round(z.wear * 100) + '% worn)' : ''), room: d.room, lb: d.lb }); } });
     for (var b = 0; b < s.bottles; b++) if (DR.partId('nitrous', inst) !== 'stock') out.push({ key: 'bottle' + b, kind: 'bottle', name: 'Spare nitrous bottle', room: P.BOTTLE.room, lb: P.BOTTLE.lb });
     for (var a = 0; a < P.axleCount(inst); a++) out.push({ key: 'axle' + a, kind: 'axle', name: 'Spare axle shaft', room: P.AXLE.room, lb: P.AXLE.lb });
     // parts on your shelf that could go on this car at the track (a second
@@ -388,16 +416,22 @@
     // tires on wheels
     ld.sets.forEach(function (uid) {
       var z = setById(uid); if (!z) return;
-      var tw = inst.wear && inst.wear.rtires ? inst.wear.rtires.w : 0;
-      job('set' + uid, 'Swap to the spare tires (' + P.setName(inst, z) + ', ' + Math.round((z.wear || 0) * 100) + '% worn; yours ' + Math.round(tw * 100) + '%)', 0.5, { tools: 1, crew: 0 }, function () {
-        var cur = P.setNow(inst), w = inst.wear && inst.wear.rtires, oldWear = w ? w.w : 0, oldN = w ? w.n : 0;
-        var vNew = partPrice('rtires', inst, z.tire) + partPrice('wheels', inst, z.wheel), vOld = partPrice('rtires', inst, cur.tire) + partPrice('wheels', inst, cur.wheel);
-        [['rtires', z.tire], ['wheels', z.wheel]].forEach(function (p) { if (p[1] === DR.stockPart(p[0], inst)) delete inst.parts[p[0]]; else inst.parts[p[0]] = p[1]; });
+      // (a set of four: both axles, twice the work; a pair on an AWD car: the rears only)
+      var four = !!z.ftire, wr = inst.wear || {}, tw = wr.rtires ? wr.rtires.w : 0, fw0 = wr.ftires ? wr.ftires.w : 0, pct = function (x) { return Math.round((x || 0) * 100) + '%'; };
+      var worn = four ? (pct(z.wear) === pct(z.fwear) ? pct(z.wear) : pct(z.wear) + ' rear, ' + pct(z.fwear) + ' front') + ' worn; yours ' + pct(tw) + ' rear, ' + pct(fw0) + ' front' : pct(z.wear) + ' worn; yours ' + pct(tw);
+      job('set' + uid, (four ? 'Swap to the spare set of four (' + P.setName(inst, z).replace(/^All four: /, '') : 'Swap to the spare tires (' + P.setName(inst, z)) + ', ' + worn + ')', four ? 1 : 0.5, { tools: 1, crew: 0 }, function () {
+        var cur = P.setNow(inst), w = inst.wear && inst.wear.rtires, oldWear = w ? w.w : 0, oldN = w ? w.n : 0, fwo = inst.wear && inst.wear.ftires;
+        var swaps = [['rtires', z.tire], ['wheels', z.wheel]].concat(four ? [['ftires', z.ftire], ['fwheels', z.fwheel]] : []);
+        var val = function (cats, ids) { return cats.reduce(function (a, c, i) { return a + partPrice(c, inst, ids[i]); }, 0); };
+        var cats = swaps.map(function (x) { return x[0]; }), vNew = val(cats, swaps.map(function (x) { return x[1]; })), vOld = val(cats, cats.map(function (c) { return c === 'rtires' ? cur.tire : c === 'wheels' ? cur.wheel : c === 'ftires' ? cur.ftire : cur.fwheel; }));
+        swaps.forEach(function (p) { if (p[1] === DR.stockPart(p[0], inst)) delete inst.parts[p[0]]; else inst.parts[p[0]] = p[1]; });
         if (cur.tire !== z.tire && inst.tune) delete inst.tune.psi;
         inst.wear = inst.wear || {}; if (z.wear > 0.005) inst.wear.rtires = { w: z.wear, n: z.n || 0 }; else delete inst.wear.rtires;
+        if (four) { if (z.fwear > 0.005) inst.wear.ftires = { w: z.fwear, n: z.fn || 0 }; else delete inst.wear.ftires; }
         inst.spent = Math.max(0, (inst.spent || 0) + vNew - vOld);
         z.tire = cur.tire; z.wheel = cur.wheel; z.wear = oldWear; z.n = oldN; z.car = inst.carId; z.price = vOld;
-        return 'Spare tires on. The ones that came off go back on the trailer.';
+        if (four) { z.ftire = cur.ftire; z.fwheel = cur.fwheel; z.fwear = fwo ? fwo.w : 0; z.fn = fwo ? fwo.n : 0; }
+        return four ? 'All four spare tires on. The ones that came off go back on the trailer.' : 'Spare tires on' + (P.awd(inst) ? ' at the back (a pair: the fronts stay)' : '') + '. The ones that came off go back on the trailer.';
       }, P.setFits(inst, z));
     });
     // your drag tuner sets it up for this track (their chassis skill)
@@ -694,13 +728,13 @@
     // spares for this car
     var now = P.setNow(inst), dims = P.setDims(inst, now), mine = s.sets.filter(function (z) { return !P.setFits(inst, z); }), other = s.sets.length - mine.length;
     var spares = h('div', { class: 'egrid' },
-      card('Spare Tires on Wheels', 'A second set of your drive tires, mounted on their own wheels: swap them on in the pit when yours are worn (or for a different tire).', P.setName(inst, now) + ' • ' + cu(dims.room) + ' • ' + dims.lb + ' lb' + (mine.length ? ' • you have ' + mine.length + ' that fit' + (mine.length > 1 ? '' : 's') + ' this car' : '') + (other ? ' (' + other + ' for other cars or sizes)' : ''), buyBtn('Buy', P.setPrice(inst), 'set')),
+      card('Spare Tires on Wheels', P.awd(inst) ? 'A second set of all four tires, mounted on their own wheels (an all-wheel-drive car wears all four): swap them on in the pit when yours are worn (or for a different tire).' : 'A second set of your drive tires, mounted on their own wheels: swap them on in the pit when yours are worn (or for a different tire).', P.setName(inst, now) + ' • ' + cu(dims.room) + ' • ' + dims.lb + ' lb' + (mine.length ? ' • you have ' + mine.length + ' that fit' + (mine.length > 1 ? '' : 's') + ' this car' : '') + (other ? ' (' + other + ' for other cars or sizes)' : ''), buyBtn('Buy', P.setPrice(inst), 'set')),
       card('Spare Axle Shaft', 'For a snapped axle: replaced in the pit with pro tools and someone who can do it.', 'For your ' + DR.getOption('rearend', inst).name.toLowerCase() + ' • you have ' + P.axleCount(inst) + ' • ' + cu(P.AXLE.room), buyBtn('Buy', P.axlePrice(inst), 'axle')),
       card(P.BOTTLE.name, P.BOTTLE.desc, 'You have ' + s.bottles + ' full • ' + cu(P.BOTTLE.room) + (DR.partId('nitrous', inst) === 'stock' ? ' • this car has no nitrous' : ''), buyBtn('Buy', P.BOTTLE.price + P.BOTTLE.fill, 'bottle')),
       card('Clutch & Transmission', 'A second one like the one fitted, on your shelf, is a spare: bring it and swap it in at the pit (a clutch with pro tools, a transmission with the roll cab and a mechanic who knows them).', 'Buy them in Parts > Drivetrain.', btn('Drivetrain', function () { UI.show(UI.Shop, 'trans'); }, 'small')));
     var sets = s.sets.length ? h('div', { class: 'col', style: { gap: '4px' } }, s.sets.map(function (z) {
       var why = P.setFits(inst, z);
-      return h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('span', { class: 'grow gsmall' + (why ? ' dim' : '') }, P.setName(inst, z) + (z.wear > 0.005 ? ' (' + Math.round(z.wear * 100) + '% worn)' : '') + (why ? ': ' + why : '')), sellBtn('set', z, 'this set'));
+      return h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('span', { class: 'grow gsmall' + (why ? ' dim' : '') }, P.setName(inst, z) + (z.wear > 0.005 || z.fwear > 0.005 ? ' (' + Math.round(z.wear * 100) + (z.ftire ? ' / ' + Math.round((z.fwear || 0) * 100) : '') + '% worn)' : '') + (why ? ': ' + why : '')), sellBtn('set', z, 'this set'));
     })) : null;
     // trailers
     var trailers = h('div', { class: 'egrid' }, P.TRAILER_ORDER.map(function (t) {

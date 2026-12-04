@@ -145,7 +145,7 @@
       "The pit shows your car only when something needs you (a warm engine, low nitrous pressure, worn tires or clutch, damage); otherwise it says Ready to race. Pit work shows when the crew can do something with what you brought."
     ] },
     { id: 'pitgear', g: 'race', t: 'Pit gear and the crew', cards: ['Pit gear'], see: ['raceday', 'getthere', 'team'], p: [
-      "What you bring is picked when you enter (Upgrade > Pit gear): tools (basic, pro, or a roll cab and air tools), an engine chiller, a canopy, and spares: drive tires on their own wheels, axle shafts, full nitrous bottles, and any part on your shelf (a second clutch or transmission like the fitted one is a spare).",
+      "What you bring is picked when you enter (Upgrade > Pit gear): tools (basic, pro, or a roll cab and air tools), an engine chiller, a canopy, and spares: drive tires on their own wheels (all four on an all-wheel-drive car), axle shafts, full nitrous bottles, and any part on your shelf (a second clutch or transmission like the fitted one is a spare).",
       "It all has to fit: the car's trunk, a tow truck's bed, or a trailer. A small trailer goes behind any car with a hitch (Parts > Weight & Safety); a car trailer behind a truck of yours with a Class IV hitch, if the trailer, the car and the load are within its tow rating.",
       "In the pit the crew swaps tires and bottles, replaces an axle (pro tools), a clutch (pro tools and someone who knows clutches) or a transmission (the roll cab and a mechanic who knows them), and fits parts you brought. Engines and chassis are shop work.",
       "You do the small jobs; your drag tuner and a hired mechanic (Team, paid by the race day) do more, faster.",

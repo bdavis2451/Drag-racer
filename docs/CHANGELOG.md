@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+## Spare tires on an AWD car: all four
+
+- **An AWD car's spare tires (Upgrade > Pit gear) are a set of four now:**
+  both axles' tires on their own wheels, priced and packed as four, and
+  the pit crew swaps all four (an hour instead of half). The job says
+  both axles' wear.
+- A pair you bought before still swaps the rears on an AWD car (it says
+  the fronts stay).
+- **Front-drive cars:** checked; their spare set is the front pair (the
+  ones that drive and wear), as it should be.
+- **Try:** an Evo or STI at a race day with a spare set packed, worn tires,
+  swap in the pit. **Look out for:** the fronts' wear not resetting.
+
 ## Install the game on an Android phone (it updates itself)
 
 - **In Chrome on the phone:** open the game's page, tap ⋮, then "Install
