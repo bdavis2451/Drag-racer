@@ -13,7 +13,7 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   setDims, setName, setFits, buy, the swap job, Pit gear's card and list);
   test `tools/tests/refine/spares.js` (FWD, RWD, AWD, an old pair, all
   seven AWD cars). FWD checked: right already. The owner is reading the
-  two docs. Pending push: Ray's pick + icons (suite on ws) and this.
+  two docs. Shipped c5870b4 (Ray's pick, icons, AWD spares; full suite clean, CI green). Waiting on the owner: the docs' questions, the spare set's width check.
 - **Dec 4 (morning):** Android install: the owner picked the web version
   installed from Chrome (auto-updates); added `icon-192.png`,
   `icon-512.png`, `icon-maskable-512.png` to `manifest.webmanifest`
