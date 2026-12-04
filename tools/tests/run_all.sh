@@ -34,7 +34,7 @@ for t in models hud sound; do
   timeout 900 node polish/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # a controller everywhere
-for t in pad; do
+for t in pad sweep; do
   timeout 900 node pad/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the tire shop rework

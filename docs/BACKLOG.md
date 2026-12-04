@@ -83,7 +83,8 @@ to answer later.
 
 - **Controller support everywhere (owner, Dec 4):** **Built Dec 4**
   (`docs/features/controller.md`): menus, the drag races, the 3D races'
-  pause menu.
+  pause menu. **Swept Dec 4:** every screen walked; cards, rails, tabs and
+  lists reachable; sliders and lists step with left / right.
 - **Hot Laps (owner, Dec 4, from a playthrough; after the night's other
   items):** the Hot Lap events are difficult; not sure about the ghost
   there; a rewind doesn't make the lap count again after an off-track

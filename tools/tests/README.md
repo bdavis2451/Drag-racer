@@ -75,7 +75,9 @@ What's what:
   sound (shifts, limiter, slides, the two nearest rivals' engines, off).
 - `pad/`: a controller everywhere (`pad.js`, a pretend pad): menus
   (move, press, back, tabs, a card on top), a drag race run with the pad
-  alone to the timeslip, the 3D races' pause menu.
+  alone to the timeslip, the 3D races' pause menu; `sweep.js`: every main
+  screen and race tab walked with the D-pad, every button reached, nothing
+  tappable left out, sliders and lists step).
 - `circuit/hot.js`: Hot Laps (owner, Dec 4): the quickest regular sits out
   (the target is the second-quickest), the Hot Lap ghost off by default, a
   rewind to before a mistake makes the lap count again.

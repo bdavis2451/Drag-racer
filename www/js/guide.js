@@ -76,7 +76,7 @@
       "Auto-repair fixes and pays for anything you break right after the race, when you have the cash. Undo last race puts everything back to just before your last race.",
       "Bug report copies the build, your phone's details and your save as one text: paste it in a message with what happened, and the game you were in can be loaded as it was. Restore save takes a pasted bug report too.",
       "The build at the bottom of Settings is the version of the game you have, with its date: if it's older than the latest one, close the game and open it again.",
-      "A controller works everywhere. Menus: the D-pad or left stick moves the highlight, A presses, B goes back, LB and RB switch tabs, the right stick scrolls. Drag races: RT is the gas (as far as you press it), A, X or RB the race button (stage, burnout, shift), Y the nitrous. The 3D races: RT (or A) gas, LT (or X) brake, LB and RB shift, Y the camera, B rewinds, Start pauses (B or Start drives on).",
+      "A controller works everywhere. Menus: the D-pad or left stick moves the highlight, A presses (and ticks a box), left and right step a slider or a list, B goes back, LB and RB switch tabs, the right stick scrolls. Drag races: RT is the gas (as far as you press it), A, X or RB the race button (stage, burnout, shift), Y the nitrous. The 3D races: RT (or A) gas, LT (or X) brake, LB and RB shift, Y the camera, B rewinds, Start pauses (B or Start drives on).",
     ] },
 
     // ---------------------------------------------------------------- money & sponsors

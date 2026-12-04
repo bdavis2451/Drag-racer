@@ -2,6 +2,17 @@
 
 Short notes for testing, newest first.
 
+## The controller reaches everything
+
+- **Every card, tab and list row** takes the highlight now: the parts
+  list, the race menu's rail (This Week, Drag, Circuit, Street, Events),
+  the tuner's tabs, the dealer, the Guide's topics, calendar days, the
+  tire shop's cards (they were skipped before).
+- **Sliders and lists:** left and right step them (volume, tune sliders,
+  pickers); A ticks a box.
+- **Try:** an evening with the pad alone, tuning included. **Look out
+  for:** anything the highlight skips or can't change.
+
 ## The tire shop in steps, and 150 tires
 
 - **Tires are picked in steps:** the type first (cards with grip, life and
