@@ -1425,3 +1425,5 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .tsteps .tgroup { margin: 10px 0 6px; color: var(--accent); }
 .tsteps .tchip span { font-size: 11px; opacity: 0.85; }
 .tsteps .traypick { display: flex; align-items: center; gap: 10px; border: 1px solid var(--accent); padding: 8px 10px; margin-bottom: 6px; background: rgba(255, 204, 0, 0.06); }
+.tsteps .traypick.warn { border-color: #ff5a4e; }
+.tsteps .traypick .tag.r { margin-left: 6px; }

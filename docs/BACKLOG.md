@@ -86,9 +86,6 @@ the top of each section.
   summary said twice, This Week's footer. Proposals and questions:
   `docs/features/wording-audit.md`. (Fixed already: a fuel-injected
   car's Rev Limiter hint, and my own "greyed".)
-- **Ray's tire pick on the drag set stays street legal** unless the car
-  runs slicks already or can't be driven on the road (my call overnight,
-  Dec 4: the drag set is the street set too). Keep, or let him pick slicks?
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
@@ -417,6 +414,8 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Ray's tire pick may be a slick that isn't street legal (owner, Dec 4):**
+  he says so (a red tag and a line) and names the best street-legal one.
 
 - **Claude-app preview:** keep republishing it on every push (done since
   Nov 15), or play only the Pages link?

@@ -2,6 +2,15 @@
 
 Short notes for testing, newest first.
 
+## Ray's tire pick can be a race slick
+
+- **Ray now picks the most launch grip, slicks included.** When his pick
+  isn't street legal, it has a red NOT STREET LEGAL tag, he says a cop can
+  write you up for it on the street, and a line under it names the best
+  street-legal tire (with its own Show me).
+- **Try:** a car with tubs and the slicks open. **Look out for:** the tag
+  on a tire that is street legal (DOT street slicks are).
+
 ## A fix: the rev limiter hint on fuel-injected cars
 
 - **Setup > Engine's locked Rev Limiter** on a fuel-injected car (the Fox,

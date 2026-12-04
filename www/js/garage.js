@@ -611,31 +611,37 @@
         // Ray's pick: the tire for this set's job on this car that fits as it
         // is and is open to buy: the drive tires get the most launch grip
         // (drag set) or cornering grip (circuit set); a rear-drive car's
-        // fronts on the drag set get the lightest front runner. The drag set
-        // is the street set too: street-legal tires only, unless the car
-        // runs slicks already or never sees the street. On the wheels you
-        // have unless another size is clearly better (and has wheels to buy)
+        // fronts on the drag set get the lightest front runner. On the wheels
+        // you have unless another size is clearly better (and has wheels to
+        // buy). (Owner, Dec 4: he may pick a slick that isn't street legal;
+        // the drag set is the street set too, so he says so and names the
+        // best street-legal one beside it)
         var circ = DR.WSet && DR.WSet.on(inst) === 'circuit', drive = cat === 'rtires' || DR.driveOf(inst) === 'AWD';
-        var fr = !drive && !circ, curT = cur || {}, slickOk = circ || (/Slick/.test(curT.kind || '') && !curT.dot) || !!(DR.Legal && DR.Legal.undrivable && DR.Legal.undrivable(inst));
+        var fr = !drive && !circ, offRoad = !!(DR.Legal && DR.Legal.undrivable && DR.Legal.undrivable(inst));
         var pool = sale.filter(function (o) {
           var t = T(o); if (DR.tireWhy(inst, cat, t) || !G.partUnlocked(cat, lvlOf(o), o.id) || DR.brakeBlock(inst, ax, o.rim)) return false;
-          if (fr) return t.kind === 'Front Runner';
-          return t.kind !== 'Front Runner' && (slickOk || !/Slick/.test(t.kind) || t.dot);
+          return fr ? t.kind === 'Front Runner' : t.kind !== 'Front Runner';
         });
         var score = function (o) { return (fr ? -T(o).m : circ ? T(o).lat : T(o).mu) * (o.rim === wdia ? 1.04 : 1); };
         pool.sort(function (a, b) { return score(b) - score(a) || G.partPrice(cat, a) - G.partPrice(cat, b); });
         var wcat = cat === 'rtires' ? 'wheels' : 'fwheels', wopts = null;
-        var pick = pool.filter(function (o) {
+        var withWheels = function (o) {
           if (o.rim === wdia) return true;
           wopts = wopts || DR.partOptions(wcat, inst).filter(function (w) { return w.price && G.partUnlocked(wcat, lvlOf(w), w.id); });
           return wopts.some(function (w) { return DR.tireFits(DR.tireSpec(inst, cat, o.id), DR.wheelSpec(inst, wcat, w.id)); });
-        })[0];
+        };
+        // (not street legal: a slick without DOT on a car that sees the street, on the drag set)
+        var illegal = function (o) { var t = T(o); return !circ && !offRoad && /Slick/.test(t.kind) && !t.dot; };
+        var picks = pool.filter(withWheels), pick = picks[0];
+        var legalAlt = pick && illegal(pick) ? picks.filter(function (o) { return !illegal(o); })[0] : null;
+        var showMe = function (o) { var t = T(o); return function () { st.type = t.type; st.rim = o.rim; st.w = DR.tireSize(t).w; UI.refresh(); }; };
         if (pick) {
-          var pt = T(pick), same = pick.rim === wdia, job = fr ? 'The lightest front runner that' : circ ? 'The most cornering grip that' : 'The most launch grip that' + (slickOk ? '' : '\'s street legal and');
-          box.appendChild(h('div', { class: 'traypick' }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'RAY\'S PICK FOR YOUR ' + (circ ? 'CIRCUIT' : 'DRAG') + ' SET'),
-            h('div', {}, h('b', {}, pt.name), pick.id === curId ? ' (on the car)' : ''),
-            h('div', { class: 'gsmall dim' }, '"' + job + ' fits ' + (same ? 'your ' + wdia + 's as they are' : 'without cutting the car, on new ' + pick.rim + 's') + '."')),
-            pick.id === curId ? null : btn('Show me', function () { st.type = pt.type; st.rim = pick.rim; st.w = DR.tireSize(pt).w; UI.refresh(); }, 'small primary')));
+          var pt = T(pick), same = pick.rim === wdia, job = fr ? 'The lightest front runner that' : circ ? 'The most cornering grip that' : 'The most launch grip that', bad = illegal(pick);
+          box.appendChild(h('div', { class: 'traypick' + (bad ? ' warn' : '') }, h('div', { class: 'grow' }, h('div', { class: 'plvl' }, 'RAY\'S PICK FOR YOUR ' + (circ ? 'CIRCUIT' : 'DRAG') + ' SET'),
+            h('div', {}, h('b', {}, pt.name), pick.id === curId ? ' (on the car)' : '', bad ? h('span', { class: 'tag r' }, 'NOT STREET LEGAL') : null),
+            h('div', { class: 'gsmall dim' }, '"' + job + ' fits ' + (same ? 'your ' + wdia + 's as they are' : 'without cutting the car, on new ' + pick.rim + 's') + '.' + (bad ? ' It\'s not street legal: run it on the street and a cop can write you up.' : '') + '"'),
+            legalAlt ? h('div', { class: 'gsmall' }, 'Street legal: ' + T(legalAlt).name + (legalAlt.id === curId ? ' (on the car)' : ' '), legalAlt.id === curId ? null : h('a', { class: 'tcrumb', onclick: showMe(legalAlt) }, 'Show me ›')) : null),
+            pick.id === curId ? null : btn('Show me', showMe(pick), 'small primary')));
         }
         var setG = DR.WSet ? (DR.WSet.on(inst) === 'circuit' ? 'Track' : 'Drag') : 'Drag';
         var groups = ['Street', 'Track', 'Drag', 'Truck'].sort(function (a, b) { return (b === setG) - (a === setG); });

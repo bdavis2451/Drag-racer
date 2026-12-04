@@ -1,8 +1,8 @@
 // The tire shop in steps (owner, Dec 4: docs/features/tire-shop.md, parts 2-3): type cards (grip / life / street
 // bars, the set's group first), rim chips (your wheels marked), width chips (a width that won't fit greyed with
 // why), then the heights as cards; the breadcrumb's Back; a size on another rim offers wheels to buy with it;
-// Ray's pick (street legal on the drag set, cornering grip on the circuit set, the lightest front runner for a
-// rear-drive car's fronts) and its "Show me"; every car's tires, both axles, both sets, build without errors.
+// Ray's pick (launch grip on the drag set, saying so when it isn't street legal and naming a street-legal one;
+// cornering grip on the circuit set; the lightest front runner for a rear-drive car's fronts) and its "Show me"; every car's tires, both axles, both sets, build without errors.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
 const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/';
@@ -37,7 +37,19 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   // (a new visit to the slot starts on the types)
   console.log('STEP1', JSON.stringify(v1 && { groups: v1.groups, types: v1.types, bars: v1.bars, ray: v1.ray }));
   if (!v1 || !/^DRAG/.test(v1.groups[0]) || v1.types.length < 8 || v1.bars !== v1.types.length * 3) bad.push('step 1 ' + JSON.stringify(v1));
-  if (!v1 || !v1.ray || !/DRAG SET/i.test(v1.ray) || /Drag Slick|Radial Slick|Road Race/.test(v1.ray)) bad.push('ray drag ' + JSON.stringify(v1 && v1.ray));
+  if (!v1 || !v1.ray || !/DRAG SET/i.test(v1.ray)) bad.push('ray drag ' + JSON.stringify(v1 && v1.ray));
+  // (owner, Dec 4) Ray may pick a slick that isn't street legal: then he says so and names a street-legal one
+  const legalChk = await p.evaluate(() => {
+    // (everything open and full tubs, so a big drag slick fits)
+    const pu = DR.Game.partUnlocked, inst = DR.Game.car(), tubs = inst.parts.tubs; DR.Game.partUnlocked = () => true; inst.parts.tubs = 'tub2';
+    DR.UI.tireStep[inst.uid + ':rtires'] = {}; DR.UI.refresh();
+    const r = document.querySelector('.traypick'), name = r ? r.querySelector('b').textContent : '', t = Object.values(DR.TIRES).find(x => x.name === name);
+    const out = { name, illegal: !!t && /Slick/.test(t.kind) && !t.dot, tag: !!(r && r.querySelector('.tag.r')), said: !!(r && /not street legal/i.test(r.textContent)), alt: r ? (([...r.querySelectorAll('.gsmall')].map(x => x.textContent).find(x => /^Street legal: /.test(x)) || '').replace(/^Street legal: /, '').replace(/ \(on the car\)| ?Show me ›$/g, '')) : '' };
+    const at = Object.values(DR.TIRES).find(x => x.name === out.alt.trim()); out.altLegal = !!at && !(/Slick/.test(at.kind) && !at.dot);
+    DR.Game.partUnlocked = pu; if (tubs) inst.parts.tubs = tubs; else delete inst.parts.tubs; DR.UI.tireStep[inst.uid + ':rtires'] = {}; DR.UI.refresh(); return out;
+  });
+  console.log('RAY ALL OPEN', JSON.stringify(legalChk));
+  if (!legalChk.illegal || !(legalChk.tag && legalChk.said && legalChk.altLegal)) bad.push('ray legal ' + JSON.stringify(legalChk));
   await p.screenshot({ path: SH + 'tires_steps1.png' });
   await clickType('^Drag Radial$'); const v2 = await view();
   console.log('STEP2', JSON.stringify(v2 && { crumbs: v2.crumbs, chips: v2.chips }));

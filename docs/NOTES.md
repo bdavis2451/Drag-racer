@@ -7,6 +7,10 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (morning, the owner back):** Ray's pick may be a non-DOT slick
+  (owner), with a NOT STREET LEGAL tag, a line and the best street-legal
+  one named. Sent the owner both docs; asked about the AWD spares and the
+  spare width check (BACKLOG Waiting).
 - **Dec 4 (07:50 UTC), overnight done:** both docs written
   (`docs/features/ladder-presentation.md`, `docs/features/wording-audit.md`),
   the Rev Limiter hint fixed for fuel-injected cars (47ded77; carb test +

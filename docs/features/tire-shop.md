@@ -120,10 +120,13 @@ another rim offers the wheels to buy with it. Breadcrumb + Back.
 **Part 3, Ray's pick (Dec 4 night):** on the type step. The pool: this
 set's tires that fit as they are (`tireWhy` empty, brakes clear) and are
 unlocked. Drive tires (rear slot, or the fronts of an AWD car): the drag
-set the highest launch grip (`mu`), street-legal only (no non-DOT slick)
-unless the car already runs one or can't be driven on the road (the drag
-set is the street set too: a decision made overnight, the owner can
-change it); the circuit set the highest cornering grip (`lat`). A
+set the highest launch grip (`mu`); the circuit set the highest
+cornering grip (`lat`). **A slick that isn't street legal (owner, Dec 4:
+"allow illegal tires just be sure to communicate that to the player"):**
+on the drag set of a car that sees the street, the pick gets a red NOT
+STREET LEGAL tag, Ray says a cop can write you up for it on the street,
+and a "Street legal:" line names the best street-legal tire with its own
+Show me. (Overnight it had been street-legal only.) A
 rear-drive car's fronts on the drag set: the lightest Front Runner. Your
 wheel size gets a 4% edge; a size on another rim only if a wheel to fit it
 is on sale; ties go to the cheaper. "Show me" opens its last step. The
