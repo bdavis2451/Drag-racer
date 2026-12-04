@@ -41,7 +41,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await go('mid garage', 'Garage');
   await go('mid this week', 'RaceMenu', 'week');
   await p.evaluate(() => { DR.UI.careerSub = 'days'; }); await go('mid career strip', 'RaceMenu', 'career');
-  await p.evaluate(() => { const ns = document.querySelectorAll('.rnode'); if (ns[1]) ns[1].click(); }); await measure('mid strip event card');
+  await p.evaluate(() => { const ns = document.querySelectorAll('.lcard.ev'); if (ns[1]) ns[1].click(); }); await measure('mid strip event card');
   await p.evaluate(() => { DR.UI.careerSub = 'king'; }); await go('mid career king', 'RaceMenu', 'career');
   await p.evaluate(() => { DR.UI.careerSub = 'stand'; }); await go('mid standings', 'RaceMenu', 'career');
   await p.evaluate(() => { DR.UI.careerSub = 'spons'; }); await go('mid sponsors', 'RaceMenu', 'career');

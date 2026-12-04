@@ -64,7 +64,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   // the strip and the circuit, mid-game
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tips = { done: true }; G.state.tutorial = 'done'; DR.SCHED_OFF = true; G.save(); DR.UI.careerSub = 'days'; DR.UI.show(DR.UI.RaceMenu, 'career'); });
   await p.waitForTimeout(700);
-  await p.evaluate(() => { const ns = document.querySelectorAll('.rnode'); if (ns[0]) ns[0].click(); });
+  await p.evaluate(() => { const ns = document.querySelectorAll('.lcard.ev'); if (ns[0]) ns[0].click(); });
   await p.waitForTimeout(400);
   const strip = await p.evaluate(() => { const c = document.querySelector('.rdetail .poster'); return c ? c.innerText.replace(/\n+/g, ' | ') : 'none'; });
   await p.screenshot({ path: SH + 'r1a_strip.png' });

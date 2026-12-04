@@ -84,9 +84,10 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
 
   // ---- the load-up: the sheet the first time, then your last choice; "Change load" opens it
   const clickRace = async (i) => { await p.evaluate((i) => { document.querySelectorAll('.modal').forEach(x => x.remove()); DR.UI.careerSub = 'days'; DR.UI.show(DR.UI.RaceMenu, 'career'); }, i); await p.waitForTimeout(500);
-    await p.evaluate((i) => { const ns = document.querySelectorAll('.rnode'); if (ns[i]) ns[i].click(); }, i); await p.waitForTimeout(300); };
+    // (the cards go soonest first, Dec 4: pick one by its kind)
+    await p.evaluate((i) => { const c = [...document.querySelectorAll('.lcard.ev')].find(x => x.querySelector('.rglyph').textContent === i); if (c) c.click(); }, i); await p.waitForTimeout(300); };
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tips = { done: true }; G.state.tutorial = 'done'; DR.SCHED_OFF = true; G.save(); });
-  await clickRace(0);
+  await clickRace('TT');
   await p.evaluate(() => { const b = document.querySelector('.rdetail .poster .erace'); if (b) b.click(); });
   await p.waitForTimeout(400);
   const lu1 = await p.evaluate(() => { const m = document.querySelector('.modal'); const t = m ? m.innerText : ''; const go = m && [...m.querySelectorAll('button')].filter(x => /^(Go|Enter)/.test(x.textContent))[0]; if (go) go.click(); return /LOAD UP/.test(t); });
@@ -94,13 +95,13 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   const pit = await p.evaluate(() => { const c = document.querySelector('.pitcar'); return { car: c ? c.innerText.replace(/\n+/g, ' | ') : 'none', work: !!document.querySelector('.pitwork'), all: (document.querySelector('.content.pit') || {}).innerText || '' }; });
   await p.screenshot({ path: SH + 'r1b_pit.png' });
   await p.evaluate(() => DR.Ladder.withdraw(DR.STAGES[0].events[0]));
-  await clickRace(1);
+  await clickRace('GR');
   const hasChange = await p.evaluate(() => !!document.querySelector('.rdetail .poster .pmore + .pmore, .rdetail .poster .pfoot .pmore') || [...document.querySelectorAll('.rdetail .poster button')].some(x => /Change load/.test(x.textContent)));
   await p.evaluate(() => { const b = document.querySelector('.rdetail .poster .erace'); if (b) b.click(); });
   await p.waitForTimeout(400);
   const lu2 = await p.evaluate(() => ({ modal: !!document.querySelector('.modal') && /LOAD UP/.test(document.querySelector('.modal').innerText), pit: !!document.querySelector('.pitcar') }));
   await p.evaluate(() => DR.Ladder.withdraw(DR.STAGES[0].events[1]));
-  await clickRace(2);
+  await clickRace('SO');
   await p.evaluate(() => { const b = [...document.querySelectorAll('.rdetail .poster button')].filter(x => /Change load/.test(x.textContent))[0]; if (b) b.click(); });
   await p.waitForTimeout(400);
   const lu3 = await p.evaluate(() => !!document.querySelector('.modal') && /LOAD UP/.test(document.querySelector('.modal').innerText));

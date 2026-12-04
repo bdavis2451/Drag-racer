@@ -11,7 +11,7 @@ const SH = __dirname + '/shots/';
   await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove()); DR.CL.state().cls = 1; });
   // the Spec event's card and entry, by taps
   const m = await p.evaluate(() => new Promise(res => { DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
-    setTimeout(() => { document.querySelector('.rnode.t-cspec').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cspec'); const drvLine = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVER/.test(t));
+    setTimeout(() => { document.querySelector('.lcard.ev.t-cspec').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cspec'); const drvLine = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVER/.test(t));
       [...card.querySelectorAll('button')].find(x => /Enter|Race again/.test(x.textContent)).click();
       setTimeout(() => res({ drvLine, rows: [...document.querySelectorAll('.entrow')].map(x => (x.classList.contains('on') ? '*' : '') + x.textContent.slice(0, 70)).join(' || '), go: [...document.querySelectorAll('.modal button')].map(x => x.textContent).filter(t => /Drive|Send/.test(t)).join('') }), 900); }, 400); }, 500); }));
   console.log('spec entry:', JSON.stringify(m, null, 1));

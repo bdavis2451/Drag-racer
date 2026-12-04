@@ -12,7 +12,7 @@ const SH = __dirname + '/shots/';
     const cl = DR.CL.state(); cl.cls = 1; cl.open[1] = 4; DR.Team.state().drivers.forEach(d => { d.lic = 'full'; }); DR.Game.save(); });
   const swap = process.env.SWAP === '1';
   const m = await p.evaluate((swap) => new Promise(res => { DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
-    setTimeout(() => { document.querySelector('.rnode.t-cendur').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cendur'); const drv = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVERS/.test(t));
+    setTimeout(() => { document.querySelector('.lcard.ev.t-cendur').click(); setTimeout(() => { const card = document.querySelector('.clcard.t-cendur'); const drv = [...card.querySelectorAll('.gst')].map(x => x.textContent).find(t => /^DRIVERS/.test(t));
       [...card.querySelectorAll('button')].find(x => /Enter|Race again/.test(x.textContent)).click();
       setTimeout(() => { if (swap) { const sw = [...document.querySelectorAll('.modal button')].find(x => /Swap who starts/.test(x.textContent)); if (sw) sw.click(); }
         setTimeout(() => res({ drv, rows: [...document.querySelectorAll('.entrow')].map(x => (x.classList.contains('on') ? '*' : '') + x.textContent.slice(0, 40)).join(' || '), go: [...document.querySelectorAll('.modal button')].map(x => x.textContent).filter(t => /Drive|Send/.test(t)).join('') }), 300); }, 900); }, 400); }, 500); }), swap);

@@ -233,12 +233,6 @@
       h('div', { class: 'plvl secthead' }, 'SHORT SERIES • three Sundays'), se && !se.done ? h('div', { class: 'gsmall acc' }, se.name + ': ' + se.pts + ' pts • rounds ' + se.rounds.map(function (r) { return r.res || '–'; }).join(' ')) : null, list(rows.series, 'No series open right now.'));
   }
 
-  function stageChips() {
-    return h('div', { class: 'schips' }, DR.STAGES.map(function (st, si) {
-      var un = G.stageUnlocked(si), boss = G.stageDone(si);
-      return chip((boss ? '✔ ' : un ? '' : '🔒 ') + 'Class ' + (si + 1), si === selStage, function () { if (!un) return UI.toast('Beat the King of ' + DR.STAGES[si - 1].name + ' first'); selStage = si; UI.refresh(); }, un ? '' : 'nofit');
-    }));
-  }
   function nextEvent(st) {
     var next = null;
     st.all.forEach(function (ev) { if (!next && !ev.side && G.eventVisible(ev) && !G.eventWon(ev) && !G.eventLock(ev)) next = ev; });
@@ -251,23 +245,39 @@
   var selEv = null;
   var NODE_GLYPH = { headsup: 'HU', bracket: 'BKT', noprep: 'NP', street: 'ST', testtune: 'TT', grudge: 'GR', shootout: 'SO', show: 'SHOW', boss: 'KING' };
   var selCStage = null;
-  // Drag: the strip's road and the rest of the drag side
+  // Drag: the strip's road and the rest of the drag side. (Dec 4, the
+  // owner: docs/features/ladder-presentation.md) the road is picture cards;
+  // the King is its last card (tap it for King nights); Standings and
+  // Sponsors sit behind Season; the class is a badge with only the classes
+  // you've reached; a new class shows its name once
+  var kingPick = false, seasonOn = false, foldOpen = {};
   function dragView(inst) {
     var c = G.careerState();
     pickStage(c); remember();
-    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['king', 'King'], ['stand', 'Standings'], ['spons', 'Sponsors'], ['test', 'Test & tune'], ['clubs', 'Clubs & series'], ['kings', 'Kings']].map(function (t) {
-      if (t[0] === 'spons' && !UI.sponsorsView) return null;
-      return chip(t[1], dragSub === t[0], function () { dragSub = t[0]; UI.refresh(); });
+    // (a new visit opens on the Road; old ways in: the King tab, Standings, Sponsors)
+    if (!UI.refreshing) seasonOn = false;
+    if (dragSub === 'king') { dragSub = 'road'; kingPick = true; }
+    if (dragSub === 'stand' || dragSub === 'spons') { dragSub = 'road'; seasonOn = true; }
+    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['test', 'Test & tune'], ['clubs', 'Clubs & series'], ['kings', 'Track Kings']].map(function (t) {
+      return chip(t[1], dragSub === t[0], function () { dragSub = t[0]; seasonOn = false; UI.refresh(); });
     }));
     if (dragSub === 'test') return h('div', {}, tabs, testView(inst));
     if (dragSub === 'clubs') return h('div', {}, tabs, clubsView());
     if (dragSub === 'kings') return h('div', {}, tabs, kingsView(function (d) { return d !== 'circuit'; }));
-    var st = DR.STAGES[selStage], kingDone = G.eventWon(st.boss);
-    var status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, st.name), h('span', { class: 'gsmall' }, G.ladderLine(selStage)),
-      h('span', { class: kingDone ? 'good' : 'dim' }, (kingDone ? '✔' : '✗') + ' King'),
-      h('span', { class: 'gsmall dim grow' }, kingDone ? 'class done' : 'the King opens the next class'));
-    var body = dragSub === 'king' ? kingView(selStage) : dragSub === 'stand' ? standingsView(selStage) : dragSub === 'spons' && UI.sponsorsView ? UI.sponsorsView(selStage) : sectionsView(c);
-    return h('div', {}, tabs, stageChips(), status, body);
+    var st = DR.STAGES[selStage], banner = null;
+    if (c.lclass == null) { c.lclass = c.stage; G.save(); }
+    else if (c.stage > c.lclass) { c.lclass = c.stage; G.save(); UI.lbanner('drag', 'A NEW CLASS IS OPEN', 'CLASS ' + (c.stage + 1) + ' · ' + DR.STAGES[c.stage].name.toUpperCase()); }
+    banner = UI.lbanner('drag');
+    var badge = UI.lbadge('CLASS ' + (selStage + 1) + ' · ' + st.name.toUpperCase() + (G.stageDone(selStage) ? ' ✔' : ''),
+      selStage > 0 ? function () { selStage--; selEv = null; UI.refresh(); } : null,
+      DR.STAGES[selStage + 1] && G.stageUnlocked(selStage + 1) ? function () { selStage++; selEv = null; UI.refresh(); } : null,
+      btn(seasonOn ? '◀ Road' : 'Season', function () { seasonOn = !seasonOn; UI.refresh(); }, 'small' + (seasonOn ? ' on' : '')));
+    if (seasonOn) return h('div', {}, tabs, badge, seasonView(selStage));
+    return h('div', {}, tabs, banner, badge, sectionsView(c));
+  }
+  // Season: the class's sponsors and standings
+  function seasonView(si) {
+    return h('div', { class: 'col', style: { gap: '8px' } }, UI.sponsorsView ? UI.sponsorsView(si) : null, h('div', { class: 'plvl' }, 'STANDINGS'), standingsView(si));
   }
   // Circuit: the circuit's road, open races, test laps, the Circuit King
   function circView(inst) {
@@ -278,17 +288,15 @@
     if (circSub === 'test') return h('div', {}, tabs, inst && UI.circuitTestView ? UI.circuitTestView(inst) : null);
     if (circSub === 'king') return h('div', {}, tabs, kingsView(function (d) { return d === 'circuit'; }));
     if (!UI.circuitCareerView || !G.cstage) return h('div', {}, tabs);
-    var cs = G.cstage();
+    var cs = G.cstage(), c = G.careerState(), banner = null;
     if (selCStage == null || selCStage > cs) selCStage = cs;
-    var chips = h('div', { class: 'schips' }, DR.CSTAGES.map(function (x, si) {
-      var un = si <= cs, done = G.cupWon(si);
-      return chip((done ? '✔ ' : un ? '' : '🔒 ') + 'C' + (si + 1) + ' ' + x.cls.name, si === selCStage, function () { if (!un) return UI.toast('Win the ' + G.cupName(si - 1) + ' first'); selCStage = si; UI.refresh(); });
-    }));
-    var cupDone = G.cupWon(selCStage);
-    var status = h('div', { class: 'cupline' }, h('span', { class: 'acc' }, G.cclassName(selCStage)), h('span', { class: 'gsmall' }, G.cladderLine(selCStage)),
-      h('span', { class: cupDone ? 'good' : 'dim' }, (cupDone ? '✔' : '✗') + ' ' + G.cupName(selCStage)),
-      h('span', { class: 'gsmall dim grow' }, cupDone ? 'class done' : 'the Championship opens the next circuit class'));
-    return h('div', {}, tabs, chips, status, UI.circuitCareerView(selCStage));
+    if (c.lcclass == null) { c.lcclass = cs; G.save(); }
+    else if (cs > c.lcclass) { c.lcclass = cs; G.save(); UI.lbanner('circ', 'A NEW CIRCUIT CLASS IS OPEN', 'CIRCUIT ' + (cs + 1) + ' · ' + DR.CSTAGES[cs].cls.name.toUpperCase()); }
+    banner = UI.lbanner('circ');
+    var badge = UI.lbadge('CIRCUIT ' + (selCStage + 1) + ' · ' + DR.CSTAGES[selCStage].cls.name.toUpperCase() + (G.cupWon(selCStage) ? ' ✔' : ''),
+      selCStage > 0 ? function () { selCStage--; UI.refresh(); } : null,
+      selCStage < cs ? function () { selCStage++; UI.refresh(); } : null);
+    return h('div', {}, tabs, banner, badge, UI.circuitCareerView(selCStage));
   }
   // the King event: #5 up to #1 on King nights (a win stays won, the night
   // ends at your first loss), then the King for their car
@@ -340,38 +348,81 @@
         UI.kingExtra ? UI.kingExtra(d) : null);
     }));
   }
+  // the class's events as picture cards (Dec 4): what you can race, soonest
+  // first, then what you've cleared this section; a section done folds to one
+  // card (tap it to see its events); the next section lies face down; the
+  // King's car is the last card (tap it for King nights)
+  function evArt(ev) {
+    if (ev.type === 'show') return DR.showThumb(DR.showById(ev.show), G.car());
+    var o = ev.opps && ev.opps[0];
+    if (ev.ladder) {
+      var opps = ev.fmt === 'card' ? DR.eventCard(ev) : DR.eventField(ev), R = DR.ROSTER, etOf = function (x) { return R[x.reg[0]][x.reg[1]].et[x.sec]; };
+      o = opps.slice().sort(function (a, b) { return etOf(a) - etOf(b); })[0] || o;
+    }
+    return o ? oppCanvas(G.oppInst(o)) : null;
+  }
+  function dragKeys() {
+    var keys = [];
+    DR.STAGES.forEach(function (st) { st.events.concat(st.side).forEach(function (ev) { if (G.eventVisible(ev)) keys.push('d' + ev.id); }); });
+    return keys;
+  }
   function sectionsView(c) {
     G.checkContracts().forEach(function (m) { UI.toast(m); });
-    var st = DR.STAGES[selStage], next = nextEvent(st), arriving = !UI.refreshing;
-    if (arriving) selEv = null;
-    if (!selEv || selEv.stage !== selStage || (selEv.ladder && !G.eventVisible(selEv))) selEv = next || st.boss;
-    function node(ev) {
-      var vis = G.eventVisible(ev), won = G.eventWon(ev), lock = vis && G.eventLock(ev), run = ev.ladder && DR.Ladder.runFor(ev);
-      var cls = 'rnode t-' + (ev.cls ? 'class' : ev.type) + (won ? ' won' : '') + (!vis ? ' hidden' : lock && !run ? ' locked' : '') + (ev === next ? ' next' : '') + (ev === selEv ? ' sel' : '');
-      var label = !vis ? '?' : ev.cls ? DR.CLASSES[ev.cls].name.split(' ')[0].toUpperCase() : NODE_GLYPH[ev.type] || ev.type;
-      return h('div', { class: cls, onclick: function () { if (!vis) return UI.toast(ev.ladder ? 'Finish ' + DR.SEC_NEED + ' events in section ' + ev.sec + ' first' : 'Not open yet'); selEv = ev; A.click(); UI.refresh(); } },
-        h('span', { class: 'rglyph' }, label), run ? h('span', { class: 'rmark' }, '▶') : won ? h('span', { class: 'rmark good' }, '✔') : lock && vis ? h('span', { class: 'rmark' }, '🔒') : null);
+    var st = DR.STAGES[selStage], arriving = !UI.refreshing, nSec = DR.secCount(selStage), king = st.boss, s;
+    UI.lseenInit('lseen', dragKeys());
+    var live = [], cleared = [], folds = [], down = -1;
+    for (s = 0; s < nSec; s++) {
+      var open = G.secOpen(selStage, s), done = G.secDone(selStage, s);
+      if (!open) { if (down < 0) down = s; continue; }
+      st.events.forEach(function (ev) { if (ev.sec !== s || !G.eventVisible(ev)) return; if (!G.eventWon(ev)) live.push(ev); else if (!done) cleared.push(ev); });
+      if (done) folds.push(s);
     }
-    var cols = [], nSec = DR.secCount(selStage);
-    for (var s = 0; s < nSec; s++) {
-      var evs = st.events.filter(function (ev) { return ev.sec === s; }), open = G.secOpen(selStage, s), w = G.secWon(selStage, s), done = G.secDone(selStage, s);
-      cols.push(h('div', { class: 'secol' + (done ? ' done' : '') + (open ? '' : ' locked') },
-        h('div', { class: 'stop' }, evs.slice(0, 2).map(node)),
-        h('div', { class: 'slab' }, 'S' + (s + 1) + ' ' + (done ? '✔' : Math.min(w, DR.SEC_NEED) + '/' + DR.SEC_NEED)),
-        h('div', { class: 'sbot' }, evs.slice(2).map(node))));
+    st.side.forEach(function (ev) { if (ev.type === 'show' && G.eventVisible(ev)) (G.eventWon(ev) ? cleared : live).push(ev); });
+    var soon = function (a, b) { return UI.lsoon(DR.evSlot(a)) - UI.lsoon(DR.evSlot(b)); };
+    live.sort(soon); cleared.sort(soon);
+    var next = live.filter(function (ev) { return !G.eventLock(ev); })[0] || null, mine = [king].concat(st.events, st.side);
+    if (arriving && !kingPick) selEv = null;
+    if (kingPick) { selEv = king; kingPick = false; }
+    if (!selEv || mine.indexOf(selEv) < 0 || (selEv !== king && !G.eventVisible(selEv))) selEv = next || live[0] || king;
+    if (selEv !== king) UI.lsee('lseen', 'd' + selEv.id);
+    function card(ev) {
+      var k = 'd' + ev.id, seen = UI.lseen('lseen', k), won = G.eventWon(ev), lock = G.eventLock(ev), run = ev.ladder && DR.Ladder.runFor(ev);
+      var d = ev.dist || (ev.type === 'show' ? 0 : DR.QUARTER);
+      return UI.lcard({ cls: 't-' + (ev.cls ? 'class' : ev.type) + (won ? ' won' : '') + (lock && !run ? ' locked' : ''), art: evArt(ev),
+        dist: d ? (d > DR.EIGHTH + 1 ? '1/4' : '1/8') + ' MI' : null,
+        title: ev.type === 'show' ? DR.showById(ev.show).name : ev.ladder ? DR.themeById(ev.type).name : DR.raceDayName(ev),
+        when: UI.lwhen(DR.evSlot(ev)),
+        line: run ? '▶ Racing now' : won ? '✓ Cleared' : lock ? '🔒 ' + DR.shortLock(lock) : ev.type === 'show' ? 'Car show' : 'Win ' + DR.money(ev.ladder ? ev.cash : G.eventReward(ev)),
+        lineCls: won ? 'good' : lock ? 'dim' : 'acc',
+        glyph: ev.cls ? DR.CLASSES[ev.cls].name.split(' ')[0].toUpperCase() : NODE_GLYPH[ev.type] || ev.type,
+        sel: ev === selEv, next: ev === next, isNew: !seen, flip: !seen && UI.lflip(k),
+        onclick: function () { selEv = ev; UI.lsee('lseen', k); A.click(); UI.refresh(); } });
     }
-    cols.push(h('div', { class: 'secol king' }, h('div', { class: 'stop' }, st.side.filter(function (ev) { return ev.type === 'show'; }).map(node)), h('div', { class: 'slab' }, 'KING'), h('div', { class: 'sbot' }, node(st.boss))));
-    var road = h('div', { class: 'sroad' }, cols);
-    var won = G.stageWins(selStage), cur = G.curSec(selStage);
-    var head = h('div', { class: 'rhead' },
-      h('div', { class: 'grow' }, h('span', { class: 'pix acc' }, st.name), ' ', h('span', { class: 'gsmall dim' }, won + ' / ' + st.events.length + ' events'),
-        h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, nSec) / nSec * 100) + '%' } }))));
-    var side = h('div', { class: 'rdetail' }, eventCard(selEv, selEv === next), sponsorCard(c));
-    setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
-    // the kinds this class runs, and when
-    var legend = selStage === 0 ? [['TT', 'Test & Tune'], ['GR', 'Grudge Night'], ['SO', 'Shootout'], ['ST', 'Street']] : selStage === 1 ? [['SO', 'Shootout'], ['GR', 'Grudge Night'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']] : [['HU', 'Heads-Up'], ['BKT', 'Bracket'], ['NP', 'No-Prep'], ['ST', 'Street']];
+    var cards = live.concat(cleared).map(card);
+    folds.forEach(function (x) {
+      var fk = selStage + ':' + x, evs = st.events.filter(function (ev) { return ev.sec === x && G.eventVisible(ev) && G.eventWon(ev); });
+      cards.push(UI.lcover('fold', 'SECTION ' + (x + 1) + ' ✓', [evs.length + ' of ' + st.events.filter(function (ev) { return ev.sec === x; }).length + ' cleared', foldOpen[fk] ? 'Tap to fold them away' : 'Tap to see them (run one again)'],
+        function () { foldOpen[fk] = !foldOpen[fk]; A.click(); UI.refresh(); }));
+      if (foldOpen[fk]) evs.sort(soon).forEach(function (ev) { cards.push(card(ev)); });
+    });
+    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [st.events.filter(function (ev) { return ev.sec === down; }).length + ' races', 'Finish ' + DR.SEC_NEED + ' in section ' + down + ' to open']
+      , function () { UI.toast('Finish ' + DR.SEC_NEED + ' events in section ' + down + ' first'); }));
+    // the King: their car (it's the prize), dark until the sections are done
+    var kOpp = king.opps[0], kInst = G.oppInst(kOpp), kWon = G.eventWon(king), kLock = G.eventLock(king), kOpen = G.curSec(selStage) >= nSec;
+    cards.push(UI.lcard({ cls: 'king t-boss' + (kWon ? ' won' : '') + (kOpen ? '' : ' shadow'), art: oppCanvas(kInst), tag: kWon ? null : 'KING',
+      title: 'The King: ' + kOpp.name, when: DR.CARS[kOpp.carId].name + ' • about ' + G.estimate(kInst, DR.QUARTER).et.toFixed(2),
+      line: kWon ? '♛ Beaten: the car is yours' : !kOpen ? 'After section ' + nSec : kLock ? '🔒 ' + DR.shortLock(kLock) : 'King nights: race up the ladder', lineCls: kWon ? 'good' : kOpen && !kLock ? 'acc' : 'dim',
+      glyph: 'KING', sel: selEv === king, onclick: function () { selEv = king; A.click(); UI.refresh(); } }));
+    var row = h('div', { class: 'lrow' }, cards);
+    setTimeout(function () { var el = row.querySelector('.lcard.sel'); if (el && arriving) row.scrollLeft = Math.max(0, el.offsetLeft - row.offsetLeft - 8); }, 0);
+    var secs = [];
+    for (s = 0; s < nSec; s++) secs.push({ label: 'S' + (s + 1), state: G.secDone(selStage, s) ? 'done' : G.secOpen(selStage, s) ? 'cur' : 'future', w: Math.min(G.secWon(selStage, s), DR.SEC_NEED), need: DR.SEC_NEED });
     var days = selStage === 0 ? 'Test & Tune and the Grudge Night run on Wednesday nights, Shootouts on Saturdays, Street on Friday nights' : selStage === 1 ? 'Shootouts run on Saturdays, Grudge Nights on Wednesday nights, Brackets on Sundays, No-Prep on Saturday nights, Street on Friday nights' : 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights';
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend(legend), h('div', { class: 'gsmall dim rtip' }, 'Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next.', UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', days + ': each every week, one entry a week. Lose one and you can run it again at once, for its entry.', 'After the ' + DR.secWord(selStage) + ' sections comes the King event; beating the King opens the next class.']))), side);
+    var prog = UI.lprogress(secs, { label: kWon ? 'KING ♛' : 'KING', state: kWon ? 'done' : kOpen ? 'cur' : 'future' },
+      UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', days + ': each every week, one entry a week. Lose one and you can run it again at once, for its entry.', 'After the ' + DR.secWord(selStage) + ' sections comes the King event; beating the King opens the next class.']));
+    var nx = DR.STAGES[selStage + 1], teaser = nx && !G.stageUnlocked(selStage + 1) ? h('div', { class: 'gsmall dim lnextcls' }, 'Next: Class ' + (selStage + 2) + ', ' + nx.name + ' (beat the King)') : null;
+    var detail = selEv === king ? h('div', { class: 'ecard kingcard' }, h('div', { class: 'plvl' }, 'KING NIGHTS'), kingView(selStage)) : eventCard(selEv, selEv === next);
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, prog, row, teaser), h('div', { class: 'rdetail' }, detail, sponsorCard(c)));
   }
   function sponsorCard(c) {
     var sp = c.sponsor[selStage];

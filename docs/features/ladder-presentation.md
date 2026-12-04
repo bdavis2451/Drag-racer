@@ -25,6 +25,43 @@ races appear in a fashion like the street night spots do? dont build yet
 just make a doc and research, do some critical thinking, be creative."
 Nothing here is decided. Questions for the owner are at the end.
 
+## Build notes (Dec 4)
+- **Shared pieces** (`ui.js`): `UI.lcard` (a picture card: picture, distance
+  or laps tag, NEW, title, date, one line; class `lcard ev` + `t-<kind>`, a
+  hidden `.rglyph` code the tests use), `UI.lcover` (a folded or face-down
+  section), `UI.lprogress` (S1 ✓ ─ S2 ●○○ ─ S3 ─ KING, with the old "?"
+  note), `UI.lbadge` (CLASS n · NAME, ◀ ▶ over reached classes, an extra
+  button), `UI.lbanner` (a new class's name, up 6 s, grows in once),
+  `UI.lsoon` / `UI.lwhen` (the order and the date from `G.slotWindow`),
+  `UI.lseen` / `UI.lsee` / `UI.lseenInit` (NEW: `careerState().lseen` for
+  drag, `lseenC` for circuit; the first look marks everything open as seen,
+  so old saves and new games see no NEW), `UI.lflip` (the flip plays for
+  its first 0.65 s, through a redraw).
+- **Drag** (`screens.js`): `dragView` (tabs Road, Test & tune, Clubs &
+  series, Track Kings; the badge with Season; `kingPick` / `seasonOn` take
+  the old King / Standings / Sponsors ways in; a fresh visit opens on the
+  Road), `seasonView` (sponsors + standings), `sectionsView` (cards: the
+  open races soonest first, then this section's cleared ones; done sections
+  fold (`foldOpen`); the next section face down; the King's card last with
+  their car from `G.oppInst`, grey until the sections are done; tap it for
+  King nights (`kingView`) in the detail column), `evArt` (the poster's car:
+  the quickest regular, the opponent, or the show's picture). Class chips
+  (`stageChips`) and the road (`.sroad`, `.secol`, `.rnode` CSS) are gone;
+  `UI.ladderLegend` too.
+- **Circuit** (`circuitui.js` `careerCard`, `screens.js` `circView`): the
+  same, each race's picture its track's postcard (`UI.circuitThumb`), the
+  Championship's rival and their car last, the regulars in a card from "The
+  field" (the old list under the poster). The badge CIRCUIT n · NAME; the
+  tabs were already four.
+- **Pad** (`pad.js`): something scrolled off the side of a row that scrolls
+  sideways stays reachable (the sweep found the circuit row's first card cut
+  off after moving right).
+- **Guide**: the Race menu topic (the Road as cards, Season, Track Kings,
+  NEW; the circuit's cards and The field), the sponsor line (Season).
+- **Tests**: `tools/tests/refine/ladder.js` (new); the tests that tapped the
+  old squares now tap `.lcard.ev`, by kind where the order matters (web15,
+  r1b); web1 checks the King's card and Season.
+
 ## What a new player sees today (Race > Drag, phone size, a new game)
 Screenshots taken on the 844x390 phone view:
 - **Two rows of tabs before any race:** ROAD, KING, STANDINGS, SPONSORS,

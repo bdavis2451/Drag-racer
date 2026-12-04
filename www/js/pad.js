@@ -28,10 +28,17 @@
     // (a tap handler from UI.h marks its element)
     return !!el._tap || typeof el.onclick === 'function' || el.getAttribute('role') === 'button' || t === 'SUMMARY';
   }
+  // (a card scrolled off the side of a row that scrolls sideways, like the
+  // ladder's cards, can still be reached: moving to it scrolls it in)
+  function inScroller(el) {
+    for (var q = el.parentElement; q && q !== document.body; q = q.parentElement) { var ox = getComputedStyle(q).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+    return false;
+  }
   function shown(el) {
     if (el.disabled || el.classList.contains('disabled')) return false;
     var r = el.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth) return false;
+    if (r.width < 4 || r.height < 4) return false;
+    if ((r.right < 0 || r.left > innerWidth) && !inScroller(el)) return false;
     var cs = getComputedStyle(el);
     return cs.visibility !== 'hidden' && cs.pointerEvents !== 'none';
   }

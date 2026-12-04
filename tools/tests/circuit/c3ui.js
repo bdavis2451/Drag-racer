@@ -18,7 +18,7 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
       DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career');
     });
     await p.waitForTimeout(800);
-    const tap = async (i) => { const ns = await p.$$('.rnode'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
+    const tap = async (i) => { const ns = await p.$$('.lcard.ev'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
     // Touring section 5: Sprint, Spec, Night, Endurance (the 20th stop)
     await tap(19);
     await p.screenshot({ path: SH + vp.n + '_endcard.png', fullPage: true });

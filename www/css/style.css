@@ -741,26 +741,8 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .rmain { min-height: 92px; display: flex; flex-direction: column; justify-content: center; gap: 6px; position: relative; z-index: 2; }
 .rcol.fork .rmain { min-height: 0; }
 .rwins { margin-top: 4px; font-size: 12px; }
-.rnode { position: relative; width: 48px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   background: linear-gradient(180deg, #3b4250, #262b34); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #59627a; }
-.rnode .rglyph { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #ffd84a; text-align: center; line-height: 1.1; }
-.rnode.t-class { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #8a6cff; }
-.rnode.t-class .rglyph { color: #c9b8ff; font-size: 7px; }
-.rnode.t-boss { width: 54px; height: 50px; background: linear-gradient(180deg, #6a1e1e, #3a1010); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #d43030; }
-.rnode.t-boss .rglyph { color: #ff8a7a; font-size: 7px; }
-.rnode.won { background: linear-gradient(180deg, #1f4a2c, #143220); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3ccf6e; }
-.rnode.won .rglyph { color: #9ef0b4; }
-.rnode.locked { filter: saturate(.3) brightness(.75); }
-.rnode.hidden { filter: brightness(.55); }
-.rnode.hidden .rglyph { color: #888; }
-.rnode.next { animation: rpulse 1.1s ease-in-out infinite; }
-.rnode.sel { outline: 3px solid #fff; outline-offset: 2px; }
-.rnode .rmark { position: absolute; right: -4px; top: -6px; font-size: 13px; }
-@keyframes rpulse { 50% { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ffcc00, 0 0 12px 2px rgba(255, 204, 0, .7); } }
-.rtip { margin-top: 6px; }
 @media (max-width: 700px) { .rwrap { flex-direction: column; align-items: stretch; } .rdetail { flex: none; } }
-.rnode.t-show { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #e05ab4; }
-.rnode.t-show .rglyph { color: #ffb0e4; font-size: 7px; }
 .rbranch.show::after { border-left-color: #e05ab4; }
 .rside { gap: 4px; }
 .invtags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1086,40 +1068,7 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .pcard.wrow { display: block; }
 /* the career ladder: five sections (two events above the road, two below),
    then the King */
-.sroad { position: relative; display: flex; overflow-x: auto; padding: 4px 4px 2px; scrollbar-width: thin; }
-.secol { flex: none; width: 118px; display: flex; flex-direction: column; align-items: center; position: relative; }
-.secol::after { content: ''; position: absolute; left: 0; right: 0; top: 52px; height: 34px; background: #23272e; box-shadow: inset 0 2px 0 #3a404a, inset 0 -2px 0 #3a404a; }
-.secol::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 67px; height: 4px; background: repeating-linear-gradient(90deg, #ffcc00 0 10px, transparent 10px 20px); opacity: .6; }
-.secol:first-child::after, .secol:first-child::before { left: 50%; }
-.secol.king::after, .secol.king::before { right: 50%; }
-.secol .stop, .secol .sbot { display: flex; gap: 8px; position: relative; z-index: 2; height: 52px; }
-.secol .stop { align-items: flex-end; padding-bottom: 4px; }
-.secol .sbot { align-items: flex-start; padding-top: 4px; }
-.secol .slab { position: relative; z-index: 3; height: 34px; display: flex; align-items: center; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #ffd84a; background: #23272e; padding: 0 6px; }
-.secol.done .slab { color: #9ef0b4; }
-.secol.locked .slab { color: #8a8f99; }
-.secol.king .slab { color: #ff8a7a; }
-.secol .rnode { width: 46px; }
-.rnode.t-headsup .rglyph, .rnode.t-noprep .rglyph, .rnode.t-street .rglyph, .rnode.t-bracket .rglyph, .rnode.t-testtune .rglyph, .rnode.t-grudge .rglyph, .rnode.t-shootout .rglyph { font-size: 8px; }
-.rnode.t-noprep { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #2fb3a8; }
-.rnode.t-street { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ff6a00; }
-.rnode.t-bracket { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3a7bd2; }
-.rnode.t-testtune { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #7fd3ff; }
-.rnode.t-grudge { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ff4a3a; }
-.rnode.t-shootout { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ffcc00; }
-.rnode.t-noprep.won, .rnode.t-street.won, .rnode.t-bracket.won, .rnode.t-testtune.won, .rnode.t-grudge.won, .rnode.t-shootout.won { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3ccf6e; }
 /* the circuit ladder's road (Career > Circuit) */
-.rnode.t-csprint { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #8a5cff; }
-.rnode.t-cnight { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #2fb3a8; }
-.rnode.t-cspec, .rnode.t-cendur { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #5a5e6a; }
-.rnode.t-chot { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ff6a3a; }
-.rnode.t-cfeature { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3aa0ff; }
-.rnode.t-cchamp { width: 54px; height: 50px; background: linear-gradient(180deg, #5a4a12, #2e260a); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #ffcc00; }
-.rnode.t-cchamp .rglyph { color: #ffe27a; font-size: 7px; }
-.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph, .rnode.t-chot .rglyph, .rnode.t-cfeature .rglyph { font-size: 7px; }
-.rnode.soon { filter: saturate(.2) brightness(.6); background: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px); }
-.rnode.soon .rglyph { color: #9aa0ab; }
-.rnode.t-csprint.won, .rnode.t-cnight.won, .rnode.t-cchamp.won, .rnode.t-chot.won, .rnode.t-cfeature.won { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #3ccf6e; }
 .clbadge.sm { font-size: 7px; width: 36px; }
 /* the pit at a ladder event */
 .pit { display: flex; flex-direction: column; gap: 8px; }
@@ -1161,11 +1110,8 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
    text no smaller than 16 px; rows 44 px tall, chips and small buttons 36
    px (Apple: 11 pt text minimum, 44 pt touch targets, 28 pt at the least). */
 .newdot, .skrow .k, .enext, .eodds, .etype, .ewon, .pkgrow .dim, .plvl, .sbarrow .k, .srail-i, .tag, .top.sectop .stab .tcount,
-.trksec .k, .trktab th, .wkdn, .badge, .clbadge.sm, .awaybanner .acc, .bay-h, .gst .k, .logtbl th, .secol .slab,
-.slip .slipunl .uttl, .stats .k, .invrow .invlbl, .invtags .chip, .schips .chip, .slip .peekbtn, .hud .info, .trklbl,
-.rnode .rglyph, .rnode.t-boss .rglyph, .rnode.t-cchamp .rglyph, .rnode.t-class .rglyph, .rnode.t-show .rglyph,
-.rnode.t-csprint .rglyph, .rnode.t-cnight .rglyph, .rnode.t-cspec .rglyph, .rnode.t-cendur .rglyph, .rnode.t-chot .rglyph, .rnode.t-cfeature .rglyph,
-.rnode.t-headsup .rglyph, .rnode.t-noprep .rglyph, .rnode.t-street .rglyph, .rnode.t-bracket .rglyph, .rnode.t-testtune .rglyph, .rnode.t-grudge .rglyph, .rnode.t-shootout .rglyph { font-size: 9px; }
+.trksec .k, .trktab th, .wkdn, .badge, .clbadge.sm, .awaybanner .acc, .bay-h, .gst .k, .logtbl th,
+.slip .slipunl .uttl, .stats .k, .invrow .invlbl, .invtags .chip, .schips .chip, .slip .peekbtn, .hud .info, .trklbl { font-size: 9px; }
 @media (max-height: 420px) { .trklbl, .gwrap.hub .gstatus, .gbb, .gbtn { font-size: 9px; } }
 .gsmall, .gname .dim, .tstats .dim, .tstats .warnbox, .tipline, .logtbl, .ratings, .wchip, .wearbox, .wearbox .wnote,
 .tlocked .tune-row.locked .lab, .tlocked .tune-row.locked .help, .jobrow, .lchip, .pcard .gain, .phonenote .pnbody,
@@ -1198,8 +1144,6 @@ input[type=range]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top:
 .workcard .bayjobs { flex: 1 1 160px; }
 /* ---------------------------------------------------------------- QoL round 2a (Nov 29) */
 /* the ladder's codes spelled out under the road */
-.rlegend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 2px; }
-.rlegend .rlg { font-family: 'Press Start 2P', monospace; font-size: 9px; font-weight: normal; color: var(--accent); letter-spacing: .5px; }
 /* the race screen's "?" for the dash lights, beside the cluster, before the burnout */
 .hud .infob.dashq { position: absolute; top: 12px; left: calc(50% + min(21vw, 186px) + 6px); margin: 0; pointer-events: auto; }
 /* an empty shelf: one line and a button */
@@ -1427,3 +1371,40 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .tsteps .traypick { display: flex; align-items: center; gap: 10px; border: 1px solid var(--accent); padding: 8px 10px; margin-bottom: 6px; background: rgba(255, 204, 0, 0.06); }
 .tsteps .traypick.warn { border-color: #ff5a4e; }
 .tsteps .traypick .tag.r { margin-left: 6px; }
+
+/* the ladder board (Dec 4): race nights as picture cards */
+.lprog { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 13px; }
+.lprog .ls { padding: 2px 6px; background: #1b1d24; box-shadow: inset 0 0 0 1px #2f323d; white-space: nowrap; }
+.lprog .ls.done { color: var(--good); }
+.lprog .ls.cur { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lprog .ls.future { color: #6c7180; }
+.lprog .lsep { color: #444a57; }
+.lbadge { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.lbadge .lbtitle { font-size: 11px; }
+.lrow { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+.lcard { flex: 0 0 150px; background: #1a1b21; box-shadow: 0 0 0 2px #000; border-top: 3px solid #ff4a3a; padding: 6px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; position: relative; }
+.lcard .lpic { position: relative; background: #070d1c; min-height: 50px; }
+.lcard .lpic canvas { width: 100%; height: auto; aspect-ratio: 2.4 / 1; display: block; image-rendering: pixelated; object-fit: cover; }
+.lcard .lpic .spotdist { font-size: 8px; }
+.lcard .lnew { position: absolute; left: 4px; top: 4px; background: var(--accent); color: #111; font-size: 8px; padding: 2px 4px; }
+.lcard .ename { font-size: 14px; line-height: 1.15; }
+.lcard .rglyph { display: none; }
+.lcard.sel { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #fff; }
+.lcard.next { border-top-color: var(--accent); }
+.lcard.won { border-top-color: #3ccf6e; }
+.lcard.locked .lpic canvas { filter: grayscale(1) brightness(.6); }
+.lcard.king { border-top-color: #ffd700; background: linear-gradient(180deg, #2a2412, #1a1b21 60%); }
+.lcard.king.shadow .lpic canvas { filter: grayscale(1) brightness(.45); }
+.kingcard .lrow { flex-wrap: wrap; }
+.kingcard .lrow > .grow { min-width: 150px; }
+.lcard.fold { border-top-color: #3ccf6e; }
+.lcard.down { border-top-color: #444; background: repeating-linear-gradient(45deg, #23252e 0 6px, #1b1d24 6px 12px); }
+.lcard .lcover { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-height: 110px; }
+.lcard.flip { animation: lflip .7s ease-out both; }
+@keyframes lflip { 0% { transform: perspective(500px) rotateY(180deg); filter: brightness(.25); } 60% { filter: brightness(1.3); } 100% { transform: none; filter: none; } }
+.lnextcls { margin-top: 2px; }
+.lbanner { text-align: center; padding: 8px; margin: 4px 0 6px; background: #1b1d24; box-shadow: inset 0 0 0 2px var(--accent); }
+.lbanner.anim { animation: lbanner 2.4s ease-out both; }
+.lbanner .pix { font-size: 16px; color: var(--accent); margin-top: 4px; }
+@keyframes lbanner { 0% { transform: scale(.6); opacity: 0; } 15% { transform: scale(1.06); opacity: 1; } 25% { transform: none; } }
+.lcard .lpic canvas.trk { object-fit: contain; background: #0c1220; }

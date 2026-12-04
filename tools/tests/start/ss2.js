@@ -38,7 +38,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.evaluate(() => DR.UI.show(DR.UI.RaceMenu, 'drag'));
   await p.waitForTimeout(600);
   shots.strip = (await txt('.screen')).slice(0, 500);
-  await p.evaluate(() => { const ns = document.querySelectorAll('.rnode'); if (ns[0]) ns[0].click(); });
+  await p.evaluate(() => { const ns = document.querySelectorAll('.lcard.ev'); if (ns[0]) ns[0].click(); });
   await p.waitForTimeout(400);
   shots.stripCard = await txt('.rdetail .ecard');
   if (!/Win both street nights/.test(shots.stripCard)) bad.push('strip card lock ' + shots.stripCard);

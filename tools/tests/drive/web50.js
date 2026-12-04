@@ -33,9 +33,9 @@ const PORT = process.env.PORT || 8131;
     await p.evaluate(() => { const c = [...document.querySelectorAll('.chip')].find(x => x.textContent === 'Circuit'); c && c.click(); });
     await p.waitForTimeout(400);
     const r = await p.evaluate(([si, th]) => { const ch = [...document.querySelectorAll('.chip')].filter(x => /^(✔ )?C\d/.test(x.textContent)); if (ch[si]) ch[si].click(); return new Promise(res => setTimeout(() => {
-      if (th === 'king') { const kc = [...document.querySelectorAll('.chip')].find(x => x.textContent === 'Kings'); kc && kc.click(); }
+      if (th === 'king') { const kc = [...document.querySelectorAll('.chip')].find(x => /Kings/i.test(x.textContent)); kc && kc.click(); }
       if (th === 'king') return setTimeout(() => { const kb = [...document.querySelectorAll('button')].find(x => /Circuit King|for their car/.test(x.textContent)); if (!kb) return res('no King button'); kb.click(); res('king'); }, 400);
-      const nodes = [...document.querySelectorAll('.rnode')]; const n = th === 'champ' ? nodes[nodes.length - 1] : nodes.find(x => x.className.indexOf('t-c' + th) >= 0 && !/locked|soon/.test(x.className)); if (!n) return res('no node ' + th + ': ' + nodes.map(x => x.className).join(','));
+      const nodes = [...document.querySelectorAll('.lcard.ev')]; const n = th === 'champ' ? nodes[nodes.length - 1] : nodes.find(x => x.className.indexOf('t-c' + th) >= 0 && !/locked|soon/.test(x.className)); if (!n) return res('no node ' + th + ': ' + nodes.map(x => x.className).join(','));
       n.click(); setTimeout(() => { const e = [...document.querySelectorAll('button')].find(x => /^(Enter|Race again)$/.test(x.textContent)); if (!e) return res('no Enter for ' + n.title + ': ' + ([...document.querySelectorAll('.ecard .efoot')].map(x => x.textContent).join(';'))); e.click(); res(n.title); }, 300); }, 400)); }, [stage, theme]);
     await p.waitForTimeout(1000);
     // a spec event: pick the rental

@@ -16,7 +16,7 @@ const SH = __dirname + '/shots/', URL = 'http://localhost:' + (process.env.PORT 
     const UI = DR.UI; UI.careerSub = 'circuit'; UI.show(UI.RaceMenu, 'career');
     // (career rework Build 2: Club's road opens on its Hot Lap; tap the Sprint stop)
     return new Promise(res => setTimeout(() => {
-      const sp = document.querySelector('.rnode.t-csprint'); if (sp) sp.click();
+      const sp = document.querySelector('.lcard.ev.t-csprint'); if (sp) sp.click();
       setTimeout(() => {
         const tabs = [...document.querySelectorAll('button.chip')].map(x => x.textContent);
         const cards = [...document.querySelectorAll('.clcard.t-csprint')];

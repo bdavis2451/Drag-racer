@@ -71,12 +71,13 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   // ---- the screens
   await p.evaluate(() => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tips = { done: true }; G.state.tutorial = { done: true }; DR.SCHED_OFF = true; G.state.money = 50000; G.syncUnlocks(); G.save(); DR.UI.careerSub = 'days'; DR.UI.show(DR.UI.RaceMenu, 'career'); });
   await p.waitForTimeout(900);
-  const tap = async (i) => { const ns = await p.$$('.rnode'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
+  // (the cards go soonest first, Dec 4: tap one by its kind)
+  const tap = async (g) => { await p.evaluate((g) => { const c = [...document.querySelectorAll('.lcard.ev')].find(x => x.querySelector('.rglyph').textContent === g); if (c) c.click(); }, g); await p.waitForTimeout(400); };
   // the card with its Details open (the refinement pass, Dec 3: the rules and the field went behind Details)
   const card = () => p.evaluate(() => { const c = document.querySelector('.rdetail .ecard'); if (!c) return ''; const m = c.querySelector('.pmore'); if (m && !c.classList.contains('open')) m.click(); return c.innerText; });
   const shots = {};
-  shots.nodes1 = await p.evaluate(() => [...document.querySelectorAll('.rnode .rglyph')].map(x => x.textContent).join(' '));
-  for (const [i, n] of [[0, 'tt'], [1, 'gr'], [2, 'so']]) { await tap(i); shots[n] = (await card()).replace(/\n+/g, ' | '); await p.screenshot({ path: SH + 'b3_card_' + n + '.png', fullPage: true }); }
+  shots.nodes1 = await p.evaluate(() => [...document.querySelectorAll('.lcard.ev .rglyph')].map(x => x.textContent).join(' '));
+  for (const [i, n] of [['TT', 'tt'], ['GR', 'gr'], ['SO', 'so']]) { await tap(i); shots[n] = (await card()).replace(/\n+/g, ' | '); await p.screenshot({ path: SH + 'b3_card_' + n + '.png', fullPage: true }); }
   if (!/target: \d+\.\d{3}/.test(shots.tt)) bad.push('tt card target');
   if (!/The card:/.test(shots.gr)) bad.push('grudge card');
   if (!/nearest yours/.test(shots.so)) bad.push('shootout card');
@@ -98,8 +99,8 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.waitForTimeout(700);
   const chip = await p.$$('button, .chip'); for (const c of chip) { const t = await c.textContent(); if (/Rookie Nights|Class 2/.test(t)) { await c.click(); break; } }
   await p.waitForTimeout(600);
-  shots.nodes2 = await p.evaluate(() => [...document.querySelectorAll('.rnode .rglyph')].map(x => x.textContent).join(' '));
-  await tap(1); shots.bk = (await card()).replace(/\n+/g, ' | ');
+  shots.nodes2 = await p.evaluate(() => [...document.querySelectorAll('.lcard.ev .rglyph')].map(x => x.textContent).join(' '));
+  await tap('BKT'); shots.bk = (await card()).replace(/\n+/g, ' | ');
   await p.screenshot({ path: SH + 'b3_card_bk2.png', fullPage: true });
   if (!/8 cars/.test(shots.bk) || !/dial-in/.test(shots.bk) || /16-car/.test(shots.bk)) bad.push('class 2 bracket card');
   // This Week: Wednesday night at the strip

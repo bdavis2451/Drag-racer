@@ -16,9 +16,9 @@ const SH = process.env.SH || '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-
     });
     await p.waitForTimeout(800);
     const out = {};
-    out.nodes = await p.evaluate(() => [...document.querySelectorAll('.rnode .rglyph')].map(x => x.textContent).join(' '));
+    out.nodes = await p.evaluate(() => [...document.querySelectorAll('.lcard.ev .rglyph')].map(x => x.textContent).join(' '));
     out.legend = await p.evaluate(() => (document.querySelector('.rleft') || {}).textContent.slice(-160));
-    const tap = async (i) => { const ns = await p.$$('.rnode'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
+    const tap = async (i) => { const ns = await p.$$('.lcard.ev'); if (ns[i]) { await ns[i].click(); await p.waitForTimeout(400); } };
     const card = async () => p.evaluate(() => (document.querySelector('.rdetail .ecard') || {}).textContent);
     const clickText = async (sel, re) => { const bs = await p.$$(sel); for (const bt of bs) { const t = await bt.textContent(); if (re.test(t)) { await bt.click(); return true; } } return false; };
     // the Hot Lap (the first stop) and the Feature (the fourth)
@@ -46,7 +46,7 @@ const SH = process.env.SH || '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-
     await p.evaluate(() => { const cl = DR.CL.state(); cl.cls = 2; cl.open[2] = 2; DR.UI.careerSub = 'circuit'; DR.UI.show(DR.UI.RaceMenu, 'career'); });
     await p.waitForTimeout(800);
     await clickText('button, .btn', /C3 Sport/); await p.waitForTimeout(800);
-    out.nodes3 = await p.evaluate(() => [...document.querySelectorAll('.rnode .rglyph')].map(x => x.textContent).join(' '));
+    out.nodes3 = await p.evaluate(() => [...document.querySelectorAll('.lcard.ev .rglyph')].map(x => x.textContent).join(' '));
     await p.screenshot({ path: SH + vp.n + '_road_sport.png', fullPage: true });
     console.log(vp.n, JSON.stringify(out, null, 1));
     console.log(errs.length ? errs.join('\n') : 'no errors');

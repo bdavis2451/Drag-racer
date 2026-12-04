@@ -2,6 +2,30 @@
 
 Short notes for testing, newest first.
 
+## The career as picture cards
+
+- **Race > Drag and Race > Circuit are picture cards now**, like the street
+  spots: the races you can enter, **soonest first**, each with its car (drag)
+  or its track (circuit), the date and the purse. Tap one for its poster.
+- **Locked races are hidden:** the next section is one face-down card ("4
+  races, finish 3 in section 1 to open"); later sections don't show. A
+  section you've done folds into one card (tap it to see its races again).
+- **The King is the last card, with their car** (the prize), dark until the
+  sections are done; tap it for King nights. On the circuit, the
+  Championship's rival and their car.
+- **One progress line** (S1 ✓ ─ S2 ●○○ ─ S3 ─ KING) instead of the boxes,
+  the legend and the rule lines. The "?" beside it has the rules.
+- **Only the classes you've reached** (◀ ▶ beside the class's name), and a
+  line for the next one. A new class shows its name big the first time.
+- **New races arrive:** a section's races flip in with NEW until you look.
+- **Fewer tabs:** Road, Test & tune, Clubs & series, Track Kings. The King
+  is on the Road; **Season** (beside the class's name) has sponsors and
+  standings. On the circuit, **The field** shows the regulars.
+- **Controller:** cards scrolled off the side of a row can be reached again.
+- **Try:** a new game, win section 1, watch section 2 arrive; the circuit
+  side. **Look out for:** a race you expected but can't find, cards in an
+  odd order, NEW that doesn't go away.
+
 ## Spare tires on an AWD car: all four
 
 - **An AWD car's spare tires (Upgrade > Pit gear) are a set of four now:**

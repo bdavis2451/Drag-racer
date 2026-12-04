@@ -14,11 +14,12 @@ const { chromium } = require('playwright');
   console.log(JSON.stringify(r));
   await p.waitForTimeout(1200);
   await p.screenshot({ path: '../shots/career1.png' });
-  // King tab and Standings tab
-  for (const t of ['King', 'Standings']) {
-    await p.evaluate((t) => { [...document.querySelectorAll('.chip')].filter(x => x.textContent.trim() === t)[0].click(); }, t);
-    await p.waitForTimeout(600); await p.screenshot({ path: '../shots/career_' + t + '.png' });
-  }
+  // the King's card (King nights beside it) and Season (sponsors, standings) (Dec 4: the ladder's cards)
+  await p.evaluate(() => { document.querySelector('.lcard.king').click(); }); await p.waitForTimeout(600); await p.screenshot({ path: '../shots/career_King.png' });
+  const kn = await p.evaluate(() => !!document.querySelector('.kingcard .ladder'));
+  await p.evaluate(() => { [...document.querySelectorAll('.lbadge button')].find(x => /Season/i.test(x.textContent)).click(); }); await p.waitForTimeout(600); await p.screenshot({ path: '../shots/career_Standings.png' });
+  const se = await p.evaluate(() => /STANDINGS/.test(document.body.innerText));
+  if (!kn || !se) errs.push('PAGEERROR king nights ' + kn + ' season ' + se);
   console.log(errs.join('\n') || 'no errors');
   await b.close();
 })();

@@ -882,40 +882,70 @@
   var cSel = null;
   var CGLYPH = { hot: 'HOT', sprint: 'SPR', spec: 'SPEC', endur: 'END', night: 'NGT', feature: 'FEAT', champ: 'CHAMP' };
   function cLive(ev) { return ev.champ || !!DR.CL.LIVE[ev.theme]; }
+  // (Dec 4, the owner: docs/features/ladder-presentation.md) the circuit's
+  // road as picture cards, the drag's way: the races you can enter, soonest
+  // first (each a postcard of its track), then the ones won this section; a
+  // section done folds to one card; the next lies face down; the
+  // Championship's rival and their car last. The regulars behind "The field".
+  var cFold = {};
   function careerCard(si) {
-    var T = TM(), CLD = DR.CL, cst = G.cstage();
+    var T = TM(), CLD = DR.CL, cst = G.cstage(), s;
     if (si == null || si > cst) si = cst;
-    var cs = DR.CSTAGES[si], arriving = !UI.refreshing, nSec = CLD.secCount(si);
-    // the next event to race: the first open one still to win
-    var next = si <= cst ? cs.all.filter(function (ev) { return cLive(ev) && !G.cevWon(ev) && !G.cupLock(ev, { anyWeek: true }); })[0] || null : null;
+    var cs = DR.CSTAGES[si], arriving = !UI.refreshing, nSec = CLD.secCount(si), need = CLD.need(), champ = cs.champ;
+    var keys = []; DR.CSTAGES.forEach(function (x, i) { if (i <= cst) x.all.forEach(function (ev) { if (cLive(ev) && !ev.champ && G.csecOpen(i, ev.sec)) keys.push('c' + ev.id); }); });
+    UI.lseenInit('lseenC', keys);
+    var live = [], won = [], folds = [], down = -1;
+    for (s = 0; s < nSec; s++) {
+      var open = si <= cst && G.csecOpen(si, s), done = G.csecDone(si, s);
+      if (!open) { if (down < 0) down = s; continue; }
+      cs.events.forEach(function (ev) { if (ev.sec !== s || !cLive(ev)) return; if (!G.cevWon(ev)) live.push(ev); else if (!done) won.push(ev); });
+      if (done) folds.push(s);
+    }
+    var soon = function (a, b) { return UI.lsoon(CLD.slotFor(a)) - UI.lsoon(CLD.slotFor(b)); };
+    live.sort(soon); won.sort(soon);
+    var next = live.filter(function (ev) { return !G.cupLock(ev, { anyWeek: true }); })[0] || null;
     if (arriving) cSel = null;
-    if (!cSel || cSel.stage !== si) cSel = next || cs.champ;
-    function node(ev) {
-      var live = cLive(ev), open = si <= cst && (ev.champ ? G.csec(si) >= nSec : G.csecOpen(si, ev.sec));
-      var won = G.cevWon(ev), racing = T.active().some(function (r) { return r.ev === ev.id; });
-      var cls = 'rnode t-c' + ev.theme + (won ? ' won' : '') + (!live ? ' soon' : !open ? ' locked' : '') + (ev === next ? ' next' : '') + (ev === cSel ? ' sel' : '');
-      return h('div', { class: cls, title: ev.name, onclick: function () { cSel = ev; if (A.click) A.click(); UI.refresh(); } },
-        h('span', { class: 'rglyph' }, CGLYPH[ev.theme]), racing ? h('span', { class: 'rmark' }, '▶') : won ? h('span', { class: 'rmark good' }, '✔') : live && !open ? h('span', { class: 'rmark' }, '🔒') : null);
+    if (!cSel || cSel.stage !== si) cSel = next || live[0] || champ;
+    if (cSel !== champ) UI.lsee('lseenC', 'c' + cSel.id);
+    function card(ev) {
+      var k = 'c' + ev.id, seen = UI.lseen('lseenC', k), w = G.cevWon(ev), lock = G.cupLock(ev), th = CLD.theme(ev.theme), tr = DR.TRACKS[ev.track];
+      var racing = T.active().some(function (r) { return r.ev === ev.id; });
+      var cv = h('canvas', { class: 'trk', width: CW, height: CH });
+      UI.later(function () { try { UI.circuitThumb(cv, tr); } catch (e) { /* no picture */ } });
+      return UI.lcard({ cls: 't-c' + ev.theme + (w ? ' won' : '') + (lock && !racing ? ' locked' : ''), art: cv,
+        dist: ev.theme === 'hot' ? '1 LAP' : ev.laps + ' LAPS', title: th.name + ' · ' + tr.name + (tr.theme ? ' ☾' : ''), when: UI.lwhen(CLD.slotFor(ev)),
+        line: racing ? '▶ Racing now' : w ? '✓ Won' : lock ? '🔒 ' + DR.shortLock(lock) : 'Win ' + DR.money(ev.cash), lineCls: w ? 'good' : lock ? 'dim' : 'acc',
+        glyph: CGLYPH[ev.theme], sel: ev === cSel, next: ev === next, isNew: !seen, flip: !seen && UI.lflip(k),
+        onclick: function () { cSel = ev; UI.lsee('lseenC', k); if (A.click) A.click(); UI.refresh(); } });
     }
-    var cols = [], need = CLD.need();
-    for (var s = 0; s < nSec; s++) {
-      var evs = cs.events.filter(function (ev) { return ev.sec === s; }), done = G.csecDone(si, s), open = si <= cst && G.csecOpen(si, s), w = G.csecWon(si, s);
-      cols.push(h('div', { class: 'secol' + (done ? ' done' : '') + (open ? '' : ' locked') },
-        h('div', { class: 'stop' }, evs.slice(0, 2).map(node)),
-        h('div', { class: 'slab' }, 'S' + (s + 1) + ' ' + (done ? '✔' : Math.min(w, need) + '/' + need)),
-        h('div', { class: 'sbot' }, evs.slice(2).map(node))));
-    }
-    cols.push(h('div', { class: 'secol king' }, h('div', { class: 'stop' }), h('div', { class: 'slab' }, 'CHAMP'), h('div', { class: 'sbot' }, node(cs.champ))));
-    var road = h('div', { class: 'sroad' }, cols), cur = G.csec(si);
-    var head = h('div', { class: 'rhead' },
-      h('div', { class: 'grow' }, h('span', { class: 'pix acc' }, cs.cls.name), ' ', h('span', { class: 'gsmall dim' }, cs.cls.series + ' • ' + G.cupWins(si) + ' / ' + CLD.liveEvents(si).length + ' races won'),
-        h('div', { class: 'pbar' }, h('b', { style: { width: Math.round(Math.min(cur, nSec) / nSec * 100) + '%' } }))));
-    setTimeout(function () { var el = road.querySelector('.rnode.sel'); if (el && arriving) road.scrollLeft = Math.max(0, el.parentNode.parentNode.offsetLeft - road.clientWidth / 2 + 58); }, 0);
+    var cards = live.concat(won).map(card);
+    folds.forEach(function (x) {
+      var fk = si + ':' + x, evs = cs.events.filter(function (ev) { return ev.sec === x && cLive(ev) && G.cevWon(ev); });
+      cards.push(UI.lcover('fold', 'SECTION ' + (x + 1) + ' ✓', [evs.length + ' of ' + cs.events.filter(function (ev) { return ev.sec === x && cLive(ev); }).length + ' won', cFold[fk] ? 'Tap to fold them away' : 'Tap to see them (race one again)'],
+        function () { cFold[fk] = !cFold[fk]; if (A.click) A.click(); UI.refresh(); }));
+      if (cFold[fk]) evs.sort(soon).forEach(function (ev) { cards.push(card(ev)); });
+    });
+    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [cs.events.filter(function (ev) { return ev.sec === down && cLive(ev); }).length + ' races', 'Win ' + need + ' in section ' + down + ' to open'],
+      function () { UI.toast('Win ' + need + ' races in section ' + down + ' first'); }));
+    // the Championship: its rival and their car, dark until the sections are done
+    var rv = champ.rival, rInst = G.oppInst({ carId: rv.car, engine: DR.CARS[rv.car].engine, parts: {}, color: rv.col });
+    var cWon = G.cevWon(champ), cOpen = si <= cst && G.csec(si) >= nSec, cLock = G.cupLock(champ), cRacing = T.active().some(function (r) { return r.ev === champ.id; });
+    cards.push(UI.lcard({ cls: 'king t-cchamp' + (cWon ? ' won' : '') + (cOpen ? '' : ' shadow'), art: UI.lazyPreview('ecv', rInst, { aspect: 0.42 }), tag: cWon ? null : 'CHAMP',
+      title: 'Championship: ' + rv.name, when: DR.CARS[rv.car].name + ' • ' + rv.team,
+      line: cRacing ? '▶ Racing now' : cWon ? '🏆 Won' : !cOpen ? 'After section ' + nSec : cLock ? '🔒 ' + DR.shortLock(cLock) : 'Win ' + DR.money(champ.cash), lineCls: cWon ? 'good' : cOpen && !cLock ? 'acc' : 'dim',
+      glyph: CGLYPH.champ, sel: cSel === champ, onclick: function () { cSel = champ; if (A.click) A.click(); UI.refresh(); } }));
+    var row = h('div', { class: 'lrow' }, cards), cur = G.csec(si);
+    setTimeout(function () { var el = row.querySelector('.lcard.sel'); if (el && arriving) row.scrollLeft = Math.max(0, el.offsetLeft - row.offsetLeft - 8); }, 0);
+    var secs = [];
+    for (s = 0; s < nSec; s++) secs.push({ label: 'S' + (s + 1), state: G.csecDone(si, s) ? 'done' : si <= cst && G.csecOpen(si, s) ? 'cur' : 'future', w: Math.min(G.csecWon(si, s), need), need: need });
     var tip = ['Win ' + CLD.secRule() + ' of a section to open the next. Only the win finishes an event; the top five are paid.',
       (si === 0 ? 'Hot Laps and Sprints' : 'Sprints, Spec and Endurance races') + ' run on Sunday race days, Night races on Saturday nights; a Feature on Sunday at Pixel Raceway, or Saturday night on a street circuit. Each runs once a week.',
       'After the ' + CLD.secWord(si) + ' sections, the Championship opens the next class.'];
-    var legend = si === 0 ? [['HOT', 'Hot Lap'], ['SPR', 'Sprint'], ['NGT', 'Night'], ['FEAT', 'Feature']] : [['SPR', 'Sprint'], ['SPEC', 'Spec'], ['NGT', 'Night'], ['FEAT', 'Feature'], ['END', 'Endurance']];
-    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, head, road, UI.ladderLegend(legend), h('div', { class: 'gsmall dim rtip' }, 'Win ' + CLD.secRule() + ' of a section to open the next.', UI.info('The circuit ladder', tip))), h('div', { class: 'rdetail' }, cEventCard(cSel), cRegulars(si, Math.min(cur, nSec))));
+    var prog = UI.lprogress(secs, { label: cWon ? 'CHAMP 🏆' : 'CHAMP', state: cWon ? 'done' : cOpen ? 'cur' : 'future' }, UI.info('The circuit ladder', tip));
+    var nx = DR.CSTAGES[si + 1], teaser = nx && si + 1 > cst ? h('div', { class: 'gsmall dim lnextcls' }, 'Next: Circuit ' + (si + 2) + ', ' + nx.cls.name + ' (win the Championship)') : null;
+    var field = btn('The field', function () { var close = UI.modal([cRegulars(si, Math.min(cur, nSec)), btn('Close', function () { close(); }, 'small')]); }, 'small');
+    return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, h('div', { class: 'gsmall dim' }, cs.cls.series), prog, row, teaser),
+      h('div', { class: 'rdetail' }, cEventCard(cSel), h('div', { class: 'row', style: { gap: '6px', alignItems: 'center' } }, field, h('span', { class: 'gsmall dim' }, 'Who races this class, and their pace'))));
   }
   function gst(k, v, cls) { return h('div', { class: 'gst' }, h('span', { class: 'k' }, k), h('span', { class: 'v' + (cls ? ' ' + cls : '') }, v)); }
   function cEventCard(ev) {

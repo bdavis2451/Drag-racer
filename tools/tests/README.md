@@ -69,7 +69,11 @@ What's what:
   carb: carbureted engines' rev limit (none on a stock V8, the Beetle's
   rotor, the rev limiter box, the CDI box, EFI conversions, rivals);
   spares: the pit's spare tires by layout: front-drive the front pair, an
-  AWD car all four, an old pair on an AWD car the rears, every AWD car).
+  AWD car all four, an old pair on an AWD car the rears, every AWD car;
+  ladder: the ladder as picture cards, drag and circuit: soonest first,
+  folds, the face-down section, the King's / the Champion's car last, the
+  progress line, the badge and teaser, NEW and the flip, the new-class
+  banner, Season, the old ways in, The field, an old save).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not

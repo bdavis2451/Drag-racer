@@ -77,10 +77,6 @@ the top of each section.
   questions (below).
 
 ## Waiting on a yes or no
-- **The career ladder's look (owner, Dec 4: doc only):** hide the locked
-  events, race nights as picture cards like the street spots, the King as
-  a face card, a one-line progress bar, classes shown only once reached,
-  fewer tabs. Research and questions: `docs/features/ladder-presentation.md`.
 - **Wording audit (owner, Dec 4: doc only):** seven paths pointing to old
   places, names written two ways, "Finish 3" vs "Win 3", the ladder's
   summary said twice, This Week's footer. Proposals and questions:
@@ -411,6 +407,12 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **The career ladder's look (owner, Dec 4):** built (drag and circuit at
+  once): picture cards soonest first, locked hidden (a face-down card), the
+  King's / Champion's car last, a progress line, reached classes only with a
+  teaser, NEW and the flip, a new class's name once, Season, Track Kings,
+  The field (`docs/features/ladder-presentation.md`). No night map (too much
+  for mobile), no flyer skins (hold).
 - **AWD spare tires (owner, Dec 4: "go ahead"):** an AWD car's spare set
   is all four (both axles' tires on their wheels: priced, packed and
   weighed as four, an hour to swap instead of half); an old pair still

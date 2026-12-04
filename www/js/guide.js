@@ -97,7 +97,7 @@
       "Sign one sponsor per class (Race > Drag > Sponsors). You get a signing bonus, a stipend every event you race, a bonus for every event you win and a discount on what they sell while you're signed.",
       "Fulfill the contract for a big payout and a free car. A contract names ladder events to win (Heads-Up, Bracket, No-Prep, street list nights; in classes 1 and 2, Shootouts, Test & Tunes and Grudge Nights in their place), and some also want a star rating and a car show. No deadlines.",
       "Some sponsors want their product on the car (drag tires, a turbo, race fuel) for strip events to count. A contract counts each race once, won while you're signed; a race you won before signing counts when you rerun it. The race card says when a win would count.",
-      "The class King only races you once your contract is done. The Sponsors tab shows the contract as a bar; Terms has the rest.",
+      "The class King only races you once your contract is done. Season (beside the class's name on the Road) shows the contract as a bar; Terms has the rest.",
       "The free car: pick it at the dealer from the cars marked Take free (cars up to a price that grows each class; Pro race cars are cash only), when you have a bay for it. Every contract you fulfill also opens another garage slot. An unclaimed sponsor car waits for you; a sponsor car sells for its parts only."
     ] },
     { id: 'associates', g: 'money', t: 'Associates and contingency', see: ['sponsors'], p: [
@@ -115,8 +115,8 @@
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
       "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay. The garage shows the next race too, with its Go.",
-      "Drag is the strip: the Road (your class's sections and events), King, Standings, Sponsors, Test & tune (and the license tests), Clubs & series, and the Kings.",
-      "Circuit is your team's side: the Road (the circuit career's classes and the Championship), Open races (Pixel Raceway, the street circuits, the Night Series and invitations), Test laps and the Circuit King.",
+      "Drag is the strip: the Road, Test & tune (and the license tests), Clubs & series, and the Track Kings. The Road is your class as picture cards: the races you can enter, soonest first, the next section face down, and the King's car as the last card (tap it for King nights). Season, beside the class's name, has its sponsors and standings. NEW marks a race you haven't looked at yet.",
+      "Circuit is your team's side: the Road (the circuit career as picture cards, one for each race you can enter with its track, and the Championship's rival and their car last; The field shows who races the class), Open races (Pixel Raceway, the street circuits, the Night Series and invitations), Test laps and the Circuit King.",
       "Street is the city at night: a new game's first races (until they're won), Midnight Madness on Wednesdays, the four spots, and the rumors. Events are car shows and your own events.",
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
     ] },

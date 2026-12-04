@@ -271,10 +271,62 @@
   UI.titled = function (tag, cls, text, infoTitle, body) {
     return h(tag, { class: cls }, text, body ? UI.info(infoTitle || (typeof text === 'string' ? text : 'this'), body) : null);
   };
-  // (QoL round 2) the codes on a ladder's event squares, spelled out
-  UI.ladderLegend = function (pairs) {
-    return h('div', { class: 'gsmall dim rlegend' }, pairs.map(function (x) { return h('span', {}, h('b', { class: 'rlg' }, x[0]), ' ' + x[1]); }));
+  // ---------------------------------------------------------------- the ladder board
+  // (owner, Dec 4: docs/features/ladder-presentation.md) the career's road
+  // as picture cards like the street spots: what you can race now, soonest
+  // first; a section done folds to one card; the next section lies face
+  // down; the King's (the Champion's) car is the last card. Above it the
+  // class as a badge (only the classes you've reached) and one progress line.
+  // A card: { cls, art, dist, title, when, line, lineCls, glyph, sel, next, isNew, flip, onclick }
+  UI.lcard = function (o) {
+    return h('div', { class: 'lcard ev ' + (o.cls || '') + (o.sel ? ' sel' : '') + (o.next ? ' next' : '') + (o.flip ? ' flip' : ''), onclick: o.onclick },
+      h('div', { class: 'lpic' }, o.art || null, o.dist ? h('span', { class: 'pix spotdist' }, o.dist) : null, o.isNew ? h('span', { class: 'pix lnew' }, 'NEW') : o.tag ? h('span', { class: 'pix lnew' }, o.tag) : null),
+      h('div', { class: 'acc ename' }, o.title),
+      o.when ? h('div', { class: 'gsmall dim' }, o.when) : null,
+      o.line ? h('div', { class: 'gsmall' + (o.lineCls ? ' ' + o.lineCls : '') }, o.line) : null,
+      h('span', { class: 'rglyph' }, o.glyph || ''));
   };
+  // a section folded (done) or face down (not open yet): a title and a line or two
+  UI.lcover = function (cls, title, lines, onclick) {
+    return h('div', { class: 'lcard ' + cls, onclick: onclick }, h('div', { class: 'lcover' }, h('div', { class: 'pix small' }, title), lines.map(function (l) { return l ? h('div', { class: 'gsmall dim' }, l) : null; })));
+  };
+  // the progress line: S1 ✓ ─ S2 ●●○ ─ S3 ─ KING. secs: [{ label, state: done | cur | future, w, need }]
+  UI.lprogress = function (secs, end, info) {
+    var out = [];
+    secs.forEach(function (x, i) {
+      if (i) out.push(h('span', { class: 'lsep' }, '─'));
+      var pips = '', k;
+      if (x.state === 'cur') for (k = 0; k < x.need; k++) pips += k < x.w ? '●' : '○';
+      out.push(h('span', { class: 'ls ' + x.state }, x.label + (x.state === 'done' ? ' ✓' : pips ? ' ' + pips : '')));
+    });
+    out.push(h('span', { class: 'lsep' }, '─'), h('span', { class: 'ls ' + end.state + ' lend' }, end.label));
+    return h('div', { class: 'lprog' }, out, info || null);
+  };
+  // the class you're looking at; ◀ ▶ step between the classes you've reached
+  UI.lbadge = function (title, prev, next, extra) {
+    return h('div', { class: 'lbadge' }, prev ? btn('◀', prev, 'small') : null, h('span', { class: 'pix acc lbtitle' }, title), next ? btn('▶', next, 'small') : null, h('span', { class: 'grow' }), extra || null);
+  };
+  // a new class: its name in big letters, the first time you see it
+  // (it stays up for 6 s, through a redraw; it grows in only the first time)
+  var banners = {};
+  UI.lbanner = function (key, sub, title) {
+    if (sub) banners[key] = { sub: sub, title: title, until: Date.now() + 6000, first: true };
+    var b = banners[key]; if (!b || Date.now() > b.until) return null;
+    var el = h('div', { class: 'lbanner' + (b.first ? ' anim' : '') }, h('div', { class: 'gsmall acc' }, b.sub), h('div', { class: 'pix' }, b.title)); b.first = false; return el;
+  };
+  // when an event's next race is (now if it's on): the cards' order
+  UI.lsoon = function (slot) { var w = slot && G.slotWindow ? G.slotWindow(slot) : null; return !w ? Infinity : w.open ? G.now() : w.start; };
+  // the card's date: "On now", or "Wed Mar 8 • 6 PM"
+  UI.lwhen = function (slot) { var w = slot && G.slotWindow ? G.slotWindow(slot) : null; return !w ? '' : w.open ? 'On now' : DR.Cal.fmt(w.start); };
+  // cards not looked at yet: NEW, and they flip over the first time they
+  // show (key: 'd' + a drag event's id, 'c' + a circuit event's). The first
+  // look at a board counts everything open then as seen (old saves, a new game)
+  var flipped = {};
+  UI.lseen = function (map, key) { var c = G.careerState(); return !c[map] || !!c[map][key]; };
+  UI.lsee = function (map, key) { var c = G.careerState(); if (!c[map] || c[map][key]) return; c[map][key] = 1; G.save(); };
+  UI.lseenInit = function (map, keys) { var c = G.careerState(); if (c[map]) return; c[map] = {}; keys.forEach(function (k) { c[map][k] = 1; }); G.save(); };
+  // (the screen can draw twice as it opens: the flip plays through its first 0.65 s)
+  UI.lflip = function (key) { var t = flipped[key]; if (t == null) { flipped[key] = Date.now(); return true; } return Date.now() - t < 650; };
   UI.confirm = function (text, yes, yesLabel) {
     var close = UI.modal([h('p', { class: 'pix' }, text), h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },
       btn('Cancel', function () { close(); }), btn(yesLabel || 'Yes', function () { close(); yes(); }, 'primary'))]);
