@@ -9,8 +9,9 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 ## Where we are (update at every ship)
 - **Dec 4 (evening): the ladder look built** in `/home/user/dr-ladder`
   (branch `ladder`): tests `refine/ladder.js` + the updated ones pass, the
-  pad sweep found and fixed rows scrolled sideways. Next: merge into ws,
-  full suite, bundle checks, push.
+  pad sweep found and fixed rows scrolled sideways. Shipped 183273e (full
+  suite clean, bundle checks clean). Waiting on the owner: the wording
+  audit's questions, the spare set's width check.
 - **Dec 4 (afternoon): the ladder look approved** (decisions in
   `docs/features/ladder-presentation.md`): ideas 1-7 on drag and circuit
   at once; cards ordered soonest first; the King's card is his car (art =
