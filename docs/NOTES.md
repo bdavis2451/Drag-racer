@@ -7,6 +7,13 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (morning):** Android install: the owner picked the web version
+  installed from Chrome (auto-updates); added `icon-192.png`,
+  `icon-512.png`, `icon-maskable-512.png` to `manifest.webmanifest`
+  (Chromium's CDP reports no installability errors, as a Pixel 7 too; the
+  phone lands on phone.html, which links the manifest). The APK is a debug
+  build signed with a fresh key per CI run (an update means uninstall and
+  a lost save): not changed (BACKLOG Decided).
 - **Dec 4 (morning, the owner back):** Ray's pick may be a non-DOT slick
   (owner), with a NOT STREET LEGAL tag, a line and the best street-legal
   one named. Sent the owner both docs; asked about the AWD spares and the

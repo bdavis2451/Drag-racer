@@ -2,6 +2,18 @@
 
 Short notes for testing, newest first.
 
+## Install the game on an Android phone (it updates itself)
+
+- **In Chrome on the phone:** open the game's page, tap ⋮, then "Install
+  app" (or "Add to Home screen"). A Pixel Drag icon goes on the home
+  screen; it opens full screen and landscape, and every launch loads the
+  latest version. The save is the same as in Chrome on that phone. It
+  needs a connection to start.
+- The game now has proper Android icons (192 and 512 px, and one padded
+  for Android's round icon masks).
+- **Look out for:** the icon cut off on the home screen, or the game
+  opening with Chrome's address bar showing.
+
 ## Ray's tire pick can be a race slick
 
 - **Ray now picks the most launch grip, slicks included.** When his pick

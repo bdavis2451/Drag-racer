@@ -414,6 +414,12 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Installing on Android (owner, Dec 4):** install the web version from
+  Chrome (it loads the latest push every launch); the manifest has 192 /
+  512 px PNG icons and a maskable one. Not done: a fixed signing key for
+  the APK so it can update in place (each CI build is signed with a new
+  debug key today, so an update means uninstalling, which loses the save);
+  then Obtainium could auto-update it from GitHub Releases.
 - **Ray's tire pick may be a slick that isn't street legal (owner, Dec 4):**
   he says so (a red tag and a line) and names the best street-legal one.
 
