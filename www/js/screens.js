@@ -631,7 +631,7 @@
       if (def.group !== tuneGroup) return;
       var unlocked = def.show(S);
       if (!unlocked && def.only && !def.only(S)) return;   // (a setting this kind of car never gets)
-      if (!unlocked) { lockedRows.push(h('div', { class: 'tune-row locked' }, h('span', { class: 'lab' }, '🔒 ' + def.label, UI.info(def.label, [def.req + '.', (S.drive === 'FWD' && def.helpFwd) || def.help])), h('span', { class: 'help' }, def.reqShort || def.req.replace(/^Requires /, 'Needs ')))); return; }
+      if (!unlocked) { var rq = def.reqFor ? def.reqFor(S) : null, req = rq ? rq[0] : def.req, reqS = rq ? rq[1] : def.reqShort; lockedRows.push(h('div', { class: 'tune-row locked' }, h('span', { class: 'lab' }, '🔒 ' + def.label, UI.info(def.label, [req + '.', (S.drive === 'FWD' && def.helpFwd) || def.help])), h('span', { class: 'help' }, reqS || req.replace(/^Requires /, 'Needs ')))); return; }
       if (def.key === 'gears') {
         var gg = h('div', { class: 'gear-grid' });
         S.tune.gears.forEach(function (g, gi) {

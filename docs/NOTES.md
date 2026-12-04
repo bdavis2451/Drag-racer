@@ -7,6 +7,17 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (07:10 UTC):** shipped the tire shop (804923d: catalog + steps
+  + Ray's pick; CI green) and the controller sweep (7e4451f; full suite
+  clean, the sweep test's off-screen fix). The 5-hour window ran out at
+  04:11 and came back at 07:00; the week is at 83% (stop near 95%). Now:
+  the two docs, no building: `docs/features/wording-audit.md` and
+  `docs/features/ladder-presentation.md`. Found so far for the audit:
+  stale paths ("Upgrade > Tune" / "Tune > Tuner" when the tab is SETUP;
+  "Upgrade > Wheels & Tires" and "Upgrade > Fuel & Spark" missing
+  "Parts >"; "Race Team > Test Lap"), "greyed" vs "gray", drag "Finish 3"
+  vs circuit "Win 3" of a section, KING vs KINGS tabs, the ladder's
+  summary said twice.
 - **Dec 4 (04:10 UTC):** tire shop parts 2-3 committed in ws (e68acac;
   `tools/tests/tires/steps.js` passes on all 45 cars; bundle checks clean);
   the full suite running on ws (out/all.txt, port 8161). The controller

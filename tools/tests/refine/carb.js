@@ -1,7 +1,8 @@
 // Carb engines' rev limit (owner, Dec 4): a stock carbureted V8 has no rev limiter (it revs to where its valves
 // float), the Beetle keeps its factory rev-limiting rotor, a $200 Adjustable Rev Limiter in Fuel & Spark (carb
 // engines only, not after an EFI conversion) opens the tuner's Rev Limiter like the CDI box; rivals unchanged;
-// the logbook says "Floated the valves" on a car with no limiter; the shop lists the slot with its icon.
+// the logbook says "Floated the valves" on a car with no limiter; the shop lists the slot with its icon; a fuel-
+// injected car's locked Rev Limiter names the ECU only (the boxes are for carbs).
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
 const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/';
@@ -38,6 +39,11 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   // the logbook's line on a car with no limiter
   const lb = await p.evaluate(() => { const inst = { uid: 9, carId: 'monte', engine: 'v8_305', parts: {}, tune: {} }, S = DR.buildSpec(inst); return S.noLimiter; });
   if (!lb) bad.push('noLimiter flag');
+  // the tuner's locked Rev Limiter row: the boxes on a carb engine, the ECU alone on a fuel-injected one
+  const hint = {};
+  for (const car of ['fox', 'monte']) hint[car] = await p.evaluate((car) => { const G = DR.Game; localStorage.clear(); G.state = G.defaults(); G.newGame(car); G.state.tips = { done: true }; G.state.tutorial = 'done'; DR.SCHED_OFF = true; document.querySelectorAll('.modal').forEach(x => x.remove()); DR.UI.show(DR.UI.Tune); const r = [...document.querySelectorAll('.tune-row.locked')].find(x => /Rev Limiter/.test(x.innerText)); return r ? r.querySelector('.help').innerText : ''; }, car);
+  console.log('HINT', JSON.stringify(hint));
+  if (/box/.test(hint.fox) || !/rev limiter box/.test(hint.monte)) bad.push('hint ' + JSON.stringify(hint));
   console.log('bad:', bad.join(' | ') || 'none');
   console.log(errs.length ? errs.join('\n') : 'no errors');
   if (bad.length || errs.length) process.exitCode = 2;

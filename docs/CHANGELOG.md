@@ -2,6 +2,12 @@
 
 Short notes for testing, newest first.
 
+## A fix: the rev limiter hint on fuel-injected cars
+
+- **Setup > Engine's locked Rev Limiter** on a fuel-injected car (the Fox,
+  the Miata) now says it needs a Standalone ECU. It used to offer the rev
+  limiter box and the CDI box too, which only work on carbureted engines.
+
 ## The controller reaches everything
 
 - **Every card, tab and list row** takes the highlight now: the parts

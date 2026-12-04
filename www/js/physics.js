@@ -1025,7 +1025,9 @@
       fmt: function (v, S) { return (v > 0 ? '+' : '') + v + ' size' + (Math.abs(v) === 1 ? '' : 's'); },
       help: 'Main jet size against the carb\'s out-of-the-box jets (each size is about 2% fuel). Bigger heads, cams and headers need bigger jets. Lean costs power and can burn a piston; a touch rich is safe.' },
     { key: 'revLimit', label: 'Rev Limiter', unit: 'rpm', step: 100, min: revMin, max: revMax,
-      show: function (S) { return S.ecu >= 2 || S.revAdj; }, req: 'Requires a Standalone ECU (a Flash tune raises it automatically), or on a carbureted engine a rev limiter box or a CDI ignition box', reqShort: 'Needs a Standalone ECU, a rev limiter box or a CDI box', group: 'Engine',
+      show: function (S) { return S.ecu >= 2 || S.revAdj; }, req: 'Requires a Standalone ECU (a Flash tune raises it automatically), or on a carbureted engine a rev limiter box or a CDI ignition box', reqShort: 'Needs a Standalone ECU, a rev limiter box or a CDI box',
+      // (the boxes are a carbureted engine's: a fuel-injected one is told the ECU only)
+      reqFor: function (S) { return S.carb && !S.carb.efi ? null : ['Requires a Standalone ECU (a Flash tune raises it automatically)', 'Needs a Standalone ECU']; }, group: 'Engine',
       help: 'Past your valvetrain or bottom-end limit the valves float and the engine may let go.' },
     { key: 'boost', label: 'Boost Pressure', unit: 'psi', step: 0.5, min: function (S) { return S.boostMin || 0; }, max: function (S) { return S.maxBoost; },
       show: function (S) { return S.fiType !== 'none'; }, req: 'Requires a turbo or supercharger', group: 'Engine',
