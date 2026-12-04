@@ -21,6 +21,11 @@ Status: **talk** (owner, Dec 4). No code until we agree on it.
   per type from the makers' catalogs, weights, prices, grip), then a list
   to pick from.
 
+- **After the research (owner, Dec 4):** grip: **keep the game's ladder**
+  (Tire Rack's tests unreachable), the 200TW between Performance and
+  R-compound; **Street Slick (DOT) is its own type**; **about 150 sizes**
+  (the common sizes per type, every real width step).
+
 ## Research (Dec 4): real types and sizes
 Raw tables: `tire-sizes-data.md` (this folder); earlier ones in
 `big-wheels.md`. Read by plain download from the makers' catalogs and
