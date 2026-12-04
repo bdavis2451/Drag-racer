@@ -204,7 +204,7 @@
   // ---------------------------------------------------------------- posters
   // An event as a poster (the refinement pass, Dec 3: fewer words): its
   // picture and tag, its name, when, a row of chips (distance, field, pay),
-  // a gift when winning it opens something, one status line, a short lock or
+  // an open lock when winning it opens something, one status line, a short lock or
   // warning, the button. Everything else is in Details (a tap).
   // o: { cls, art, tag, badges[], title, when, chips[], gift, status,
   //      lock, warn, note, details[], foot[] }
@@ -218,7 +218,7 @@
     if (o.art) card.appendChild(h('div', { class: 'pix small' }, o.title));
     if (o.when) card.appendChild(h('div', { class: 'dim gsmall' }, o.when));
     var chips = (o.chips || []).filter(Boolean);
-    if (chips.length || o.gift) card.appendChild(h('div', { class: 'pchips' }, chips.map(function (c) { return h('span', { class: 'pchip' }, c); }), o.gift ? h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🎁') : null));
+    if (chips.length || o.gift) card.appendChild(h('div', { class: 'pchips' }, chips.map(function (c) { return h('span', { class: 'pchip' }, c); }), o.gift ? h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🔓') : null));
     if (o.status) card.appendChild(typeof o.status === 'string' ? h('div', { class: 'acc gsmall' }, o.status) : o.status);
     if (o.note) card.appendChild(h('div', { class: 'acc gsmall' }, o.note));
     if (o.warn) card.appendChild(h('div', { class: 'warn gsmall' }, '⚠ ' + o.warn));

@@ -480,7 +480,7 @@
       h('div', { class: 'acc ename' }, who),
       h('div', { class: 'dim gsmall' }, DR.CARS[o.carId].name),
       ev.cls ? h('div', { class: 'gsmall acc' }, 'Side race • ' + DR.CLASSES[ev.cls].rule) : null,
-      ev.unlocks.length && !won ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🎁')) : null,
+      ev.unlocks.length && !won ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🔓')) : null,
       lock ? h('div', { class: 'warn gsmall' }, '🔒 ' + lock) : null,
       !lock && G.countsForContract(ev) ? h('div', { class: 'acc gsmall' }, '★ A win here counts for your ' + DR.sponsorById(G.careerState().sponsor[ev.stage].id).name + ' contract') : null,
       !lock && issue ? h('div', { class: 'warn gsmall' }, '⚠ ' + issue) : null,

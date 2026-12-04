@@ -94,7 +94,7 @@ to answer later.
   off by default (a switch in the pause menu). **Built Dec 4.**
 - **The unlock icon (owner, Dec 4: "note for later"):** the gift/present
   shown when a race unlocks an item reads as "you'll receive a part".
-  Change it to an open lock (or similar). Small; when the owner says go.
+  Change it to an open lock (or similar). **Done Dec 4** (owner: yes): 🔓.
 - **Carb engines' rev limit (owner, Dec 4):** stock carbureted V8s stopped
   hard at the factory redline. **Built Dec 4** (owner: no limiter on a
   stock carb V8, a $200 rev limiter box, the CDI box says it has one):

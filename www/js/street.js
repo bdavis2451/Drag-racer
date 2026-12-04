@@ -307,7 +307,7 @@
     var s = crewSt(p.id), stake = ST.stake(p), purse = ST.PURSE[p.id], bossOn = ST.bossOpen(p.id);
     function row(k) {
       var boss = k === 3, who = boss ? C.boss : C.regs[k], o = ST.crewOpp(p, k), beat = !!s.b[k], d = done('crew:' + p.id + ':' + k, 'night');
-      var reward = boss ? '🎁 + ' + DR.money(purse[1]) : k === 1 ? '🎁 a part' : DR.money(purse[0]);
+      var reward = boss ? '🔓 + ' + DR.money(purse[1]) : k === 1 ? '🔓 a part' : DR.money(purse[0]);
       var act = beat ? h('span', { class: 'good gsmall' }, boss ? '♛ Beaten' : '✔ Beaten') : boss && !bossOn ? h('span', { class: 'dim gsmall' }, '🔒 Beat the crew') :
         d ? h('span', { class: 'dim gsmall' }, 'Again another night') :
         btn('Call out ' + DR.money(stake), function () {

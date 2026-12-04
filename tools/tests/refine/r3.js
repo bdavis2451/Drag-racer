@@ -20,7 +20,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.screenshot({ path: SH + 'r3_spot.png', fullPage: true });
   console.log('CARD', card.replace(/\n+/g, ' | ')); console.log('CREW', JSON.stringify(page, null, 1));
   if (!/CREW ○○○/.test(card)) bad.push('card pips ' + card);
-  if (page.rows.length !== 4 || !/Beat the crew/.test(page.rows[3]) || !/Call out \$250/i.test(page.rows[0]) || !/\$300/.test(page.rows[0]) || !/🎁/.test(page.rows[1])) bad.push('crew rows ' + JSON.stringify(page.rows));
+  if (page.rows.length !== 4 || !/Beat the crew/.test(page.rows[3]) || !/Call out \$250/i.test(page.rows[0]) || !/\$300/.test(page.rows[0]) || !/🔓/.test(page.rows[1])) bad.push('crew rows ' + JSON.stringify(page.rows));
   // ---- the rewards, in order
   const rw = await p.evaluate(() => {
     const G = DR.Game, ST = DR.Street, out = {};

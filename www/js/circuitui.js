@@ -855,7 +855,7 @@
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LAPS'), h('span', { class: 'v' }, String(T.lapsAt(cls, tid)))),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'ENTRY'), h('span', { class: 'v' }, DR.money(T.fee(cls, tid)) + ' + wage')),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'WIN'), h('span', { class: 'v acc' }, DR.money(T.prize(cls, 1, tid)) + (T.isNight(tid) ? ' ☾' : ''))),
-        unl.length ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Your first win here opens something new' }, '🎁')) : null,
+        unl.length ? h('div', { class: 'pchips' }, h('span', { class: 'pchip gift', title: 'Your first win here opens something new' }, '🔓')) : null,
         h('div', { class: 'efoot' }, h('span', { class: 'gsmall dim' }, 'Field of 6 • ~' + Math.max(1, Math.round(cls.laps * (cls.floor || cls.pace) / T.SPEED / 60)) + ' min'),
           btn('Enter', function () { gateC('circ', cls.name, function () { entryModal(cls, tid); }); }, 'small go'))));
     });
@@ -1145,7 +1145,7 @@
       else if (ev && ev.king) sum.appendChild(h('div', { class: 'gsmall acc' }, 'Win: the Circuit King title, their ' + DR.CARS[DR.CL.KING.car.carId].name + ' GT racer and ' + pz(ev.cash) + ptag + '. Lose, and they\'ll race you again next Sunday. No entry fee.'));
       else if (ev) {
         var unl = G.cupUnlocks(ev);
-        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + (unl.length ? ' • a win opens something new 🎁' : '') + (ev.champ ? ' • led by ' + ev.rival.name : '')));
+        sum.appendChild(h('div', { class: 'gsmall dim' }, 'Win ' + pz(ev.cash) + ' • P2-P5 ' + [2, 3, 4, 5].map(function (p) { return pz(DR.CL.purse(ev, p)); }).join(' / ') + ptag + (unl.length ? ' • a win opens something new 🔓' : '') + (ev.champ ? ' • led by ' + ev.rival.name : '')));
         // a Hot Lap: the target for this car and driver (yours: at the
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {

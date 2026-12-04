@@ -2,6 +2,12 @@
 
 Short notes for testing, newest first.
 
+## An open lock for unlocks
+
+- **The 🎁 is now a 🔓** on event cards, the circuit entry line and the
+  street crews' rewards: winning there opens something new to buy (it was
+  never a free part).
+
 ## Hot Laps: the second-quickest, rewinds that count, no ghost
 
 - **Win a Hot Lap by beating the second-quickest regular:** the quickest

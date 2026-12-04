@@ -32,7 +32,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.waitForTimeout(900);
   shots.street = (await txt('.screen')).slice(0, 4000);
   await p.screenshot({ path: SH + 'b4_street.png', fullPage: true });
-  if (!/THE STREET/.test(shots.street) || (shots.street.match(/🎁/g) || []).length !== 4) bad.push('street tab');
+  if (!/THE STREET/.test(shots.street) || (shots.street.match(/🔓/g) || []).length !== 4) bad.push('street tab');
   if (!/Win Street night 1/.test(shots.street) || !/\$50 a win/.test(shots.street) || !/Win \$80/.test(shots.street) || /First upgrades/.test(shots.street)) bad.push('street cards');
   // the strip (Race > Drag since the refinement pass, Round 2): locked
   await p.evaluate(() => DR.UI.show(DR.UI.RaceMenu, 'drag'));
