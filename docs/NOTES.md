@@ -17,6 +17,11 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   Order (owner): sounds, then **controller support** (menus + drag
   races), then the Hot Lap notes. Carb limiter + HUD built and tested
   (refine/carb.js), not committed yet.
+- **Dec 4 (02:30 UTC):** carb + sound + HUD committed in ws (aac22f0, the
+  stock-car snapshot lines updated 2043c80: rivals identical); the
+  controller in `pad` (85c5a09, rebased on ws); suites running on both.
+  Hot Laps (owner): a rewound clean lap counts, win = beat the 2nd-best
+  regular, the ghost off by default: building in `/home/user/dr-hot`.
 - **Dec 4 (02:10 UTC):** the polish (models, dashboards, mirror) shipped
   (fa4f316; full suite clean incl. the drag side; CI green). The owner's
   notes from a playthrough: the unlock icon (a present) should be an open

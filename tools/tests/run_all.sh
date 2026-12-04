@@ -18,7 +18,7 @@ for t in web11 web12c web30 web32 web33 web34c web50 web51 web52 web53 web57 web
   timeout 1500 node drive/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|errors: [^n]' out/$t.txt)" >> out/all.txt
 done
 # the circuit career
-for t in c1a c2a c3a c3ui c4a c4ui; do
+for t in c1a c2a c3a c3ui c4a c4ui hot; do
   timeout 1500 node circuit/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the street start (a new game's first races) and the first-time cards

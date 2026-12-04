@@ -76,6 +76,9 @@ What's what:
 - `pad/`: a controller everywhere (`pad.js`, a pretend pad): menus
   (move, press, back, tabs, a card on top), a drag race run with the pad
   alone to the timeslip, the 3D races' pause menu.
+- `circuit/hot.js`: Hot Laps (owner, Dec 4): the quickest regular sits out
+  (the target is the second-quickest), the Hot Lap ghost off by default, a
+  rewind to before a mistake makes the lap count again.
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

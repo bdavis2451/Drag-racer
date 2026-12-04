@@ -25,7 +25,7 @@
     team: ['YOUR TEAM', ['Circuit races are your team\'s: pick a car and a driver, You (no wage) or one of your hired drivers.'], 'team'],
     license: ['LICENSES', ['Hired drivers need a license for the circuit career (a novice permit for Club); you don\'t need one to drive yourself.'], 'ccareer'],
     hcap: ['HANDICAP START', ['The slowest cars start first: the quicker your car, the further back you start, with two laps to get past them.'], 'ccareer'],
-    hotlap: ['HOT LAP', ['One flying lap against the clock: beat the quickest regular\'s lap (a lap off the track doesn\'t count).'], 'ccareer'],
+    hotlap: ['HOT LAP', ['One flying lap against the clock: beat the regulars\' laps (the quickest sits it out; a lap off the track doesn\'t count).'], 'ccareer'],
     feature: ['FEATURE', ['The section\'s long race: about 8 minutes from a handicap start, paying more a minute than a short race.'], 'ccareer'],
     rental: ['SPEC RACE', ['Everyone races the series car: rent one (a hard hit costs part of the fee), or bring your own built to the rules.'], 'ccareer'],
     pitstop: ['ENDURANCE', ['Two of your drivers share one car, with one stop for fuel and the driver change.'], 'ccareer'],

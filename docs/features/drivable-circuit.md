@@ -507,6 +507,22 @@ re-picked every half second): panned left or right of you, quieter and
 duller with distance, a little Doppler. Engine sound off (or the pause)
 stops every voice. Test: `tools/tests/polish/sound.js`.
 
+## Hot Laps and the rewind (owner, Dec 4)
+"The hot lap events are difficult, the ghost there I'm not sure I like,
+and the rewind doesn't appear to make a lap count again after an off
+track mistake has been rewound and fixed." Answers: a rewound lap counts
+if it ends clean; win by beating the second-quickest regular; the ghost
+off by default.
+- `team.js`: in a Hot Lap the quickest regular sits out (dropped from the
+  field after the laps are run, simmed and driven alike); `T.hotTarget` is
+  the second-quickest's pace; the entry's TARGET and "vs N laps" say so;
+  the event's blurb and first-time card too.
+- `drive3d.js`: a rewind no longer marks the lap rewound (the snapshot
+  brings back `tm.valid` from before the mistake); the Hot Lap ghost has
+  its own switch (`hotGhost`, off), the test drive keeps the ideal-lap
+  ghost (`ghost`, on). The pause menu's and the Guide's rewind texts.
+- Test: `tools/tests/circuit/hot.js`.
+
 **Engine sound:** your car's engine has played in the 3D races since step
 1 (`soundSet`, the game's engine voice following your revs, boost and
 wheelspin). Asked the owner what more it should do (rivals' engines,

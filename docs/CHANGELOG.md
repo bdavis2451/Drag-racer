@@ -2,6 +2,16 @@
 
 Short notes for testing, newest first.
 
+## Hot Laps: the second-quickest, rewinds that count, no ghost
+
+- **Win a Hot Lap by beating the second-quickest regular:** the quickest
+  one sits it out (the entry's target says whose lap to beat).
+- **Rewind fixes a mistake:** go back before you left the track and the
+  lap counts again if you finish it clean (Hot Laps and best laps alike).
+- **The Hot Lap ghost is off by default** (Ghost in the pause menu).
+- **Try:** a Hot Lap: run wide, rewind, finish clean. **Look out for:** a
+  lap that still says it doesn't count after a rewind.
+
 ## A controller everywhere
 
 - **Menus:** the D-pad or left stick moves a yellow highlight, A presses,

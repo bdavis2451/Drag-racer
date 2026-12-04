@@ -16,7 +16,7 @@
   var THREE = null;
 
   // ---------------------------------------------------------------- settings
-  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false, brightNight: false, mirror: true };
+  var DEF = { cam: 'chase', steerHelp: true, abs: true, tc: true, auto: true, line: 'full', ghost: true, sound: true, best: true, controls: 'buttons', autoGas: false, tiltFlip: false, rewind: true, pedalPress: false, brightNight: false, mirror: true, hotGhost: false };
   function cfg() {
     var s = G.state.settings;
     if (!s.drive) s.drive = {};
@@ -750,7 +750,8 @@
     // ---- a race: the field's other cars, each made to run its race pace
     var others = [], youIdx = -1, LAPS = race ? (race.selfLaps || race.laps) : 0, AIAS = { steer: true, abs: true, tc: true, auto: true };
     // a Hot Lap (ccareer.js): you alone on track, one flying lap from a
-    // rolling start against the quickest regular's lap (the target)
+    // rolling start against the quickest lap in the field (the target: the
+    // quickest regular sits a Hot Lap out, team.js)
     var hot = !!(race && race.hot), hotT = null;
     if (race) {
       race.field.forEach(function (e, fi) {
@@ -1043,7 +1044,8 @@
       run.st = Object.assign({}, sn.st); simT = sn.simT;
       if (rent.on && sn.dmg != null && sn.dmg < rent.hits) { rent.hits = sn.dmg; rent.undone = true; }
       tmRestore(tm, sn.tm); youCross = sn.youCross.slice();
-      tm.rewound = true;                       // this lap won't count as your best
+      // (owner, Dec 4) going back before a mistake undoes it: the lap counts
+      // if it ends clean (tm.valid comes back with the snapshot)
       (sn.others || []).forEach(function (x, i) { var o = others[i]; o.run.st = Object.assign({}, x.st); tmRestore(o.tm, x.tm); o.cross = x.cross.slice(); o.finT = x.finT; o.ap.off = x.off; o.ap.offT = x.offT; o.ap.li = x.li; o.ap.vCap = null; o.pitted = x.pitted; o.paceK = x.paceK; o.lapPace = x.lapPace; o.mk = x.mk ? { t: x.mk.t, lost: x.mk.lost, T: x.mk.T } : null; o.mkNext = x.mkNext ? { t: x.mkNext.t, at: x.mkNext.at, a0: x.mkNext.a0 } : null; });
       camState = null;                         // the chase camera stays behind the car
     }
@@ -1145,10 +1147,10 @@
         }
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Assists'),
           tog('Steering help', 'steerHelp', 'Less steering lock as speed grows, and help catching a slide'), tog('ABS', 'abs'), tog('Traction control', 'tc'), tog('Automatic gears', 'auto'),
-          tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds; a lap you rewind in doesn\'t count as your best')));
+          tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds: going back before a mistake undoes it')));
         menu.appendChild(pick('Racing line', 'line', [['full', 'Full'], ['brake', 'Braking & turns'], ['off', 'Off']]));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Show'),
-          tog(hot ? 'Ghost (the target lap)' : 'Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound'), tog('Mirror (cockpit)', 'mirror', 'The road behind, at the top of the cockpit view')));
+          hot ? tog('Ghost (the target lap)', 'hotGhost') : tog('Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound'), tog('Mirror (cockpit)', 'mirror', 'The road behind, at the top of the cockpit view')));
         menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
@@ -1385,7 +1387,8 @@
             if (tm.lap > youCross.length) youCross.push(simT);
             stepOthers();
             // a Hot Lap: the first lap that counts ends it (off the track or
-            // rewound: it doesn't count, and the next lap is a flying lap too)
+            // (owner, Dec 4: a rewind to before the mistake undoes it): it doesn't
+            // count, and the next lap is a flying lap too)
             if (hot) {
               if (L && phase === 'race') {
                 if (L.valid && !L.rewound) { youFin = L.t; finishRace(); break; }
@@ -1448,7 +1451,7 @@
       if (world) world.update(dt, [st.brk || 0].concat(others.map(function (o) { return o.run.st.brk || 0; })), s.cam === 'cockpit');
       // the ghost: the sim's lap, timed from your lap's start (practice; a
       // Hot Lap: at the target's pace)
-      var showG = (!race || (hot && hotT && youFin == null)) && s.ghost && tm.t0 != null;
+      var showG = (!race ? s.ghost : hot && hotT && youFin == null && s.hotGhost) && tm.t0 != null;
       ghost.grp.visible = showG;
       if (showG) {
         var g = D.ghostAt(gh, (simT - tm.t0) * (hot ? lap.time / hotT.t : 1));

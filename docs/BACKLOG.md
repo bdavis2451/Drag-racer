@@ -89,6 +89,9 @@ to answer later.
   there; a rewind doesn't make the lap count again after an off-track
   mistake has been rewound and fixed (today a lap you rewind in never
   counts: the pause menu says so). Look into all three, then talk.
+  **Owner (Dec 4):** a rewound lap counts if it ends clean; a Hot Lap is
+  won by beating the second-quickest regular's lap; the Hot Lap ghost is
+  off by default (a switch in the pause menu). **Built Dec 4.**
 - **The unlock icon (owner, Dec 4: "note for later"):** the gift/present
   shown when a race unlocks an item reads as "you'll receive a part".
   Change it to an open lock (or similar). Small; when the owner says go.

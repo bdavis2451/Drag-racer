@@ -423,9 +423,11 @@
   // as T.enter works it out; dk: the difficulty's k when you drive, 1 for
   // a hired driver. { t, name }
   T.hotTarget = function (cls, inst, ev, dk) {
-    var fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = (dk || 1) / T.diff().k, best = null;
-    fp.all.forEach(function (t, i) { if (!best || t * k < best.t) best = { t: t * k, name: fl[i].name }; });
-    return best;
+    // (owner, Dec 4) the quickest regular sits a Hot Lap out: the target is
+    // the second-quickest regular's lap
+    var fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = (dk || 1) / T.diff().k;
+    var all = fp.all.map(function (t, i) { return { t: t * k, name: fl[i].name }; }).sort(function (a, b) { return a.t - b.t; });
+    return all[all.length > 1 ? 1 : 0] || null;
   };
   // ev: a circuit ladder event (ccareer.js) has its class's floor too
   T.eligible = function (inst, cls, ev) {
@@ -628,6 +630,12 @@
       raw.sort(function (a, b) { return a.t - b.t; });
       order = raw.map(function (x) { return x.e; });
       prev = order.map(function (e) { return e.cum[e.cum.length - 1]; });
+    }
+    // (owner, Dec 4) a Hot Lap is won by beating the second-quickest
+    // regular: the quickest one sits this one out
+    if (hot) {
+      var regs = order.filter(function (e) { return !e.you; });
+      if (regs.length > 1) { var q = regs.reduce(function (a, b) { return a.cum[0] <= b.cum[0] ? a : b; }); order = order.filter(function (e) { return e !== q; }); }
     }
     var end = Math.max.apply(null, order.map(function (e) { return e.cum[e.cum.length - 1]; }));
     G.pay(cost);

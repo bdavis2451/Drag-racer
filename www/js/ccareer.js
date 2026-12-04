@@ -65,7 +65,7 @@
 
   // ---------------------------------------------------------------- the event kinds
   CLD.THEMES = [
-    { id: 'hot', code: 'H', name: 'Hot Lap', glyph: 'HOT', slot: 'cup', blurb: 'You against the clock at Pixel Raceway: one flying lap from a rolling start. Beat the quickest regular\'s lap to win; the regulars\' laps set the places behind. Win it to finish the event.' },
+    { id: 'hot', code: 'H', name: 'Hot Lap', glyph: 'HOT', slot: 'cup', blurb: 'You against the clock at Pixel Raceway: one flying lap from a rolling start. Beat the regulars\' laps to win (the quickest of them sits it out); their laps set the places behind. Win it to finish the event.' },
     { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A 2-lap sprint at Pixel Raceway with a handicap start: the quicker your car, the further back you start. Win it to finish the event.' },
     { id: 'spec', code: 'P', name: 'Spec', glyph: 'SPEC', slot: 'cup', soon: 'Coming in the next update: everyone in the series car, rented or your own built to the spec.' },
     { id: 'endur', code: 'E', name: 'Endurance', glyph: 'END', slot: 'cup', soon: 'Coming in a later update: three times a sprint, two of your drivers sharing the car, pit stops for fuel and tires.' },
