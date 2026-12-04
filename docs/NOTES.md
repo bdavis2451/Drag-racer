@@ -7,6 +7,13 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 4 (02:45 UTC):** everything tonight is on branch `hot`
+  (`/home/user/dr-hot`): carb rev limit + sound + HUD (aac22f0), the
+  stock-car snapshot lines (2043c80), the controller (85c5a09), Hot Laps
+  (b1cbda6). Bundle checks clean. The full suite is running on `hot`
+  (one suite at a time: two at once slows both past the 2-hour limit).
+  When it ends with ALLDONE and is clean: in dr-ws `git merge --ff-only
+  hot`, dr-main ff, push, CI. Waiting on the owner: the tire shop talk.
 - **Dec 4 (02:30 UTC), the owner's answers:** carb engines: no limiter on
   a stock carbureted V8 (the Beetle keeps its factory rotor limit), a
   $200 Adjustable Rev Limiter box in Fuel & Spark, the CDI box says it has
