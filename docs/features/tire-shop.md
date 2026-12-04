@@ -82,6 +82,27 @@ doesn't play well).
 **5. Build order (smallest first):** (1) the catalog: the new types and
 sizes, the moves, tests; (2) the stepped shop; (3) Ray's pick and the bars.
 
+## Build notes
+**Part 1, the catalog (Dec 4 night):** 81 new tires from the makers'
+tables (generator: scratchpad `tgen.py`, not kept; its picks and rules are
+here), 150 in the shop (+3 factory). `data.js`: `add2` (the new tires),
+`TTYPE` (every existing tire's type), `MOVED` (the A052/RT660 sizes to
+Extreme: their grip from the ladder, life 0.75, level 2), `ets_28.dot`,
+`DR.TIRE_TYPES` (the twelve cards in order, with groups, a line and the
+grip / life / street bars). New tires' numbers: grip by type and width from
+the tires of that type already in the shop (Extreme: halfway between
+Performance and R-compound at that width); weight the makers' (the pair,
+kg) where published, else by size; prices: Economy $300 + $40 an inch over
+15, drag and street slicks and road-race slicks by width, the rest fitted
+to the shop's ladder by width and rim. Sizes no shop or factory wheel takes
+were left out (13 and 23 in, some wide 19-21 and 16 in slicks). `life`
+multiplies the kind's wear (game.js addWear / addTireKm, team.js lap
+fade); `legal.js` lets a DOT slick on the street. Counts: Economy 10, Sport
+13, Performance 14, Extreme 17, R-Compound 22, Road Race Slick 6, Drag
+Radial 22, Street Slick 8, Radial Slick 10, Drag Slick 15, Front Runner 6,
+Truck 7. Test: `tools/tests/tires/catalog.js`. Ships with part 2 (the
+stepped shop): 144 cards on one list would be a step back.
+
 ## Research (Dec 4): real types and sizes
 Raw tables: `tire-sizes-data.md` (this folder); earlier ones in
 `big-wheels.md`. Read by plain download from the makers' catalogs and

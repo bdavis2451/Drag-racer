@@ -537,7 +537,7 @@
     function entry(mi, S, lap, nz) {
       var hpR = S.peakHp + S.nosHp * (nz ? nz.spray : 0), kg = S.m / 1000, powK = clamp(hpR / kg / 220, 0.6, 2.2);
       return { name: mi.d.name, team: 'Your team', car: mi.inst.carId, col: mi.inst.color || mi.d.col, base: lap.time - (nz ? nz.dt : 0), f: T.factors(mi.d), you: true, drv: mi.d.id, uid: mi.uid,
-        heat: Math.max(0, Math.min(1.5, hpR / S.coolHp - 1)), cold: TIRE_COLD[S.tire.kind] || 0.012, deg: (TIRE_DEG[S.tire.kind] || 0.0008) * powK };
+        heat: Math.max(0, Math.min(1.5, hpR / S.coolHp - 1)), cold: TIRE_COLD[S.tire.kind] || 0.012, deg: (TIRE_DEG[S.tire.kind] || 0.0008) * powK / (S.tire.life || 1) };   // (Dec 4: a 200-treadwear tire fades sooner, a touring tire later)
     }
     // (an endurance car: the stop swaps in a full bottle)
     var nzY = nosOpen && S.nosHp ? T.nosRace(inst, tid, laps, en ? 2 : 1) : null;

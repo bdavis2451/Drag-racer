@@ -79,6 +79,9 @@ What's what:
 - `circuit/hot.js`: Hot Laps (owner, Dec 4): the quickest regular sits out
   (the target is the second-quickest), the Hot Lap ghost off by default, a
   rewind to before a mistake makes the lap count again.
+- `tires/`: the tire shop rework (`catalog.js`: about 150 tires, their
+  types, sizes, grip ladder, the moves, the life factor, DOT slicks, every
+  car's list, packages, an old save).
 - `audit/`: tools, not tests: `words.js` (words on every main screen at
   phone size), `street.js` (street spot races simulated), `streetmock.js`
   and `mapmock.js` (the Street screen mockups).

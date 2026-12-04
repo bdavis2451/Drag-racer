@@ -37,6 +37,10 @@ done
 for t in pad; do
   timeout 900 node pad/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
+# the tire shop rework
+for t in catalog; do
+  timeout 900 node tires/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
+done
 # two sets of wheels and tires
 for t in ws1 ws2; do
   timeout 900 node wsets/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt

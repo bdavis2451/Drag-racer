@@ -25,7 +25,7 @@
     if (p('launch') === 'l2') add('al', 'Anti-lag backfires', 150, 0.5, 1);
     if (vis.tint === 2) add('tint', 'Window tint too dark', 250, 0.7, 1);
     if (vis.neon) add('neon', 'Underglow lighting', 150, 0.9, 1);
-    if (S.tire && /Slick/.test(S.tire.kind)) add('tire', 'Non-DOT racing slicks', 250, 0.6, 2);
+    if (S.tire && /Slick/.test(S.tire.kind) && !S.tire.dot) add('tire', 'Non-DOT racing slicks', 250, 0.6, 2);
     if (p('nitrous') !== 'stock') add('nos', 'Nitrous connected on the road', 250, 0.3, 1);
     if (p('weight') === 'w1' || p('weight') === 'w2') add('int', 'Passenger seat and belts removed', 150, 0.3, 1);
     if (p('weight') === 'w3') add('glass', 'Lexan windows (not safety glass)', 200, 0.5, 1);

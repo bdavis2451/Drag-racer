@@ -1006,10 +1006,10 @@
     passes = passes || 1;
     inst.wear = inst.wear || {};
     var fs = G.awdShare(S), t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
-    t.w = Math.min(1, t.w + sim.tireE * (1 - fs) / (S.tire.m * (TIRE_LIFE[S.tire.kind] || 0.8) * 1e6)); t.n += passes;
+    t.w = Math.min(1, t.w + sim.tireE * (1 - fs) / (S.tire.m * (TIRE_LIFE[S.tire.kind] || 0.8) * (S.tire.life || 1) * 1e6)); t.n += passes;
     if (fs) {
       var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 });
-      f.w = Math.min(1, f.w + sim.tireE * fs / ((ft.m || S.tire.m) * (TIRE_LIFE[ft.kind] || 0.8) * 1e6)); f.n += passes;
+      f.w = Math.min(1, f.w + sim.tireE * fs / ((ft.m || S.tire.m) * (TIRE_LIFE[ft.kind] || 0.8) * (ft.life || 1) * 1e6)); f.n += passes;
     }
     if (S.trType !== 'auto' && S.clCapNew) {
       var c = inst.wear.clutch || (inst.wear.clutch = { w: 0, n: 0 });
@@ -1048,8 +1048,8 @@
     if (inst.ai) return;
     inst.wear = inst.wear || {};
     var t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
-    t.w = Math.min(1, t.w + km / (TIRE_KM[S.tire.kind] || 500));
-    if (G.awdShare(S)) { var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 }); f.w = Math.min(1, f.w + km / (TIRE_KM[ft.kind] || 500)); }
+    t.w = Math.min(1, t.w + km / ((TIRE_KM[S.tire.kind] || 500) * (S.tire.life || 1)));
+    if (G.awdShare(S)) { var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 }); f.w = Math.min(1, f.w + km / ((TIRE_KM[ft.kind] || 500) * (ft.life || 1))); }
   };
   // what fitting a fresh one costs: the same part, new
   G.servicePrice = function (inst, cat) {
