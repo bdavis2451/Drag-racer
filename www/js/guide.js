@@ -294,7 +294,7 @@
     ] },
     { id: 'wheels', g: 'build', t: 'Wheels and tires', cards: ['Wheel sizes'], see: ['wheelspin', 'wear', 'corners'], p: [
       "Each axle has its own wheel and tire (Upgrade > Wheels & Tires). A tire goes on a wheel of its diameter and one of its widths: the shop marks what fits.",
-      "Tires are picked in steps: the type (its bars show grip, how long it lasts and how it does on the street), the rim size, the width, then the height. Sizes that won't fit are greyed with the reason; another rim size comes with wheels to buy. Ray's pick on top is the tire he'd fit for that set.",
+      "Tires are picked in steps: the type (its bars show grip, how long it lasts and how it does on the street), the rim size, the width, then the height. Sizes that won't fit are grayed out with the reason; another rim size comes with wheels to buy. Ray's pick on top is the tire he'd fit for that set.",
       "Taller sidewalls (a 15 in wheel) give on the hit; a wider wheel stretches the tire and steadies it. Bias slicks grow taller down the track; radial slicks don't wrinkle and repeat pass after pass.",
       "Big brakes need big wheels (drag brakes clear 15s).",
       "Wider tires need room: rolled and pulled fenders give about an inch at either end (Suspension > Front / Rear Wheel Wells), tubs make room for big rear slicks on a rear-drive car, and a front-drive car's one-piece front end takes a big front slick.",

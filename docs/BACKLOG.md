@@ -77,6 +77,18 @@ the top of each section.
   questions (below).
 
 ## Waiting on a yes or no
+- **The career ladder's look (owner, Dec 4: doc only):** hide the locked
+  events, race nights as picture cards like the street spots, the King as
+  a face card, a one-line progress bar, classes shown only once reached,
+  fewer tabs. Research and questions: `docs/features/ladder-presentation.md`.
+- **Wording audit (owner, Dec 4: doc only):** seven paths pointing to old
+  places, names written two ways, "Finish 3" vs "Win 3", the ladder's
+  summary said twice, This Week's footer. Proposals and questions:
+  `docs/features/wording-audit.md`. (Fixed already: a fuel-injected
+  car's Rev Limiter hint, and my own "greyed".)
+- **Ray's tire pick on the drag set stays street legal** unless the car
+  runs slicks already or can't be driven on the road (my call overnight,
+  Dec 4: the drag set is the street set too). Keep, or let him pick slicks?
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
