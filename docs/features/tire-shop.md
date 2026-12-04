@@ -21,6 +21,43 @@ Status: **talk** (owner, Dec 4). No code until we agree on it.
   per type from the makers' catalogs, weights, prices, grip), then a list
   to pick from.
 
+## Research (Dec 4): real types and sizes
+Raw tables: `tire-sizes-data.md` (this folder); earlier ones in
+`big-wheels.md`. Read by plain download from the makers' catalogs and
+tiresize.com.
+
+**The real categories** (how tire sellers and makers sort them; UTQG
+treadwear from the tables):
+| Type | Real lines read | Treadwear | Rims (real) | In the game now |
+|---|---|---|---|---|
+| Economy (touring all-season) | Michelin Defender2, Goodyear Assurance MaxLife | 820-840 | 15-20 | Economy 195/60R15 + factory all-seasons |
+| Sport (ultra-high-performance all-season) | Michelin Pilot Sport All Season 4 | 340-540 | 16-23 | Sport 205-225 |
+| Performance (max performance summer) | Bridgestone Potenza Sport, Michelin PS4S, Nitto NT555 G2 | 300 | 16-23 | Performance 255-325 |
+| **Extreme (200 treadwear, new)** | Bridgestone RE-71RS, Yokohama A052, Kumho V730, Toyo R1R, Falken RT660, Hoosier TrackAttack Pro | 200 (R1R 140) | 14-20 | none: the A052 and RT660 sizes sit in "Sport" today |
+| R-compound (track, DOT) | Hoosier TrackAttack Race (R8/A8, the R7/A7's successors), Nitto NT01, Toyo R888R | 40-100 | 13-21 | 12 |
+| Road race slick | Hoosier radial circuit slicks | - | 13-18 (car sizes 15-18) | 1 |
+| Drag radial (DOT) | M/T ET Street S/S and R, Nitto NT555RII, Hoosier DOT drag radial | - | 15-22 | 16 |
+| Radial slick (non-DOT) | M/T Pro Bracket Radial, Hoosier drag and bracket radials | - | 15-20 | 5 |
+| Drag slick (bias) | M/T ET Drag, Hoosier bias slicks (67 sizes) | - | 13-16 | 10 |
+| Street slick (DOT bias) | M/T ET Street, Hoosier Quick Time Pro (26x9.5-15 to 33x22.5-15) | - | 14-17 | 1 (inside Slick) |
+| Front runner | M/T ET Front | - | 15-18 | 6 |
+| Truck (light truck, highway) | Nitto NT420V; factory LT all-seasons | - | 15-24 | factory + trucks' sizes |
+
+**What the tests say about grip** (search summaries only, see below):
+the RE-71RS led Tire Rack's 2025 200-treadwear test, with Hoosier's A7
+(R-compound) nearly its equal on average lap and narrowly quicker on one
+lap; 200TW tires come close to an R-compound for a lap or two, then fade
+sooner; all-season touring tires are clearly the slowest; standard touring
+tires are bought for tread life. Grassroots Motorsports' wear test: the
+A052 and RE-71RS were half a second quicker than the CR-S and P1 at 4/32
+in of tread; the RE-71RS lasts longer than the A052.
+
+**Not reached:** Tire Rack's test pages (the measured skidpad g, lap times
+and braking by category: Test 4F 2025, Test 4C 2025, the 2024 category
+test) return a bot check; tyrereviews.com and grassrootsmotorsports.com
+refuse downloads (403); Hoosier's old catalog PDF links are 404 (the
+catalog site has the data). Asked the owner (Dec 4).
+
 ## The owner (Dec 4)
 "Can we change our tire system a bit? Separate it into a few selections:
 first select which material/type the player wants (R compound, road
@@ -85,3 +122,18 @@ are the same ids), rivals (no change).
    bars; the set deciding which type opens first.
 4. More sizes and types you'd like to add (and when): more R-compound and
    road race slick sizes, more drag radials, others?
+
+## Sources (Dec 4)
+- Hoosier catalog: hoosiertirecatalog.com/products/circuit-racing/,
+  /products/performance-street/, /products/drag-racing/ (downloaded; size,
+  diameter, tread width, rim, compound).
+- tiresize.com: Bridgestone Potenza RE-71RS, Toyo Proxes R1R, Kumho Ecsta
+  V730, Michelin Defender2, Goodyear Assurance MaxLife, Michelin Pilot
+  Sport All Season 4, Bridgestone Potenza Sport (UTQG, overall diameter,
+  section width, rim range). Nankang CR-S: no page (404).
+- Search summaries only (pages blocked): Tire Rack 2025 Test 4F
+  (tirerack.com/tires/tests/extreme-performance-summer-track-tire-test?ttid=345),
+  Tire Rack category definitions (tirerack.com/tires/types), Tire Rack's
+  2024 category test (ttid=333), tyrereviews.com's write-up of Test 4F,
+  Grassroots Motorsports "How do today's top Super 200 tires perform as they
+  wear?", MX-5 Miata forum threads on 200TW vs 300TW and R-compounds.
