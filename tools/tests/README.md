@@ -75,7 +75,9 @@ What's what:
   progress line, the badge and teaser, NEW and the flip, the new-class
   banner, Season, the old ways in, The field, an old save;
   drawthru: the Draw-Through Kit on a carb with a turbo or centrifugal,
-  10 psi, no intercooler, the fuel's cooling, where it shows).
+  10 psi, no intercooler, the fuel's cooling, where it shows; boost: the
+  external gates' spring in Setup, creep from the turbo's size and the
+  target, ported / external gates, no intercooler on a draw-through).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not

@@ -408,6 +408,9 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Boost creep and springs (owner, Dec 6):** external gate springs in Setup
+  (5-18 psi), creep from the turbo's size for the engine and the target, no
+  intercooler on a draw-through (`docs/features/boost-creep.md`).
 - **Draw-through boost on a carb (owner, Dec 6, from their boosted 305):**
   a $400 Sport Draw-Through Kit, 10 psi on the carb you have, no
   intercooler, the fuel's cooling (~25 C), turbos and centrifugals

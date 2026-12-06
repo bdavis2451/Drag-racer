@@ -253,7 +253,7 @@
     ] },
     { id: 'boost', g: 'build', t: 'Turbos, blowers and boost control', see: ['boostheat', 'gearbox', 'tune-Engine'], p: [
       "A turbo's wastegate spring is the least boost it runs (the gate opens at spring pressure). With no boost controller it stays at the spring; a manual controller takes it to about twice the spring, an electronic one up to what the turbo's compressor can make.",
-      "A small internal gate on a big engine can't dump enough exhaust, so boost creeps past the target near redline; a ported gate halves the creep and an external gate stops it.",
+      "An internal gate can't dump enough exhaust when the turbo is small for the engine, so boost creeps past the target near redline, and more at a low target; a ported gate halves the creep and an external gate stops it. An external gate's spring is yours to pick (Setup, Wastegate Spring, 5 to 18 psi): a soft spring runs low boost cleanly.",
       "Factory turbos run what the ECU asks for, about 40% more with a flash. Blowers are set by the pulley. The Tune screen shows your range; the \"?\" by Boost Pressure says exactly what sets it.",
       "Boost by gear: with an electronic boost controller (or a tuned factory turbo ECU) you can cap the boost in each gear, the way racers do: less in 1st and 2nd where the tires can't take it, the full target from where they can. On a car that spins, a lower 1st-gear boost is often quicker than full boost and traction control.",
       "Head studs: factory head bolts stretch past about 22 psi and the head lifts off the gasket (a factory turbo engine holds a little more than its own boost). Studs and an MLS gasket hold about 40 psi, an O-ringed block about 75."

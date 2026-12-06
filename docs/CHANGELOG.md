@@ -2,6 +2,22 @@
 
 Short notes for testing, newest first.
 
+## Wastegate springs, a truer boost creep, no intercooler on a draw-through
+
+- **Pick your wastegate spring** on the external gates (External Wastegate,
+  Dual Gates): Setup > Engine > Wastegate Spring, 5 / 7 / 10 / 14 / 18 psi.
+  The spring is the least boost it runs, so a 7 psi spring runs a clean
+  7 psi with no creep.
+- **Boost creep is truer:** it comes from how small the turbo is for the
+  engine, and it's worse at a low target. A T3/T4 on a 5.0 creeps a lot on
+  its internal gate; a big turbo or a small engine hardly at all. A ported
+  gate still halves it, an external gate still stops it.
+- **No intercooler on a draw-through:** fitting the kit sends the
+  intercooler to your shelf (sell it there), and it can't go back on with
+  the kit. A car that had both gets the intercooler on the shelf.
+- **Try:** the boosted Monte: Wastegate Spring 7 psi, Boost 7. **Look out
+  for:** creep on a car that didn't creep before (or the other way round).
+
 ## A fix: the hot-charge tip on a draw-through
 
 - On a draw-through the "Hot intake charge" note told you to add an

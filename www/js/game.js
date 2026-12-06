@@ -41,6 +41,7 @@
     try { raceCarV1(s); } catch (e) { /* keep what loaded */ }
     try { fwdPartsV1(s); } catch (e) { /* keep what loaded */ }
     try { truckTiresV1(s); } catch (e) { /* keep what loaded */ }
+    try { dtIcV1(s); } catch (e) { /* keep what loaded */ }
     try { bigWheelsV1(s); } catch (e) { /* keep what loaded */ }
     // traction control used to come switched off: cars that have the ECU and
     // never turned it on get it on, once
@@ -360,6 +361,20 @@
   // own wheels with the old factory id is that factory set: it follows. (A
   // shop 305/30R20 on 20 in wheels stays what it is.)
   var TRUCK_TIRE_WAS = { lightning: 'st_305', diesel: 'st_305', hauler: 'st_255' };
+  // (owner, Dec 6) an intercooler can't go on a draw-through: a car that has
+  // both comes out of it with the intercooler on the shelf, once
+  function dtIcV1(s) {
+    if (s.dtIcV1) return;
+    (s.cars || []).forEach(function (c) {
+      var p = c.parts || {};
+      if (!p.ic || p.ic === 'stock' || !DR.drawThruOn || !DR.drawThruOn(c)) return;
+      var opt = DR.getOption('ic', c, p.ic) || {};
+      s.inv = s.inv || []; s.inv.push({ uid: s.uid++, cat: 'ic', id: p.ic, price: opt.price || 0, eng: G.isEngineBound('ic') ? c.engine : undefined, car: G.isCarBound('ic') ? c.carId : undefined, from: c.uid });
+      c.spent = Math.max(0, (c.spent || 0) - (opt.price || 0));
+      delete p.ic;
+    });
+    s.dtIcV1 = true;
+  }
   function truckTiresV1(s) {
     if (s.truckTiresV1) return;
     ((s.pit && s.pit.sets) || []).forEach(function (z) {
@@ -678,6 +693,7 @@
       if (item.cat === 'carb') return DR.hasMpi(inst) ? 'This engine runs port fuel injection now (Multiport EFI Manifold)' : 'Only for an engine that came with a carburetor';
       return 'Does not fit this car';
     }
+    if (item.cat === 'ic' && DR.drawThruOn && DR.drawThruOn(inst)) return 'Can\'t go on a draw-through: the fuel would drop out in it';
     if (item.cat === 'weight' && DR.getOption('chassis', inst).tube) return 'A tube chassis is already as light as it gets';
     if (item.cat === 'engine' && item.id === inst.engine) return 'Already in this car';
     if (item.cat === 'engine') { var fit = DR.swapFit(inst, item.id); if (fit.block) return fit.block; }
@@ -767,6 +783,8 @@
     }
     clearTune(inst, cat, fiWas);
     if (cat === 'layout') swapBoxKind(inst);
+    // (owner, Dec 6) an intercooler can't go on a draw-through: it comes off to the shelf
+    if (inst.parts.ic && DR.drawThruOn && DR.drawThruOn(inst)) { stash(inst, 'ic'); delete inst.parts.ic; inst.icOff = true; }
     // the traction-control ECU comes with traction control switched on
     if (cat === 'ecu' && (DR.getOption('ecu', inst).ecu || 0) >= 3 && !(inst.tune && inst.tune.tcSlip > 0)) { inst.tune = inst.tune || {}; inst.tune.tcSlip = DR.TC_DEFAULT; }
   }
@@ -803,7 +821,8 @@
     if (item.wear) { inst.wear = inst.wear || {}; inst.wear[item.cat] = { w: item.wear, n: item.passes || 0 }; }
     inst.spent += item.price;
     G.save();
-    return { ok: true, msg: 'Installed ' + G.partName(item) };
+    var icNote = inst.icOff ? ' (the intercooler went to your shelf: it can\'t go on a draw-through)' : ''; delete inst.icOff;
+    return { ok: true, msg: 'Installed ' + G.partName(item) + icNote };
   };
   // Why a part can't come off right now ('' if it can).
   G.removeIssue = function (inst, cat) {

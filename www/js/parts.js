@@ -348,9 +348,12 @@
     opt('ws1', 'Stiffer Actuator Spring (10 psi)', 150, { gate: 0.76, spring: 10, ctrl: 'none', creep: 1 }, 'A 10 psi spring: it runs 10 psi, no more, no less.'),
     opt('ws2', 'Manual Boost Controller', 300, { lvl: 2, gate: 0.82, spring: 7, ctrl: 'mbc', creep: 1 }, 'A bleed valve on the actuator line holds the gate shut longer: 7 psi spring, up to 14 psi.'),
     opt('ws3', 'Ported Gate + 10 psi Spring + Controller', 650, { lvl: 2, gate: 0.86, spring: 10, ctrl: 'mbc', creep: 0.5 }, 'A ported flapper flows more (half the boost creep), a 10 psi spring and a manual controller: 10 to 20 psi.'),
-    opt('wg1', 'External Wastegate + Manual Controller', 900, { gate: 0.9, spring: 10, ctrl: 'mbc', creep: 0 }, 'A big external gate: no boost creep. 10 psi spring with a manual controller: 10 to 20 psi.'),
-    opt('wg2', 'Dual Gates + Electronic Boost Controller', 2200, { gate: 1, spring: 10, ctrl: 'ebc', creep: 0 }, 'Two external gates and an electronic controller: any target from 10 psi up to the turbo\'s limit, no creep, and boost by gear.')
+    opt('wg1', 'External Wastegate + Manual Controller', 900, { gate: 0.9, spring: 10, ctrl: 'mbc', creep: 0, ext: true }, 'A big external gate: no boost creep. Its spring is your pick in Setup (5 to 18 psi, 10 to start), and the manual controller runs up to twice the spring.'),
+    opt('wg2', 'Dual Gates + Electronic Boost Controller', 2200, { gate: 1, spring: 10, ctrl: 'ebc', creep: 0, ext: true }, 'Two external gates and an electronic controller: any target from the spring (your pick in Setup, 5 to 18 psi) up to the turbo\'s limit, no creep, and boost by gear.')
   ]};
+  // (owner, Dec 6) an external gate's spring, swapped in Setup: real gates
+  // take springs from about 4 to 23 psi (docs/features/boost-creep.md)
+  DR.WG_SPRINGS = [5, 7, 10, 14, 18];
   // bov: how long boost hangs on while the throttle is shut for a shift (s)
   C.bov = { name: 'Blow-Off Valve', needsTurbo: true, options: [
     opt('stock', 'No Blow-Off Valve', 0, { bov: 0.15 }, 'Compressor surge kills boost on every shift.'),

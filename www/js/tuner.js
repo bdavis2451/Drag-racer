@@ -221,6 +221,8 @@
       if (it.k === 'boost') {
         var step = ss.who.eng >= 70 ? 1.5 : ss.who.eng >= 45 ? 1 : 0.5, bd = def('boost'), S1 = G.spec(inst);
         if (it.b == null) { it.b = val(ss, 'boost'); it.dir = 0; it.n = 0; }
+        // (an external gate: below the spring takes a softer spring, the stiffest one under the target)
+        if (S1.wgExt && it.b < bd.min(S1)) { var si = 0; DR.WG_SPRINGS.forEach(function (p, i) { if (p <= it.b) si = i; }); setTune(ss, 'wgSpring', si); S1 = G.spec(inst); }
         setTune(ss, 'boost', Math.round(clamp(it.b, bd.min(S1), bd.max(S1)) * 2) / 2);
         S = G.spec(inst); l = limits(ss, S); it.n++;
         // a tuned diesel runs all the air the head gasket holds (more air

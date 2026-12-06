@@ -635,7 +635,10 @@
         if (fiU.price && !e.diesel) S.maxBoost = Math.round(S.maxBoost * gate.gate * 2) / 2;   // rival builds: the old gate model
       } else {
         var fSpring = oem && e.fi ? Math.round(e.fi.boost * 0.7 * 2) / 2 : 0;
-        var spring = Math.max(gate.spring || 7, fSpring), ctrl = gate.ctrl || 'none', top;
+        // (an external gate's spring is the player's pick: Setup, Wastegate Spring)
+        var wsI = gate.ext && inst.tune && inst.tune.wgSpring != null ? clamp(Math.round(inst.tune.wgSpring), 0, DR.WG_SPRINGS.length - 1) : null;
+        S.wgExt = !!gate.ext && !oem;
+        var spring = wsI != null && S.wgExt ? DR.WG_SPRINGS[wsI] : Math.max(gate.spring || 7, fSpring), ctrl = gate.ctrl || 'none', top;
         if (oem && (DR.partId('wastegate', inst) === 'stock' || e.diesel)) { ctrl = 'ecu'; spring = fSpring; top = tuned ? e.fi.boost * 1.4 : e.fi.boost; }
         // a diesel turbo runs what the fuel drives it to (gate-less or
         // set high): the turbo's own limit
@@ -645,8 +648,14 @@
         S.boostMin = Math.min(spring, S.maxBoost);
         // an electronic controller (or a tuned factory ECU) can set boost per gear
         S.ebc = ctrl === 'ebc' || (ctrl === 'ecu' && tuned);
-        // creep: internal gates on a bolt-on turbo, worse on a big engine
-        if (!oem && !e.diesel) S.creep = Math.round((gate.creep || 0) * clamp((airDisp(e) * S.red / 1000 - 8) / 10, 0, 1) * 4 * 2) / 2;
+        // creep (owner, Dec 6: docs/features/boost-creep.md): an internal gate
+        // can't bypass enough exhaust when the turbine is small for the
+        // engine's air at redline; a low target needs more bypassed, so it
+        // creeps more (set once the target's known: S.creepBase). A ported
+        // gate halves it, an external gate has none
+        var tbFit = airDisp(e) * S.red / 1000 / ((fiU.flow || 400) / 30);
+        S.creepBase = !oem && !e.diesel ? (gate.creep || 0) * clamp((tbFit - 0.8) * 3, 0, 6) : 0;
+        S.creep = Math.round(S.creepBase * 2) / 2;
         S.boostWhy.spring = S.boostMin; S.boostWhy.ctrl = ctrl; S.boostWhy.ctrlMax = Math.round(top * 2) / 2; S.boostWhy.creep = S.creep;
       }
     }
@@ -846,6 +855,8 @@
     // a diesel's fuel setting: the share of what the calibration asks for
     if (S.dsl) S.dsl.fuelK = (T.dslFuel || 100) / 100;
     S.boostSet = S.fiType === 'none' ? 0 : T.boost;
+    // the creep at this target: a low target creeps more, a high one less
+    if (S.creepBase) { S.creep = Math.min(8, Math.round(S.creepBase * clamp(10 / Math.max(S.boostSet, 4), 0.6, 1.5) * 2) / 2); if (S.boostWhy) S.boostWhy.creep = S.creep; }
     // ---- jetting (a carb or mechanical injection): the jets meter fuel
     // for the air the engine pulls. Breathing parts (heads, cam, headers,
     // a bigger carb's signal) lean it out, about 4 jet sizes from stock to
@@ -996,6 +1007,7 @@
     var fiDef = S.eng.fi && S.fiId === S.eng.fi.part ? S.eng.fi.boost : S.diesel ? S.maxBoost : Math.min(8, S.maxBoost);
     return {
       boost: fiDef,
+      wgSpring: DR.WG_SPRINGS ? DR.WG_SPRINGS.indexOf(10) : 2,   // (an external gate: 10 psi to start)
       dslFuel: 100,
       // manuals launch near peak torque, or for a turbo near its full-boost
       // rpm (a 2-step builds boost there before the clutch drops)
@@ -1039,6 +1051,11 @@
     { key: 'boost', label: 'Boost Pressure', unit: 'psi', step: 0.5, min: function (S) { return S.boostMin || 0; }, max: function (S) { return S.maxBoost; },
       show: function (S) { return S.fiType !== 'none'; }, req: 'Requires a turbo or supercharger', group: 'Engine',
       help: 'More boost = more power, but watch how much your engine takes on its fuel (knock) and your internals.' },
+    // (owner, Dec 6) an external gate's spring: the least boost it runs
+    { key: 'wgSpring', label: 'Wastegate Spring', unit: '', step: 1, min: function () { return 0; }, max: function () { return DR.WG_SPRINGS.length - 1; },
+      show: function (S) { return !!S.wgExt; }, req: 'Requires an external wastegate', group: 'Engine',
+      fmt: function (v) { return DR.WG_SPRINGS[Math.round(v)] + ' psi'; },
+      help: 'The gate opens at spring pressure, so the spring is the least boost it runs. A manual controller goes up to twice the spring, an electronic one to the turbo\'s limit. A soft spring runs low boost cleanly (no creep on an external gate).' },
     { key: 'dslFuel', label: 'Fuel', unit: '%', step: 5, min: function () { return 60; }, max: function () { return 100; },
       show: function (S) { return !!(S.dsl && S.dsl.tune >= 1); }, only: function (S) { return !!S.dsl; }, req: 'Requires a diesel tune (handheld or race)', group: 'Engine',
       help: 'How much of the fuel your tune and injectors can deliver it gets. On a diesel the fuel makes the power: less fuel is less power, a cooler exhaust and less load on the pistons, rods and gearbox. Turn it down when the exhaust runs hot (more fuel than the turbo has air for).' },
@@ -1268,12 +1285,12 @@
     } else {
       if (w.ctrl === 'ecu') out.push('Factory turbo: the ECU holds ' + S.eng.fi.boost + ' psi' + (S.tuned ? ', and your flash lets it run up to ' + w.ctrlMax + ' psi.' : '. A flash lets it run about 40% more; a boost controller works too.'));
       else {
-        out.push('Wastegate spring: ' + w.spring + ' psi. The gate opens at spring pressure, so that is the least boost it runs.');
+        out.push('Wastegate spring: ' + w.spring + ' psi. The gate opens at spring pressure, so that is the least boost it runs.' + (S.wgExt ? ' Swap it in Setup (Wastegate Spring, 5 to 18 psi).' : ''));
         out.push(w.ctrl === 'none' ? 'No boost controller: boost stays at the spring. A manual controller doubles it; an electronic one goes to the turbo\'s limit.' :
           w.ctrl === 'mbc' ? 'Manual boost controller: up to twice the spring, ' + w.ctrlMax + ' psi.' : 'Electronic boost controller: any target up to the turbo\'s limit.');
       }
       out.push('This turbo\'s compressor tops out at ' + w.comp + ' psi (past that it chokes and overspeeds).');
-      if (w.creep) out.push('The internal wastegate is too small for this engine: boost creeps ' + w.creep + ' psi over the target near redline. A ported gate halves it; an external gate stops it.');
+      if (w.creep) out.push('The internal wastegate can\'t bypass enough exhaust: this turbo is small for the engine, so boost creeps ' + w.creep + ' psi over the target near redline (more at a low target). A ported gate halves it; an external gate stops it.');
     }
     if (w.untuned) out.push('No ECU tune: about ' + w.untuned + ' psi is all the stock tune can fuel and time. More runs lean and knocks.');
     if (w.carb && w.carb.dt) out.push('The ' + w.carb.name + ' runs draw-through (the Draw-Through Kit): up to ' + w.carb.psi + ' psi, and its flow caps the power. A blow-through carb or EFI takes more.' + (S.icWasted ? ' The intercooler does nothing on a draw-through.' : ''));

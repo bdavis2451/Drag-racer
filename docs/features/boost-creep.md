@@ -47,6 +47,26 @@ run an intercooler on a draw through maybe?"
    target (more exhaust to bypass), still halved by a ported gate and gone
    with an external one. Numbers checked against the cars' turbo builds.
 
+## Build notes (Dec 6)
+- `parts.js`: `DR.WG_SPRINGS` = 5 / 7 / 10 / 14 / 18; the external gates
+  (`wg1`, `wg2`) carry `ext: true`, their lines say the spring is yours.
+- `physics.js`: the gate block reads `inst.tune.wgSpring` (an index) on an
+  external gate (`S.wgExt`); the setting `wgSpring` in Setup > Engine
+  (shown on an external gate; 10 psi to start, `tuneDefaults`). Creep:
+  `S.creepBase` = gate factor x clamp((litres x redline/1000 / (turbo
+  flow hp / 30) - 0.8) x 3, 0, 6), then at the target: x clamp(10 /
+  target, 0.6, 1.5), at most 8 psi. Examples (internal gate): the Fox's
+  5.0 with the 5057 6.5 psi at 7 psi, 3.5 at 14; with a 7685 none; a 1.8
+  with the 5057 1.5; the old model gave 4 / 4 / 3. Rivals use their own
+  gate model: the snapshot is identical. The "?" and the parts list say it.
+- `game.js`: the intercooler comes off to the shelf when a draw-through
+  goes on (`setPart`; the install's message says so), can't be fitted with
+  it (`partFitIssue`), and an old save with both gets it on the shelf once
+  (`dtIcV1`).
+- `tuner.js`: on an external gate, a target below the spring takes the
+  stiffest spring under it.
+- Guide: the creep and spring line. Test: `tools/tests/refine/boost.js`.
+
 [wg]: https://en.wikipedia.org/wiki/Wastegate
 [cobb]: https://www.cobbtuning.com/subaru-tuning-a-quick-look-into-boost-creep/
 [ef]: https://engineerfix.com/what-is-boost-creep-and-how-do-you-fix-it/
