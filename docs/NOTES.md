@@ -226,8 +226,11 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   (waiting on the PixelLab subscription).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
-- **Who it's for (Dec 6):** mostly the owner and their friends; maybe never
-  for market. Weigh polish for them over store concerns.
+- **Who it's for (Dec 6):** mostly the owner and their friends; **fun first,
+  polish still wanted**, and keep a store release possible (the App Store
+  for a couple of dollars). So: nothing that would block a store later
+  without saying so (real brand names and logos, music or art we don't own,
+  tracking or ads); flag such things when they come up.
 - **Time in the game:** keep it as is for now (Dec 6); open question,
   parked in BACKLOG.
 - Plain, short replies; questions as multiple choice; "don't mean to
