@@ -2,6 +2,18 @@
 
 Short notes for testing, newest first.
 
+## A fix: a turbo on a carb says why it makes no boost
+
+- **A factory carb can't take boost** (a turbo blows into it, and only a
+  sealed blow-through carb or EFI holds that), so a turbo on the stock
+  Quadrajet stays at 0 psi. That was the rule already, but the game only
+  said it behind the "?". Now Setup > Boost Pressure says it under the
+  slider, the turbo's shop window warns before you buy, its line in the
+  shop says it, and the parts list marks the carb "Can't take boost".
+- **What fixes it:** Fuel & Spark > Carburetor & Induction: the Blow-Through
+  950 carb (it shows once a turbo is on) or the Holley Sniper EFI; both
+  open at Pro level.
+
 ## Wording cleanup
 
 - **Menus point to the right places:** hints that said "Upgrade > Tune"

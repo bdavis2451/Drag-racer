@@ -715,7 +715,7 @@
       if (def.key === 'boost') why.push(h('div', {}, h('div', { class: 'plvl' }, 'RANGE ' + (S.boostMin || 0) + '-' + S.maxBoost + ' PSI: WHY'), DR.boostWhy(S).map(function (l) { return h('p', {}, '• ' + l); })));
       if (def.key === 'jets' && !G.state.settings.sim) why.push('Best power is right on to a touch rich (about 12.5-12.8:1).' + ((DR.getOption('logger', inst).log || 0) >= 1 ? '' : ' A data logger (Fuel & Spark) adds a wideband for the exact number.') + ' The tuner can jet it for you.');
       if (labSpan) labSpan.appendChild(UI.info(def.label, why));
-      var short = def.key === 'psi' ? 'Ideal: ' + S.tire.optP + ' psi.' : def.key === 'boost' ? 'Range ' + (S.boostMin || 0) + '-' + S.maxBoost + ' psi' + (S.dsl ? '; the head gasket holds about ' + S.headPsi + ' psi.' : S.knock < S.maxBoost ? '; knocks past about ' + S.knock + ' psi on this fuel.' : '.') : '';
+      var short = def.key === 'psi' ? 'Ideal: ' + S.tire.optP + ' psi.' : def.key === 'boost' && S.boostWhy && S.boostWhy.carb && !S.boostWhy.carb.psi ? 'No boost: the ' + S.boostWhy.carb.name + ' can\'t take it. It needs ' + DR.carbNeeds(S.boostWhy.type) + '.' : def.key === 'boost' ? 'Range ' + (S.boostMin || 0) + '-' + S.maxBoost + ' psi' + (S.dsl ? '; the head gasket holds about ' + S.headPsi + ' psi.' : S.knock < S.maxBoost ? '; knocks past about ' + S.knock + ' psi on this fuel.' : '.') : '';
       if (short) row.appendChild(h('div', { class: 'help' }, short));
       // jets: how the plugs read (any data logger brings a wideband: the
       // exact air/fuel ratio)

@@ -1123,7 +1123,7 @@
     if (cat === 'fi') {
       var st = DR.stockPart('fi', inst);
       list.push({ id: st, name: st === 'none' ? 'None (Naturally Aspirated)' : DR.FI[st].name + ' (Factory)', price: 0, desc: st === 'none' ? '' : 'Max ' + DR.FI[st].maxBoost + ' psi, feeds ~' + DR.FI[st].flow + ' hp.' });
-      var fEng = inst.engine || car.engine, fCur = DR.partId('fi', inst);
+      var fEng = inst.engine || car.engine, fCur = DR.partId('fi', inst), fCb = DR.carbOf ? DR.carbOf(inst) : null, onCarb = !!fCb && fCb.efi !== 'mpfi';
       if (st !== 'none' && DR.FI[st].type === 'turbo') { var tbf = DR.turboSpec(st, DR.ENGINES[fEng]); if (tbf && tbf.name) list[0].name = tbf.name + ' (Factory)'; }
       DR.FI_SHOP.forEach(function (f) {
         var u = DR.FI[f], dE = !!DR.ENGINES[fEng].diesel;
@@ -1132,7 +1132,7 @@
         // a diesel gets diesel turbos, no blowers; blowers sized to the engine
         if (f !== fCur && (u.type !== 'turbo' ? dE || (DR.blowerFits && !DR.blowerFits(f, fEng)) : (!!u.diesel !== dE || (DR.turboFitsBuilt && !DR.turboFitsBuilt(f, fEng))))) return;
         list.push({ id: f, name: u.name, price: u.price, lvl: u.lvl, tune: 'hard', group: u.type !== 'turbo' ? 'Superchargers' : u.compound ? 'Compound turbos' : u.twin ? 'Twin turbos' : 'Single turbos',
-          desc: u.desc + ' Max ' + u.maxBoost + ' psi, feeds ~' + u.flow + ' hp. Needs an ECU tune: the stock one can only run ~5 psi. Plan on injectors and a pump too.' });
+          desc: u.desc + ' Max ' + u.maxBoost + ' psi, feeds ~' + u.flow + ' hp. ' + (onCarb ? 'On a carb it makes boost only with ' + DR.carbNeeds(u.type) + '.' : 'Needs an ECU tune: the stock one can only run ~5 psi. Plan on injectors and a pump too.') });
       });
       return list;
     }

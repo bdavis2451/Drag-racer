@@ -1164,6 +1164,7 @@
     var fs = DR.fuelShort(S);
     if (fs.ratio > 1.02) out[fs.by] = out[fs.by] || (fs.nos ? 'Can\'t feed the nitrous' : 'Running lean');
     if (S.untuned && S.untuned.length) out.ecu = 'Needs a tune';
+    if (S.boostWhy && S.boostWhy.carb && !S.boostWhy.carb.psi) out.carb = 'Can\'t take boost';
     if ((S.fiType !== 'none' && (S.boostTop || S.boostSet) > S.sparkPsi) || S.nosCut) out.ignition = 'Misfiring';
     var nk = S.nosKnock || 0, onSpray = nk ? ' on the spray' : '';
     if (S.fiType !== 'none' && !S.diesel && (S.boostTop || S.boostSet) > S.knockTop - nk + 0.5) out.fueltype = 'Detonating' + onSpray + ' at ' + (S.boostTop || S.boostSet) + ' psi';
@@ -1245,6 +1246,10 @@
     return { ratio: Math.max(ri, rp), ri: ri, rp: rp, by: inj ? 'injectors' : 'fuelpump', need: inj ? injNeed : pumpNeed, cap: inj ? injCap : pumpCap, nos: nos > 0 && (inj ? S.nosFuel === 'inj' : true) };
   };
   // Why the boost range is what it is, as lines for the tuning screen.
+  // what a carbureted engine needs before a power adder makes boost (a
+  // turbo or centrifugal: a blow-through carb; a Roots or screw blower:
+  // blower carbs; EFI takes either)
+  DR.carbNeeds = function (type) { return (type === 'turbo' || type === 'cent' ? 'a blow-through carb' : 'blower carbs') + ' or EFI (Fuel & Spark)'; };
   DR.boostWhy = function (S) {
     var w = S.boostWhy || {}, out = [];
     if (w.type === 'none' || !w.type) return out;

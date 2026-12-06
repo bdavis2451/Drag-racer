@@ -896,6 +896,7 @@
       fits ? UI.riskBox(S1) : null,
       wtFitBox(inst, cat, id, S1, function () { close(); }),
       WT_PAIR[cat] ? null : fitDelta(S0, S1),
+      cat === 'fi' && S1.boostWhy && S1.boostWhy.carb && !S1.boostWhy.carb.psi ? h('div', { class: 'warnbox' }, 'Your ' + S1.boostWhy.carb.name + ' can\'t take boost: this makes no boost until ' + DR.carbNeeds(S1.boostWhy.type) + ' goes on.') : null,
       cat === 'fi' && DR.FI[id] && DR.FI[id].type === 'turbo' ? UI.turboSheet(inst, id, S0, S1) : null,
       cat === 'engine' && opt.fit && opt.fit.block ? h('div', { class: 'warnbox' }, opt.fit.block + '.') : null,
       cat === 'engine' ? h('div', { class: 'dim' }, 'Swapping engines moves your current engine and its engine parts to your shelf. The install is paid when the engine goes in.') : null,

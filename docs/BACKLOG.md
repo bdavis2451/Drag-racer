@@ -67,58 +67,21 @@ the top of each section.
 
 ## In progress
 
-- **Drivable races' polish pass** (step 5, `docs/features/drivable-circuit.md`;
-  owner, Dec 3: go, all four): car models (the boxy dragster and Pro Mod,
-  open pickup beds, odd shapes; rivals too), four dashboards (modern,
-  classic, race car, truck), the game's engine sound in the 3D races, a
-  rear-view mirror and a tidier HUD, assist settings in the pause menu.
-  **Dec 3:** car models, dashboards and the mirror done (parts 1-3; the
-  assists were already in the pause menu). Engine sound and the HUD:
-  questions (below).
+Nothing (Dec 6).
 
 ## Waiting on a yes or no
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
-- **Controller support everywhere (owner, Dec 4):** **Built Dec 4**
-  (`docs/features/controller.md`): menus, the drag races, the 3D races'
-  pause menu. **Swept Dec 4:** every screen walked; cards, rails, tabs and
-  lists reachable; sliders and lists step with left / right.
-- **Hot Laps (owner, Dec 4, from a playthrough; after the night's other
-  items):** the Hot Lap events are difficult; not sure about the ghost
-  there; a rewind doesn't make the lap count again after an off-track
-  mistake has been rewound and fixed (today a lap you rewind in never
-  counts: the pause menu says so). Look into all three, then talk.
-  **Owner (Dec 4):** a rewound lap counts if it ends clean; a Hot Lap is
-  won by beating the second-quickest regular's lap; the Hot Lap ghost is
-  off by default (a switch in the pause menu). **Built Dec 4.**
-- **The unlock icon (owner, Dec 4: "note for later"):** the gift/present
-  shown when a race unlocks an item reads as "you'll receive a part".
-  Change it to an open lock (or similar). **Done Dec 4** (owner: yes): 🔓.
-- **Carb engines' rev limit (owner, Dec 4):** stock carbureted V8s stopped
-  hard at the factory redline. **Built Dec 4** (owner: no limiter on a
-  stock carb V8, a $200 rev limiter box, the CDI box says it has one):
-  `docs/features/carb-rev-limit.md`.
-- **Tire shop in steps (owner, Dec 4):** type, then rim size, then width,
-  then height; wheels in the same flow; Ray's pick; bars on the type cards;
-  the set picks where you start; a 200-treadwear type; sizes fleshed out.
-  **Built Dec 4:** the catalog (150 tires, twelve types) and the stepped
-  shop with Ray's pick and the bars (`docs/features/tire-shop.md`). Parked:
-  the size grid, if width-then-height doesn't play well.
-
-- **Engine sound in the 3D races (polish, Dec 3):** **Built Dec 4**
-  (owner: rivals' engines, shifts and turbo, tire squeal). Was: your own engine
-  already plays there (since step 1: the game's engine voice following
-  your revs, boost and wheelspin). What more: rivals' engines when they're
-  near, your shifts and the turbo's sounds like the drag races, tire
-  squeal in a slide, or leave it?
-- **The race HUD (polish, Dec 3):** **Done Dec 4** (owner: drop the
-  ahead and behind names). Was: it was already fairly tidy (lap and
-  times on the left, the position at the top, speed and gear at the
-  bottom); the position now sits under the cockpit's mirror. Anything on
-  it that bothers you (too many words on the left, sizes, the ahead and
-  behind names)?
+- **The first turbo on a carb (owner's bug, Dec 6):** the Sport-level 5057
+  turbo can go on a carbureted car, but nothing that lets a carb take boost
+  opens before Pro (the Blow-Through 950 carb, the Sniper EFI), so the
+  turbo sits at 0 psi till then. The messages are fixed (it says why
+  everywhere now). The design question: move the Blow-Through 950 to Sport
+  so it arrives with the first turbo; let the factory carb run a small
+  draw-through boost (real 1970s-80s kits, Buick's turbo Quadrajet: a few
+  psi); or leave it (a carb car's turbo waits for Pro).
 
 - **Balance run-throughs (owner, Dec 2):** full career run-throughs for
   balance once the career is more solid. Until then the steep ramp across
@@ -275,6 +238,52 @@ to answer later.
 
 Work that shipped, kept word for word from where it sat; a note says what
 changed since.
+
+- **Drivable races' polish pass** (step 5, `docs/features/drivable-circuit.md`;
+  owner, Dec 3: go, all four): car models (the boxy dragster and Pro Mod,
+  open pickup beds, odd shapes; rivals too), four dashboards (modern,
+  classic, race car, truck), the game's engine sound in the 3D races, a
+  rear-view mirror and a tidier HUD, assist settings in the pause menu.
+  **Dec 3:** car models, dashboards and the mirror done (parts 1-3; the
+  assists were already in the pause menu). Engine sound and the HUD:
+  questions (below).
+- **Controller support everywhere (owner, Dec 4):** **Built Dec 4**
+  (`docs/features/controller.md`): menus, the drag races, the 3D races'
+  pause menu. **Swept Dec 4:** every screen walked; cards, rails, tabs and
+  lists reachable; sliders and lists step with left / right.
+- **Hot Laps (owner, Dec 4, from a playthrough; after the night's other
+  items):** the Hot Lap events are difficult; not sure about the ghost
+  there; a rewind doesn't make the lap count again after an off-track
+  mistake has been rewound and fixed (today a lap you rewind in never
+  counts: the pause menu says so). Look into all three, then talk.
+  **Owner (Dec 4):** a rewound lap counts if it ends clean; a Hot Lap is
+  won by beating the second-quickest regular's lap; the Hot Lap ghost is
+  off by default (a switch in the pause menu). **Built Dec 4.**
+- **The unlock icon (owner, Dec 4: "note for later"):** the gift/present
+  shown when a race unlocks an item reads as "you'll receive a part".
+  Change it to an open lock (or similar). **Done Dec 4** (owner: yes): 🔓.
+- **Carb engines' rev limit (owner, Dec 4):** stock carbureted V8s stopped
+  hard at the factory redline. **Built Dec 4** (owner: no limiter on a
+  stock carb V8, a $200 rev limiter box, the CDI box says it has one):
+  `docs/features/carb-rev-limit.md`.
+- **Tire shop in steps (owner, Dec 4):** type, then rim size, then width,
+  then height; wheels in the same flow; Ray's pick; bars on the type cards;
+  the set picks where you start; a 200-treadwear type; sizes fleshed out.
+  **Built Dec 4:** the catalog (150 tires, twelve types) and the stepped
+  shop with Ray's pick and the bars (`docs/features/tire-shop.md`). Parked:
+  the size grid, if width-then-height doesn't play well.
+- **Engine sound in the 3D races (polish, Dec 3):** **Built Dec 4**
+  (owner: rivals' engines, shifts and turbo, tire squeal). Was: your own engine
+  already plays there (since step 1: the game's engine voice following
+  your revs, boost and wheelspin). What more: rivals' engines when they're
+  near, your shifts and the turbo's sounds like the drag races, tire
+  squeal in a slide, or leave it?
+- **The race HUD (polish, Dec 3):** **Done Dec 4** (owner: drop the
+  ahead and behind names). Was: it was already fairly tidy (lap and
+  times on the left, the position at the top, speed and gear at the
+  bottom); the position now sits under the cockpit's mirror. Anything on
+  it that bothers you (too many words on the left, sizes, the ahead and
+  behind names)?
 
 - **Style > Wheels "Go to Wheels & Tires" opens the wrong part** (found Nov
   28 in the big-wheels build): once the parts list has been opened in a
