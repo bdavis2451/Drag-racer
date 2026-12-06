@@ -2,6 +2,13 @@
 
 Short notes for testing, newest first.
 
+## A fix: the hot-charge tip on a draw-through
+
+- On a draw-through the "Hot intake charge" note told you to add an
+  intercooler, which can't help there. It now points to water-meth
+  injection (Power Adders), or E85 or methanol through an alcohol carb.
+  Water-meth takes the owner's Monte from 78 C to 60 C at 10 psi.
+
 ## A Draw-Through Kit: boost on the carb you have
 
 - **New in Fuel & Spark: the Draw-Through Turbo Kit** ($400, Sport). It

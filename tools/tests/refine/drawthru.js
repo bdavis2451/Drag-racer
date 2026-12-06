@@ -42,6 +42,10 @@ const PORT = process.env.PORT || 8131;
   if (r.blow.applies || r.blow.dt) bad.push('blow-through carb ' + JSON.stringify(r.blow));
   if (!r.cent.applies || !r.cent.dt || r.cent.max > 10) bad.push('centrifugal ' + JSON.stringify(r.cent));
   if (r.roots || r.efi) bad.push('roots / efi ' + JSON.stringify([r.roots, r.efi]));
+  // the hot-charge advice on a draw-through: not an intercooler (owner, Dec 6)
+  const hot = await p.evaluate(() => { const G = DR.Game, inst = G.car(); inst.parts.fi = 't_budget'; inst.parts.wastegate = 'wg1'; inst.parts.drawthru = 'dt1'; delete inst.parts.carb; return DR.riskOf(G.spec(inst)).notes.filter(n => /Hot intake/.test(n))[0] || ''; });
+  console.log('HOT', hot);
+  if (hot && (/an intercooler,/.test(hot) || !/can't help on a draw-through/.test(hot))) bad.push('hot charge advice ' + hot);
   // the screens: the kit in Fuel & Spark, the Setup's boost line
   await p.evaluate(() => { const G = DR.Game, inst = G.car(); inst.parts.fi = 't_budget'; delete inst.parts.drawthru; G.state.tips = { done: true }; G.state.tutorial = 'done'; DR.SCHED_OFF = true; G.save(); document.querySelectorAll('.modal, .phonenote').forEach(x => x.remove()); DR.UI.show(DR.UI.Parts); });
   await p.waitForTimeout(400);

@@ -73,6 +73,11 @@ blow-through carb to Sport or leaving it.
   the intercooler, a blow-through carb, centrifugal, Roots, EFI, the parts
   list row, the Setup's boost line).
 
+- **Fix (Dec 6, the owner's play):** the "Hot intake charge" note on a
+  draw-through no longer says to add an intercooler; it points to water-meth
+  injection (78 C to 60 C at 10 psi, knock limit 10 to 14 psi), or E85 /
+  methanol through an alcohol carb. In the test.
+
 ## Questions (answered: the picks above)
 1. How it's added: a Draw-Through Kit part ($400, Sport) / automatic (any carb
    with a turbo runs draw-through).
