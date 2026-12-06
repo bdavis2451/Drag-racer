@@ -73,7 +73,9 @@ What's what:
   ladder: the ladder as picture cards, drag and circuit: soonest first,
   folds, the face-down section, the King's / the Champion's car last, the
   progress line, the badge and teaser, NEW and the flip, the new-class
-  banner, Season, the old ways in, The field, an old save).
+  banner, Season, the old ways in, The field, an old save;
+  drawthru: the Draw-Through Kit on a carb with a turbo or centrifugal,
+  10 psi, no intercooler, the fuel's cooling, where it shows).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car
   models (the rail, open beds, scoops, the side view read right) and the
   four dashboards; `hud.js` the cockpit's rear-view mirror (on, off, not

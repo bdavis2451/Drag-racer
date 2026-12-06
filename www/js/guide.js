@@ -263,7 +263,7 @@
       "A stage 1 cam runs on the stock ECU, but makes only about half its gain until it's tuned. A performance chip is not a tune. Parts that need one say NEEDS TUNE in the shop.",
       "Older engines come carbureted (Fuel & Spark > Carburetor & Induction). The carb's airflow caps the power (about 0.82 hp per cfm), and its jets set the mixture. Bigger heads, cams and headers lean it out, so jet up after them.",
       "The Tune screen's plug reading shows where you are (a data logger adds the wideband ratio), or the tuner jets it. Vacuum secondaries open softly off the line, a double pumper hits hard, a carb far too big stumbles.",
-      "Boost needs a blow-through carb (turbo, centrifugal) or blower carbs (Roots, screw); E85 and methanol need an alcohol carb; a 2-step works through a CDI ignition box.",
+      "Boost needs a carb built for it: a Draw-Through Kit puts the carb ahead of a turbo or centrifugal (up to 10 psi on the carb you have, no intercooler), a blow-through carb takes up to 22 psi, and Roots or screw blowers sit on blower carbs; E85 and methanol need an alcohol carb; a 2-step works through a CDI ignition box.",
       "A stock carbureted V8 has no rev limiter: it revs until the valves float. A rev limiter box (Fuel & Spark) or a CDI box gives you one to set in the tuner. The Beetle's distributor rotor cuts the spark at its redline.",
       "Or convert: a throttle-body EFI kit tunes itself (no jets), and a port EFI conversion opens up the injector, pump and ECU upgrades. A factory carb you take off is worth something to a restorer."
     ] },

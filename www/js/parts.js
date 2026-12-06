@@ -301,6 +301,16 @@
     opt('stock', 'No Rev Limiter', 0, { rl: 0 }, 'A stock carbureted engine has none: it revs until the valves float.'),
     opt('rl1', 'Adjustable Rev Limiter', 200, { rl: 1 }, 'A rev control box on the ignition: set the limit in the tuner, so a missed shift or a long burnout can\'t float the valves.')
   ]};
+  // (owner, Dec 6: docs/features/draw-through.md) a draw-through turbo kit:
+  // the carb moves ahead of the turbo (or centrifugal blower) on a plenum,
+  // so it only ever sees vacuum and the carb you have can run boost, up to
+  // DR.DT_PSI. No intercooler on it (the fuel would drop out in one).
+  DR.DT_PSI = 10;
+  DR.DT_COOL = 25;     // C cooler charge: the fuel evaporating ahead of the compressor (owner, Dec 6)
+  C.drawthru = { name: 'Draw-Through Kit', options: [
+    opt('stock', 'No Draw-Through Kit', 0, { dt: 0 }, 'The carb sits on the intake as it came: a turbo or centrifugal blower can\'t blow into it.'),
+    opt('dt1', 'Draw-Through Turbo Kit', 400, { dt: 1, lvl: 2 }, 'The carb moves ahead of the turbo on a plenum, with a richer power circuit: the turbo pulls air and fuel through it, so the carb only ever sees vacuum. Up to 10 psi on the carb you have (more is a blow-through carb\'s job), and its flow caps the power. No intercooler (the fuel would drop out in it), but the fuel cools the charge as it evaporates ahead of the turbo.')
+  ]};
   // data acquisition: records every pass (Upgrade > Log). It doesn't
   // tell you what to change; it shows you what the car did.
   C.logger = { name: 'Data Logger', options: [
@@ -732,7 +742,7 @@
     { id: 'engine', name: 'Bolt-Ons',      icon: 'intake',  cats: ['engine', 'airfilter', 'intake', 'throttle', 'headers', 'exhaust', 'pulleys', 'cooling'] },
     { id: 'top',    name: 'Top End',       icon: 'heads',   unlock: 'engine', cats: ['heads', 'cams', 'valvetrain', 'headstud'] },
     { id: 'bottom', name: 'Bottom End',    icon: 'pistons', unlock: 'engine', cats: ['pistons', 'rods', 'crank', 'block', 'oiling'] },
-    { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'revlim', 'ecu', 'logger'] },
+    { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'drawthru', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'revlim', 'ecu', 'logger'] },
     { id: 'power',  name: 'Power Adders',  icon: 'fi',      cats: ['fi', 'tmanifold', 'downpipe', 'theat', 'ic', 'wastegate', 'bov', 'wmi', 'launch', 'nitrous', 'nosctrl', 'nosheat', 'nosbottle'] },
     { id: 'drive',  name: 'Drivetrain',    icon: 'trans',   cats: ['trans', 'clutch', 'converter', 'transbrake', 'shifter', 'valvebody', 'flywheel', 'driveshaft', 'diff', 'gears', 'rearend', 'mounts', 'layout'] },
     { id: 'susp',   name: 'Suspension',    icon: 'springs', cats: ['springs', 'shocks', 'sway', 'rearsusp', 'frontsusp', 'chassis', 'tubs', 'fwells', 'wheeliebar', 'aero'] },
@@ -1285,6 +1295,11 @@
     // a rev limiter box: a carbureted engine's (a fuel-injected one has its
     // ECU's), not after a throttle-body or port EFI conversion
     if (cat === 'revlim') { var cbR = !inst.ai && DR.carbOf ? DR.carbOf(inst) : null; return !!cbR && !cbR.efi; }
+    // the draw-through kit: a carb (not EFI) that can't take boost, with a turbo or centrifugal blower on
+    if (cat === 'drawthru') {
+      var cbD = !inst.ai && DR.carbOf ? DR.carbOf(inst) : null, fiD = DR.FI[DR.partId('fi', inst)] || {};
+      return !!cbD && !cbD.efi && !(cbD.opt && cbD.opt.blow) && (fiD.type === 'turbo' || fiD.type === 'cent');
+    }
     // a Pro Mod or a dragster is a tube-chassis race car already (players;
     // rival builds list theirs)
     if (!inst.ai && DR.RACE_CAR_NO.indexOf(cat) >= 0 && DR.CARS[inst.carId].shell === Infinity) return false;
@@ -1355,7 +1370,9 @@
   }
 
   // Engine-related categories that get removed on an engine swap.
-  DR.ENGINE_BOUND = ['airfilter', 'intake', 'throttle', 'exhaust', 'headers', 'heads', 'cams', 'valvetrain',
+  // (is the draw-through kit on and working: it applies and it's fitted)
+  DR.drawThruOn = function (inst) { return !inst.ai && DR.partApplies('drawthru', inst) && !!(DR.getOption('drawthru', inst) || {}).dt; };
+  DR.ENGINE_BOUND = ['drawthru', 'airfilter', 'intake', 'throttle', 'exhaust', 'headers', 'heads', 'cams', 'valvetrain',
     'pistons', 'rods', 'crank', 'block', 'oiling', 'fi', 'ic', 'wastegate', 'bov', 'tmanifold', 'headstud', 'pulleys',
     // made for the engine too: its injectors and coils, the ECU's calibration,
     // the turbo's downpipe and heat wrap, the flywheel bolted to its crank

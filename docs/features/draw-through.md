@@ -47,7 +47,33 @@ blow-through carb to Sport or leaving it.
    window, the parts list's carb mark, the Guide's Fuel & Spark line, the
    tuner (boost target within 8), the dyno.
 
-## Questions
+## The owner's later pick (Dec 6)
+- **The fuel's cooling, added** (it was left out of the plan; the test
+  showed the owner's Monte, 10 psi spring, no intercooler, knocking past
+  ~7 psi on pump gas without it): `DR.DT_COOL` = 25 C cooler at full boost,
+  scaled like the game's other charge cooling; the 305 is good to ~10 psi.
+
+## Build notes (Dec 6)
+- `parts.js`: `C.drawthru` (stock / `dt1` Draw-Through Turbo Kit, $400,
+  Sport), in Fuel & Spark after the carb; `partApplies('drawthru')`: a
+  carb (not EFI or mechanical injection) that isn't a blow-through carb,
+  with a turbo or centrifugal; `DR.drawThruOn(inst)`; `DR.DT_PSI` = 10,
+  `DR.DT_COOL` = 25; engine-bound.
+- `physics.js`: the kit comes in through the engine's inputs (`mods.dt`):
+  `S.drawThru`, `S.icE` = 0 on it (`S.icWasted` when an intercooler's
+  fitted), the charge `DR.DT_COOL` cooler; the carb's boost cap
+  `DR.DT_PSI`; the carb's flow without the boost scaling (it flows ahead
+  of the turbo); the parts list marks the intercooler "Does nothing on a
+  draw-through"; `DR.carbNeeds` and `DR.boostWhy` name the kit.
+- Elsewhere: its icon (`garage.js`), 4 h to fit (`calendar.js`), the
+  Guide's Fuel & Spark line. Rivals: the kit is a player's part (`!ai`);
+  the snapshot is identical.
+- Test: `tools/tests/refine/drawthru.js` (where it shows, the kit, without
+  and with it, the carb's flow, no knock at 10 psi on the owner's setup,
+  the intercooler, a blow-through carb, centrifugal, Roots, EFI, the parts
+  list row, the Setup's boost line).
+
+## Questions (answered: the picks above)
 1. How it's added: a Draw-Through Kit part ($400, Sport) / automatic (any carb
    with a turbo runs draw-through).
 2. The boost cap: 8 psi / 6 psi / 10 psi.

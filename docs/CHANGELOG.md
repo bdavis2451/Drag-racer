@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+## A Draw-Through Kit: boost on the carb you have
+
+- **New in Fuel & Spark: the Draw-Through Turbo Kit** ($400, Sport). It
+  shows on a carbureted engine once a turbo or centrifugal blower is on.
+  It moves the carb ahead of the turbo, so the factory carb (or any
+  4-barrel) runs **up to 10 psi**.
+- **No intercooler on it** (the parts list says it does nothing), but the
+  fuel cools the charge as it evaporates, so a 305 is good to about 10 psi
+  on pump gas. The carb's size caps the power: a bigger carb helps.
+- More than 10 psi is still the Blow-Through 950 carb's or EFI's job.
+- **Try:** the boosted Monte: fit the kit, then Setup > Boost Pressure.
+  **Look out for:** a turbo car that still shows 0 psi with the kit on.
+
 ## A fix: a turbo on a carb says why it makes no boost
 
 - **A factory carb can't take boost** (a turbo blows into it, and only a

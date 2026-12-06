@@ -40,7 +40,8 @@
     var eta = Math.max(0.35, S.etaC - Math.max(0, frac - 0.75) * 0.3);
     var t1 = DR.AMBIENT_C + 273.15, t2 = t1 * (1 + (Math.pow(pr, 0.288) - 1) / eta);
     var sink = (S.icSink != null ? S.icSink : DR.AMBIENT_C) + 273.15;
-    return t2 - S.icE * (t2 - sink) - 273.15 - S.cool * Math.min(1, boost / 10);
+    // (owner, Dec 6) a draw-through: the fuel evaporates ahead of the turbo and cools the charge (DR.DT_COOL at full boost)
+    return t2 - S.icE * (t2 - sink) - 273.15 - (S.cool + (S.drawThru ? DR.DT_COOL || 0 : 0)) * Math.min(1, boost / 10);
   }
   // The knock point (psi) at a charge temperature and rpm. Knock is worst at
   // peak torque (the end gas has the most time to light) and eases as the
@@ -150,7 +151,8 @@
     // power falls away instead of holding flat (small turbos run out up top)
     if (S.flowW && T * w > S.flowW) T = Math.max(Tna, S.flowW * (1 - 0.12 * Math.min(1, (T * w - S.flowW) / S.flowW)) / w);
     // a carb (or throttle body) out of air: the top end flattens and falls
-    if (S.carbW) { var cw = S.carbW * (1 + Math.max(0, boost) / 14.7); if (T * w > cw) T = cw * (1 - 0.1 * Math.min(1, (T * w - cw) / cw)) / w; }
+    // (a draw-through carb flows the air ahead of the turbo, at outside pressure: boost doesn't add to its flow)
+    if (S.carbW) { var cw = S.carbW * (S.drawThru ? 1 : 1 + Math.max(0, boost) / 14.7); if (T * w > cw) T = cw * (1 - 0.1 * Math.min(1, (T * w - cw) / cw)) / w; }
     T = Math.min(T, S.fuelW / w);
     // (a blower overdriven far past what the engine can use can cost more to
     // spin than the engine makes: it never pushes the engine backwards)
@@ -226,7 +228,10 @@
     // past factory boost before it falls off its sweet spot)
     S.fiMax = fi.price ? fi.maxBoost || 0 : (fi.maxBoost || 0) * 1.25;
     S.etaC = fi.eta || { turbo: 0.7, roots: 0.55, screw: 0.66, cent: 0.7 }[fi.type] || 0.7;
-    S.icE = mods.ic != null && mods.ic > 0 ? mods.ic : fiId.indexOf('fi_oem') === 0 || (e.diesel && fi.type === 'turbo') ? 0.65 : 0;
+    // (owner, Dec 6) a draw-through carb: the turbo pulls the fuel mix through the carb, so an intercooler can't help
+    S.drawThru = !!mods.dt;
+    S.icWasted = S.drawThru && mods.ic != null && mods.ic > 0;
+    S.icE = S.drawThru ? 0 : mods.ic != null && mods.ic > 0 ? mods.ic : fiId.indexOf('fi_oem') === 0 || (e.diesel && fi.type === 'turbo') ? 0.65 : 0;
     S.icSink = mods.icSink;
     S.cool = mods.cool || 0;
     S.cr = Math.round(((e.cr || 9.5) + (mods.crD || 0)) * 10) / 10;
@@ -511,7 +516,8 @@
     // water-meth: worth most on pump or race gas; alcohol fuels already run cool
     var wmK = fuel.ff < 0.6 ? 0.15 : fuel.ff < 0.9 ? 0.4 : 1;
     var mods = { pk: pkB, tq: tqB, low: (intake.low || 0) + (cams.low || 0) + (cOpt && cOpt.low || 0), fi: fiId, ic: ic.ic || 0, icSink: ic.sink, cool: (fuel.cool || 0) + (wmi.cool || 0) * wmK + (theat.cool || 0),
-      knock: fuel.knock, crD: e.diesel ? 0 : crD, knockAdd: Math.round((wmi.knock || 0) * wmK * 2) / 2 };
+      knock: fuel.knock, crD: e.diesel ? 0 : crD, knockAdd: Math.round((wmi.knock || 0) * wmK * 2) / 2,
+      dt: !ai && DR.drawThruOn ? DR.drawThruOn(inst) : false };
     var S = engineCore(e, mods, 1);
     S.ai = ai;
     var naStock = stockTpk(engId) * shapePeak(engineCore(e, {}, 1));
@@ -650,9 +656,10 @@
     S.carbBoost = null;
     if (cb && fiU.type !== 'none') {
       var okC = (fiU.type === 'turbo' || fiU.type === 'cent') ? !!cOpt.blow : !!cOpt.blower;
-      S.carbBoost = okC ? cOpt.boost || 0 : 0;
+      var dtB = !okC && S.drawThru;
+      S.carbBoost = okC ? cOpt.boost || 0 : dtB ? DR.DT_PSI : 0;
       S.maxBoost = Math.min(S.maxBoost, S.carbBoost); S.boostMin = Math.min(S.boostMin, S.maxBoost);
-      S.boostWhy.carb = { name: S.carb.name, psi: S.carbBoost, need: fiU.type === 'turbo' || fiU.type === 'cent' ? 'blow' : 'blower' };
+      S.boostWhy.carb = { name: S.carb.name, psi: S.carbBoost, need: fiU.type === 'turbo' || fiU.type === 'cent' ? 'blow' : 'blower', dt: dtB };
     }
     // without a tune the ECU can't fuel or time much boost: a bolt-on kit
     // past ~5 psi (a factory turbo past about factory boost) runs lean and
@@ -1174,7 +1181,8 @@
     if (S.creep) out.wastegate = 'Boost creeps +' + S.creep + ' psi';
     if (S.fiType !== 'none' && !S.diesel && S.iat > 75) out.ic = 'Charge is ' + Math.round(S.iat) + ' C (' + Math.round(S.iat * 1.8 + 32) + ' F)';
     if (S.flowW && S.peakHp >= S.flowW / DR.HP * 0.98) out.fi = 'Out of breath';
-    if (S.carbW && S.peakHp >= S.carbW / DR.HP * (1 + (S.boostSet || 0) / 14.7) * 0.97) out.carb = 'Out of air';
+    if (S.carbW && S.peakHp >= S.carbW / DR.HP * (S.drawThru ? 1 : 1 + (S.boostSet || 0) / 14.7) * 0.97) out.carb = 'Out of air';
+    if (S.icWasted) out.ic = 'Does nothing on a draw-through';
     if (r.axle > 0.005) out.rearend = 'Axles may snap';
     if (r.trans > 0.005) out.trans = 'Too much torque';
     // a diesel's exhaust temperature: a drag pass lives with 1,600 F, past
@@ -1249,7 +1257,7 @@
   // what a carbureted engine needs before a power adder makes boost (a
   // turbo or centrifugal: a blow-through carb; a Roots or screw blower:
   // blower carbs; EFI takes either)
-  DR.carbNeeds = function (type) { return (type === 'turbo' || type === 'cent' ? 'a blow-through carb' : 'blower carbs') + ' or EFI (Fuel & Spark)'; };
+  DR.carbNeeds = function (type) { return (type === 'turbo' || type === 'cent' ? 'a Draw-Through Kit (up to ' + DR.DT_PSI + ' psi), a blow-through carb' : 'blower carbs') + ' or EFI (Fuel & Spark)'; };
   DR.boostWhy = function (S) {
     var w = S.boostWhy || {}, out = [];
     if (w.type === 'none' || !w.type) return out;
@@ -1268,7 +1276,8 @@
       if (w.creep) out.push('The internal wastegate is too small for this engine: boost creeps ' + w.creep + ' psi over the target near redline. A ported gate halves it; an external gate stops it.');
     }
     if (w.untuned) out.push('No ECU tune: about ' + w.untuned + ' psi is all the stock tune can fuel and time. More runs lean and knocks.');
-    if (w.carb) out.push(w.carb.psi ? 'The ' + w.carb.name + ' takes up to ' + w.carb.psi + ' psi.' : 'The ' + w.carb.name + ' can\'t take boost: it needs ' + (w.carb.need === 'blow' ? 'a blow-through carb (sealed, with a boost-referenced fuel regulator)' : 'blower carbs or mechanical injection on top of the blower') + ', or EFI (Fuel & Spark).');
+    if (w.carb && w.carb.dt) out.push('The ' + w.carb.name + ' runs draw-through (the Draw-Through Kit): up to ' + w.carb.psi + ' psi, and its flow caps the power. A blow-through carb or EFI takes more.' + (S.icWasted ? ' The intercooler does nothing on a draw-through.' : ''));
+    else if (w.carb) out.push(w.carb.psi ? 'The ' + w.carb.name + ' takes up to ' + w.carb.psi + ' psi.' : 'The ' + w.carb.name + ' can\'t take boost: it needs ' + (w.carb.need === 'blow' ? 'a Draw-Through Kit (the carb ahead of the turbo: up to ' + DR.DT_PSI + ' psi), a blow-through carb (sealed, with a boost-referenced fuel regulator)' : 'blower carbs or mechanical injection on top of the blower') + ', or EFI (Fuel & Spark).');
     return out;
   };
   DR.riskOf = function (S) {
@@ -1312,7 +1321,7 @@
       else if (je > 2) r.notes.push('Jetted rich: about ' + Math.round(je * 2) / 2 + ' sizes big - it\'s safe but lazy');
     }
     (S.carbNotes || []).forEach(function (n) { r.notes.push(n); });
-    if (S.carbW && S.peakHp >= S.carbW / DR.HP * (1 + (S.boostSet || 0) / 14.7) * 0.97) r.notes.push('The ' + (S.carb.efi === 'tbi' ? 'throttle body' : 'carb') + ' is out of air: power is limited (a bigger carb or EFI)');
+    if (S.carbW && S.peakHp >= S.carbW / DR.HP * (S.drawThru ? 1 : 1 + (S.boostSet || 0) / 14.7) * 0.97) r.notes.push('The ' + (S.carb.efi === 'tbi' ? 'throttle body' : 'carb') + ' is out of air: power is limited (a bigger carb or EFI)');
     if (S.carbBig) r.notes.push('The carb is far too big for this engine: weak signal, it stumbles off the line');
     (S.untuned || []).forEach(function (u) { if (u[0] !== 'fueltype' && u[0] !== 'fi') r.notes.push(u[1] + ' - get an ECU flash'); });
     if (S.flowW && S.peakHp >= S.flowW / DR.HP * 0.98) r.notes.push('Turbo/blower is out of breath - power is limited');

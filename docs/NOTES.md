@@ -7,7 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
-- **Dec 6: draw-through approved** (`docs/features/draw-through.md`): a $400 Sport Draw-Through Kit (Fuel & Spark), 10 psi on any carb with a turbo or centrifugal, the intercooler does nothing on it. Building in dr-ws after the carb-message suite.
+- **Dec 6: draw-through built** (`docs/features/draw-through.md`) in `/home/user/dr-dthru` (branch `dthru`): the $400 Sport kit, 10 psi, no intercooler, the fuel's cooling 25 C (owner's later pick); test `refine/drawthru.js`; rivals identical. Next: merge into ws after the wording/carb-message suite, a full suite, push.
 - **Dec 6: the owner's bug (boosted 305, no boost):** the factory Quadrajet can't take boost (by design); the reason now shows on Setup, the turbo's window and line, and the parts list (`DR.carbNeeds`, a `carb` bottleneck). Design question in BACKLOG Waiting (Sport turbo vs Pro blow-through carb). Full suite on the wording + this, then push.
 - **Dec 6: wording fixes built** (wording-audit.md: the seven paths, the names, "Clear 3", This Week's footer dropped, the drag tab Practice; the full read on hold). Full suite, then push.
 - **Dec 6:** the spare set's width check (owner: go ahead), in ws. The

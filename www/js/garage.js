@@ -92,6 +92,10 @@
         r(4, 17, 16, 3, M4); r(3, 20, 18, 1, M2); break;
       case 'fuelpump':
         r(7, 4, 10, 16, M3); r(7, 4, 10, 1, M2); r(8, 6, 8, 5, ac); r(10, 1, 4, 3, M2); r(10, 20, 4, 3, M2); r(17, 12, 5, 2, '#3a4a8a'); r(2, 12, 5, 2, '#3a4a8a'); break;
+      case 'drawthru':
+        // a carb up on a plenum, the pipe down to the turbo
+        r(6, 3, 12, 6, M3); r(6, 3, 12, 1, M2); r(8, 5, 3, 3, M1); r(13, 5, 3, 3, M1);
+        r(4, 9, 16, 5, M4); r(4, 9, 16, 1, M3); r(15, 14, 4, 7, M2); r(15, 20, 7, 2, ac); break;
       case 'revlim':
         // a rev control box: a dial with its red needle, a wire off the side
         r(3, 6, 16, 13, M4); r(3, 6, 16, 1, M3); ring(10, 12, 4, 2, M1); disc(10, 12, 1, M2);

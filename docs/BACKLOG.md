@@ -74,14 +74,6 @@ Nothing (Dec 6).
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
 
-- **The first turbo on a carb (owner's bug, Dec 6):** the Sport-level 5057
-  turbo can go on a carbureted car, but nothing that lets a carb take boost
-  opens before Pro (the Blow-Through 950 carb, the Sniper EFI), so the
-  turbo sits at 0 psi till then. The messages are fixed (it says why
-  everywhere now). The design question: move the Blow-Through 950 to Sport
-  so it arrives with the first turbo; let the factory carb run a small
-  draw-through boost (real 1970s-80s kits, Buick's turbo Quadrajet: a few
-  psi); or leave it (a carb car's turbo waits for Pro).
 
 - **Balance run-throughs (owner, Dec 2):** full career run-throughs for
   balance once the career is more solid. Until then the steep ramp across
@@ -416,6 +408,10 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Draw-through boost on a carb (owner, Dec 6, from their boosted 305):**
+  a $400 Sport Draw-Through Kit, 10 psi on the carb you have, no
+  intercooler, the fuel's cooling (~25 C), turbos and centrifugals
+  (`docs/features/draw-through.md`).
 - **Wording audit (owner, Dec 6):** built: the paths, one name each,
   "Clear 3", classes named the Race menu's way, This Week's footer gone,
   the drag tab Practice. The full read of the Guide and phone texts: on
