@@ -67,9 +67,7 @@ the top of each section.
 
 ## In progress
 
-- **A part on both wheel sets (owner's report, Dec 6; approved):** Use on
-  both sets, ask each time, remount +1 h a pair, old saves share
-  (`docs/features/shop-drag-circuit.md`). Built in `share`, testing.
+Nothing (Dec 6).
 
 ## Waiting on a yes or no
 - **Front wheels take 2 h to fit, rear wheels 1 h** (found Dec 6:
@@ -231,6 +229,9 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **A wheel or tire on both sets** (Dec 6, owner's report): Use on both
+  sets, ask both / this set, remount +1 h a pair at the swap, old saves
+  share (`docs/features/shop-drag-circuit.md`).
 
 Work that shipped, kept word for word from where it sat; a note says what
 changed since.
