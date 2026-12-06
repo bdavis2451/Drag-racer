@@ -167,6 +167,15 @@ to answer later.
 
 ## Parked ideas
 
+- **Time in the game (owner, Dec 6: keep it as is for now):** the owner
+  wondered whether the clock adds enough for what it asks (a lot to read
+  and think about). My take: keep it lighter (cards say "Wed night", not
+  hours; going to an event moves the clock, sleep happens by itself; give
+  time a cost so do-it-yourself vs the shop matters: a callout or a
+  sponsor deadline that expires). Bigger option: race nights as turns, no
+  clock. Not decided; "we'll figure it out later". If it comes back: first
+  count the taps that only move the clock and the dates on screen in class 1.
+
 - **From the Dec 3-4 idea sweeps** (`docs/features/ideas-dec4.md`; the
   owner picked 1, 2, 3, 5, 9 and 10: built and shipped Dec 3):
   - **Liked, thinking on it (owner, Dec 3: "not sure it's a good idea to

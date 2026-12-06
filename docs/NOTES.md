@@ -226,6 +226,10 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   (waiting on the PixelLab subscription).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
+- **Who it's for (Dec 6):** mostly the owner and their friends; maybe never
+  for market. Weigh polish for them over store concerns.
+- **Time in the game:** keep it as is for now (Dec 6); open question,
+  parked in BACKLOG.
 - Plain, short replies; questions as multiple choice; "don't mean to
   overwhelm": they send thoughts mid-work to be handled when convenient,
   not as a stop (Dec 2: an interruption was accidental; carry on).
