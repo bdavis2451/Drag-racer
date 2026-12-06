@@ -69,9 +69,11 @@ the top of each section.
 
 - **A part on both wheel sets (owner's report, Dec 6; approved):** Use on
   both sets, ask each time, remount +1 h a pair, old saves share
-  (`docs/features/shop-drag-circuit.md`).
+  (`docs/features/shop-drag-circuit.md`). Built in `share`, testing.
 
 ## Waiting on a yes or no
+- **Front wheels take 2 h to fit, rear wheels 1 h** (found Dec 6:
+  `fwheels` missing from the job hours). Make both 1 h?
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.

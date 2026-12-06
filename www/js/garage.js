@@ -826,6 +826,9 @@
   // wheels & tires in the part window: what it goes with, and a quick way
   // to buy the other half when the one on the car doesn't fit
   var WT_PAIR = { wheels: 'rtires', rtires: 'wheels', fwheels: 'ftires', ftires: 'fwheels' };
+  // (owner, Dec 6) a fit over a wheel or tire on both sets asks: both, or
+  // only this set (wheelsets.js)
+  function fitAsk(inst, cats, go) { return UI.fitAsk ? UI.fitAsk(inst, cats, go) : go(); }
   function wtFitBox(inst, cat, id, S1, closeIt) {
     if (!WT_PAIR[cat] || !DR.CAR_WT[inst.carId]) return null;
     var other = WT_PAIR[cat], isWheel = cat === 'wheels' || cat === 'fwheels', ax = DR.axleOf(inst, cat);
@@ -847,9 +850,11 @@
         var p1 = G.partPrice(cat, DR.getOption(cat, inst, id)), p2 = o.price ? G.partPrice(other, o) : 0;
         return h('button', { class: 'wchip fit', onclick: function () {
           if (!G.canAfford(p1 + p2)) return UI.toast('Not enough money');
+          fitAsk(inst, [cat, other], function () {
           var a = G.buyPart(cat, id); G.installPart(inst, a.uid);
           if (o.price) { var b = G.buyPart(other, o.id); G.installPart(inst, b.uid); } else G.removePart(inst, other);
           A.cash(); UI.toast('Fitted: ' + DR.getOption(cat, inst, id).name + ' + ' + o.name); closeIt(); UI.refresh();
+          });
         } }, o.name.replace(/^(Street 5-Spoke|Forged Lightweight|Drag Wheel|Beadlock Drag) /, function (m) { return m.split(' ')[0] + ' '; }) + (p2 ? ' +' + DR.money(p2) : ''));
       })));
     }
@@ -874,9 +879,12 @@
     function buy(andInstall) {
       if (cat === 'weight' && DR.getOption('chassis', inst).tube) return UI.toast('A tube chassis is already as light as it gets');
       if (!G.canAfford(andInstall ? total : price)) return UI.toast('Not enough money');
-      var item = G.buyPart(cat, id); A.cash();
-      if (andInstall) { var r = G.installPart(inst, item.uid); UI.toast(r.msg); } else UI.toast(opt.name + ' put on your shelf');
-      close(); UI.refresh();
+      var go = function () {
+        var item = G.buyPart(cat, id); A.cash();
+        if (andInstall) { var r = G.installPart(inst, item.uid); UI.toast(r.msg); } else UI.toast(opt.name + ' put on your shelf');
+        close(); UI.refresh();
+      };
+      if (andInstall) fitAsk(inst, cat, go); else go();
     }
     close = UI.modal(h('div', { class: 'col pmodal l' + lvl },
       h('div', { class: 'row', style: { alignItems: 'center' } }, h('div', { class: 'pic big' }, iconEl(cat, lvl, id, 72)),
@@ -912,7 +920,7 @@
           btn('Buy ' + DR.money(price), function () { buy(false); }, 'go' + (G.canAfford(price) ? '' : ' disabled')),
           fits && !installed && owned && !(opt.fit && opt.fit.block) ? btn('Install Yours' + (opt.install ? ' ' + DR.money(opt.install) : ''), function () {
             var it = G.state.inv.filter(function (x) { return x.cat === cat && x.id === id; })[0];
-            var r = G.installPart(inst, it.uid); UI.toast(r.msg); close(); UI.refresh();
+            fitAsk(inst, cat, function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); close(); UI.refresh(); });
           }, 'primary') : null,
           fits && !installed && !owned && !(opt.fit && opt.fit.block) ? btn('Buy & Install' + (total !== opt.price ? ' ' + DR.money(total) : ''), function () { buy(true); }, 'primary' + (G.canAfford(total) ? '' : ' disabled')) : null),
       btn('Close', function () { close(); }, 'small')));
@@ -1061,7 +1069,7 @@
             var why = G.removeIssue(inst, bayCat);
             if (why) return UI.toast(why);
             if (fac.cost && !G.canAfford(fac.cost)) return UI.toast('A used factory part costs ' + DR.money(fac.cost));
-            var go = function () { if (!G.removePart(inst, bayCat)) return; A.click(); UI.toast(opt.name + ' moved to your shelf'); UI.refresh(); };
+            var go = function () { fitAsk(inst, bayCat, function () { var WS = DR.WSet, kept = WS && inst.wset && WS.shared(inst, bayCat) && (WS.fitTo || 'one') === 'one'; if (!G.removePart(inst, bayCat)) return; A.click(); UI.toast(opt.name + (kept ? ' stays on your other set' : ' moved to your shelf')); UI.refresh(); }); };
             var used = fac.cost ? ' You don\'t have the factory part any more: a used one costs ' + DR.money(fac.cost) + '.' : '';
             if (bayCat === 'engine') UI.confirm('Pull the ' + opt.name + '? It and its engine parts go to your shelf and the factory engine goes back in.' + used, go, 'Remove');
             else if (used) UI.confirm('Take off the ' + opt.name + '?' + used, go, 'Remove');
@@ -1078,7 +1086,7 @@
         iconEl(it.cat, lvl, it.id, 32),
         h('div', { class: 'name' }, h('div', {}, G.partName(it)), why ? h('div', { class: 'warn', style: { fontSize: '15px' } }, why) : gainLine(inst, it.cat, it.id)),
         why ? null : btn('Install', function () {
-          var go = function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); if (r.ok) A.click(); UI.refresh(); };
+          var go = function () { fitAsk(inst, it.cat, function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); if (r.ok) A.click(); UI.refresh(); }); };
           var fee = it.cat === 'engine' ? DR.swapFit(inst, it.id).install : 0;
           if (it.cat === 'engine') UI.confirm('Swap in the ' + G.partName(it) + '?' + (fee ? ' The install costs ' + DR.money(fee) + '.' : '') + ' Your current engine parts come off with the old engine.', go, 'Swap');
           else go();
@@ -1098,7 +1106,7 @@
           iconEl(DR.iconCat(bayCat, inst), lvl, q.id, 32),
           h('div', { class: 'name' }, h('div', {}, q.name + ' (' + dn + ')'), sub),
           q.issue ? null : btn((q.swap ? 'Swap engines' : 'Move over') + (cost ? ' ' + DR.money(cost) : ''), function () {
-            var go = function () { var r = G.moveOver(q.donor, bayCat, inst); UI.toast(r.msg); if (r.ok) A.click(); UI.refresh(); };
+            var go = function () { fitAsk(inst, bayCat, function () { var r = G.moveOver(q.donor, bayCat, inst); UI.toast(r.msg); if (r.ok) A.click(); UI.refresh(); }); };
             if (q.swap) UI.confirm('Swap engines? The ' + q.name + ' (and its engine parts) comes out of the ' + dn + ' and goes in this car; your ' + DR.ENGINES[inst.engine].name + ' (and its parts) goes in the ' + dn + '.' + (q.fee ? ' The shop work for both installs: ' + DR.money(q.fee) + '.' : '') + ' Both cars get the work: do it yourself or pay the shop.', go, 'Swap');
             else UI.confirm('Move the ' + q.name + ' from the ' + dn + ' to this car? The ' + dn + ' goes back to its factory part' + (q.cost ? ' (a used one, ' + DR.money(q.cost) + ')' : '') + '.', go, 'Move');
           }, 'small go')));

@@ -42,7 +42,7 @@ for t in catalog steps; do
   timeout 900 node tires/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # two sets of wheels and tires
-for t in ws1 ws2; do
+for t in ws1 ws2 ws3; do
   timeout 900 node wsets/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the drag side

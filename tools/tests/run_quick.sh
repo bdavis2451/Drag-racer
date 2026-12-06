@@ -24,7 +24,7 @@ laneA() {
 }
 # lane B: the controller, the tire shop, the wheel sets, the drag side (one pass variant)
 laneB() {
-  for t in pad/pad pad/sweep tires/catalog tires/steps wsets/ws1 wsets/ws2; do run $t; done > $O/laneB.txt
+  for t in pad/pad pad/sweep tires/catalog tires/steps wsets/ws1 wsets/ws2 wsets/ws3; do run $t; done > $O/laneB.txt
   ( cd drag
     node ltest.js > out/q/ltest.txt 2>&1; echo "drag/ltest exit $?"
     node money.js > out/q/money.txt 2>&1; echo "drag/money exit $?"

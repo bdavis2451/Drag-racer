@@ -1,5 +1,6 @@
 // Two sets of wheels and tires on screen: the shop's switch and the swap button, the build sheet, a circuit
-// entry with the drag set on (the line, the swap offered, yourself, entered), a drag pass with the circuit set
+// entry with the drag set on (the line, the swap offered: the wheels are on both sets, so the tires are
+// remounted, 1 h 30 min (owner, Dec 6); yourself, entered), a drag pass with the circuit set
 // on (offered, swapped back), the load-up's offer.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
@@ -51,12 +52,12 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await click('^Send to the track$', '.modal');
   shots.offer = await p.evaluate(() => { const m = [...document.querySelectorAll('.modal .panel')].pop(); return m ? m.innerText.replace(/\n+/g, ' | ') : ''; });
   await p.screenshot({ path: SH + 'ws_offer.png' });
-  if (!/WHEELS AND TIRES/.test(shots.offer) || !/Swap them myself/i.test(shots.offer) || !/\$60/.test(shots.offer)) bad.push('offer ' + shots.offer);
+  if (!/WHEELS AND TIRES/.test(shots.offer) || !/Swap them myself/i.test(shots.offer) || !/\$170/.test(shots.offer) || !/1 h 30 min/.test(shots.offer) || !/rear tires are remounted/.test(shots.offer)) bad.push('offer ' + shots.offer);
   const t0 = await p.evaluate(() => DR.Game.now());
   await click('^Swap them myself');
   await p.waitForTimeout(800);
   shots.after = await p.evaluate((t0) => { const G = DR.Game, inst = G.car(); return { on: DR.WSet.on(inst), tire: inst.parts.rtires, min: Math.round((G.now() - t0) * 60), races: DR.Team.active().length }; }, t0);
-  if (shots.after.on !== 'circuit' || shots.after.races !== 1 || shots.after.min !== 30) bad.push('entered ' + JSON.stringify(shots.after));
+  if (shots.after.on !== 'circuit' || shots.after.races !== 1 || shots.after.min !== 90) bad.push('entered ' + JSON.stringify(shots.after));
   await p.evaluate(() => { DR.Team.state().races = []; });
   // ---- a drag pass with the circuit set on: offered, swapped back
   await p.evaluate(() => { DR.UI.show(DR.UI.RaceMenu, 'practice'); DR.Race.start({ mode: 'test', dist: DR.QUARTER, theme: 'strip', grip: 1 }); });

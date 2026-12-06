@@ -1284,6 +1284,7 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 
 /* two sets of wheels and tires (wheelsets.js): the shop's switch */
 .wsetbar { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 8px; border: 2px solid #3a3d48; background: #1d1f26; }
+.wshare { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 8px; border: 2px dashed #4a5a3a; background: #1b2119; }
 
 /* posters (the refinement pass): chips, a gift, details on a tap */
 .pchips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }

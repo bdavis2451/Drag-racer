@@ -2,6 +2,27 @@
 
 Short notes for testing, newest first.
 
+## A wheel or tire on both sets
+
+- **Use on both sets:** in Upgrade > Parts, a wheel or tire slot, pick the
+  other set: when your drag set has something different there, an **ON
+  YOUR DRAG SET** box offers **Use on both sets**. No second pair to buy;
+  it's fitted like any wheel or tire (the job). If that set's tires don't
+  go on those wheels, the tires come along too.
+- **A shared part is one part:** one wear, and it stays on when you swap
+  sets. The set bar lists what's on both.
+- **Fitting over a shared part asks:** Both sets, or only this one (the
+  other set keeps what it had, nothing lands on the shelf).
+- **Remounts:** a wheel on both sets with a different tire on each (or
+  tires on both on different wheels) means the tires are remounted at
+  every swap: an hour more a pair (the swap window says so).
+- **Old saves:** parts that were the same on both sets are now one part
+  on both. If your wheels are on both and the tires differ, your swaps now
+  take 1 h 30 min.
+- **Try:** your 18s and the front tires: Circuit set > Front Wheels >
+  Use on both sets. **Look out for:** a part showing up twice (on the
+  shelf and on a set), or a swap time that seems wrong.
+
 ## Wastegate springs, a truer boost creep, no intercooler on a draw-through
 
 - **Pick your wastegate spring** on the external gates (External Wastegate,

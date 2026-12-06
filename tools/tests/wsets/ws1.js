@@ -1,6 +1,7 @@
 // Two sets of wheels and tires (the model): an old save as before; a circuit set fitted from the shop (the
 // switch); the circuit side reads it wherever it is; races need the right set (T.enter's rule); the swap
-// yourself (30 min, the clock) and at the shop ($60, the car away); wear and tire pressure per set; a set
+// yourself and at the shop (the car away): the wheels are on both sets with a different tire on each, so the
+// tires are remounted (owner, Dec 6: 30 min + 1 h, $170); wear and tire pressure per set; a set
 // that no longer fits can't go on; the save keeps it all.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
@@ -76,10 +77,10 @@ const PORT = process.env.PORT || 8131;
   if (o.cc.split(' | ')[0] !== o.picked.split(' / ')[0] || o.cc.split(' | ')[1] !== o.picked.split(' / ')[1]) bad.push('circuit car ' + o.cc);
   if (!(+o.lapC < +o.lapDrag)) bad.push('circuit set lap ' + o.lapC + ' vs drag set ' + o.lapDrag);
   if (o.need !== 'true false' || !/swap to the circuit set first/.test(o.enterBlocked)) bad.push('rule ' + o.need + ' ' + o.enterBlocked);
-  if (!/^ok \| 30 min/.test(o.swap1) || !/\(circuit\)/.test(o.swap1) || !/wear null/.test(o.swap1) || !/"w":0.3/.test(o.swap1) || !/psi 18$/.test(o.swap1)) bad.push('swap ' + o.swap1);
+  if (!/^ok \| 90 min/.test(o.swap1) || !/\(circuit\)/.test(o.swap1) || !/wear null/.test(o.swap1) || !/"w":0.3/.test(o.swap1) || !/psi 18$/.test(o.swap1)) bad.push('swap ' + o.swap1);
   if (o.enterNow !== 'entered' || o.needDrag !== true) bad.push('after the swap ' + o.enterNow + ' ' + o.needDrag);
   if (!/"w":0.3/.test(o.swap2) || !/psi 18$/.test(o.swap2)) bad.push('swap back ' + o.swap2);
-  if (!/^ok \| paid 60 \| busy true \| on circuit/.test(o.shop || '') || !/busy false on circuit/.test(o.shopAfter || '')) bad.push('shop ' + o.shop + ' ' + o.shopAfter);
+  if (!/^ok \| paid 170 \| busy true \| on circuit/.test(o.shop || '') || !/busy false on circuit/.test(o.shopAfter || '')) bad.push('shop ' + o.shop + ' ' + o.shopAfter);
   if (o.issue !== undefined && (!/doesn't fit/.test(o.issue) || o.swapRefused === 'swapped')) bad.push('misfit ' + o.issue + ' ' + o.swapRefused);
   console.log('bad:', bad.join(' | ') || 'none');
   console.log(errs.length ? errs.join('\n') : 'no errors');

@@ -42,6 +42,7 @@
     try { fwdPartsV1(s); } catch (e) { /* keep what loaded */ }
     try { truckTiresV1(s); } catch (e) { /* keep what loaded */ }
     try { dtIcV1(s); } catch (e) { /* keep what loaded */ }
+    try { wsShareV1(s); } catch (e) { /* keep what loaded */ }
     try { bigWheelsV1(s); } catch (e) { /* keep what loaded */ }
     // traction control used to come switched off: cars that have the ECU and
     // never turned it on get it on, once
@@ -363,6 +364,21 @@
   var TRUCK_TIRE_WAS = { lightning: 'st_305', diesel: 'st_305', hauler: 'st_255' };
   // (owner, Dec 6) an intercooler can't go on a draw-through: a car that has
   // both comes out of it with the intercooler on the shelf, once
+  // (owner, Dec 6) the two wheel sets: a part the same on both (the
+  // circuit set started as a copy of what was on) is one part on both
+  // sets, with the wear of the one on the car (wheelsets.js: wset.share)
+  function wsShareV1(s) {
+    if (s.wsShareV1) return;
+    (s.cars || []).forEach(function (c) {
+      var w = c.wset; if (!w || w.share) return;
+      w.share = {}; w.off = w.off || {};
+      ['wheels', 'fwheels', 'rtires', 'ftires'].forEach(function (k) {
+        var a = c.parts && c.parts[k] != null ? c.parts[k] : null, b = w.off[k] != null ? w.off[k] : null;
+        if (a === b) { w.share[k] = true; if (w.wear) delete w.wear[k]; }
+      });
+    });
+    s.wsShareV1 = true;
+  }
   function dtIcV1(s) {
     if (s.dtIcV1) return;
     (s.cars || []).forEach(function (c) {

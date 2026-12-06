@@ -144,7 +144,7 @@ with 2"); plan approved Dec 3; built and shipped Dec 3.
   circuit set), the pit's spare tires (the drag set), wear, selling a car,
   the Guide (Wheels and tires, the circuit career), saves.
 
-## Sharing a part between the sets (Dec 6: owner's report, plan sent)
+## Sharing a part between the sets (Dec 6: owner's report; approved, built)
 Owner (Dec 6): "our circuit/drag tire categories dont seem to allow me to
 have the same set of 18 inch wheel on for both drag and circuit, they dont
 show up under my circuit set without having to buy another pair. Same for
@@ -177,6 +177,35 @@ stays on the car when the sets are swapped.
   one axle changes.
 
 **Owner's picks (Dec 6): all three recommended:** ask each time (Both sets / Only this set); a shared wheel with a different tire on each set (or a shared tire on different wheels) is remounted at every swap, +1 h a pair (yours, or the shop at its rate); old saves: matching parts become one shared part (the wear of the one on the car).
+
+**Build notes (Dec 6, built):**
+- `wheelsets.js`: `inst.wset.share[cat]` = on both sets (`WS.shared`;
+  no `wset` = everything is). Shared parts stay on the car in
+  `WS.exchange` / `WS.carWith` (`put` skips them), `WS.differ` ignores
+  them, `sync` keeps the other set's record equal. `WS.ensure` starts a
+  new set with all four shared. `fitWrap` around `G.installPart` /
+  `G.removePart`: on a shared slot `WS.fitTo` 'both' changes both,
+  'one' (the default with no question: packages, the pit) only the set
+  it's on and the old part goes back to the other set off the shelf
+  (spent kept right); `WS.moving` (a part moved to another car) leaves
+  both. `UI.fitAsk(inst, cats, go)`: the BOTH SETS? question (none when
+  there's no second set and the car's set is picked). `WS.shareFrom` /
+  `WS.useOnBoth`: the other set's part (and its tire or wheel when this
+  set's wouldn't go with it), fitted like any wheel or tire (the job),
+  no part to buy, this set's old one to the shelf. `WS.remounts` /
+  `WS.swapHours` / `WS.remountLine`: +1 h a pair (`WS.REMOUNT`) in the
+  swap yourself, the shop's quote and job, the offer's text. The shop:
+  the ON YOUR DRAG SET block (`.wshare`) under the set bar, the bar's
+  "On both sets: ..." line, the "?" card.
+- `garage.js`: every fit button in a wheel or tire slot goes through
+  `fitAsk` (Buy & Install, Install Yours, the shelf's Install, Remove,
+  Move over, the wheel + tire chips). `circuitui.js`: the entry line
+  says the real swap time. `game.js`: `wsShareV1` (old saves).
+  `guide.js`: Wheels and tires, a line on sharing.
+- Found, not changed (a question): front wheels take 2 h to fit, the
+  rears 1 h (`fwheels` isn't in calendar.js HOURS).
+- Tests: `tools/tests/wsets/ws3.js` (new), ws1 / ws2 updated (their cars
+  share the wheels with different tires: the swap is 1 h 30 min, $170).
 
 **Questions (sent Dec 6):**
 - Q1 fitting a different part over a shared one: ask each time "Both sets /

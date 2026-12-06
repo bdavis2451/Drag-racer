@@ -301,7 +301,8 @@
       "Taller tires need room too: each car's wells take a tire only so tall. Fender work, mini-tubs (about 2 in) and full tubs (any height) add to it, and so does the ride height: raising the car on coilovers clears taller tires (up to 3 in more); lowering takes room away.",
       "Big 22 and 24 in wheels go on low-profile tires on a car and tall ones on a truck: they look the part and weigh a lot. A car whose wheels and tires don't fit can't race until it's fixed."
     ,
-      "Two sets: each car can have a drag set and a circuit set of wheels and tires (Upgrade > Parts, a wheel or tire slot: Drag set | Circuit set). Drag races need the drag set on, circuit races the circuit set; a race offers the swap when the other is on (30 min yourself, or the shop). Circuit ratings always read the circuit set."
+      "Two sets: each car can have a drag set and a circuit set of wheels and tires (Upgrade > Parts, a wheel or tire slot: Drag set | Circuit set). Drag races need the drag set on, circuit races the circuit set; a race offers the swap when the other is on (30 min yourself, or the shop). Circuit ratings always read the circuit set.",
+      "A part can be on both sets: when the other set has a different wheel or tire in a slot, \"Use on both sets\" puts it on this one too (no part to buy). It stays on when you swap. Fitting over it asks: both sets, or only this one. A wheel on both sets with a different tire on each (or tires on both on different wheels) means the tires are remounted at every swap: an hour a pair."
     ] },
     { id: 'wear', g: 'build', t: 'Wear', see: ['wheels', 'raceday'], p: [
       "Every pass wears your drive tires (the burnout and wheelspin most) and a manual's clutch discs. Worn tires grip less (soft tires wear fastest: an Extreme or an R-compound goes much sooner than an Economy); a worn clutch holds less. On an AWD car all four tires drive, so the fronts wear too, by the weight on them.",

@@ -1150,7 +1150,7 @@
       sum.innerHTML = '';
       if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? driveTxt : 'Send to the track';
       // a picked car with its drag set of wheels and tires on (wheelsets.js)
-      if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (30 min).')); });
+      if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (' + DR.WSet.fmtH(DR.WSet.swapHours(c)) + ').')); });
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
       // the tires it will race on (its rating is on new ones)
       (teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : []).forEach(function (uid) {

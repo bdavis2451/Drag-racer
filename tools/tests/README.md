@@ -53,7 +53,10 @@ What's what:
   circuit set fitted from the shop, the circuit side reading it, the race
   rule, the swap yourself and at the shop, wear and pressure per set, a set
   that no longer fits; ws2 the screens: the shop's switch, the build sheet,
-  a circuit entry's swap, a drag pass's and the load-up's offer).
+  a circuit entry's swap, a drag pass's and the load-up's offer; ws3 a
+  part on both sets: Use on both sets, a new set starting shared, both
+  sets / only this one, taking one off, a part moved to another car, the
+  remount, old saves, the shop's question and block).
 - `refine/`: the refinement pass (r1a: unlocks by Ray's text and NEW in
   the shop, the street start's first levels too; event cards as posters;
   r1b: the results' side, the tour, the first-time cards, the load-up
