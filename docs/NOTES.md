@@ -7,8 +7,10 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
-- **Dec 6:** the spare set's width check (owner: go ahead), in ws; sent the
-  wording audit again (its six questions still open).
+- **Dec 6:** the spare set's width check (owner: go ahead), in ws. The
+  wording audit re-checked after the career cards (owner asked): fixed /
+  partly / open marked, new: the drag "Test & tune" tab vs the Test & Tune
+  event, This Week's circuit lines; seven questions now (sent again).
 - **Dec 4 (evening): the ladder look built** in `/home/user/dr-ladder`
   (branch `ladder`): tests `refine/ladder.js` + the updated ones pass, the
   pad sweep found and fixed rows scrolled sideways. Shipped 183273e (full

@@ -1,6 +1,9 @@
 # Wording audit (doc only, Dec 4 overnight)
 
-Status: **findings, waiting on the owner.** The owner asked for "another
+Status: **findings, waiting on the owner. Re-checked Dec 6** after the
+career cards (the scans run again, the main screens read again): marked
+**✓ fixed**, **◐ partly**, **○ still open** below, and what's new is in
+section 6. The owner asked for "another
 look over the whole game for misswording, contradicting wording, over
 wording" with "dont build yet just make a doc". So the fixes below are
 proposals. One bug of my own from the night before was fixed (below).
@@ -23,7 +26,7 @@ proposals. One bug of my own from the night before was fixed (below).
   a fuel-injected car now reads "Needs a Standalone ECU". Test in
   `tools/tests/refine/carb.js`. Shipped with the docs.
 
-## 1. Paths that point to the wrong place
+## 1. Paths that point to the wrong place (○ all seven still open, Dec 6)
 The Upgrade screen's tabs are PARTS, PACKS, SHELF, SETUP, DYNO, LOG, PIT
 GEAR; the Race rail is This Week, Drag, Circuit, Street, Events.
 
@@ -40,63 +43,77 @@ GEAR; the Race rail is This Week, Drag, Circuit, Street, Events.
 (Code comments in career.js, cars.js, garage.js and circuitui.js have the
 same old paths; they don't show, but would be fixed with the rest.)
 
-## 2. One thing, two names
+## 2. One thing, two names (○ still open, Dec 6; the counts barely moved)
 | Written | Count | Proposal |
 |---|---|---|
-| Test & Tune / Test & tune | 13 / 8 | **Test & Tune** (it's an event's name) |
+| Test & Tune / Test & tune | 13 / 9 | **Test & Tune** (it's an event's name); but see section 6: the tab and the event share the name |
 | R-Compound / R-compound | 13 / 2 | **R-compound** in sentences, the card keeps its title |
 | timeslip / time slip | 15+5 / 3 | **timeslip** |
 | 60-foot / 60 ft | 8 / 4 | **60-foot** in sentences, 60 ft on slips and tables |
 | No-Prep / No-prep | 33 / 1 | **No-Prep** as a name, no-prep as a word |
 | drag set / Drag set (and circuit set) | 8 / 2 | lower case in sentences, the chips keep capitals |
 | nitrous / NOS | 74+19 / 4 | **nitrous** (NOS is a brand) |
-| greyed / gray | 1 / 2 | **grayed** (US English): the greyed one was mine (Dec 4), fixed tonight |
-| Garage: "Class 1: Backroad Beaters" / "Circuit 1: section 1" | | **Drag 1: Backroad Beaters · section 1** and **Circuit 1: Club · section 1**: the same shape for both |
+| greyed / gray | 1 / 2 | ✓ **grayed** (US English): the greyed one was mine (Dec 4), fixed |
+| Garage: "Class 1: Backroad Beaters · Section 1 of 3 • 0/12 events" / "Circuit 1: section 1" | | The Race menu's badges now read **CLASS 1 · BACKROAD BEATERS** and **CIRCUIT 1 · CLUB**: the Garage should say it the same way, **Class 1 · Backroad Beaters · section 1** and **Circuit 1 · Club · section 1** (This Week has a third way: "Circuit 1: Club (Spec Miata): Saturday night race") |
 | Section / section in the same line | | lower case mid-line |
 
 ## 3. Things that seem to contradict
-- **Drag: "Finish 3 of a section's 4 events" vs circuit: "Win 3 of the 4
-  events of a section".** On the drag side "finish" means meet the
-  event's goal (win the race, beat the Test & Tune target), so it's
-  the same rule in different words. Proposal: **"Clear 3 of a section's
-  4 events to open the next"** on both, and the poster says what clears
-  it (it already does: "Beat the target... to finish it").
-- **Drag counts "0/12 events", circuit "0/12 races won".** The same
-  count: say **"0/12 cleared"** on both.
-- **KING and KINGS** tabs side by side (the class King; the Bracket King
-  and No-Prep King lists). Proposal: KINGS becomes **TRACK KINGS** (or
-  see the ladder doc, which folds KING into the road).
+- **◐ Drag "Finish 3" vs circuit "Win 3".** The ladder's rule lines are
+  gone, but the words live on in the face-down cards ("Finish 3 in
+  section 1 to open" / "Win 3 in section 1 to open") and the "?" notes.
+  On the drag side "finish" means meet the event's goal (win the race,
+  beat the Test & Tune target), so it's the same rule in different
+  words. Proposal: **"Clear 3"** on both (the cards and the "?" notes),
+  the poster saying what clears it (it already does).
+- **◐ "0/12 events" vs "0/12 races won".** Gone from the Race menu (the
+  progress line replaced the counts); still on the Garage's drag line
+  ("Section 1 of 3 • 0/12 events"); the Garage's circuit line has no
+  count. Proposal: the Garage lines in the badges' shape (section 2).
+- **✓ KING and KINGS tabs:** fixed by the career cards (the King is the
+  road's last card; KINGS is TRACK KINGS).
 
 ## 4. Over-wording
-- **The ladder's summary is said twice:** the bar ("Backroad Beaters ·
-  Section 1 of 3 · 0/12 events · ✗ King · the King opens the next
-  class") and the heading under it ("Backroad Beaters 0 / 12 events").
-  Keep the bar, drop the heading's repeat. (The ladder doc goes further.)
-- **This Week's footer:** "Test & tune, clubs: Drag • open races: Circuit
+- **✓ The ladder's summary said twice:** fixed (one progress line).
+- **○ This Week's footer:** "Test & tune, clubs: Drag • open races: Circuit
   • spots, Midnight Madness: Street • shows: Events". It's a map of the
   rail in shorthand; it reads like a puzzle. Proposal: drop it (the rail
   is beside it) or "More races: Drag, Circuit, Street, Events".
-- **Race > Circuit lists the section's eleven regulars and their lap
-  times** under the poster: three screens of names before anything else.
-  Proposal: behind a "The field" button on the poster.
-- **The ladder's legend and rule lines** ("TT Test & Tune · GR Grudge
-  Night..." and the "Finish 3" line) exist because the boxes use
-  two-letter codes. Full names on the boxes (or the cards in the ladder
-  doc) would make both lines unnecessary.
+- **✓ The circuit's eleven regulars under the poster:** fixed (The field).
+- **✓ The ladder's legend and rule lines:** fixed (the cards carry full
+  names; the rules are in the progress line's "?").
+- **○ This Week's circuit lines:** "Circuit 1: Club (Spec Miata): Saturday
+  night race" (two colons, the class said three ways). Proposal:
+  "Circuit 1 · Club: Saturday night race".
 
 ## 5. Small slips
-- Glossary, Breakout: "Running quicker than your dial-in in a bracket
+- ○ Glossary, Breakout: "Running quicker than your dial-in in a bracket
   race." Proposal: "In a bracket race, running quicker than your
   dial-in. It loses the race."
 - Nothing found for doubled words, a/an, or UK spellings beyond the
   above.
 
+## 6. New since the career cards (Dec 6)
+- **○ Two things called Test & Tune on the drag side:** the tab (open
+  practice passes on any surface, and the license tests) and the class-1
+  event on the cards (beat a target in three passes, Wednesday nights).
+  A player who taps "Test & tune" looking for the event finds practice.
+  Proposal: the tab becomes **Practice** (it holds practice passes and
+  the license tests; the Guide says "Practice & licenses").
+- ✓ Checked and fine: the cards' lines ("Win $210", "✓ Cleared", "After
+  section 3", "King nights: race up the ladder", "The King: Big Lou",
+  "Championship: Maddie "Apex" Cole"), the badges, the teaser lines
+  ("Next: Class 2, Rookie Nights (beat the King)"), Season, The field.
+
 ## Questions for the owner (to ask as multiple choice)
-1. Fix the wrong paths (section 1) now: yes / no.
-2. The names in section 2: take my proposals / go through them one by
-   one.
-3. "Clear 3" and "0/12 cleared" on both ladders: yes / keep finish and
-   win.
-4. Drop This Week's footer / reword it / keep it.
-5. The circuit's regulars behind "The field": yes / keep them on the tab.
-6. A full read of the Guide and the phone texts next: yes / not now.
+1. Fix the seven wrong paths (section 1) now: yes / no.
+2. The names in section 2 (and the Garage lines in the badges' shape):
+   take my proposals / go through them one by one.
+3. "Clear 3" on both ladders (the face-down cards and the "?" notes):
+   yes / keep finish and win.
+4. This Week: drop the footer / reword it / keep it; and the circuit
+   lines as "Circuit 1 · Club: ...": yes / no.
+5. ~~The circuit's regulars behind "The field"~~: done with the career
+   cards.
+6. The drag "Test & tune" tab renamed **Practice**: yes / another name /
+   keep it.
+7. A full read of the Guide and the phone texts next: yes / not now.
