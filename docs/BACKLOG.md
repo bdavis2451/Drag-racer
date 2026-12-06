@@ -67,7 +67,9 @@ the top of each section.
 
 ## In progress
 
-Nothing (Dec 6).
+- **A part on both wheel sets (owner's report, Dec 6; approved):** Use on
+  both sets, ask each time, remount +1 h a pair, old saves share
+  (`docs/features/shop-drag-circuit.md`).
 
 ## Waiting on a yes or no
 

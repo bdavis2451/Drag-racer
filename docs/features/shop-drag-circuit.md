@@ -144,5 +144,52 @@ with 2"); plan approved Dec 3; built and shipped Dec 3.
   circuit set), the pit's spare tires (the drag set), wear, selling a car,
   the Guide (Wheels and tires, the circuit career), saves.
 
+## Sharing a part between the sets (Dec 6: owner's report, plan sent)
+Owner (Dec 6): "our circuit/drag tire categories dont seem to allow me to
+have the same set of 18 inch wheel on for both drag and circuit, they dont
+show up under my circuit set without having to buy another pair. Same for
+my 18 inch front tires i want to use to both."
+
+**What happens now** (reproduced: Fox, circuit tires fitted to the circuit
+set, then 18x8 front wheels to the drag set): once the sets differ
+anywhere, a fit goes on the set picked only; the other set keeps what it
+had, and the shop's list for it shows the 18s only for sale. Also a leak:
+the part the fit replaces goes to the shelf while the other set still
+holds a copy of it (the circuit set started as a copy of what was on), so
+it can be sold and still be on the other set.
+
+**The fix (plan):** a part can be on both sets: one part, one wear; it
+stays on the car when the sets are swapped.
+1. Upgrade > Parts, a wheel or tire slot: when the other set has a
+   different part there, a block **ON YOUR DRAG SET** (or CIRCUIT SET) shows
+   it with **Use on both sets**: no part to buy, fitted like any wheel or
+   tire (1 h, yours or the shop's); the part this set had goes to the shelf.
+2. The set bar says what's shared ("Shared: front wheels, front tires");
+   the slot's card says "On both sets".
+3. A new second set starts with every part shared (it's one set till you
+   fit something different), so no free copies.
+4. Fitting over a shared part: Q1. A shared wheel with a different tire on
+   each set (or a shared tire on different wheels): Q2. Old saves: Q3.
+5. The swap stays 30 min; the circuit side's numbers, the drag estimates,
+   wear, the pit's spare tires, packages (the set on the car), selling a
+   car, the Guide's Wheels and tires topic and the "?" all follow.
+- **Rivals:** unchanged (no sets). **Left out:** a shorter swap when only
+  one axle changes.
+
+**Owner's picks (Dec 6): all three recommended:** ask each time (Both sets / Only this set); a shared wheel with a different tire on each set (or a shared tire on different wheels) is remounted at every swap, +1 h a pair (yours, or the shop at its rate); old saves: matching parts become one shared part (the wear of the one on the car).
+
+**Questions (sent Dec 6):**
+- Q1 fitting a different part over a shared one: ask each time "Both sets /
+  Only this set" (rec.); the set picked only (as now) and share it after
+  with Use on both sets; or a third chip, "Both sets", in the switch.
+- Q2 a tire sits on its wheel: a shared wheel with a different tire on each
+  set means the tires are remounted at every swap, +1 h a pair (yours, or
+  the shop at $110/h) (rec.); pairs only (a wheel shares with its tire,
+  different tires need their own wheels, like a real drag pack); or no
+  extra (the swap stays 30 min).
+- Q3 old saves: parts the same on both sets become one shared part (rec.:
+  ends the free copies; anyone who really bought the same part twice for
+  the two sets would lose one); or they stay two copies.
+
 ## Open questions
 - None (both answered Dec 3: 30 min / $60; offer the swap at entry).
