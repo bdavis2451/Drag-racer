@@ -129,10 +129,6 @@ to answer later.
   balance once the career is more solid. Until then the steep ramp across
   a class's sections stays (Normal, a good drive in a class-limit car:
   section 1 won 6/6, section 3 2/6, section 5 0/6).
-- **Spare tire sets aren't checked for width at the pit** (found Nov 28):
-  the pit refuses a set that's too tall for the car now, but not one that's
-  too wide for its wheel wells; swapping that on leaves the car unable to
-  race. Same check as the height; waiting on a yes.
 - **FWD drag shocks:** Adjustable Drag Shocks adjust front rebound and rear
   bump, which do almost nothing on a FWD car (rear rebound and spring rates
   matter there). Make them adjust rear rebound on FWD cars instead?
@@ -416,6 +412,10 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Spare tire sets checked for width (owner, Dec 6):** a set too wide for
+  the wells is refused at the pit and in Pit gear like one too tall (front
+  pair too, on an AWD set); "tubs make room" where tubs would. Test:
+  `tools/tests/refine/spares.js`.
 - **The career ladder's look (owner, Dec 4):** built (drag and circuit at
   once): picture cards soonest first, locked hidden (a face-down card), the
   King's / Champion's car last, a progress line, reached classes only with a

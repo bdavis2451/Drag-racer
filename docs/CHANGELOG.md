@@ -2,6 +2,13 @@
 
 Short notes for testing, newest first.
 
+## Spare tires that are too wide
+
+- **A spare tire set too wide for the car's wheel wells** can't be packed
+  or swapped on any more (it used to go on and leave the car unable to
+  race), the same as a set that's too tall. It says why, and "tubs make
+  room" where tubs would.
+
 ## The career as picture cards
 
 - **Race > Drag and Race > Circuit are picture cards now**, like the street

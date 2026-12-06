@@ -1,7 +1,8 @@
 // Spare tires at the pit (owner, Dec 4): a front-drive car's spare set is its front (drive) pair and swaps the
 // fronts; an AWD car's spare set is all four (both axles' tires on their wheels, priced, packed and weighed as
 // four) and the swap puts both axles' tires and wear on (an hour, not half); an old pair on an AWD car still swaps
-// the drive pair only; a rear-drive car as before. The set's checks look at the right axle.
+// the drive pair only; a rear-drive car as before. The set's checks look at the right axle, and a set too wide
+// for the wells is refused like one too tall (Dec 6).
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
 (async () => {
@@ -61,6 +62,20 @@ const PORT = process.env.PORT || 8131;
   });
   console.log('AWD CARS', JSON.stringify(all));
   if (all.some(x => /NOFIT|PAIR|^[^:]+:(?!four)/.test(x))) bad.push('awd cars ' + all.filter(x => /NOFIT|PAIR/.test(x)).join(' | '));
+  // a set too wide for the wells is refused (owner, Dec 6), as one too tall is; with tubs it fits
+  const wide = await p.evaluate(() => {
+    const G = DR.Game, P = DR.Pit; localStorage.clear(); G.state = G.defaults(); G.newGame('fox'); const inst = G.car();
+    const room = DR.wellLimit(inst, 'rear');
+    const t = DR.partOptions('rtires', inst).map(o => ({ o, t: DR.tireSpec(inst, 'rtires', o.id) })).filter(x => x.o.price && x.t.sec > room + 0.1 && !DR.heightIssue(inst, 'rear', x.t))[0];
+    if (!t) return { err: 'no wide tire' };
+    const w = DR.partOptions('wheels', inst).filter(o => o.price && DR.tireFits(t.t, DR.wheelSpec(inst, 'wheels', o.id)) && DR.wheelSpec(inst, 'wheels', o.id).d >= DR.minWheel(inst, 'rear'))[0];
+    if (!w) return { err: 'no wheel for ' + t.t.name };
+    const set = { tire: t.o.id, wheel: w.id, car: inst.carId }, why = P.setFits(inst, set);
+    inst.parts.tubs = 'tub2'; const withTubs = P.setFits(inst, set);
+    return { tire: t.t.name, sec: t.t.sec, room, why, withTubs };
+  });
+  console.log('WIDE', JSON.stringify(wide));
+  if (wide.err || !/too wide/.test(wide.why) || wide.withTubs) bad.push('width ' + JSON.stringify(wide));
   console.log('bad:', bad.join(' | ') || 'none');
   console.log(errs.length ? errs.join('\n') : 'no errors');
   if (bad.length || errs.length) process.exitCode = 2;

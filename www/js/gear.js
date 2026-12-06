@@ -120,6 +120,8 @@
     var ax = DR.axleOf(inst, 'wheels');
     if (w.d < DR.minWheel(inst, ax)) return 'The wheels don\'t clear this car\'s brakes';
     if (DR.heightIssue && DR.heightIssue(inst, ax, t)) return 'Those tires are too tall for this car\'s wheel wells as it sits';
+    // (owner, Dec 6) and too wide, as the shop's tire steps say it
+    if ((t.sec || 0) > DR.wellLimit(inst, ax) + 0.01) return 'Those tires are too wide for this car\'s wheel wells' + (ax === 'rear' && DR.partApplies('tubs', inst) ? ' (tubs make room)' : '');
     if (DR.partOptions('rtires', inst).every(function (o) { return o.id !== s.tire; }) && s.tire !== DR.CARS[inst.carId].tire) return 'Those tires don\'t go on this car';
     if (DR.partOptions('wheels', inst).every(function (o) { return o.id !== s.wheel; })) return 'Those wheels don\'t go on this car';
     if (s.ftire) {
@@ -128,6 +130,7 @@
       if (!DR.tireFits(ft, fw)) return 'The front tires don\'t fit those wheels';
       if (fw.d < DR.minWheel(inst, fa)) return 'The front wheels don\'t clear this car\'s brakes';
       if (DR.heightIssue && DR.heightIssue(inst, fa, ft)) return 'The front tires are too tall for this car\'s wheel wells as it sits';
+      if ((ft.sec || 0) > DR.wellLimit(inst, fa) + 0.01) return 'The front tires are too wide for this car\'s wheel wells';
       if (DR.partOptions('ftires', inst).every(function (o) { return o.id !== s.ftire; }) && s.ftire !== DR.CARS[inst.carId].tire) return 'Those front tires don\'t go on this car';
       if (DR.partOptions('fwheels', inst).every(function (o) { return o.id !== s.fwheel; })) return 'Those front wheels don\'t go on this car';
     }
