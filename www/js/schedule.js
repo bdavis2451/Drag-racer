@@ -145,7 +145,7 @@
   // test & tune passes (yours or the tuner's); a dealer test drive is any time
   wrap(DR.Race, 'start', function (go, a) {
     var cfg = a[0] || {};
-    if (cfg.mode === 'test' && !cfg.inst) return gate('tnt', cfg.license ? 'The license test' : 'Test & tune', go);
+    if (cfg.mode === 'test' && !cfg.inst) return gate('tnt', cfg.license ? 'The license test' : 'Practice', go);
     return go();
   });
   wrap(DR, 'enterShow', function (go, a) { var sh = a[0]; return gate(DR.showSlot(sh), sh ? 'The ' + sh.name : 'A car show', function () { G.advance(3); return go(); }); });
@@ -284,7 +284,7 @@
     if (DR.KINGS) ['bracket', 'street'].forEach(function (k) { var K = DR.KINGS[k]; if (K.ev && !G.kingWon(k) && !G.kingLock(k)) add(DR.evSlot(K.ev), 'king', k === 'bracket' ? 'King of the Track' : K.name, function () { DR.Race.raceDay(DR.Race.eventCfg(K.ev, 0), k === 'bracket' ? 'King of the Track' : K.name); }, '', true, function () { return carWhy([K.ev]); }); });
     // the no-prep list: a callout on no-prep nights (kings.js)
     if (DR.KingLadders && !G.kingWon('street')) { var KL = DR.KingLadders, npS = KL.npState(), npT = npS.me ? npS.me - 1 : 10, npEv = npT >= 1 && G.themeDone('noprep') >= KL.NP_OPEN ? KL.npEvent(npT) : null;
-      if (npEv) add('satn', 'king', 'No-prep list: call out #' + npT + ' ' + npEv.opps[0].name, function () { UI.careerSub = 'kings'; UI.show(UI.RaceMenu, 'career'); }, '', true, function () { return carWhy([npEv]); }); }
+      if (npEv) add('satn', 'king', 'No-Prep list: call out #' + npT + ' ' + npEv.opps[0].name, function () { UI.careerSub = 'kings'; UI.show(UI.RaceMenu, 'career'); }, '', true, function () { return carWhy([npEv]); }); }
     // the circuit ladder's events in your class still to win, on their
     // days (Sprints and the Championship on Sunday, Night races on Saturday
     // night), the Night Series, an invitation
@@ -320,7 +320,7 @@
       var se = DR.Team.series && DR.Team.series(); if (se && !se.done) add('series', 'circuit', 'Night Series round ' + (se.round + 1), function () { UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); });
       var iv = DR.Team.invite && DR.Team.invite(); if (iv) add('cup', 'circuit', 'Team race invitation (' + iv.team + ')', function () { UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); });
     }
-    add('tnt', 'test', 'Test & tune', function () { UI.show(UI.RaceMenu, 'test'); });
+    add('tnt', 'test', 'Practice', function () { UI.show(UI.RaceMenu, 'test'); });
     add('grudge', 'grudge', 'Midnight Madness at the strip', function () { UI.show(UI.RaceMenu, 'street'); });
     if (CAL.date(d0).d === 1) out.push({ t: d0, end: d0, kind: 'bill', career: true, label: 'Bills due: ' + DR.money(G.weeklyBills()), go: function () { UI.show(UI.Home); } });
     if (G.bank) G.bank().loans.forEach(function (l) { if (l.kind === 'title' && CAL.dayStart(l.due) === d0) out.push({ t: l.due, end: l.due, kind: 'bill', career: true, label: 'Title loan due: ' + DR.money(G.owedOn(l)), go: function () { UI.bankModal(); } }); });
@@ -354,7 +354,7 @@
       }) : h('div', { class: 'dim' }, 'Nothing on. Wrench, rest, or race the street at night (Race > Street).'),
       h('div', { class: 'gsmall dim', style: { marginTop: '6px' } }, 'The weekly schedule', UI.info('The weekly schedule', ['Street spots: Mon, Tue, Thu and Fri nights, 9 PM–3 AM.', 'Midnight Madness: Wednesdays, 6–11 PM.', 'King nights: the 2nd and 4th Saturday, 9 PM.', 'The dyno shop: Mon–Sat, 8 AM–6 PM.'])));
     var nav = h('div', { class: 'row calnav' }, btn('◀', function () { calMonth--; UI.refresh(); }, 'small'), h('div', { class: 'pix acc grow', style: { textAlign: 'center' } }, CAL.MONL[m] + ' ' + y), btn('▶', function () { calMonth++; UI.refresh(); }, 'small'));
-    var legend = h('div', { class: 'gsmall callegend' }, [['drag', 'Drag race day'], ['king', 'King'], ['grudge', 'Midnight Madness'], ['circuit', 'Circuit'], ['show', 'Show'], ['test', 'Test & tune'], ['host', 'Your event'], ['wander', 'Wanderer'], ['club', 'Club'], ['bill', 'Bills']].map(function (x) { return h('span', {}, h('i', { class: 'caldot', style: { background: KCOL[x[0]] } }), x[1]); }));
+    var legend = h('div', { class: 'gsmall callegend' }, [['drag', 'Drag race day'], ['king', 'King'], ['grudge', 'Midnight Madness'], ['circuit', 'Circuit'], ['show', 'Show'], ['test', 'Practice'], ['host', 'Your event'], ['wander', 'Wanderer'], ['club', 'Club'], ['bill', 'Bills']].map(function (x) { return h('span', {}, h('i', { class: 'caldot', style: { background: KCOL[x[0]] } }), x[1]); }));
     return h('div', { class: 'screen' }, UI.top('CALENDAR', function () { UI.show(UI.Home); }),
       h('div', { class: 'content' },
         h('div', { class: 'calwrap' }, h('div', { class: 'calleft' }, nav, grid, legend), list)));

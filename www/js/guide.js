@@ -115,17 +115,17 @@
     // ---------------------------------------------------------------- racing
     { id: 'racemenu', g: 'race', t: 'The Race menu', see: ['dragcareer', 'ccareer', 'street'], p: [
       "Race opens on This Week: what's on today and in the next week, with a Next Up card for the next thing you can race (Go takes you there; Month view is the full calendar). Event cards show the essentials; tap Details on a card for its rules, field and pay. The garage shows the next race too, with its Go.",
-      "Drag is the strip: the Road, Test & tune (and the license tests), Clubs & series, and the Track Kings. The Road is your class as picture cards: the races you can enter, soonest first, the next section face down, and the King's car as the last card (tap it for King nights). Season, beside the class's name, has its sponsors and standings. NEW marks a race you haven't looked at yet.",
+      "Drag is the strip: the Road, Practice (practice passes and the license tests), Clubs & series, and the Track Kings. The Road is your class as picture cards: the races you can enter, soonest first, the next section face down, and the King's car as the last card (tap it for King nights). Season, beside the class's name, has its sponsors and standings. NEW marks a race you haven't looked at yet.",
       "Circuit is your team's side: the Road (the circuit career as picture cards, one for each race you can enter with its track, and the Championship's rival and their car last; The field shows who races the class), Open races (Pixel Raceway, the street circuits, the Night Series and invitations), Test laps and the Circuit King.",
       "Street is the city at night: a new game's first races (until they're won), Midnight Madness on Wednesdays, the four spots, and the rumors. Events are car shows and your own events.",
       "The red numbers on the rail say what's on right now. Your drivers and tuners are on the garage: Team."
     ] },
     { id: 'dragcareer', g: 'race', t: 'The drag career', cards: ['The ladder'], see: ['fields', 'raceday', 'kings', 'ccareer'], p: [
       "The drag career has six classes, from backroad beaters to Pro Mods. Each class is a ladder: sections of four events (three sections in class 1, five after), then the King event. Beat the King and the next class opens.",
-      "Class 1 starts where most racers do. Test & Tune on Wednesday nights: three passes against the clock, the best counts; beat the target (the middle regular's time) to finish it. A Grudge Night the same nights: one heads-up race against each regular on the card, slowest first, on a prepped eighth. A Shootout on Saturdays: one time trial pairs you with the regular nearest your time, then best of three, heads-up. And Street on Fridays.",
+      "Class 1 starts where most racers do. Test & Tune on Wednesday nights: three passes against the clock, the best counts; beat the target (the middle regular's time) to clear it. A Grudge Night the same nights: one heads-up race against each regular on the card, slowest first, on a prepped eighth. A Shootout on Saturdays: one time trial pairs you with the regular nearest your time, then best of three, heads-up. And Street on Fridays.",
       "Class 2 brings your first Brackets on Sundays (8 cars, one time trial, then 3 rounds on dial-ins) and No-Prep nights on Saturday nights (8 cars, an unprepped strip, 1/8 mile from a dig, chips pick the pairs every round, and nobody shows times), with a Shootout or a Grudge Night each section and Street on Fridays.",
       "From class 3: a Heads-Up shootout on Saturdays (two qualifying passes set a 16-car ladder, quickest against slowest); Brackets on Sundays (two time trials, then 16-car eliminations on dial-ins); No-Prep on Saturday nights (16 cars); a Street list night on Fridays (one race against each callout, slowest first).",
-      "Finish 3 of a section's 4 events to open the next. Eliminations and Shootouts have to be won outright; on a list night or a Grudge Night you can lose one race.",
+      "Clear 3 of a section's 4 events to open the next (win the race, or beat a Test & Tune's target). Eliminations and Shootouts have to be won outright; on a list night or a Grudge Night you can lose one race.",
       "Every event runs every week at its time, one entry a week. Lose one and you can run it again at once, for its entry (a Street, Grudge or Test & Tune night costs nothing to enter); a rerun scores only the races you win in the standings. Eliminations pay by the round you reach (winner, runner-up, semifinal, quarterfinal), and finished events can be raced again for the money and the points.",
       "The career road shows each section with two events above the road and two below, and the King at the end. TT is Test & Tune, GR Grudge Night, SO Shootout, HU Heads-Up, BKT Bracket, NP No-Prep, ST Street; a class name marks an event with a class rule. Tap a stop to see it: what it is, its field, the money, and whether you're in it now.",
       "The circuit is a career of its own, run by your team. The two careers don't wait on each other: run either, or both."
@@ -180,7 +180,7 @@
     ] },
     { id: 'calendar', g: 'race', t: 'The weekly schedule', cards: ['The weekly schedule'], see: ['clock', 'raceday'], p: [
       "Everything has its day and hour, like a real racing week. Weekdays are the garage's and the underground's; the weekend is sanctioned racing.",
-      "Test & tune: any day the strip is open, noon to 10 PM on weekdays and 9 to 5 at weekends. The dyno shop: Monday to Saturday, 8 AM to 6 PM.",
+      "Practice: any day the strip is open, noon to 10 PM on weekdays and 9 to 5 at weekends. The dyno shop: Monday to Saturday, 8 AM to 6 PM.",
       "Street spots and callouts: Monday, Tuesday, Thursday and Friday nights, 9 PM to 3 AM. Midnight Madness at the strip: Wednesdays, 6 to 11 PM.",
       "Friday: street night and no-prep. Saturday: the strip, afternoon and under the lights. Sunday: brackets, class races and circuit race days. Car shows: Sunday night (the Friday Night Meet on Friday).",
       "Circuit open races: Thursday nights and Sundays. The circuit career's Night races and the Night Series: Saturday nights.",
@@ -196,7 +196,7 @@
     { id: 'licenses', g: 'race', t: 'Licenses and tech', see: ['smallstuff', 'getthere'], p: [
       "Tech inspection at the strip works like the NHRA's: a car that runs quicker than 11.50 in the quarter needs a roll bar, quicker than 10.00 a roll cage, and open cars need the roll bar from 13.50. A car that traps over 150 mph needs a parachute (Weight & Safety). Street races have no tech.",
       "Licenses, the real NHRA rule: a car that runs 9.99 or quicker in the quarter (6.39 in the eighth), or 135 mph, needs a Competition license, and 7.49 or quicker a Pro license.",
-      "Earn one at test & tune (Race > Drag > Test & tune): three clean observed passes out of five (finished, no tire shake, nothing broken), at least one at the number. Tech checks it at the strip, with the roll bar, cage and parachute."
+      "Earn one at practice (Race > Drag > Practice): three clean observed passes out of five (finished, no tire shake, nothing broken), at least one at the number. Tech checks it at the strip, with the roll bar, cage and parachute."
     ] },
     { id: 'shows', g: 'race', t: 'Car shows', cards: ['Car shows'], see: ['style'], p: [
       "Park your car at a booth. Your rating, how rare and loud the build is, and the show itself decide how many people stop by. You earn a little per visitor, and the three most-visited cars take the podium and the prize money.",
@@ -293,7 +293,7 @@
       "Safety: tech wants a roll bar, a cage and a parachute by how quick the car is (see Licenses and tech)."
     ] },
     { id: 'wheels', g: 'build', t: 'Wheels and tires', cards: ['Wheel sizes'], see: ['wheelspin', 'wear', 'corners'], p: [
-      "Each axle has its own wheel and tire (Upgrade > Wheels & Tires). A tire goes on a wheel of its diameter and one of its widths: the shop marks what fits.",
+      "Each axle has its own wheel and tire (Upgrade > Parts > Wheels & Tires). A tire goes on a wheel of its diameter and one of its widths: the shop marks what fits.",
       "Tires are picked in steps: the type (its bars show grip, how long it lasts and how it does on the street), the rim size, the width, then the height. Sizes that won't fit are grayed out with the reason; another rim size comes with wheels to buy. Ray's pick on top is the tire he'd fit for that set.",
       "Taller sidewalls (a 15 in wheel) give on the hit; a wider wheel stretches the tire and steadies it. Bias slicks grow taller down the track; radial slicks don't wrinkle and repeat pass after pass.",
       "Big brakes need big wheels (drag brakes clear 15s).",
@@ -313,7 +313,7 @@
     { id: 'grip', g: 'tune', t: 'Grip and the launch', see: ['wheelspin', 'suspension', 'data'], p: [
       "Grip comes from tire compound, tire pressure (each tire has an ideal psi), tire temperature and weight transfer. Ladder bars and 4-links, springs and shocks change how hard the car hits the tires.",
       "Gearing, launch rpm, boost and throttle management decide whether you hook or go up in smoke.",
-      "Use the Dyno to see your power curve. There are no predicted times: make a test & tune pass (free) to see whether a change helped."
+      "Use the Dyno to see your power curve. There are no predicted times: make a practice pass (free) to see whether a change helped."
     ] },
     { id: 'wheelspin', g: 'tune', t: 'Track, wheelspin and tire shake', see: ['traction', 'grip', 'wheels'], p: [
       "A prepped strip is sticky (drag tires love it); a no-prep surface and the street are not (slicks lose the most, street tires the least). At night the track is colder and grips less. The air temperature doesn't change the engine: it makes the same power day or night. The race intro and the timeslip show the day's conditions.",
@@ -352,7 +352,7 @@
     { id: 'ccareer', g: 'circuit', t: 'The circuit career', cards: ['The circuit ladder', 'Spec rules', 'The regulars'], see: ['team', 'openraces', 'corners', 'kings'], p: [
       "The circuit is a career of its own, run by your team (Race > Circuit): six classes, each with its spec series. Club (Spec Miata), Touring (Spec E46), Sport (Corvette Cup), GT (Porsche Carrera Cup), GT Pro (Lamborghini Super Trofeo) and Unlimited (the World Final).",
       "Your drivers race them in your cars (you start with a rookie). A class allows cars whose ideal lap at Pixel Raceway is no quicker than its limit (Unlimited: any car; dragsters and Pro Mods can't turn, so they stay home).",
-      "Each class is a road of sections of four events, then the Championship. Club has three sections of Hot Lap, Sprint, Night and Feature; the other classes have five of Sprint, Spec, Night and Feature, with Endurance in the Feature's place in Touring's last section and in sections 3 and 5 from Sport up. A section opens when 3 of its 4 are won. Win the Championship and the next circuit class opens.",
+      "Each class is a road of sections of four events, then the Championship. Club has three sections of Hot Lap, Sprint, Night and Feature; the other classes have five of Sprint, Spec, Night and Feature, with Endurance in the Feature's place in Touring's last section and in sections 3 and 5 from Sport up. A section opens when 3 of its 4 are cleared (on the circuit, won). Win the Championship and the next circuit class opens.",
       "Hot Laps (Club, Sundays): one flying lap at Pixel Raceway from a rolling start, against the clock; beat the quickest regular's lap to win, and the regulars' laps set the places behind. Driving it yourself, the target is on screen with your gap to it (and a ghost car at its pace); a lap off the track or one you rewound doesn't count, so keep going: the next lap counts.",
       "Sprints: Pixel Raceway, Sunday race days. Spec races (Sundays, from Touring): everyone in the series car, rented for the event or your own built to the series rules (Spec rules on the event card). Night races: the street circuits, Saturday nights. Features: the section's long race, about 8 minutes on a different track each section (Sundays at Pixel Raceway, Saturday nights on the street circuits), from a handicap start, paying 1.5x per minute.",
       "Drive any career race yourself (Hot Laps, Sprints, Night races, Features, Championships, Spec, Endurance, the Circuit King): on the entry screen You is picked first (no wage, no license needed; tap a driver to send them instead) and the race is yours in 3D, against the field. Sprints, Night and Spec races (and open races) are short, 2 laps (Route 99: 1), with a handicap start: the field lines up slowest first, quickest at the back, and the quicker your car the further back you start (never on pole), so every race is a fight through the pack. Features keep the handicap start over their 8 minutes; Championships (about 8 minutes too) and endurance races keep qualifying: your best lap in that car at that track (Drive a lap, in Practice) sets your place on the grid. Bumping is allowed and does no damage, and rivals leave you room when you're alongside; rewind works in races too. Retiring, or closing the game mid-race, puts you last.",
@@ -425,14 +425,14 @@
     ['Quarter mile', 'The classic drag distance, 1,320 feet (1/4 on the slip). The eighth mile is half of it, 660 feet (1/8).', ['eighth mile', '1/4 mile', '1/8 mile'], 'dragcareer'],
     ['Heads-up', 'Racing with no handicap: both cars leave together and the first to the finish wins.', ['heads-up racing'], 'dragcareer'],
     ['Street start', 'A new game\'s first races: two street nights and two night sprints. They open your first upgrades, the strip\'s career and your team\'s circuit career.', ['the street start'], 'streetstart'],
-    ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target finishes it.', ['test and tune', 'test & tunes'], 'dragcareer'],
+    ['Test & Tune', 'A night at the strip against the clock. In the career: three passes, the best counts, and beating the target clears it.', ['test and tune', 'test & tunes'], 'dragcareer'],
     ['Grudge Night', 'A career night at the strip: a card of heads-up races against the class\'s regulars on a prepped eighth, lose one at most.', ['grudge'], 'dragcareer'],
     ['Crew', 'A street spot\'s three regulars and their boss. First wins pay a purse or an early part; beat the crew and the boss calls you out.', ['boss', 'crews'], 'street'],
     ['Early part', 'One part from the next level up, opened before the rest of its level: won from a street crew or boss.', ['early parts'], 'street'],
     ['Midnight Madness', 'Wednesday nights at the strip: street beefs settled legally, one race for a stake against an Easy, Even or Tough challenger.', [], 'street'],
     ['Shootout', 'One time trial pairs you with the regular nearest your time, then best of three, heads-up.', ['shootouts'], 'dragcareer'],
     ['Dial-in', 'In a bracket race, the ET you say you\'ll run. The slower dial leaves first, by the difference.', ['dial', 'dial-ins'], 'bracket'],
-    ['Breakout', 'Running quicker than your dial-in in a bracket race. It loses the race.', ['breaks out', 'break out'], 'bracket'],
+    ['Breakout', 'In a bracket race, running quicker than your dial-in. It loses the race.', ['breaks out', 'break out'], 'bracket'],
     ['No-prep', 'Racing on a strip with no traction compound: little grip, 1/8 mile from a dig, and nobody shows times.', [], 'dragcareer'],
     ['Prepped strip', 'A strip sprayed with traction compound and rubbered in: sticky, and drag tires love it.', ['prepped'], 'wheelspin'],
     ['Dig', 'A start from a standstill (not a rolling start).', [], 'dragcareer'],

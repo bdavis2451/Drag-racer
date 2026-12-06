@@ -40,9 +40,9 @@
     { id: 'bracket', code: 'B', name: 'Bracket', fmt: 'elim', slot: 'sun', glyph: 'BKT', blurb: 'Two time trials, then 16-car eliminations on dial-ins: the slower car leaves first, and running quicker than your dial loses. Win every round.' },
     { id: 'noprep', code: 'N', name: 'No-Prep', fmt: 'elim', slot: 'satn', glyph: 'NP', blurb: 'An unprepped strip at night, 1/8 mile from a dig. Chips pick the pairs every round, and nobody shows times. Win every round.' },
     { id: 'street', code: 'S', name: 'Street', fmt: 'card', slot: 'fri', glyph: 'ST', blurb: 'A list night on the street: one race against each callout, slowest first. Lose no more than one.' },
-    { id: 'testtune', code: 'T', name: 'Test & Tune', fmt: 'tt', slot: 'grudge', glyph: 'TT', blurb: 'Wednesday night at the strip, you against the clock: three passes, the best counts. Beat the target (the middle regular\'s time) to finish it. No entry fee.' },
+    { id: 'testtune', code: 'T', name: 'Test & Tune', fmt: 'tt', slot: 'grudge', glyph: 'TT', blurb: 'Wednesday night at the strip, you against the clock: three passes, the best counts. Beat the target (the middle regular\'s time) to clear it. No entry fee.' },
     { id: 'grudge', code: 'G', name: 'Grudge Night', fmt: 'card', slot: 'grudge', glyph: 'GR', blurb: 'Wednesday night at the strip: one heads-up race against each regular on the card, slowest first, on a prepped eighth mile. Lose no more than one.' },
-    { id: 'shootout', code: 'O', name: 'Shootout', fmt: 'shoot', slot: 'sat', glyph: 'SO', blurb: 'One time trial pairs you with the regular nearest your time. Then best of three, heads-up on the quarter mile: win two to finish it.' }
+    { id: 'shootout', code: 'O', name: 'Shootout', fmt: 'shoot', slot: 'sat', glyph: 'SO', blurb: 'One time trial pairs you with the regular nearest your time. Then best of three, heads-up on the quarter mile: win two to clear it.' }
   ];
   DR.themeById = function (id) { for (var i = 0; i < TH.length; i++) if (TH[i].id === id) return TH[i]; return null; };
   // what an event is, in a line (class 2's eliminations: 8 cars, one time trial)
@@ -274,7 +274,7 @@
     var c = C();
     if (ev && ev.ladder) {
       if (ev.stage > c.stage) return 'Beat the King of ' + DR.STAGES[ev.stage - 1].name + ' first';
-      if (!G.secOpen(ev.stage, ev.sec)) return 'Finish ' + DR.SEC_NEED + ' events in section ' + ev.sec + ' first';
+      if (!G.secOpen(ev.stage, ev.sec)) return 'Clear ' + DR.SEC_NEED + ' events in section ' + ev.sec + ' first';
       var run = c.run, rerun = G.rerunOk(ev);
       if (G.enteredThisWeek(ev) && !rerun && !(opt && opt.anyWeek) && !(run && run.id === ev.id)) return 'You raced it this week: it runs again next ' + DR.slotName(DR.evSlot(ev)).replace(/ .*/, '');
       if (!(run && run.id === ev.id) && !rerun && !(opt && opt.anyWeek) && DR.Ladder.lateLock) { var late = DR.Ladder.lateLock(ev); if (late) return late; }
@@ -283,7 +283,7 @@
     if (ev && ev.type === 'callout') return G.calloutLock(ev);
     if (ev && ev.type === 'boss' && ev.stage != null && !ev.king) {
       if (ev.stage > c.stage) return 'Beat the King of ' + DR.STAGES[ev.stage - 1].name + ' first';
-      if (G.curSec(ev.stage) < DR.secCount(ev.stage)) return 'Finish the ' + DR.secWord(ev.stage) + ' sections first';
+      if (G.curSec(ev.stage) < DR.secCount(ev.stage)) return 'Clear the ' + DR.secWord(ev.stage) + ' sections first';
       var kl = lock0.apply(this, arguments); if (kl) return kl;
       return kingNightOver(ev.stage);
     }
@@ -293,7 +293,7 @@
   G.calloutLock = function (ev) {
     var si = ev.stage, pos = G.ladderPos(si);
     if (si > C().stage) return 'Beat the King of ' + DR.STAGES[si - 1].name + ' first';
-    if (G.curSec(si) < DR.secCount(si)) return 'Finish the ' + DR.secWord(si) + ' sections first';
+    if (G.curSec(si) < DR.secCount(si)) return 'Clear the ' + DR.secWord(si) + ' sections first';
     if (ev.rung < pos) return '';
     if (ev.rung > pos) return 'Beat #' + (5 - pos) + ' first';
     return kingNightOver(si);
@@ -755,7 +755,7 @@
   // a line for the class: where you are on it
   G.ladderLine = function (si) {
     var cur = G.curSec(si), won = G.stageWins(si), n = DR.secCount(si);
-    return (cur >= n ? 'King event' : 'Section ' + (cur + 1) + ' of ' + n) + ' • ' + won + '/' + DR.STAGES[si].events.length + ' events';
+    return (cur >= n ? 'King event' : 'Section ' + (cur + 1) + ' of ' + n) + ' • ' + won + '/' + DR.STAGES[si].events.length + ' cleared';
   };
 
   // ---------------------------------------------------------------- standings

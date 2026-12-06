@@ -2,7 +2,7 @@
 // you can enter, soonest first; a section done folds to one card (tap: its races); the next section face down
 // (nothing of the sections after it); the King's / the Championship rival's car as the last card (dark until the
 // sections are done); one progress line; the class as a badge (only classes reached, a teaser for the next); a new
-// section's cards NEW (and flipping in) till you look; a new class's name once; the drag tabs Road, Test & tune,
+// section's cards NEW (and flipping in) till you look; a new class's name once; the drag tabs Road, Practice,
 // Clubs & series, Track Kings with Season (sponsors, standings) by the badge; the old ways in (King, Standings);
 // The field (the circuit's regulars) in a card; an old save sees no NEW.
 const { chromium } = require('playwright');
@@ -30,7 +30,7 @@ const PORT = process.env.PORT || 8131;
   const last = d.cards[d.cards.length - 1]; if (!/king/.test(last.cls) || !/shadow/.test(last.cls) || !/The King/.test(last.t)) bad.push('drag: the King last, dark ' + JSON.stringify(last));
   if (!/S1/.test(d.prog) || !/KING/.test(d.prog)) bad.push('drag: progress ' + d.prog);
   if (!/CLASS 1/.test(d.badge) || /▶/.test(d.badge) || !/Class 2/.test(d.teaser)) bad.push('drag: badge/teaser ' + d.badge + ' | ' + d.teaser);
-  if (d.tabs.join('|') !== 'ROAD|TEST & TUNE|CLUBS & SERIES|TRACK KINGS' && d.tabs.join('|').toUpperCase() !== 'ROAD|TEST & TUNE|CLUBS & SERIES|TRACK KINGS') bad.push('drag: tabs ' + d.tabs.join('|'));
+  if (d.tabs.join('|').toUpperCase() !== 'ROAD|PRACTICE|CLUBS & SERIES|TRACK KINGS') bad.push('drag: tabs ' + d.tabs.join('|'));
   if (d.cards.some(c => /NEW/.test(c.t))) bad.push('drag: NEW on a new game');
   // soonest first: the dates on the cards don't go backwards
   const soon = await p.evaluate(() => { const ws = [...document.querySelectorAll('.lrow > .lcard.ev:not(.king) .rglyph')].map(g => g.textContent); return ws; });

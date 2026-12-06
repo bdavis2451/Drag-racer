@@ -25,7 +25,7 @@
 
   // ---------------------------------------------------------------- the events
   CLD.LIVE.endur = true;
-  CLD.theme('endur').blurb = 'The long one, about half an hour, paying 1.5x per minute: two of your drivers share your car, with one stop for the driver change, fuel and (if you want) new tires. You pick who starts, the stop lap and the tires. Win it to finish the event.';
+  CLD.theme('endur').blurb = 'The long one, about half an hour, paying 1.5x per minute: two of your drivers share your car, with one stop for the driver change, fuel and (if you want) new tires. You pick who starts, the stop lap and the tires. Win it to clear the event.';
   CLD.theme('endur').soon = null;
   CLD.ENDUR_LAPS = 3;     // x the old full-length Sprint's (career-rework.md: endurance keeps its length)
   // the pay: 1.5x per minute of a short race's (T.LONG_K); ev.cash here is

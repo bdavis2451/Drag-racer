@@ -449,8 +449,8 @@
     var SSm = DR.StreetStart, ssOn = !!(SSm && SSm.active() && !SSm.done());
     var status = h('div', { class: 'gstatus gcareer', onclick: function () { UI.show(UI.RaceMenu, 'career'); } },
       ssOn ? h('span', { class: 'acc' }, 'The street: ' + SSm.count() + ' of 4 won') : null,
-      ssOn && !SSm.dragDone() ? h('span', { class: 'dim' }, 'The strip: after the street nights') : [h('span', { class: 'acc' }, 'Class ' + (c.stage + 1) + ': ' + st.name), h('span', {}, G.ladderLine(c.stage))],
-      ssOn && !SSm.circDone() ? h('span', { class: 'dim' }, 'The circuit: after the night sprints') : G.csec && G.cstage ? h('span', { class: '' }, 'Circuit ' + (G.cstage() + 1) + ': ' + (G.csec(G.cstage()) >= DR.CL.secCount(G.cstage()) ? 'Championship' : 'section ' + (G.csec(G.cstage()) + 1))) : null,
+      ssOn && !SSm.dragDone() ? h('span', { class: 'dim' }, 'The strip: after the street nights') : [h('span', { class: 'acc' }, 'Class ' + (c.stage + 1) + ' · ' + st.name), h('span', {}, G.ladderLine(c.stage))],
+      ssOn && !SSm.circDone() ? h('span', { class: 'dim' }, 'The circuit: after the night sprints') : G.csec && G.cstage ? h('span', { class: '' }, 'Circuit ' + (G.cstage() + 1) + ' · ' + DR.CSTAGES[G.cstage()].cls.name + ' · ' + (G.csec(G.cstage()) >= DR.CL.secCount(G.cstage()) ? 'Championship' : 'section ' + (G.csec(G.cstage()) + 1))) : null,
       ssOn ? null : h('span', { class: sp ? '' : 'warn' }, sp ? DR.sponsorById(sp.id).name : 'No sponsor yet'));
     // the race team at a glance: how many cars are out racing
     var live = DR.Team ? DR.Team.active().length : 0;
@@ -963,7 +963,7 @@
     DR.drawPreview(cv, inst, { aspect: 0.34 });
     var stars = DR.starRating(inst);
     var grid = h('div', { class: 'pgrid' });
-    // the wheels are parts now (Upgrade > Wheels & Tires): this spot links there
+    // the wheels are parts now (Upgrade > Parts > Wheels & Tires): this spot links there
     if (slot.id === 'rims') {
       var ws = DR.wheelStars(inst);
       grid = h('div', { class: 'col' },

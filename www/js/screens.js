@@ -208,8 +208,7 @@
       h('div', { class: 'row wkhead' }, h('span', { class: 'pix acc grow' }, 'YOUR WEEK'),
         btn('Month', function () { UI.show(UI.Calendar); }, 'small'), btn('Home', function () { UI.show(UI.Home); }, 'small')),
       top,
-      days.length ? days : h('div', { class: 'dim' }, top ? 'Nothing else on your career this week.' : 'Nothing on your career this week.'),
-      h('div', { class: 'gsmall dim wkfoot' }, 'Test & tune, clubs: Drag • open races: Circuit • spots, Midnight Madness: Street • shows: Events'));
+      days.length ? days : h('div', { class: 'dim' }, top ? 'Nothing else on your career this week.' : 'Nothing on your career this week.'));
   }
   // Events: car shows and your own events (the Promoter)
   function eventsView() {
@@ -258,7 +257,7 @@
     if (!UI.refreshing) seasonOn = false;
     if (dragSub === 'king') { dragSub = 'road'; kingPick = true; }
     if (dragSub === 'stand' || dragSub === 'spons') { dragSub = 'road'; seasonOn = true; }
-    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['test', 'Test & tune'], ['clubs', 'Clubs & series'], ['kings', 'Track Kings']].map(function (t) {
+    var tabs = h('div', { class: 'schips' }, [['road', 'Road'], ['test', 'Practice'], ['clubs', 'Clubs & series'], ['kings', 'Track Kings']].map(function (t) {
       return chip(t[1], dragSub === t[0], function () { dragSub = t[0]; seasonOn = false; UI.refresh(); });
     }));
     if (dragSub === 'test') return h('div', {}, tabs, testView(inst));
@@ -316,7 +315,7 @@
       if (ev.rung === pos && open) rows.push(h('div', { class: 'lrow you' }, h('span', { class: 'lpos' }, '▲'), h('div', { class: 'grow acc' }, 'You'), h('span', {}, '')));
     });
     if (pos >= 5 && !kWon) rows.splice(1, 0, h('div', { class: 'lrow you' }, h('span', { class: 'lpos' }, '▲'), h('div', { class: 'grow acc' }, 'You: #1'), h('span', {}, '')));
-    return h('div', { class: 'ladder' }, h('div', { class: 'dim gsmall' }, (open ? '' : 'Finish the ' + DR.secWord(si) + ' sections to open the King event. ') + 'On King nights (the 2nd and 4th Saturday, 9 PM) race up the ladder: each win stays won, and your night ends at your first loss. Beat #1 and the King races you for their car. Any of the five can be raced for pink slips if you have a second car.'), rows);
+    return h('div', { class: 'ladder' }, h('div', { class: 'dim gsmall' }, (open ? '' : 'Clear the ' + DR.secWord(si) + ' sections to open the King event. ') + 'On King nights (the 2nd and 4th Saturday, 9 PM) race up the ladder: each win stays won, and your night ends at your first loss. Beat #1 and the King races you for their car. Any of the five can be raced for pink slips if you have a second car.'), rows);
   }
   // the class standings: you and the regulars, IRP points
   function standingsView(si) {
@@ -405,8 +404,8 @@
         function () { foldOpen[fk] = !foldOpen[fk]; A.click(); UI.refresh(); }));
       if (foldOpen[fk]) evs.sort(soon).forEach(function (ev) { cards.push(card(ev)); });
     });
-    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [st.events.filter(function (ev) { return ev.sec === down; }).length + ' races', 'Finish ' + DR.SEC_NEED + ' in section ' + down + ' to open']
-      , function () { UI.toast('Finish ' + DR.SEC_NEED + ' events in section ' + down + ' first'); }));
+    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [st.events.filter(function (ev) { return ev.sec === down; }).length + ' races', 'Clear ' + DR.SEC_NEED + ' in section ' + down + ' to open']
+      , function () { UI.toast('Clear ' + DR.SEC_NEED + ' events in section ' + down + ' first'); }));
     // the King: their car (it's the prize), dark until the sections are done
     var kOpp = king.opps[0], kInst = G.oppInst(kOpp), kWon = G.eventWon(king), kLock = G.eventLock(king), kOpen = G.curSec(selStage) >= nSec;
     cards.push(UI.lcard({ cls: 'king t-boss' + (kWon ? ' won' : '') + (kOpen ? '' : ' shadow'), art: oppCanvas(kInst), tag: kWon ? null : 'KING',
@@ -419,7 +418,7 @@
     for (s = 0; s < nSec; s++) secs.push({ label: 'S' + (s + 1), state: G.secDone(selStage, s) ? 'done' : G.secOpen(selStage, s) ? 'cur' : 'future', w: Math.min(G.secWon(selStage, s), DR.SEC_NEED), need: DR.SEC_NEED });
     var days = selStage === 0 ? 'Test & Tune and the Grudge Night run on Wednesday nights, Shootouts on Saturdays, Street on Friday nights' : selStage === 1 ? 'Shootouts run on Saturdays, Grudge Nights on Wednesday nights, Brackets on Sundays, No-Prep on Saturday nights, Street on Friday nights' : 'Heads-Up runs on Saturdays, No-Prep on Saturday nights, Brackets on Sundays, Street on Friday nights';
     var prog = UI.lprogress(secs, { label: kWon ? 'KING ♛' : 'KING', state: kWon ? 'done' : kOpen ? 'cur' : 'future' },
-      UI.info('The ladder', ['Finish ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section.', days + ': each every week, one entry a week. Lose one and you can run it again at once, for its entry.', 'After the ' + DR.secWord(selStage) + ' sections comes the King event; beating the King opens the next class.']));
+      UI.info('The ladder', ['Clear ' + DR.SEC_NEED + ' of a section\'s 4 events to open the next section: win the race, or beat the target at a Test & Tune.', days + ': each every week, one entry a week. Lose one and you can run it again at once, for its entry.', 'After the ' + DR.secWord(selStage) + ' sections comes the King event; beating the King opens the next class.']));
     var nx = DR.STAGES[selStage + 1], teaser = nx && !G.stageUnlocked(selStage + 1) ? h('div', { class: 'gsmall dim lnextcls' }, 'Next: Class ' + (selStage + 2) + ', ' + nx.name + ' (beat the King)') : null;
     var detail = selEv === king ? h('div', { class: 'ecard kingcard' }, h('div', { class: 'plvl' }, 'KING NIGHTS'), kingView(selStage)) : eventCard(selEv, selEv === next);
     return h('div', { class: 'rwrap' }, h('div', { class: 'rleft' }, prog, row, teaser), h('div', { class: 'rdetail' }, detail, sponsorCard(c)));
@@ -1012,7 +1011,7 @@
             locked ? h('span', { class: 'tag' }, '🔒 ' + G.carUnlockWhere(id)) : G.freeCars() && G.slotFree() && G.sponsorCarOk(id) ? btn('Take free', function () {
               buyPopup(id, true);
             }, 'go') : !G.slotFree() ? btn('Garage full', function () {
-              UI.toast('All ' + G.carSlots() + ' bays at ' + G.home().name + ' are taken. Move somewhere bigger (My Cars > Home) or sell a car.');
+              UI.toast('All ' + G.carSlots() + ' bays at ' + G.home().name + ' are taken. Move somewhere bigger (Home > Move house) or sell a car.');
             }, 'disabled') : btn('Buy', function () {
               if (!G.canAfford(car.price)) return UI.toast('Not enough money');
               buyPopup(id);

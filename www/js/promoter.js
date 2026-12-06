@@ -32,7 +32,7 @@
     hu18: { name: 'Heads-up 1/8', type: 'hostko', dist: 'e', theme: 'strip', grip: 1, surface: 'prep' },
     hu14: { name: 'Heads-up 1/4', type: 'hostko', dist: 'q', theme: 'strip', grip: 1, surface: 'prep' },
     bk14: { name: 'Bracket 1/4', type: 'hostbk', dist: 'q', theme: 'strip', grip: 1, surface: 'prep' },
-    np18: { name: 'No-prep 1/8', type: 'hostnp', dist: 'e', theme: 'street', grip: 0.92, surface: 'noprep' }
+    np18: { name: 'No-Prep 1/8', type: 'hostnp', dist: 'e', theme: 'street', grip: 0.92, surface: 'noprep' }
   };
   P.PROMO = [['None', 0, 0], ['Flyers', 100, 0.1], ['Radio spots', 500, 0.2], ['Magazine ad', 1500, 0.32]];
   DR.EVENT_TYPES.hostko = { name: 'Your event', dist: function () { return DR.QUARTER; }, theme: 'strip', grip: 1 };

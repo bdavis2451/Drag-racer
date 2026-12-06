@@ -1,12 +1,28 @@
 # Wording audit (doc only, Dec 4 overnight)
 
-Status: **findings, waiting on the owner. Re-checked Dec 6** after the
+Status: **approved Dec 6 (owner: 1 yes, 2 take the proposals, 3 yes, 4 drop the footer, 6 yes, 7 hold off); building.** Re-checked Dec 6 after the
 career cards (the scans run again, the main screens read again): marked
 **✓ fixed**, **◐ partly**, **○ still open** below, and what's new is in
 section 6. The owner asked for "another
 look over the whole game for misswording, contradicting wording, over
 wording" with "dont build yet just make a doc". So the fixes below are
 proposals. One bug of my own from the night before was fixed (below).
+
+## Built (Dec 6)
+The seven paths and their old-path comments; one name each (timeslip,
+60-foot in a sentence, No-Prep for the list and the hosted event); the
+Garage, This Week and the circuit champion's banner name classes the Race
+menu's way ("Class 1 · Backroad Beaters", "Circuit 1 · Club", `G.cclassName`
+without the series); the drag count "0/12 cleared"; **"Clear 3"** on both
+ladders (the face-down cards, the "?" notes, the locks, the short locks on
+the cards, the Guide, the event blurbs "Win it to clear the event", "Beat
+the target... to clear it"); This Week's footer dropped; the drag tab
+**Practice** (the tab, the Guide, the license texts, the calendar, the
+logbook's label, the strip's hours); the Breakout glossary line. Left as
+they were (the proposal already held): R-Compound in tire titles, the set
+chips, NOS (only in code). Not done (owner: hold off): the full read of the
+Guide and the phone texts. Tests updated: c4a (the champ lock), r2 and
+ladder (the Practice tab).
 
 ## How I looked
 - Every text in `www/js` (about 7,900 strings with a space in them) run

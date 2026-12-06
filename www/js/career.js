@@ -33,7 +33,7 @@
   DR.visSlot = function (id) { for (var i = 0; i < DR.VISUAL.length; i++) if (DR.VISUAL[i].id === id) return DR.VISUAL[i]; return null; };
 
   // Visual rating, 0-10 stars.
-  // the wheels' show stars (Upgrade > Wheels & Tires): the two axles'
+  // the wheels' show stars (Upgrade > Parts > Wheels & Tires): the two axles'
   // styles averaged (the factory wheels count none)
   DR.wheelStars = function (inst) {
     if (!DR.CAR_WT || !DR.CAR_WT[inst.carId] || inst.ai || !DR.wheelSpec) return 0;

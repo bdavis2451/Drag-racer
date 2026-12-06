@@ -1033,7 +1033,7 @@
     five:    { n: 5,  w: function (p, rr) { return Math.abs(p - 0.5) < 0.1 + 0.17 * (1 - rr); } },
     split:   { n: 5,  w: function (p, rr) { var w = 0.055 + 0.06 * (1 - rr); return Math.abs(p - 0.38) < w || Math.abs(p - 0.62) < w || (rr < 0.42 && Math.abs(p - 0.5) < 0.22); } },
     drag:    { n: 5,  w: function (p, rr) { return Math.abs(p - 0.5) < 0.045 + 0.05 * (1 - rr); } },
-    // the wheels sold in the rework (Upgrade > Wheels & Tires)
+    // the wheels sold in the rework (Upgrade > Parts > Wheels & Tires)
     // cast street 5-spoke: broad spokes that taper to the lip
     w_street: { n: 5, w: function (p, rr) { return Math.abs(p - 0.5) < 0.12 + 0.2 * (1 - rr); } },
     // forged: ten thin spokes in pairs, a lot of open space

@@ -25,7 +25,7 @@
 
   // Spec events run (classes 2-6)
   CLD.LIVE.spec = true;
-  CLD.theme('spec').blurb = 'Everyone in the series car: rent one for the event, or bring your own built to the spec. A 2-lap race with a handicap start: the quicker you are, the further back you start. Win it to finish the event.';
+  CLD.theme('spec').blurb = 'Everyone in the series car: rent one for the event, or bring your own built to the spec. A 2-lap race with a handicap start: the quicker you are, the further back you start. Win it to clear the event.';
   CLD.theme('spec').soon = null;
 
   // ---------------------------------------------------------------- the series specs

@@ -1083,7 +1083,7 @@
       help: 'Each tire has an ideal pressure. A little below it adds grip; lower wrinkles the sidewall more, which on radials and slicks is what tire shake feeds on; too low and the tire spins on the rim (beadlocks help).' },
     { key: 'rollBal', label: 'Anti-Roll Bar Balance', unit: '', step: 1, min: function () { return -4; }, max: function () { return 4; },
       show: function (S) { return DR.getOption('sway', { carId: S.carId, parts: S._parts }).adjR; }, req: 'Requires adjustable race anti-roll bars', group: 'Suspension',
-      help: 'Circuit only. Stiffer front (+) = more understeer: safe, pushes wide. Stiffer rear (-) = more oversteer. Fastest is close to neutral: see the balance on Race Team > Test Lap.' },
+      help: 'Circuit only. Stiffer front (+) = more understeer: safe, pushes wide. Stiffer rear (-) = more oversteer. Fastest is close to neutral: see the balance on Race > Circuit > Test laps.' },
     { key: 'rideF', label: 'Front Ride Height', unit: 'mm', step: 5, min: function (S) { return rideRange(S)[0]; }, max: function (S) { return rideRange(S)[1]; },
       show: coil, req: 'Requires adjustable coilovers', group: 'Suspension',
       help: 'Lower drops the CG and the drag but leaves less bump travel and less room for tall tires (each inch down takes about 1 in of tire height). Raise it to clear taller tires (each inch up gives about 2 in, up to 3 in more). Raise the front over the rear for rake.' },

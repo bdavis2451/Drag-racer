@@ -6,7 +6,7 @@
 // ===========================================================================
 (function () {
   var DR = globalThis.DR, G = DR.Game, UI = DR.UI, A = DR.Audio, h = UI.h, btn = UI.btn;
-  var TRACK = 'pixel';   // the test lap's track (Race > Race Team > Test Lap)
+  var TRACK = 'pixel';   // the test lap's track (Race > Circuit > Test laps)
   var CW = 600, CH = 330, PAD = 34;   // map canvas (pixels, drawn pixelated)
   var VIS = 1.5;         // the track's drawn width vs its real 12 m: readable at this scale
   var STATE_COL = { 1: '#4cd964', 2: '#ffcc00', 3: '#ff4a3a' };
@@ -925,8 +925,8 @@
         function () { cFold[fk] = !cFold[fk]; if (A.click) A.click(); UI.refresh(); }));
       if (cFold[fk]) evs.sort(soon).forEach(function (ev) { cards.push(card(ev)); });
     });
-    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [cs.events.filter(function (ev) { return ev.sec === down && cLive(ev); }).length + ' races', 'Win ' + need + ' in section ' + down + ' to open'],
-      function () { UI.toast('Win ' + need + ' races in section ' + down + ' first'); }));
+    if (down >= 0) cards.push(UI.lcover('down', 'SECTION ' + (down + 1), [cs.events.filter(function (ev) { return ev.sec === down && cLive(ev); }).length + ' races', 'Clear ' + need + ' in section ' + down + ' to open'],
+      function () { UI.toast('Clear ' + need + ' races in section ' + down + ' first'); }));
     // the Championship: its rival and their car, dark until the sections are done
     var rv = champ.rival, rInst = G.oppInst({ carId: rv.car, engine: DR.CARS[rv.car].engine, parts: {}, color: rv.col });
     var cWon = G.cevWon(champ), cOpen = si <= cst && G.csec(si) >= nSec, cLock = G.cupLock(champ), cRacing = T.active().some(function (r) { return r.ev === champ.id; });
@@ -938,7 +938,7 @@
     setTimeout(function () { var el = row.querySelector('.lcard.sel'); if (el && arriving) row.scrollLeft = Math.max(0, el.offsetLeft - row.offsetLeft - 8); }, 0);
     var secs = [];
     for (s = 0; s < nSec; s++) secs.push({ label: 'S' + (s + 1), state: G.csecDone(si, s) ? 'done' : si <= cst && G.csecOpen(si, s) ? 'cur' : 'future', w: Math.min(G.csecWon(si, s), need), need: need });
-    var tip = ['Win ' + CLD.secRule() + ' of a section to open the next. Only the win finishes an event; the top five are paid.',
+    var tip = ['Clear ' + CLD.secRule() + ' of a section to open the next. On the circuit only a win clears one; the top five are paid.',
       (si === 0 ? 'Hot Laps and Sprints' : 'Sprints, Spec and Endurance races') + ' run on Sunday race days, Night races on Saturday nights; a Feature on Sunday at Pixel Raceway, or Saturday night on a street circuit. Each runs once a week.',
       'After the ' + CLD.secWord(si) + ' sections, the Championship opens the next class.'];
     var prog = UI.lprogress(secs, { label: cWon ? 'CHAMP 🏆' : 'CHAMP', state: cWon ? 'done' : cOpen ? 'cur' : 'future' }, UI.info('The circuit ladder', tip));

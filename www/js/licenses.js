@@ -41,7 +41,7 @@
     var t = tech0.apply(this, arguments);
     if (t || DR.EVENT_TYPES[ev.type].theme !== 'strip') return t;
     var need = G.licenseNeed(inst), l = L();
-    if (need && !G.hasLicense(need) && l.ban[need]) return 'License: this car has run ' + DR.LICENSES[need].rule.split(',')[0] + ' and tech has you on their list: it stays out until you hold a ' + DR.LICENSES[need].name + ' (Race > Drag > Test & tune)';
+    if (need && !G.hasLicense(need) && l.ban[need]) return 'License: this car has run ' + DR.LICENSES[need].rule.split(',')[0] + ' and tech has you on their list: it stays out until you hold a ' + DR.LICENSES[need].name + ' (Race > Drag > Practice)';
     return '';
   };
   // a run at the strip under the number, unlicensed
@@ -50,7 +50,7 @@
     var eighth = cfg.dist && cfg.dist < DR.QUARTER - 1, need = runNeed(sim.et, eighth ? 0 : (sim.trap || 0), eighth);
     if (!need || G.hasLicense(need)) return '';
     var l = L(), Lc = DR.LICENSES[need], what = sim.et.toFixed(3) + (!eighth && sim.trap ? ' @ ' + Math.round(sim.trap) + ' mph' : '');
-    if (!l.warned[need]) { l.warned[need] = true; return { msg: 'TECH WARNING: ' + what + ' without a ' + Lc.name + '. Next time it\'s a ' + DR.money(Lc.fine) + ' fine and the car is out until you\'re licensed (Race > Drag > Test & tune).' }; }
+    if (!l.warned[need]) { l.warned[need] = true; return { msg: 'TECH WARNING: ' + what + ' without a ' + Lc.name + '. Next time it\'s a ' + DR.money(Lc.fine) + ' fine and the car is out until you\'re licensed (Race > Drag > Practice).' }; }
     l.ban[need] = true;
     return { msg: 'TECH: ' + what + ' unlicensed, again. Fined ' + DR.money(Lc.fine) + ', and a car that runs that doesn\'t race here until you hold a ' + Lc.name + '.', fine: Lc.fine };
   }
@@ -108,7 +108,7 @@
     });
     return h('div', { class: 'trkcard' }, h('div', { class: 'plvl' }, 'LICENSES'),
       need && !G.hasLicense(need) ? h('div', { class: 'warn gsmall' }, 'Your ' + DR.CARS[inst.carId].name + ' has run ' + DR.LICENSES[need].rule.split(',')[0] + '. ' + (l.ban[need] ? 'Tech has it on their list: it can\'t race at the strip without a ' + DR.LICENSES[need].name + '.' : l.warned[need] ? 'You\'ve had your warning: the next unlicensed run like that is a ' + DR.money(DR.LICENSES[need].fine) + ' fine and a ban until you\'re licensed.' : 'Run it unlicensed and tech will warn you, then fine you.')) :
-        !need && G.licenseCould(inst) && !G.hasLicense(G.licenseCould(inst)) ? h('div', { class: 'dim gsmall' }, 'On paper your ' + DR.CARS[inst.carId].name + ' could get under the ' + DR.LICENSES[G.licenseCould(inst)].name + ' number. Tech goes by the time slip: the first unlicensed run under it is a warning, the next a fine.') : null,
-      rows, h('div', { class: 'gsmall dim' }, 'The test: ' + DR.LIC_PASSES + ' clean observed passes (finished, no shake, nothing broken) out of ' + DR.LIC_TRIES + ', at least one at the number, at test & tune.'));
+        !need && G.licenseCould(inst) && !G.hasLicense(G.licenseCould(inst)) ? h('div', { class: 'dim gsmall' }, 'On paper your ' + DR.CARS[inst.carId].name + ' could get under the ' + DR.LICENSES[G.licenseCould(inst)].name + ' number. Tech goes by the timeslip: the first unlicensed run under it is a warning, the next a fine.') : null,
+      rows, h('div', { class: 'gsmall dim' }, 'The test: ' + DR.LIC_PASSES + ' clean observed passes (finished, no shake, nothing broken) out of ' + DR.LIC_TRIES + ', at least one at the number, at practice.'));
   };
 })();

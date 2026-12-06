@@ -80,7 +80,7 @@
       if (!why.length) return null;
       var hasStreet = (inst.setups || []).some(function (x) { return x.name === 'Street tune'; });
       return h('div', { class: 'warn gsmall', style: { marginTop: '6px' } }, '⚠ The street has far less grip than the strip, and ' + why.join(' and ') + ': expect wheelspin. ' +
-        (hasStreet ? 'Pick your Street tune next.' : 'Book a street tune (Upgrade > Tune > Tuner, Street)' + (S.tire.kind === 'Slick' ? ', and drag radials hook better here than slicks.' : '.')));
+        (hasStreet ? 'Pick your Street tune next.' : 'Book a street tune (Upgrade > Setup > Tuner, Street)' + (S.tire.kind === 'Slick' ? ', and drag radials hook better here than slicks.' : '.')));
     },
     // Right after a race is accepted: which setup to run (if there are any)
     pickSetup: function (inst, cond, go) {
@@ -1143,7 +1143,7 @@
       }
       // every pass wears the tires and the clutch (a dealer test drive isn't yours)
       if (!testDrive) {
-        DR.Logbook.add(inst, { mode: cfg.mode, what: (cfg.mode === 'career' ? DR.EVENT_TYPES[cfg.ev.type].name + (them ? ' vs ' + opp.label : '') : cfg.mode === 'street' ? 'Street vs ' + opp.label : cfg.tuner ? 'Tuner: ' + cfg.tuner.label : 'Test & tune') + (drv ? ' (' + drv.name + ')' : ''),
+        DR.Logbook.add(inst, { mode: cfg.mode, what: (cfg.mode === 'career' ? DR.EVENT_TYPES[cfg.ev.type].name + (them ? ' vs ' + opp.label : '') : cfg.mode === 'street' ? 'Street vs ' + opp.label : cfg.tuner ? 'Tuner: ' + cfg.tuner.label : 'Practice') + (drv ? ' (' + drv.name + ')' : ''),
           dist: cfg.dist, cond: cfg.cond, me: me, sim: you.sim, S: S, water: heat.eng, result: them ? (win ? 'W' : 'L') : '' }, rec);
         G.addWear(inst, S, you.sim); G.afterRound(inst, S, you.sim);
       }
@@ -1179,7 +1179,7 @@
         if (ecuO.ecu >= 3 && !tcOn) notes.push(tipNote = ['bad', 'Lost it to wheelspin, and the traction control is off: set Traction Control in Tune.']);
         else if (ecuO.ecu < 3 && DR.partApplies('ecu', inst)) {
           var tcLvl = DR.getOption('ecu', inst, 'ecu3').lvl || 4;
-          notes.push(tipNote = ['bad', 'Lost it to wheelspin. The Race ECU + Traction Mgmt (Upgrade > Fuel & Spark > ECU) cuts power the moment the tires spin' + (G.partUnlocked('ecu', tcLvl, 'ecu3') ? ': you have it unlocked.' : ' (unlocks: ' + G.unlockWhere('ecu', tcLvl, 'ecu3') + ').')]);
+          notes.push(tipNote = ['bad', 'Lost it to wheelspin. The Race ECU + Traction Mgmt (Upgrade > Parts > Fuel & Spark > ECU) cuts power the moment the tires spin' + (G.partUnlocked('ecu', tcLvl, 'ecu3') ? ': you have it unlocked.' : ' (unlocks: ' + G.unlockWhere('ecu', tcLvl, 'ecu3') + ').')]);
         }
       }
       if (damaged) {

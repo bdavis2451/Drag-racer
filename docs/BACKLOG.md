@@ -77,11 +77,6 @@ the top of each section.
   questions (below).
 
 ## Waiting on a yes or no
-- **Wording audit (owner, Dec 4: doc only):** seven paths pointing to old
-  places, names written two ways, "Finish 3" vs "Win 3", the ladder's
-  summary said twice, This Week's footer. Proposals and questions:
-  `docs/features/wording-audit.md`. (Fixed already: a fuel-injected
-  car's Rev Limiter hint, and my own "greyed".)
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
@@ -412,6 +407,10 @@ changed since.
   and its callouts. The drag ladder builds are done; the circuit ladder
   is next (above).
 ## Decided
+- **Wording audit (owner, Dec 6):** built: the paths, one name each,
+  "Clear 3", classes named the Race menu's way, This Week's footer gone,
+  the drag tab Practice. The full read of the Guide and phone texts: on
+  hold (owner). `docs/features/wording-audit.md`.
 - **Spare tire sets checked for width (owner, Dec 6):** a set too wide for
   the wells is refused at the pit and in Pit gear like one too tall (front
   pair too, on an AWD set); "tubs make room" where tubs would. Test:

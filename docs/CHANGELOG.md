@@ -2,6 +2,21 @@
 
 Short notes for testing, newest first.
 
+## Wording cleanup
+
+- **Menus point to the right places:** hints that said "Upgrade > Tune"
+  now say Upgrade > Setup, and the other old paths (Fuel & Spark, Wheels &
+  Tires, Test laps, moving house, saved setups) are fixed.
+- **The drag tab "Test & tune" is now Practice** (practice passes and the
+  license tests), so it isn't mixed up with the Test & Tune event.
+- **"Clear 3" everywhere:** a section opens when you clear 3 of its 4
+  events (on the circuit only a win clears one). The face-down cards, the
+  "?" notes and the locks all say it the same way.
+- **Classes are named one way:** "Class 1 · Backroad Beaters", "Circuit 1 ·
+  Club", on the Garage, This Week and the Race menu.
+- **This Week's footer is gone.**
+- **Look out for:** a hint still pointing somewhere that doesn't exist.
+
 ## Spare tires that are too wide
 
 - **A spare tire set too wide for the car's wheel wells** can't be packed

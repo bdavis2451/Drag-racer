@@ -7,6 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 6: wording fixes built** (wording-audit.md: the seven paths, the names, "Clear 3", This Week's footer dropped, the drag tab Practice; the full read on hold). Full suite, then push.
 - **Dec 6:** the spare set's width check (owner: go ahead), in ws. The
   wording audit re-checked after the career cards (owner asked): fixed /
   partly / open marked, new: the drag "Test & tune" tab vs the Test & Tune

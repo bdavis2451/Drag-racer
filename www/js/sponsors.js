@@ -269,7 +269,7 @@
           var e = G.estimate(G.oppInst(o), ev.dist, grip, cond);
           return e.sixty ? Math.min(a, e.sixty * (1 + (1 - (o.skill || 0.5)) * 0.04) * (1 + (Math.random() - 0.5) * 0.02)) : a;
         }, 99);
-        if (mine < field) pay('Quickest 60 ft of the day (' + mine.toFixed(3) + ')', r10(base(si) * SP.K.sixty));
+        if (mine < field) pay('Quickest 60-foot of the day (' + mine.toFixed(3) + ')', r10(base(si) * SP.K.sixty));
       }
       var r1 = (run.passes || []).slice(-1)[0];
       if (!won && !(run.myWins > 0) && r1 && r1.phase === 'elim' && !r1.round) {

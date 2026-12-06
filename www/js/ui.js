@@ -241,9 +241,9 @@
     t = String(t || '');
     var m;
     if ((m = /^Beat the King of .* first$/.exec(t))) return 'Beat the class King first';
-    if ((m = /^Finish (\d+) events in section (\d+) first$/.exec(t))) return 'Win ' + m[1] + ' in section ' + m[2];
-    if ((m = /^Win (\d+) of the \d+ events in section (\d+) first$/.exec(t))) return 'Win ' + m[1] + ' in section ' + m[2];
-    if ((m = /^Finish the \w+ sections first$/.exec(t))) return 'Finish the sections first';
+    if ((m = /^Clear (\d+) events in section (\d+) first$/.exec(t))) return 'Clear ' + m[1] + ' in section ' + m[2];
+    if ((m = /^Clear (\d+) of the \d+ events in section (\d+) first$/.exec(t))) return 'Clear ' + m[1] + ' in section ' + m[2];
+    if ((m = /^Clear the \w+ sections first$/.exec(t))) return 'Clear the sections first';
     if ((m = /^(You raced it|Your team raced it|Raced) this week: it runs again (next .*)$/.exec(t))) return 'Again ' + m[2];
     if ((m = /^Win the two street nights first/.exec(t))) return 'Win both street nights';
     if ((m = /^Win the two night sprints first/.exec(t))) return 'Win both night sprints';
@@ -528,7 +528,7 @@
 
   function careerLine() {
     var c = G.careerState(), st = DR.STAGES[c.stage], sp = c.sponsor[c.stage];
-    return h('div', { class: 'acc', style: { fontSize: '16px', marginTop: '6px' } }, 'Drag career: Class ' + (c.stage + 1) + ' (' + st.name + ') • ' + G.ladderLine(c.stage) +
+    return h('div', { class: 'acc', style: { fontSize: '16px', marginTop: '6px' } }, 'Drag career: Class ' + (c.stage + 1) + ' · ' + st.name + ' • ' + G.ladderLine(c.stage) +
       (sp ? ' • ' + DR.sponsorById(sp.id).name : ' • no sponsor'));
   }
 

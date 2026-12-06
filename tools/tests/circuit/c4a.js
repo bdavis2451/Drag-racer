@@ -49,7 +49,7 @@ const PORT = process.env.PORT || 8131;
     if (!(T.wageFor(d, club, 'canyon', CL.ev('C0.0F')) > T.wageFor(d, club, 'pixel', CL.ev('C0.0S')))) bad.push('feature wage');
     // locks and the section rule
     o.locks = DR.CSTAGES[0].all.slice(0, 5).map(e => e.id + '=' + (G.cupLock(e) || 'open')).join(' ; ') + ' ; champ=' + G.cupLock(DR.CSTAGES[0].champ);
-    if (G.cupLock(DR.CSTAGES[0].champ) !== 'Finish the three sections first') bad.push('champ lock text');
+    if (G.cupLock(DR.CSTAGES[0].champ) !== 'Clear the three sections first') bad.push('champ lock text');
     // ---- the Hot Lap target
     const hot = CL.ev('C0.0H'), tH = T.hotTarget(club, inst, hot, 1), tY = T.hotTarget(club, inst, hot, T.diff().k);
     o.target = 'hired ' + tH.t.toFixed(2) + ' (' + tH.name + '), you on ' + T.diffId() + ' ' + tY.t.toFixed(2);

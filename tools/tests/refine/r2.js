@@ -28,7 +28,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
     await p.screenshot({ path: SH + 'r2_' + name + '.png' });
   }
   console.log('TABS', JSON.stringify(tabs));
-  if (tabs.drag.tab !== 'drag' || !/ROAD/i.test(tabs.drag.chips) || !/TEST & TUNE/i.test(tabs.drag.chips)) bad.push('drag tab ' + JSON.stringify(tabs.drag));
+  if (tabs.drag.tab !== 'drag' || !/ROAD/i.test(tabs.drag.chips) || !/PRACTICE/i.test(tabs.drag.chips)) bad.push('drag tab ' + JSON.stringify(tabs.drag));
   if (tabs.circ.tab !== 'circ' || !/OPEN RACES/i.test(tabs.circ.chips)) bad.push('circuit tab ' + JSON.stringify(tabs.circ));
   const ways = await p.evaluate(() => {
     const U = DR.UI, out = {};

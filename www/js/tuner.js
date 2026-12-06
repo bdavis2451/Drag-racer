@@ -949,7 +949,7 @@
       riskLine(ss),
       vd.why ? h('p', { class: 'warn' }, vd.why) : null,
       ss.refunded ? h('p', { class: 'good' }, 'No gain, no pay: ' + DR.money(ss.refunded) + ' refunded.') : null,
-      saved ? h('p', { class: 'acc' }, 'Saved as your "' + saved + '" setup (Tune > Setups): pick it before a race.') : null,
+      saved ? h('p', { class: 'acc' }, 'Saved as your "' + saved + '" setup (Setup > Setups): pick it before a race.') : null,
       then ? h('p', {}, 'Next: the street tune, at ' + Math.round(TU.BOTH_K * 100) + '% of the price.') : null,
       h('p', { class: 'dim' }, ss.pulls.length + ' pulls, ' + ss.passes + ' passes: ' +
         [ss.cost.labor ? DR.money(ss.cost.labor) + ' tuner' : '', ss.cost.driver ? DR.money(ss.cost.driver) + ' driver' : '', ss.cost.dyno ? DR.money(ss.cost.dyno) + ' dyno time' : '', ss.cost.fuel ? DR.money(ss.cost.fuel) + ' fuel' : '', ss.cost.track ? DR.money(ss.cost.track) + ' track' : '', ss.cost.parts ? DR.money(ss.cost.parts) + ' parts' : ''].filter(Boolean).join(' + ') + ' = ' + DR.money(total)),

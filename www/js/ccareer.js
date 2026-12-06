@@ -65,12 +65,12 @@
 
   // ---------------------------------------------------------------- the event kinds
   CLD.THEMES = [
-    { id: 'hot', code: 'H', name: 'Hot Lap', glyph: 'HOT', slot: 'cup', blurb: 'You against the clock at Pixel Raceway: one flying lap from a rolling start. Beat the regulars\' laps to win (the quickest of them sits it out); their laps set the places behind. Win it to finish the event.' },
-    { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A 2-lap sprint at Pixel Raceway with a handicap start: the quicker your car, the further back you start. Win it to finish the event.' },
+    { id: 'hot', code: 'H', name: 'Hot Lap', glyph: 'HOT', slot: 'cup', blurb: 'You against the clock at Pixel Raceway: one flying lap from a rolling start. Beat the regulars\' laps to win (the quickest of them sits it out); their laps set the places behind. Win it to clear the event.' },
+    { id: 'sprint', code: 'S', name: 'Sprint', glyph: 'SPR', slot: 'cup', blurb: 'A 2-lap sprint at Pixel Raceway with a handicap start: the quicker your car, the further back you start. Win it to clear the event.' },
     { id: 'spec', code: 'P', name: 'Spec', glyph: 'SPEC', slot: 'cup', soon: 'Coming in the next update: everyone in the series car, rented or your own built to the spec.' },
     { id: 'endur', code: 'E', name: 'Endurance', glyph: 'END', slot: 'cup', soon: 'Coming in a later update: three times a sprint, two of your drivers sharing the car, pit stops for fuel and tires.' },
-    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. A short race with a handicap start: the quicker your car, the further back. Win it to finish the event.' },
-    { id: 'feature', code: 'F', name: 'Feature', glyph: 'FEAT', slot: 'cup', blurb: 'The long race of the section, about 8 minutes, on a different track each section, paying 1.5x per minute. A handicap start: more laps to fight through the pack. Win it to finish the event.' }
+    { id: 'night', code: 'N', name: 'Night', glyph: 'NGT', slot: 'cnight', blurb: 'A night race on a closed-off street circuit, a different one each section. A short race with a handicap start: the quicker your car, the further back. Win it to clear the event.' },
+    { id: 'feature', code: 'F', name: 'Feature', glyph: 'FEAT', slot: 'cup', blurb: 'The long race of the section, about 8 minutes, on a different track each section, paying 1.5x per minute. A handicap start: more laps to fight through the pack. Win it to clear the event.' }
   ];
   CLD.theme = function (id) { return CLD.THEMES.filter(function (t) { return t.id === id; })[0] || null; };
   // what runs (cspec.js adds Spec, cendur.js Endurance)
@@ -252,7 +252,7 @@
   G.cstage = function () { return CL().cls; };
   // the furthest circuit class ever reached (the old career or this ladder)
   G.cbest = function () { var c = C(); return Math.max(c.cstage || 0, CL().cls); };
-  G.cclassName = function (si) { var k = T.CCLASSES[si]; return 'Circuit ' + (si + 1) + ': ' + k.name + ' (' + k.series + ')'; };
+  G.cclassName = function (si) { var k = T.CCLASSES[si]; return 'Circuit ' + (si + 1) + ' · ' + k.name; };
   G.cupEvent = function (id) { return BY_ID[id] || null; };
   G.cupWon = function (si) { var cs = DR.CSTAGES[si]; return !!(cs && CL().won[cs.champ.id]); };
   G.cupName = function (si) { return DR.CSTAGES[si].champ.name; };
@@ -281,8 +281,8 @@
     var cl = CL(), si = ev.stage, th = CLD.theme(ev.theme);
     if (th && !CLD.LIVE[ev.theme]) return th.soon;
     if (si > cl.cls) return 'Win the ' + G.cupName(si - 1) + ' first';
-    if (ev.champ) { if (G.csec(si) < CLD.secCount(si)) return 'Finish the ' + CLD.secWord(si) + ' sections first'; }
-    else if (!G.csecOpen(si, ev.sec)) return 'Win ' + secRule() + ' in section ' + ev.sec + ' first';
+    if (ev.champ) { if (G.csec(si) < CLD.secCount(si)) return 'Clear the ' + CLD.secWord(si) + ' sections first'; }
+    else if (!G.csecOpen(si, ev.sec)) return 'Clear ' + secRule() + ' in section ' + ev.sec + ' first';
     if (T.active().some(function (r) { return r.ev === ev.id; })) return 'Your team is racing it now';
     if (G.centeredThisWeek(ev) && !(opt && opt.anyWeek)) return 'Your team raced it this week: it runs again next ' + (CLD.slotFor(ev) === 'cnight' ? 'Saturday night' : 'Sunday');
     return '';
