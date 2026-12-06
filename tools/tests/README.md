@@ -107,3 +107,11 @@ What's what:
   (class and event); web15 career rework Build 3: old saves, a rerun with
   the calendar on, the new screens; soak1, soak2, ui1 long soaks; race4
   edge cars through class 1's kinds).
+
+## Which run (owner, Dec 6: tiered)
+- A small fix: its own test, `node snap_ai.js ../../www` against
+  `snapai_base.txt`, a syntax check, a look at the screen.
+- One system: `./run_quick.sh` (~15-20 min): all but the 3D driving tests
+  (drive/, polish/, circuit/hot) and five of the six drag pass variants, in
+  two lanes. Results in `out/q/quick.txt`.
+- Big or shared changes, and before big ships: `./run_all.sh` (~55 min).

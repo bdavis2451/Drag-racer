@@ -234,6 +234,15 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   (waiting on the PixelLab subscription).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
+- **Testing, tiered (owner, Dec 6):** small fixes (a text, a message, one
+  screen): the change's own test + the rivals snapshot + a syntax check of
+  every file + a look at the screen (~5 min), then push. One system: the
+  quick run, `tools/tests/run_quick.sh` (no 3D driving tests, one drag pass
+  variant, two lanes at once; ~15-20 min; results `out/q/quick.txt`, ends
+  QUICKDONE). Big or shared changes (physics core, race flow, the UI
+  helpers, driving) and before big ships: the full run (`run_all.sh`, ~55
+  min). The owner also OK'd pushing with the targeted checks done and the
+  full run finishing behind it (fix right away if it catches anything).
 - **Who it's for (Dec 6):** mostly the owner and their friends; **fun first,
   polish still wanted**, and keep a store release possible (the App Store
   for a couple of dollars). So: nothing that would block a store later
