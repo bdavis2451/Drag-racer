@@ -235,6 +235,7 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   (waiting on the PixelLab subscription).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
+- **Gotcha (Dec 6): read the drag lines too.** `out/all.txt`'s `drag: <test> exit N` lines carry exit codes; my check grep skipped every `drag: ` line, so ltest ("Finish" -> "Clear"), web6 and web8 (the career cards: tap the Heads-Up card before Enter) had been failing unseen since the ladder cards and the wording fixes. Check with `grep -v 'exit 0 errs: 0\|identical\|ALLDONE\|drag: DONE' out/all.txt | grep -v 'exit 0$'`.
 - **Testing, tiered (owner, Dec 6):** small fixes (a text, a message, one
   screen): the change's own test + the rivals snapshot + a syntax check of
   every file + a look at the screen (~5 min), then push. One system: the

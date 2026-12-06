@@ -79,7 +79,7 @@ ok(c.pts[0].me - ptsBefore === DR.PTS.round * 2 + DR.PTS.win, 'a rerun: no point
 console.log('  shootout:', r.out.news.join(' | '), r.out.money.map(m => m.join(' ')).join(', '));
 ok(!G.rerunOk(st0.events[2]), 'won: no rerun');
 ok(G.secDone(0, 0), 'class 1 section 1 done'); ok(G.curSec(0) === 1, 'class 1 cur sec 1');
-ok(/Finish/.test(G.eventLock(st0.events[8])), 'section 3 locked: ' + G.eventLock(st0.events[8]));
+ok(/Clear/.test(G.eventLock(st0.events[8])), 'section 3 locked: ' + G.eventLock(st0.events[8]));
 // ---- class 2: an 8-car bracket (one time trial, 3 rounds) and no-prep
 const st1 = DR.STAGES[1];
 r = play(st1.events[1], 9);

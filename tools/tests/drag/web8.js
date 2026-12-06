@@ -12,7 +12,7 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
     DR.UI.show(DR.UI.RaceMenu, 'career');
   });
   await p.waitForTimeout(800);
-  await p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => /^Enter \$/.test(x.textContent))[0]; b.click(); });
+  await p.evaluate(() => { const hc = document.querySelector('.lcard.ev.t-headsup'); if (hc) hc.click(); const b = [...document.querySelectorAll('button')].filter(x => /^Enter \$/.test(x.textContent))[0]; b.click(); });
   await p.waitForTimeout(500); await p.screenshot({ path: SH + 'ph_loadup.png' });
   await p.evaluate(() => { const b = [...document.querySelectorAll('.modal button')].filter(x => /^Enter/.test(x.textContent))[0]; b.click(); });
   await p.waitForTimeout(600); await p.screenshot({ path: SH + 'ph_pit.png', fullPage: true });

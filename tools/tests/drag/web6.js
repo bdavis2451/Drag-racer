@@ -22,7 +22,7 @@ const SH = '/tmp/claude-0/-home-user-Drag-racer/240f0e68-130e-5e94-b06a-b0c90077
   console.log(JSON.stringify(r1, null, 1));
   // the career card: Enter -> the load-up
   await p.evaluate(() => DR.UI.show(DR.UI.RaceMenu, 'career')); await p.waitForTimeout(800);
-  const clicked = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => /^Enter \$/.test(x.textContent))[0]; if (!b) return 'no enter'; b.click(); return b.textContent; });
+  const clicked = await p.evaluate(() => { const hc = document.querySelector('.lcard.ev.t-headsup'); if (hc) hc.click(); const b = [...document.querySelectorAll('button')].filter(x => /^Enter \$/.test(x.textContent))[0]; if (!b) return 'no enter'; b.click(); return b.textContent; });
   console.log('clicked', clicked); await p.waitForTimeout(600);
   await p.screenshot({ path: SH + 'b2_loadup.png' });
   const lu = await p.evaluate(() => { const m = document.querySelector('.modal'); return m ? m.innerText.replace(/\n+/g, ' | ').slice(0, 700) : 'NO MODAL'; });
