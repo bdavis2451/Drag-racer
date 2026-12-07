@@ -3,6 +3,23 @@
 What's parked, what's waiting on a decision, and what was decided. Newest at
 the top of each section.
 
+
+## Before a store release (owner, Dec 7: read this before selling the game)
+The game uses real names that belong to other companies. For a store
+release (App Store / Google Play, even for a couple of dollars) they need
+made-up names and reworded descriptions:
+- **Cars:** real makes and models everywhere (each car already has a
+  made-up `alias` in `data.js`, e.g. "Fox Stallion '89", not used yet).
+- **Engines:** names like Hemi, Coyote, LS, 2JZ-GTE, VTEC.
+- **Gearboxes (Dec 7):** box names (Turbo 400 / TH400, Powerglide, Muncie,
+  Tremec T56 / TR6060, Borg-Warner T-5, Getrag, ZF 8HP, Jatco, Lenco, PDK,
+  SMG...) and the builders named in the stage texts and descriptions (PPG,
+  Dodson, G-Force, Liberty, Jerico, Albins, ATI SuperGlide, Raybestos, Smart
+  Tech, NISMO, SFI). All in `data.js` (the GEARBOXES block: `DR.TFAM`, the
+  `n`, `d` and stage texts) and the Guide's gearbox page.
+- Logos, music and art we don't own: none so far (keep it that way).
+The numbers (ratings, prices, ratios) can stay: they're facts, not names.
+
 ## Next up
 
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new

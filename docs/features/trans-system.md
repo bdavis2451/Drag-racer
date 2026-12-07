@@ -765,6 +765,11 @@ rating), each stage's weakest part the one builders name.
 8. **All at once**: every family in one build (still a written plan and
    its approval first).
 
+## Store release (owner, Dec 7)
+The box names and the builders in the stage texts are real brands: before
+selling the game they get made-up names and reworded texts. Listed at the top
+of `docs/BACKLOG.md` ("Before a store release").
+
 ## Owner's answers on the plan (Dec 7)
 1. **Holds = what owners run** (the builder's rating for a built box, owners'
    limit for a stock box, the maker's figure only where nothing else exists).
