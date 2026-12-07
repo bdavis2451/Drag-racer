@@ -447,12 +447,15 @@
         btn('Enter', function () { if (lock || issue) return UI.toast(lock || issue); DR.enterShow(sh, ev); }, 'small ' + (lock || issue ? 'disabled' : 'go'))));
   }
   // a ladder event: what it is, who's in it, the money, where you are in it
-  // (the refinement pass, Dec 3) a race day goes with your last load: this
-  // small link opens the load-up sheet instead
+  // (the refinement pass, Dec 3) a race day goes with your last load; (owner,
+  // Dec 8: the small "Change load" link was too easy to miss) a full line on
+  // the card says how the car gets there, and a tap opens the load-up sheet
   function changeLoad(ev, raceBtn, ok) {
-    var last = DR.Pit && DR.Pit.state && DR.Pit.state().last;
+    var P = DR.Pit, last = P && P.state && P.state().last;
     if (!ok || !UI.loadUp || !last || !last.way) return null;
-    return h('button', { class: 'pmore', onclick: function (e) { e.stopPropagation(); UI.loadFull = ev.id; raceBtn.click(); } }, 'Change load');
+    var inst = G.car(), lw = last.way, w = inst && P.ways ? P.ways(inst).filter(function (x) { return x.haul === lw.haul && (x.trailer || null) === (lw.trailer || null); })[0] : null;
+    var short = !w ? 'Pick how' : w.haul === 'flatbed' ? 'Flatbed' : w.haul === 'tow' ? 'Tow it' : w.trailer ? 'Drive + trailer' : 'Drive it';
+    return h('button', { class: 'pchip waychip', title: 'Getting there: ' + (w ? w.label : 'pick at the entry') + '. Tap to change.', onclick: function (e) { e.stopPropagation(); UI.loadFull = ev.id; raceBtn.click(); } }, (w && w.haul !== 'drive' ? '🚚 ' : '🚗 ') + short + ' ▾');
   }
   UI.changeLoad = changeLoad;
   function ladderCard(ev, isNext) {
@@ -513,7 +516,8 @@
         ev.stage === 1 && ev.type === 'bracket' ? 'Your first brackets: you set a dial-in, the time you expect to run. The slower dial leaves first by the difference, so any car can win; run quicker than your dial and you break out and lose.' : null,
         h('div', { class: 'gsmall' }, money),
         G.car() ? h('div', { class: 'dim gsmall' }, '−' + DR.money(DR.runCost(G.spec(G.car())).total) + ' a pass') : null],
-      foot: [raceBtn, changeLoad(ev, raceBtn, !run && !lock && !issue)] });
+      way: changeLoad(ev, raceBtn, !run && !lock && !issue),
+      foot: [raceBtn] });
   }
   function eventCard(ev, isNext) {
     if (ev.ladder) return ladderCard(ev, isNext);

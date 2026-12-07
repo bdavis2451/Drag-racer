@@ -207,7 +207,7 @@
   // an open lock when winning it opens something, one status line, a short lock or
   // warning, the button. Everything else is in Details (a tap).
   // o: { cls, art, tag, badges[], title, when, chips[], gift, status,
-  //      lock, warn, note, details[], foot[] }
+  //      lock, warn, note, details[], foot[], way (a chip element, first) }
   UI.poster = function (o) {
     var det = (o.details || []).filter(function (x) { return x != null && x !== ''; });
     var card = h('div', { class: 'ecard poster ' + (o.cls || '') });
@@ -218,7 +218,8 @@
     if (o.art) card.appendChild(h('div', { class: 'pix small' }, o.title));
     if (o.when) card.appendChild(h('div', { class: 'dim gsmall' }, o.when));
     var chips = (o.chips || []).filter(Boolean);
-    if (chips.length || o.gift) card.appendChild(h('div', { class: 'pchips' }, chips.map(function (c) { return h('span', { class: 'pchip' }, c); }), o.gift ? h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🔓') : null));
+    // (owner, Dec 8) o.way: how the car gets there, a chip that opens the load-up
+    if (chips.length || o.gift || o.way) card.appendChild(h('div', { class: 'pchips' }, o.way || null, chips.map(function (c) { return h('span', { class: 'pchip' }, c); }), o.gift ? h('span', { class: 'pchip gift', title: 'Winning it opens something new' }, '🔓') : null));
     if (o.status) card.appendChild(typeof o.status === 'string' ? h('div', { class: 'acc gsmall' }, o.status) : o.status);
     if (o.note) card.appendChild(h('div', { class: 'acc gsmall' }, o.note));
     if (o.warn) card.appendChild(h('div', { class: 'warn gsmall' }, '⚠ ' + o.warn));

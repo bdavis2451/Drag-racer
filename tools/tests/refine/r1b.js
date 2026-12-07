@@ -82,7 +82,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   if (cards.length) bad.push('first-time cards ' + cards.join(','));
   await p.evaluate(() => { const b = [...document.querySelectorAll('.tut-card button')].filter(x => /Skip/.test(x.textContent))[0]; if (b) b.click(); });
 
-  // ---- the load-up: the sheet the first time, then your last choice; "Change load" opens it
+  // ---- the load-up: the sheet the first time, then your last choice; the card's "Drive it ▾" chip opens it
   const clickRace = async (i) => { await p.evaluate((i) => { document.querySelectorAll('.modal').forEach(x => x.remove()); DR.UI.careerSub = 'days'; DR.UI.show(DR.UI.RaceMenu, 'career'); }, i); await p.waitForTimeout(500);
     // (the cards go soonest first, Dec 4: pick one by its kind)
     await p.evaluate((i) => { const c = [...document.querySelectorAll('.lcard.ev')].find(x => x.querySelector('.rglyph').textContent === i); if (c) c.click(); }, i); await p.waitForTimeout(300); };
@@ -96,13 +96,14 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.screenshot({ path: SH + 'r1b_pit.png' });
   await p.evaluate(() => DR.Ladder.withdraw(DR.STAGES[0].events[0]));
   await clickRace('GR');
-  const hasChange = await p.evaluate(() => !!document.querySelector('.rdetail .poster .pmore + .pmore, .rdetail .poster .pfoot .pmore') || [...document.querySelectorAll('.rdetail .poster button')].some(x => /Change load/.test(x.textContent)));
+  // (owner, Dec 8) the "Getting there" line on the card, with the last way
+  const hasChange = await p.evaluate(() => { const w = document.querySelector('.rdetail .poster .waychip'); return !!w && /Drive it|Flatbed|Tow it|trailer|Pick how/.test(w.textContent) && /Getting there/.test(w.title); });
   await p.evaluate(() => { const b = document.querySelector('.rdetail .poster .erace'); if (b) b.click(); });
   await p.waitForTimeout(400);
   const lu2 = await p.evaluate(() => ({ modal: !!document.querySelector('.modal') && /LOAD UP/.test(document.querySelector('.modal').innerText), pit: !!document.querySelector('.pitcar') }));
   await p.evaluate(() => DR.Ladder.withdraw(DR.STAGES[0].events[1]));
   await clickRace('SO');
-  await p.evaluate(() => { const b = [...document.querySelectorAll('.rdetail .poster button')].filter(x => /Change load/.test(x.textContent))[0]; if (b) b.click(); });
+  await p.evaluate(() => { const b = document.querySelector('.rdetail .poster .waychip'); if (b) b.click(); });
   await p.waitForTimeout(400);
   const lu3 = await p.evaluate(() => !!document.querySelector('.modal') && /LOAD UP/.test(document.querySelector('.modal').innerText));
   console.log('LOADUP first sheet', lu1, 'then straight in', JSON.stringify(lu2), 'change link', hasChange, 'change opens the sheet', lu3);

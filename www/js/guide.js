@@ -191,7 +191,7 @@
       "The more illegal it is, the likelier a cop pulls it over (more so at night), and each violation they notice is a ticket: open or unmuffled exhaust, no catalytic converter, anti-lag, limo tint, underglow, racing slicks, a connected nitrous kit, a stripped interior, Lexan windows, wheelie bars. Fines are about what they run in the US.",
       "Tow it and nobody looks twice: a flatbed each trip, or your own truck (with a Class IV hitch) and a car trailer (Upgrade > Pit gear), paying only the gas. A small trailer behind a car with a hitch carries spares and tools.",
       "Pro race cars, tube chassis and builds that would overheat in traffic always go on a trailer.",
-      "The load-up (how the car gets there, what goes with it) comes up the first time; after that a race day goes the way you went last time. Change load on the event card picks again."
+      "The load-up (how the car gets there, what goes with it) comes up the first time; after that a race day goes the way you went last time. The event card shows how as its first chip (🚗 Drive it ▾, Drive + trailer, Flatbed, Tow it): tap it to pick again."
     ] },
     { id: 'licenses', g: 'race', t: 'Licenses and tech', see: ['smallstuff', 'getthere'], p: [
       "Tech inspection at the strip works like the NHRA's: a car that runs quicker than 11.50 in the quarter needs a roll bar, quicker than 10.00 a roll cage, and open cars need the roll bar from 13.50. A car that traps over 150 mph needs a parachute (Weight & Safety). Street races have no tech.",
