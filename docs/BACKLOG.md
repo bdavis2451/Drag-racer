@@ -22,10 +22,6 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 ## Next up
 
-- **Watch your hired circuit driver in 3D, option B (owner, Dec 8: "lets
-  start planning B"):** your driver on the autopilot like the endurance
-  co-driver, the 3D race deciding the result. Plan drafted with 4 questions
-  (`docs/features/watch-3d.md`); no code.
 
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new
   cars, with the new art once the PixelLab subscription starts), play it
@@ -254,6 +250,14 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Watch your hired driver race in 3D** (Dec 8, option B,
+  `docs/features/watch-3d.md`): a Watch in 3D choice at the entry (and on
+  the Night Series card), your driver on the autopilot at their planned
+  pace with their mistakes, Push / Normal / Save it, 1x / 4x / 8x and skip
+  to the flag, the 3D race the result, rivals and prizes at the Settings
+  difficulty. 16x became 8x everywhere (the co-driver, the track map's 4x |
+  8x chips). Parked for later if wanted: following another car's camera,
+  pit calls beyond endurance's, weather.
 - **More tire sizes** (Dec 8): 23 sizes (the 28x10 / 28x10.5-15 and the
   other most-run drag slicks, radial and street slicks, drag radials, the
   classics' 15 in street tires) (`docs/features/tire-sizes-2.md`).

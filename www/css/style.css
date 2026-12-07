@@ -1264,10 +1264,11 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 /* a watched race: who's driving, the speed and skip bottom left; your calls
    to your driver (Push / Normal / Save it) bottom right */
 .drvco.wl { left: max(12px, env(safe-area-inset-left)); transform: none; flex-direction: column; align-items: flex-start; max-width: 42%; padding: 6px 8px; gap: 6px; }
-.drvco.wl .drvcowho { font-size: 11px; margin: 0; }
+.drvco.wl .drvcowho { font-size: 12px; margin: 0; }
 .drvcorow { display: flex; gap: 6px; }
 .drvcmd { display: none; position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; z-index: 3; }
 .drvcmd .drvbtn { min-width: 100px; }
+.drv.drvpaused .drvco, .drv.drvpaused .drvcmd { visibility: hidden; }
 .drv.drvcoon .drvpad, .drv.drvcoon .drvslide { display: none; }
 .drvmenu { position: absolute; inset: 5% max(6%, env(safe-area-inset-right)) 5% max(6%, env(safe-area-inset-left)); background: rgba(10, 12, 20, 0.95); border: 2px solid var(--accent); border-radius: 10px;
   padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; z-index: 2; }

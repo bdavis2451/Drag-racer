@@ -1,6 +1,6 @@
 # Watch your hired driver race in 3D (option B)
 
-Status: **approved (Dec 8): build it, with 8x in place of 16x** (owner: "lets remove our 16x option in favor of an 8x and lets make sure our top down representation communicates that well as well": the 3D speeds are 1x / 4x / 8x, the endurance co-driver's too, and the 2D track view's fast-forward becomes 8x, its speed shown plainly).
+Status: **built in ws (Dec 8), testing; not pushed yet.** Approved Dec 8: build it, with 8x in place of 16x (owner: "lets remove our 16x option in favor of an 8x and lets make sure our top down representation communicates that well as well": the 3D speeds are 1x / 4x / 8x, the endurance co-driver's too, and the 2D track view's fast-forward becomes 8x, its speed shown plainly).
 
 ## The owner's words (Dec 8)
 "when you have downtime here, can you look into and tell me how easy it may
@@ -77,6 +77,47 @@ spin. ([Gran Turismo 4, Wikipedia](https://en.wikipedia.org/wiki/Gran_Turismo_4)
 - **Difficulty:** a watched race uses your Settings difficulty for the
   rivals and its pay, like a race you drive; the entry screen says so next
   to the Watch in 3D choice.
+
+## Build notes (Dec 8)
+- **team.js:** `T.enter(..., { watch: true })` is a race in 3D like `self`
+  (`r.self` + `r.watch`): the rivals at the Settings difficulty (`dk`), the
+  3D race the result (`T.selfResult`, which now also takes your driver's
+  mistakes `err` back for `learn`), `T.diffPay`/`T.diffTag` as when you
+  drive. The watched car exports its planned mistakes (`x.mk`) and clean pace
+  (`x.base`, a Hot Lap's). A watched race the 3D screen never finished (the
+  app closed on it): `T.watchPlanned` = the plan's result (not a DNF). The
+  result line: "<driver> finished P.., watched in 3D". `T.startSeries` /
+  `T.nextRound(watch)` for the Night Series. `T.FF = 2`: the 2D clock 4x/8x.
+- **circuitui.js:** the entry's **Watch in 3D** chip (`.watchrow`, a hired
+  driver picked and the race drivable there: `selfOk`), the go button "Watch
+  in 3D ▶", prizes and the Hot Lap target at the Settings difficulty; the
+  series card's **Watch it in 3D ▶** (`roundGo`); `speedChips(r)` (Speed 4x
+  / 8x, the one it runs at lit) on the live card and the track map.
+- **drive3d.js:** `watch`: the `en` state for a whole race (`pitted: true`
+  outside endurance), the car scaled by `coOf` to the driver's **median
+  planned lap** (`planPace`, as a rival's; a watched endurance race: each
+  stint's median, `stintPace`; a Hot Lap: the clean pace). `CMD`: Push
+  0.99 / Save it 1.01 of the lap (`setCmd` rescales the car), Push one more
+  mistake chance a lap at the driver's error rate, Save it drops half,
+  tires ±15% of the race distance (`watchWear`, `G.addTireKm` clamps at 0).
+  The mistakes run through a pseudo-rival `me` and `stepMistake` (half pace
+  into a corner, a "ran wide / locked up" flash). The autopilot car (and the
+  endurance co-driver) now gets `D.recover` and takes part in `D.traffic`
+  as an AI car (passes, leaves room). The HUD: speed and skip bottom left
+  (`.drvco.wl`), the calls bottom right (`.drvcmd`), pedals hidden. The menu:
+  no Restart, "Skip to the flag" in Retire's place, "Watch". Results: the
+  driver's name, "Watched in 3D • rivals at X • Push n% • n mistakes"; a
+  rental is bent by 1 in 5 of the driver's mistakes (`rent.on` off).
+- **Speeds:** 1x / 4x / 8x (the co-driver too); the 2D map 4x / 8x.
+- **Guide:** open races (track map speed, Watch in 3D), the endurance
+  co-driver (8x), Difficulty (also watched races); Settings' line.
+- **Test:** `tools/tests/drive/web70.js` (A entry/3D/menu/results/payout, B
+  calibration, C Night Series, D endurance, E not run = plan, G Hot Lap,
+  H team race, F the map's speed); in `run_all.sh`. `web33` uses 8x.
+- **Calibration (Normal, watched race time over its planned time, against
+  the rivals'):** Pixel Raceway, 10 races: yours 1.015, rivals 1.016,
+  planned P2.9 → 3D P2.9 (even). Downtown, 6 races: yours 1.020, rivals
+  1.031, P3.2 → P2.3 (more races running).
 
 ## Questions (for the owner)
 1. How it starts: a **Watch in 3D** choice at the entry (the 3D race decides;

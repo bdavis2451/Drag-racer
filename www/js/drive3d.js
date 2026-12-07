@@ -798,10 +798,21 @@
       lts.sort(function (a, b) { return a - b; });
       return lts[lts.length >> 1];
     }
+    // (a watched endurance race: each stint's median planned lap, the in-
+    // and out-laps left out)
+    function stintPace(e, two) {
+      var lts = [], st0 = e.stop || 0;
+      for (var q = 1; q < (e.cum || []).length; q++) if (two ? q > st0 : q < st0 - 1) lts.push(e.cum[q] - e.cum[q - 1]);
+      if (lts.length < 2) return null;
+      lts.sort(function (a, b) { return a - b; });
+      return lts[lts.length >> 1];
+    }
     if (endur) {
+      var b1 = ye.base || lap.time * 1.05, b2 = ye.base2 || ye.base || lap.time * 1.05;
+      if (watch) { b1 = stintPace(ye, false) || b1; b2 = stintPace(ye, true) || b2; }
       en = { stint: 1, pitted: false, armed: false, ff: 1, skip: false, ap: { pace: 1 }, stopT: 0, gal: 0, newT: !!ye.newT,
         who: [ye.drv === 'you' ? 'You' : ye.name, ye.drv2 === 'you' ? 'You' : (ye.d2 || 'Your co-driver')],
-        base: [ye.drv === 'you' ? null : ye.base || lap.time * 1.05, ye.drv2 === 'you' ? null : ye.base2 || ye.base || lap.time * 1.05] };
+        base: [ye.drv === 'you' ? null : b1, ye.drv2 === 'you' ? null : b2] };
     } else if (watch && ye) {
       en = { stint: 1, pitted: true, armed: false, ff: 1, skip: false, ap: { pace: 1 }, stopT: 0, gal: 0, newT: false, who: [ye.name], base: [planPace(ye)] };
     }
@@ -1060,8 +1071,9 @@
     }
     // a rented Spec car (cspec.js): each hard hit (a big thud, ~8 g) bends
     // it, billed with the race; kept in the rewind snapshots, so rewinding
-    // past a hit takes it back
-    var RENT_HARD = 0.8, rent = { on: !!(race && race.rent), hits: 0, inHit: false, calm: 0, undone: false, each: race && race.rent && DR.CL ? Math.round(race.rent.price * DR.CL.DMG_K / 10) * 10 : 0 };
+    // past a hit takes it back (a watched race: your driver's mistakes bend
+    // it, counted at the flag)
+    var RENT_HARD = 0.8, rent = { on: !!(race && race.rent && !race.watch), hits: 0, inHit: false, calm: 0, undone: false, each: race && race.rent && DR.CL ? Math.round(race.rent.price * DR.CL.DMG_K / 10) * 10 : 0 };
     function restart() {
       if (hot) {
         var rs = rollStart();
@@ -1198,27 +1210,29 @@
             } }, o[1]);
           }));
         }
-        menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Assists'),
+        // (a watched race: no driving settings, only what you see and hear)
+        if (!watch) menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Assists'),
           tog('Steering help', 'steerHelp', 'Less steering lock as speed grows, and help catching a slide'), tog('ABS', 'abs'), tog('Traction control', 'tc'), tog('Automatic gears', 'auto'),
           tog('Rewind (hold ◀◀)', 'rewind', 'Wind back up to 30 seconds: going back before a mistake undoes it')));
         menu.appendChild(pick('Racing line', 'line', [['full', 'Full'], ['brake', 'Braking & turns'], ['off', 'Off']]));
         menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Show'),
           hot ? tog('Ghost (the target lap)', 'hotGhost') : tog('Ghost (the ideal lap)', 'ghost'), hot ? null : tog('Gap to the ideal lap', 'best'), tog('Engine sound', 'sound'), tog('Mirror (cockpit)', 'mirror', 'The road behind, at the top of the cockpit view')));
-        menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
+        if (!watch) menu.appendChild(h('div', { class: 'drvrow' }, pick('Steering', 'controls', [['buttons', 'Buttons'], ['slide', 'Slide'], ['tilt', 'Tilt']]),
           s.controls === 'tilt' ? tog('Flip tilt', 'tiltFlip', 'If tilting steers the wrong way') : null));
-        menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
+        if (!watch) menu.appendChild(h('div', { class: 'drvrow' }, h('span', { class: 'dim' }, 'Pedals'), tog('Auto-gas (brake to slow)', 'autoGas'),
           tog('Press harder lower on the pedal', 'pedalPress', 'Gas and brake: the top of the pedal is light, the bottom full')));
         var camRow = pick('Camera', 'cam', [['chase', 'Chase'], ['cockpit', 'Cockpit']]);
         // at night: a brighter night, for a bright room or a dimmed screen
         if (world) camRow.appendChild(tog('Brighter night', 'brightNight', 'Lighter sky and lights, for a bright room or a dimmed screen'));
         menu.appendChild(camRow);
-        menu.appendChild(h('div', { class: 'gsmall dim' }, 'Keys: arrows or WASD, Q / E to shift, R rewind, C camera, Esc menu. Game controllers work too.'));
+        if (!watch) menu.appendChild(h('div', { class: 'gsmall dim' }, 'Keys: arrows or WASD, Q / E to shift, R rewind, C camera, Esc menu. Game controllers work too.'));
       }
       render();
       root.appendChild(menu);
+      root.classList.add('drvpaused');
       soundSet(false);
     }
-    function closeMenu() { if (!menu) return; menu.remove(); menu = null; paused = false; last = performance.now(); soundSet(cfg().sound); }
+    function closeMenu() { if (!menu) return; menu.remove(); menu = null; paused = false; root.classList.remove('drvpaused'); last = performance.now(); soundSet(cfg().sound); }
 
     // ---- sound: the game's engine sound following your revs
     var voice = null;

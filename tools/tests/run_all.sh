@@ -14,7 +14,7 @@ sleep 1
 node snap_ai.js "$ROOT/www" > out/snapai.txt 2>&1
 if cmp -s snapai_base.txt out/snapai.txt; then echo "rivals snapshot identical" >> out/all.txt; else echo "RIVALS SNAPSHOT CHANGED (diff snapai_base.txt out/snapai.txt)" >> out/all.txt; fi
 # driving circuit races yourself (3D)
-for t in web11 web12c web30 web32 web33 web34c web50 web51 web52 web53 web57 web60 web62; do
+for t in web11 web12c web30 web32 web33 web34c web50 web51 web52 web53 web57 web60 web62 web70; do
   timeout 1500 node drive/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|errors: [^n]' out/$t.txt)" >> out/all.txt
 done
 # the circuit career

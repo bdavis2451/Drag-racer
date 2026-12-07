@@ -2,6 +2,33 @@
 
 Short notes for testing, newest first.
 
+## Watch your driver race in 3D
+
+- **Race entry:** pick one of your hired drivers and a **Watch in 3D** chip
+  shows (wherever you could drive that race yourself). On, the race happens
+  now, on screen: your driver drives it on the autopilot at their own pace,
+  with their own mistakes, and **the 3D race is the result**. Off, it runs in
+  the background as before.
+- **Watching:** 1x / 4x / 8x and **Skip to the flag** bottom left; your calls
+  bottom right: **Push** (a little quicker, more mistakes, more tire wear),
+  **Normal**, **Save it** (a little slower, cleaner, easier on the tires).
+  The menu's Retire is now **Skip to the flag** (leaving runs it to the end
+  fast); no Restart.
+- **Rivals and prizes at your Settings difficulty**, as when you drive. The
+  results say "Watched in 3D" with your calls and mistakes; the payout line
+  names your driver.
+- **Night Series:** the season's card has **Watch it in 3D ▶** next to Run
+  round. Endurance with two hired drivers, team races and Hot Laps can be
+  watched too.
+- **Speeds:** the old 16x is now **8x** everywhere: the endurance
+  co-driver's 1x / 4x / 8x, and the track map's race speed is two chips,
+  **4x | 8x**, the one it runs at lit (on the race card and while you watch).
+- **Try:** an open race at Pixel Raceway with a hired driver, Watch in 3D,
+  tap Push for a lap, then 8x, then the ❚❚ menu's Skip to the flag. A Night
+  Series round from the season card. **Look out for:** your driver stuck
+  behind a car for long, the buttons covering something on a small phone,
+  a result that feels very different from how races ran in the background.
+
 ## More tire sizes (drag slicks and the gaps)
 
 - **Drag slicks:** the **28x10.0-15** and the **28x10.5-15** (the most-run

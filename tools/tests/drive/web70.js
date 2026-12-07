@@ -43,13 +43,13 @@ const SH = __dirname + '/shots/';
   await p.evaluate(() => [...document.querySelectorAll('.modal button')].find(x => x.textContent === 'Watch in 3D ▶').click());
   await p.waitForTimeout(6000);
   const s0 = await p.evaluate(() => { const D = DR.Drive.debug, en = D.en(), r = DR.Game.state.team.races.slice(-1)[0];
-    return { watch: r.watch, self: r.self, diff: r.diff, who: en && en.who, co: getComputedStyle(document.querySelector('.drvco')).display, bar: [...document.querySelectorAll('.drvco > *')].map(x => x.textContent).join(' | '),
+    return { watch: r.watch, self: r.self, diff: r.diff, who: en && en.who, co: getComputedStyle(document.querySelector('.drvco')).display, bar: [...document.querySelectorAll('.drvco > *')].map(x => x.textContent).join(' | '), calls: [...document.querySelectorAll('.drvcmd button')].map(x => x.textContent).join(' | ') + ' ' + getComputedStyle(document.querySelector('.drvcmd')).display,
       pedals: [...document.querySelectorAll('.drvpad')].filter(x => getComputedStyle(x).display !== 'none').length, top: [...document.querySelectorAll('.drvtop button, .drvtop .drvpad')].filter(x => getComputedStyle(x).display !== 'none').map(x => x.textContent).join(' '),
       mk: (r.field.find(e => e.you).mk || []).length, base: en && en.base }; });
   console.log('A 3D:', JSON.stringify(s0));
   await p.waitForTimeout(3000); await p.screenshot({ path: SH + 'w_3d.png' });
   // a call: Push (the car rescaled), then 8x
-  const pk = await p.evaluate(() => { const D = DR.Drive.debug, P0 = D.run().P.pk; [...document.querySelectorAll('.drvco button')].find(x => x.textContent === 'Push').click(); return { pk0: +P0.toFixed(4), pk1: +D.run().P.pk.toFixed(4), cmd: D.en().cmd, msg: document.querySelector('.drvmsg').textContent, on: [...document.querySelectorAll('.drvco button.on')].map(x => x.textContent).join(',') }; });
+  const pk = await p.evaluate(() => { const D = DR.Drive.debug, P0 = D.run().P.pk; [...document.querySelectorAll('.drvcmd button')].find(x => x.textContent === 'Push').click(); return { pk0: +P0.toFixed(4), pk1: +D.run().P.pk.toFixed(4), cmd: D.en().cmd, msg: document.querySelector('.drvmsg').textContent, on: [...document.querySelectorAll('.drvco button.on, .drvcmd button.on')].map(x => x.textContent).join(',') }; });
   console.log('A push:', JSON.stringify(pk));
   await p.evaluate(() => [...document.querySelectorAll('.drvco button')].find(x => x.textContent === '8x').click());
   await p.waitForTimeout(4000);
@@ -74,7 +74,10 @@ const SH = __dirname + '/shots/';
     const rows = [];
     for (let i = 0; i < N; i++) {
       await setup();
-      const r0 = await p.evaluate((trk) => { const G = DR.Game, T = DR.Team, d = T.state().drivers[0]; G.car().damage = 0; const r = T.enter('club', G.car().uid, d.id, trk, { watch: true }); if (!r.race) return { msg: r.msg }; const you = r.race.field.find(e => e.you);
+      const r0 = await p.evaluate((trk) => { const G = DR.Game, T = DR.Team, s = T.state(), d = s.drivers[0]; G.car().damage = 0; let r;
+        if (trk === 'endur') { const cl = DR.CL.state(); cl.cls = 1; cl.open[1] = 4; const ev = DR.CSTAGES.reduce((a, st) => a.concat(st.events), []).find(e => e.theme === 'endur' && e.track === 'pixel'); r = T.enter(ev.cls, G.car().uid, s.drivers[0].id, ev.track, { ev: ev, endur: { drv2: s.drivers[1].id, stop: Math.round(ev.laps / 2), tires: false }, watch: true }); }
+        else r = T.enter('club', G.car().uid, d.id, trk, { watch: true });
+        if (!r.race) return { msg: r.msg }; const you = r.race.field.find(e => e.you);
         DR.Drive.race(r.race); return { id: r.race.id, plan: you.cum[you.cum.length - 1], planPos: r.race.field.indexOf(you) + 1, rivals: r.race.field.filter(e => !e.you).map(e => ({ name: e.name, plan: e.cum[e.cum.length - 1] })) }; }, process.env.TRK || 'pixel');
       if (r0.msg) { console.log('B enter failed:', r0.msg); break; }
       await p.waitForTimeout(4500);
@@ -143,6 +146,38 @@ const SH = __dirname + '/shots/';
     const planned = r.race.field.map(x => x.name).join(','), you = r.race.field.findIndex(x => x.you) + 1; const msgs = T.tick();
     return { planned: you, result: r.race.result, done: r.race.done, line: (msgs[0] || {}).text, sameOrder: r.race.field.map(x => x.name).join(',') === planned }; });
   console.log('E not run:', JSON.stringify(e));
+
+  // ---- G. a Hot Lap, watched: one flying lap, no calls
+  await setup();
+  const g = await p.evaluate(() => { const G = DR.Game, T = DR.Team, s = T.state(), cl = DR.CL.state(); cl.cls = 0; G.save();
+    const ev = DR.CSTAGES.reduce((a, st) => a.concat(st.events), []).find(e => e.theme === 'hot'); if (!ev) return 'no hot lap';
+    const d = s.drivers.find(x => !T.driverBusy(x.id)); const r = T.enter(ev.cls, G.car().uid, d.id, ev.track, { ev: ev, watch: true }); if (!r.race) return 'fail ' + r.msg;
+    DR.Drive.race(r.race); return ev.name + ' hot ' + r.race.hot + ' base ' + r.race.field.find(e => e.you).base; });
+  console.log('G hot lap:', g);
+  if (!/^fail|^no/.test(g)) {
+    await p.waitForTimeout(6000);
+    console.log('G bar:', await p.evaluate(() => [...document.querySelectorAll('.drvco *')].filter(x => !x.children.length).map(x => x.textContent).join(' | ') + ' | calls ' + document.querySelector('.drvcmd').children.length + ' ' + getComputedStyle(document.querySelector('.drvcmd')).display));
+    await p.evaluate(() => { DR.Drive.debug.en().ff = 8; });
+    await waitDone(200); await p.waitForTimeout(500); await p.screenshot({ path: SH + 'w_hot.png' });
+    console.log('G results:', await p.evaluate(() => [...document.querySelectorAll('.drvres .drvmhead, .drvres .gsmall')].map(x => x.textContent).join(' / ')));
+    await cont();
+    console.log('G paid:', await p.evaluate(() => { const x = DR.Game.state.team.history[0]; return x.pos + ' ' + x.drv + ' $' + x.prize; }));
+  }
+  // ---- H. a team race, both your cars on the autopilot: the first car picked is followed
+  await setup();
+  const hh = await p.evaluate(() => { const G = DR.Game, T = DR.Team; if (!G.state.cars.some(c => c.uid === 'u_team2')) { const c2 = JSON.parse(JSON.stringify(G.car())); c2.uid = 'u_team2'; c2.color = '#3a7bd5'; G.state.cars.push(c2); }
+    G.state.cars.forEach(c => { c.damage = 0; }); G.save(); const ds = T.state().drivers.filter(d => !T.driverBusy(d.id));
+    const r = T.enter('club', G.state.cars[0].uid, ds[0].id, 'pixel', { mate: { uid: 'u_team2', drv: ds[1].id }, watch: true }); if (!r.race) return 'fail ' + r.msg;
+    DR.Drive.race(r.race); return 'team: ' + r.race.field.map(e => e.name + (e.you ? '*' : '')).join(', ') + ' | followed car ' + r.race.car; });
+  console.log('H team:', hh);
+  if (!/^fail/.test(hh)) {
+    await p.waitForTimeout(6000);
+    console.log('H followed:', await p.evaluate(() => { const D = DR.Drive.debug, r = DR.Game.state.team.races.slice(-1)[0]; return D.en().who.join(',') + ' | rivals incl. your 2nd car: ' + D.others().filter(o => o.e.you).map(o => o.name).join(',') + ' | others ' + D.others().length + ' of field ' + r.field.length; }));
+    await p.evaluate(() => { DR.Drive.debug.en().skip = true; }); await waitDone(200); await p.waitForTimeout(500);
+    console.log('H results:', await p.evaluate(() => [...document.querySelectorAll('.drvres .drvmhead, .drvres .gsmall')].map(x => x.textContent).join(' / ')));
+    await cont();
+    console.log('H paid:', await p.evaluate(() => (document.getElementById('toast') || {}).textContent.slice(0, 220)));
+  }
 
   // ---- F. the track map: 4x / 8x
   await setup();
