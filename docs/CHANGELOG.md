@@ -2,6 +2,17 @@
 
 Short notes for testing, newest first.
 
+## Fix: picking how you get to a race day
+
+- A race day still goes the way you went last time, but the card now shows
+  how as its **first chip, in blue: 🚗 Drive it ▾** (or Drive + trailer,
+  Flatbed, Tow it). **Tap it** to open the load-up and pick drive, the
+  trailer, the flatbed or your truck again. (It used to be a small "Change
+  load" link under the card, easy to miss and cut off on a phone.)
+- **Try:** Race > Drag (or the Race Day screen): tap the blue chip, pick the
+  trailer, enter. **Look out for:** a race-day card without the chip after
+  you've raced once.
+
 ## Watch your driver race in 3D
 
 - **Race entry:** pick one of your hired drivers and a **Watch in 3D** chip

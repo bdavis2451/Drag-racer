@@ -88,6 +88,15 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
+- **Engine sound, round 2 (owner, Dec 8: "id love this game to have kick ass
+  amazing sound"):** the 305 and every classic V8 (incl. the 572 and the
+  Pro Mod) use a pool of stock show-car clips that tops out at 5,820 rpm and
+  that parts only EQ; several engines borrow another engine's voice (GN/GNX
+  on an NSX, the Cummins on a VW TDI, the Viper on the LS, the V12 on a
+  doubled inline six). Free CC0 / CC BY candidates found (a cammed tunnel-
+  ram 350 to 6,000, hot rods on open headers, Pro Mod and drag cars, a 5.9
+  Cummins, a Lambo V12, a contact-mic Beetle). Plan ideas + 4 questions in
+  `docs/features/engine-sound-2.md`; no code.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 
