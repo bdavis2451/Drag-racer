@@ -87,6 +87,17 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
+- **Tire sizes, round 2 (owner, Dec 8):** more drag slicks (the 28x10 and
+  28x10.5-15, 30x9, the 10.5W, Pro Mod) and the same gaps in radial slicks,
+  street slicks, drag radials and the classics' 15 in street sizes: 23 sizes
+  to pick from, `docs/features/tire-sizes-2.md`.
+- **Watch your hired circuit driver in 3D (owner asked, Dec 8: how easy?):**
+  answered: (A) a 3D view of the race as planned (cars on the line where the
+  race has them; matches the result and the 2D view; joins mid-race; 1x / 4x
+  / 16x) about one build; (B) your driver on the autopilot like the
+  endurance co-driver (more alive, but the 3D race could finish differently
+  from the planned result, so the 3D would have to decide the result: a rule
+  change). Waiting on: want it, and A or B.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 
