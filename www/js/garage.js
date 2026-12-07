@@ -882,7 +882,9 @@
     // (owner, Dec 7) the ratings before and after, and the circuit class it takes you out of (or back into)
     var RT = DR.Rating, R0c = null, R1c = null, R0d = null, R1d = null, outOf = null;
     if (RT && fits && !installed) {
-      try { R0c = RT.circuit(inst); R1c = RT.circuit(copy); R0d = RT.drag(inst); R1d = RT.drag(copy); } catch (e) { R0c = R1c = R0d = R1d = null; }
+      // (a wheel or tire for the set in the garage: rated with that set on)
+      var rate = function () { var cp = hypothetical(inst, cat, id); R0c = RT.circuit(inst); R1c = RT.circuit(cp); R0d = RT.drag(inst); R1d = RT.drag(cp); };
+      try { if (DR.WSet && DR.WSet.editing && DR.WSet.editing(inst)) DR.WSet.with(inst, DR.WSet.edit, rate); else rate(); } catch (e) { R0c = R1c = R0d = R1d = null; }
       var rk = RT.raceClass();
       if (rk && rk.floor && R0c && R1c) { var mx = RT.classMax(rk); if (R0c.n <= mx && R1c.n > mx) outOf = h('div', { class: 'warnbox' }, 'Takes you out of ' + rk.name + ': the car would rate ' + RT.text(R1c) + ', ' + rk.name + ' takes ' + RT.classLetter(rk) + ' (' + mx + ' and under).'); else if (R0c.n > mx && R1c.n <= mx) outOf = h('div', { class: 'good' }, 'Brings you back into ' + rk.name + ' (' + RT.text(R1c) + ').'); }
     }
