@@ -24,8 +24,8 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 - **Watch your hired circuit driver in 3D, option B (owner, Dec 8: "lets
   start planning B"):** your driver on the autopilot like the endurance
-  co-driver, the 3D race deciding the result (a rule change). Planning next:
-  research, doc, questions; no code.
+  co-driver, the 3D race deciding the result. Plan drafted with 4 questions
+  (`docs/features/watch-3d.md`); no code.
 
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new
   cars, with the new art once the PixelLab subscription starts), play it
