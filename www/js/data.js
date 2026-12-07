@@ -951,7 +951,7 @@ DR.OWN_BOX_ONLY = { beetle: 1, p911: 1, lambo: 1, gtr: 1 };
       nx[weak] = H; if (up.indexOf(weak) >= 0) lab[weak] = n;
       P.forEach(function (p) { if (p !== weak && nx[p] < H * 1.05) { DR.TFLAGS.push(id + ' stage ' + n + ': ' + p + ' ' + nx[p] + ' under ' + H); nx[p] = Math.round(H * mult(f, p)); } });
       cur = nx;
-      var o = Object.assign({}, base, { name: f.n + ' · Stage ' + n, maxTq: Math.round(H / NM), price: f.p + s[1], stage: n, lvl: Math.max(f.lv, n), holds: H, adds: s[2], stagePrice: s[1] });
+      var o = Object.assign({}, base, { name: f.n + ' · Stage ' + n, maxTq: Math.round(H / NM), price: f.p + s[1], stage: n, lvl: n, holds: H, adds: s[2], stagePrice: s[1] });
       delete o.est; if (x.est) o.est = true;
       if (x.eff) o.eff = x.eff; if (x.sh) o.shift = x.sh; if (x.lu) o.lu = true; if (x.r) rr = x.r; o.ratios = rr;
       put(id + '_s' + n, o, Object.assign({}, cur), Object.assign({}, lab));

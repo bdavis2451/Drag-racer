@@ -620,9 +620,9 @@
     }
     if (cat === 'trans' && DR.TFAM && !inst.ai) return transGrid();
     return cardsFor(opts, true);
-    // (owner, Dec 7: docs/features/trans-system.md) your box first (tap it to
-    // build it up), then every real box this car can take: its engine's
-    // own, the race boxes, and the rest with an adapter (folded away)
+    // (owner, Dec 7: docs/features/trans-system.md) every real box this car
+    // can take: its engine's own, the race boxes, and the rest with an
+    // adapter (folded away). Your own box is built up from the slot's header.
     function transGrid() {
       var vis = opts.filter(function (o) { return !o.hide && o.price && o.id !== curId; });
       var byG = function (g) { return vis.filter(function (o) { return o.group === g; }).sort(function (a, b) { return (lvlOf(a) - lvlOf(b)) || (a.price - b.price); }).map(function (o) { return Object.assign({}, o, { group: null }); }); };
@@ -1013,7 +1013,7 @@
         cat === 'fi' ? 'Needs an ECU tune: on the stock ECU it can only run about 5 psi. Plan on injectors and a fuel pump too.' : 'Needs an ECU tune (Fuel & Spark > ECU: a flash or a standalone). Without one ' + (cat === 'injectors' ? 'it runs pig-rich and loses power.' : cat === 'fueltype' ? 'it runs lean and can burn a piston.' : 'the stock ECU can\'t run it properly.')) : null,
       locked ? h('div', { class: 'warnbox' }, '🔒 ' + DR.LEVEL_NAMES[lvl] + '-level ' + ({ drag: 'drag ', circuit: 'circuit ' }[DR.partDisc(cat, id)] || '') + (DR.UNLOCK_NAMES[DR.groupOf(cat)] || '').toLowerCase() + ' parts unlock in the career: ' + G.unlockWhere(cat, lvl, id) + '.') :
         h('div', { class: 'row', style: { flexWrap: 'wrap' } },
-          opt.build || (cat === 'trans' && installed) ? null : btn('Buy ' + DR.money(price), function () { buy(false); }, 'go' + (G.canAfford(price) ? '' : ' disabled')),
+          opt.build || (cat === 'trans' && !opt.price) ? null : btn('Buy ' + DR.money(price), function () { buy(false); }, 'go' + (G.canAfford(price) ? '' : ' disabled')),
           fits && !installed && owned && !(opt.fit && opt.fit.block) ? btn('Install Yours' + (opt.install ? ' ' + DR.money(opt.install) : ''), function () {
             var it = G.state.inv.filter(function (x) { return x.cat === cat && x.id === id; })[0];
             fitAsk(inst, cat, function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); close(); UI.refresh(); });

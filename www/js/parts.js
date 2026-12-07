@@ -1278,7 +1278,7 @@
           if (st < min) return;
           var show = id === cur || (fid !== curFam && !own && (id === fid || st === min && min > 0));
           var ad = own ? 0 : o.adapter || 0;
-          list.push({ id: id, name: T.name, price: own ? DR.transStep(fac, id) : T.price, lvl: T.lvl, install: ad, group: o.group, build: own && st > 0, hide: !show,
+          list.push({ id: id, name: T.name, price: own ? DR.transStep(curFam === fid ? cur : fac, id) : T.price, lvl: own ? T.lvl : Math.max(T.lvl, f.lv), install: ad, group: o.group, build: own && st > 0, hide: !show,
             desc: transDesc(id) + (ad ? ' Needs ' + DR.TRANS_ADAPTER + ': $' + ad.toLocaleString('en-US') + ', fitted.' : '') });
         });
       });
