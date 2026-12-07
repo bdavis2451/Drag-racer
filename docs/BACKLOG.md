@@ -87,12 +87,6 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Transmission system (owner, Dec 7):** the 8 first questions answered;
-  research done; **the full plan is written** (every real box once by
-  bellhousing family, Stage 1-4 where builders sell them, real internals,
-  breaks with collateral, the rebuild offer, adapters, old saves, rivals):
-  approved Dec 7 (all four recommended answers): building,
-  `docs/features/trans-system.md` sections 3-4.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 
@@ -255,6 +249,12 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Real gearboxes, built in stages** (Dec 8, 3befef3): every real box once
+  by the engine's bellhousing (others with an adapter), Stage 1-4 builds on
+  the box in the car, the parts inside and what a break takes, the itemized
+  bill and "while it's apart", engine swaps bring their transaxle, old saves
+  mapped (`docs/features/trans-system.md`). Follow-ups: none planned; the
+  engine audit is next (parked, `docs/features/engine-audit.md`).
 - **Car classes and ratings** (Dec 7): circuit and drag ratings (number +
   letter) on the garage, parts screen, part window, race cards and badges;
   the open races on the career's six classes; the Restrictor Plate Set

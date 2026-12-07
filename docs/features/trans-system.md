@@ -1,7 +1,7 @@
 # Transmissions: audit and plan (Dec 7)
 
-Status: **approved (Dec 7): build it as written, all at once.** Building in
-`/home/user/dr-trans` (branch `trans`); build notes at the end of this file. The first talk (the Monte's problem, the first options) is in
+Status: **shipped (Dec 8, 3befef3)**: built as approved; build notes at the
+end of this file. The first talk (the Monte's problem, the first options) is in
 `trans-depth.md`; this file is the working plan from here.
 
 ## The owner's words (Dec 7)
