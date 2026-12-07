@@ -1,6 +1,6 @@
 # Watch your hired driver race in 3D (option B)
 
-Status: **planning (owner, Dec 8: "lets start planning B"). No code.**
+Status: **plan with the owner's answers (Dec 8); waiting on the go-ahead. No code.**
 
 ## The owner's words (Dec 8)
 "when you have downtime here, can you look into and tell me how easy it may
@@ -59,6 +59,24 @@ spin. ([Gran Turismo 4, Wikipedia](https://en.wikipedia.org/wiki/Gran_Turismo_4)
    form as now; the results screen says "Watched in 3D"; the Guide.
 9. **Left out:** following another car's camera (later if wanted), pit
    strategy calls beyond what endurance has, weather.
+
+## Owner's answers (Dec 8)
+1. **A Watch in 3D choice at the entry** (the 3D race decides; without it the
+   race runs in the background on the plan, as now).
+2. **Leaving mid-race skips to the flag** (the 3D race runs to the end fast).
+3. **Commands in the first build:** Push / Normal / Save it.
+4. **The rivals at your Settings difficulty**, with its pay (as when you
+   drive).
+
+### The plan with the answers
+- **Commands:** three buttons on the watch screen. **Push:** about 1% quicker
+  a lap, twice the mistakes, a bit more tire wear; **Normal:** the plan's
+  pace; **Save it:** about 1% slower, half the mistakes, less wear. A
+  better driver loses less to Push (their error rating sets the risk). The
+  numbers get tuned so Normal matches the plan on average.
+- **Difficulty:** a watched race uses your Settings difficulty for the
+  rivals and its pay, like a race you drive; the entry screen says so next
+  to the Watch in 3D choice.
 
 ## Questions (for the owner)
 1. How it starts: a **Watch in 3D** choice at the entry (the 3D race decides;
