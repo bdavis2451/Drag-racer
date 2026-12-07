@@ -7,6 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 7: transmission direction** (owner, before reading the doc in full): audit and dedupe the gearbox list (each box once: the TH400, the Powerglide... then upgrades up to the billet case), realistic per-box upgrade steps, **no percentages**. He's reading `docs/features/trans-depth.md` first: **no research until he says go.**
 - **Dec 7: the chat's game link updated** (owner: it was the Dec 3 build): https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU now holds 3692327 (bundle_web.py --fragment, published to the same URL). It's a separate copy from GitHub Pages: it only changes when we republish it. Sent the trans doc again.
 - **Dec 7: car classes shipped** (merged with the spring fix; full suite clean on `cls` before the merge, ALLDONE, rivals identical; `docs/features/car-classes.md`).
 - **Dec 7 (night): transmission depth talk** (owner, then went to bed): the Monte in mid Class 2 outruns every box (factory automatic 405 lb-ft, T5 347; his 441; drivetrain L3 opens a section after the engine's). Research and six options in `docs/features/trans-depth.md` (my pick: a Transmission Build slot, Street / Performance / Race); **no code** until the owner picks. Classes build: full run going on `cls`; then merge ws (the spring fix) into cls, quick run, push.

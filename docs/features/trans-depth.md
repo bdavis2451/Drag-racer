@@ -1,6 +1,6 @@
 # Transmission depth (talk, Dec 7 night)
 
-Status: **research and options written; waiting on the owner. No code.**
+Status: **owner reading the doc (Dec 7); his direction below. No research or code until he says go.**
 
 ## The owner's words (Dec 7, night)
 "having a hard time winning races in the monte. Trans is the limiting factor.
@@ -125,3 +125,14 @@ etc."
 [ff]: https://forzafire.com/guides/drivetrain-tuning-guide
 [nfs]: https://nfs.fandom.com/wiki/Need_for_Speed:_Underground/Customisation/Performance/Drivetrain_Package
 [csr]: https://www.pocketgamer.com/csr-racing-2/how-to-tune-your-car-in-csr-racing-2-tires-nitro-and-final-drive
+
+## Owner's direction (Dec 7, before reading the doc in full)
+- **Audit the whole gearbox list:** dedupe it. A box like the Turbo 400 should
+  be in the shop **once**, then upgrade from there up to the billet case
+  (today: the factory Turbo 400, the built Turbo 400 and the Pro Mod billet
+  TH400 are three separate boxes); the Powerglide the same (the cheap
+  2-speed, the Powerglide 2-Speed, the Pro Mod billet one).
+- **Not percentage-based:** each box gets its own realistic upgrade path,
+  trans by trans. A % of a stock rating can't reach what a billet TH400
+  holds now (4,300 Nm), so each step has its own real rating.
+- Waiting on: the owner reading this doc, then "go" for the research.
