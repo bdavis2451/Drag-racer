@@ -1,6 +1,6 @@
 # Watch your hired driver race in 3D (option B)
 
-Status: **plan with the owner's answers (Dec 8); waiting on the go-ahead. No code.**
+Status: **approved (Dec 8): build it, with 8x in place of 16x** (owner: "lets remove our 16x option in favor of an 8x and lets make sure our top down representation communicates that well as well": the 3D speeds are 1x / 4x / 8x, the endurance co-driver's too, and the 2D track view's fast-forward becomes 8x, its speed shown plainly).
 
 ## The owner's words (Dec 8)
 "when you have downtime here, can you look into and tell me how easy it may
