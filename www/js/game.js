@@ -1146,8 +1146,9 @@
     if (inst.ai) return;
     inst.wear = inst.wear || {};
     var t = inst.wear.rtires || (inst.wear.rtires = { w: 0, n: 0 });
-    t.w = Math.min(1, t.w + km / ((TIRE_KM[S.tire.kind] || 500) * (S.tire.life || 1)));
-    if (G.awdShare(S)) { var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 }); f.w = Math.min(1, f.w + km / ((TIRE_KM[ft.kind] || 500) * (ft.life || 1))); }
+    // (km < 0: a watched race driven to save the tires gives a little back)
+    t.w = Math.max(0, Math.min(1, t.w + km / ((TIRE_KM[S.tire.kind] || 500) * (S.tire.life || 1))));
+    if (G.awdShare(S)) { var ft = S.awdTire || S.tire, f = inst.wear.ftires || (inst.wear.ftires = { w: 0, n: 0 }); f.w = Math.max(0, Math.min(1, f.w + km / ((TIRE_KM[ft.kind] || 500) * (ft.life || 1)))); }
   };
   // what fitting a fresh one costs: the same part, new
   G.servicePrice = function (inst, cat) {

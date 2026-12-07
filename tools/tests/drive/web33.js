@@ -1,4 +1,4 @@
-// step 4c: an Endurance race by taps: you start, press PIT, the stop, your co-driver to the flag (16x, skip); the payout; rivals' stops
+// step 4c: an Endurance race by taps: you start, press PIT, the stop, your co-driver to the flag (8x, skip); the payout; rivals' stops
 const { chromium } = require('playwright');
 const SH = __dirname + '/shots/';
 (async () => {
@@ -43,7 +43,7 @@ const SH = __dirname + '/shots/';
   console.log('after the stop:', JSON.stringify(after));
   await p.screenshot({ path: SH + 'e_after.png' });
   if (!swap) {
-    await p.evaluate(() => [...document.querySelectorAll('.drvco button')].find(x => x.textContent === '16x').click()); await p.waitForTimeout(3000);
+    await p.evaluate(() => [...document.querySelectorAll('.drvco button')].find(x => x.textContent === '8x').click()); await p.waitForTimeout(3000);
     await p.evaluate(() => [...document.querySelectorAll('.drvco button')].find(x => /Skip/.test(x.textContent)).click());
   } else {
     console.log('your stint now (after the co-driver):', await p.evaluate(() => DR.Drive.debug.en().who[DR.Drive.debug.en().stint - 1]));

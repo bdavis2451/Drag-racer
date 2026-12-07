@@ -825,7 +825,7 @@
         lg.appendChild(h('div', { class: 'ecard livecard', onclick: function () { UI.watchRace = r.id; UI.refresh(); } },
           h('div', { class: 'drow' }, helmet(d ? d.col : '#888', 22), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, r.ev && G.cupEvent(r.ev) ? G.cupEvent(r.ev).name : cls.name), h('div', { class: 'gsmall dim' }, (d ? d.name : '') + (r.endur && r.drvs && T.driver(r.drvs[1]) ? ' & ' + T.driver(r.drvs[1]).name : '') + ' • ' + (car ? DR.CARS[car.carId].name : ''))), h('span', { class: 'ewon live' }, 'LIVE')),
           h('div', { class: 'gst' }, h('span', { class: 'k' }, 'P' + (rows.indexOf(me) + 1) + ' • LAP ' + Math.min(r.laps, me.w.lap + 1) + '/' + r.laps), h('span', { class: 'v' }, 'back in ' + T.fmtLeft(T.left(r)))),
-          h('div', { class: 'efoot' }, btn('⏩ 4×' + (r.ff ? ' ON' : ''), function (e) { e.stopPropagation(); T.setFast(r, !r.ff); UI.refresh(); }, 'small chip' + (r.ff ? ' on' : '')),
+          h('div', { class: 'efoot' }, speedChips(r),
             btn('Watch', function () { UI.watchRace = r.id; UI.refresh(); }, 'small go'))));
       });
       out.push(h('div', { class: 'plvl secthead' }, 'LIVE NOW'), lg);
@@ -869,7 +869,7 @@
           h('td', { class: 'num' }, x.prize ? '+' + DR.money(x.prize) : '—'));
       }))));
     }
-    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time (⏩ makes it 16x).', UI.info('Circuit races', ['Races run at 4x real time; ⏩ 4× time speeds a race up 4x more (16x), from the race card or while you watch.', 'While a car is at the track it can\'t be drag raced, worked on, shown or sold.', 'Open races pay prize money; the circuit career (Race > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'])));
+    out.push(h('div', { class: 'gsmall dim trknote' }, 'Races run at 4x real time, or 8x: tap the speed on the race card or while you watch.', UI.info('Circuit races', ['Races run at 4x real time; tap 8x to run one twice as fast, from the race card or while you watch it on the track map.', 'Your driver\'s race can also be watched in 3D: tap Watch in 3D when you enter it.', 'While a car is at the track it can\'t be drag raced, worked on, shown or sold.', 'Open races pay prize money; the circuit career (Race > Circuit) opens circuit parts and the road-course cars, and each class\'s Championship opens the next.'])));
     return h('div', {}, out);
   }
 
@@ -1047,18 +1047,21 @@
       h('div', { class: 'efoot' },
         btn('Retire', function () { UI.confirm('Retire from this season? Points so far are lost.', function () { var w = T.quitSeries(); if (w) UI.toast(w); UI.refresh(); }, 'Retire'); }, 'small red'),
         live ? btn('Watch round ' + (se.round + 1), function () { UI.watchRace = live.id; UI.refresh(); }, 'small go') :
-          btn((se.drv === 'you' ? 'Drive round ' : 'Run round ') + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name + (se.drv === 'you' ? ' ▶' : ''), function (e) {
-            var b = e.currentTarget;
+          se.drv !== 'you' && selfOk(null, T.SERIES[se.round]) && DR.Drive && DR.Drive.load ? btn('Watch it in 3D ▶', function (e) { roundGo(e.currentTarget, true); }, 'small') : null,
+        live ? null :
+          btn((se.drv === 'you' ? 'Drive round ' : 'Run round ') + (se.round + 1) + ': ' + DR.TRACKS[T.SERIES[se.round]].name + (se.drv === 'you' ? ' ▶' : ''), function (e) { roundGo(e.currentTarget, false); }, 'small go'))));
+    // the next round: run it (or drive it), or watch your driver run it in 3D
+    function roundGo(b, watch) {
             gateC('series', 'A Night Series round', function () {
               // the season's car needs its circuit set of wheels and tires on (wheelsets.js)
               if (DR.WSet && !b._ws) { var sc = G.state.cars.filter(function (c) { return c.uid === se.car; })[0]; if (sc && DR.WSet.needPrep(sc, 'circuit')) return DR.WSet.offer(sc, 'circuit', function () { b._ws = true; b.click(); b._ws = false; }); }
               b.classList.add('busy'); b.textContent = 'Lining up…';
-              // your season (you drive it): the 3D view loads first, then the round
-              var go2 = function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
-              if (se.drv === 'you' && DR.Drive && DR.Drive.load) DR.Drive.load(function () { setTimeout(go2, 30); }, function () { UI.refresh(); });
+              // your season (you drive it, or watch it in 3D): the 3D view loads first, then the round
+              var go2 = function () { var res = T.nextRound(watch); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
+              if ((se.drv === 'you' || watch) && DR.Drive && DR.Drive.load) DR.Drive.load(function () { setTimeout(go2, 30); }, function () { UI.refresh(); });
               else setTimeout(go2, 30);
             });
-          }, 'small go'))));
+    }
     return h('div', {}, out);
   }
 
@@ -1075,6 +1078,15 @@
   // pick a car and a driver for a class (a team race: two of each)
   // a career event's entry (the street start's sprints use it too)
   UI.circuitEntry = function (ev) { entryModal(TM().classById(ev.cls), ev.track, false, false, ev); };
+  // a race's speed on the track map: 4x real time, or 8x (owner, Dec 8:
+  // 8x in place of 16x), the one it runs at lit
+  function speedChips(r) {
+    var T = TM();
+    return h('span', { class: 'spdchips', onclick: function (e) { e.stopPropagation(); } }, h('span', { class: 'dim gsmall' }, 'Speed'),
+      [false, true].map(function (ff) {
+        return btn(T.SPEED * (ff ? T.FF : 1) + 'x', function (e) { e.stopPropagation(); if (!!r.ff !== ff) { T.setFast(r, ff); UI.refresh(); } }, 'small chip' + (!!r.ff === ff ? ' on' : ''));
+      }));
+  }
   function entryModal(cls, tid, series, teams, ev) {
     // what's new about this kind of race, the first time (firsttime.js):
     // the cards first, the entry after them
@@ -1095,6 +1107,12 @@
     if (teams && G.state.cars.filter(function (c) { return !T.carAway(c.uid) && !c.damage; }).length < 2) return UI.toast('A team race needs two cars');
     // two of each for a team race: a tap adds, a second tap takes it off
     function selfPicked() { return canSelf && (teams || endur ? drvs2.indexOf('you') >= 0 : selDrv === 'you'); }
+    // (owner, Dec 8) your hired driver's race, watched in 3D: it races now,
+    // on screen, and the 3D race decides it (rivals and prizes at your
+    // Settings difficulty, as when you drive); off, it runs in the
+    // background as planned
+    var canWatch = selfOk(ev, tid) && !!(DR.Drive && DR.Drive.load), watch3d = false;
+    function watchPicked() { return canWatch && watch3d && !selfPicked(); }
     function pick2(list, id) { var i = list.indexOf(id); if (i >= 0) list.splice(i, 1); else { list.push(id); if (list.length > 2) list.shift(); } }
     function status(inst) {
       if (T.carAway(inst.uid)) return 'At the track';
@@ -1152,7 +1170,12 @@
       var mech = endur && T.mechanic ? T.mechanic() : null, mw = mech ? T.mechWage(mech) : 0;
       var ds = teams || endur ? drvs2.map(T.driver) : [T.driver(selDrv)], wages = ds.reduce(function (a, d) { return a + T.wageFor(d, cls, tid, ev); }, 0), fees = (ev ? ev.fee : T.fee(cls, tid)) * (teams ? ds.length : 1), rent = selCar === 'rent' ? rentP : 0, cost = fees + wages + rent + mw;
       sum.innerHTML = '';
-      if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? driveTxt : 'Send to the track';
+      if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? driveTxt : watchPicked() ? 'Watch in 3D ▶' : 'Send to the track';
+      if (canWatch && !selfPicked()) {
+        sum.appendChild(h('div', { class: 'row watchrow' }, btn((watch3d ? '✔ ' : '') + 'Watch in 3D', function () { watch3d = !watch3d; render(); }, 'chip small' + (watch3d ? ' on' : '')),
+          h('span', { class: 'gsmall grow ' + (watch3d ? '' : 'dim') }, watch3d ? 'It races now, on screen: the 3D race decides it. Rivals and prizes at ' + T.diff().name + ' (Settings).' : 'Off: it races in the background, as planned.', ' ',
+          UI.info('Watch in 3D', ['Your driver races it now, in 3D: on the autopilot at their own pace, with their own mistakes. The 3D race is the result.', 'Watch at 1x, 4x or 8x, or skip to the flag. Push, Normal or Save it tells your driver how hard to go: Push is a little quicker with more mistakes and tire wear, Save it a little slower and cleaner.', 'The rivals race at your difficulty (Settings) with its prizes, as when you drive. Leaving early skips to the flag.', 'Off: the race runs in the background as it was planned at the entry; watch it on the track map or go do something else.']))));
+      }
       // a picked car with its drag set of wheels and tires on (wheelsets.js)
       if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (' + DR.WSet.fmtH(DR.WSet.prepHours(c, 'circuit')) + ').')); else if (c && DR.WSet.plateNeed(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'the restrictor plate is out. It goes back in first (10 min).')); });
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
@@ -1172,7 +1195,7 @@
         if (est) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The stop about ' + Math.round(est.t) + ' s: pit lane and the driver change ' + TM().PIT.base + ' s, fuel ' + est.gal.toFixed(1) + ' gal ' + Math.round(est.fuelT) + ' s' + (est.tires ? ', tires +' + est.tires + ' s' : '') + (est.save ? ', your mechanic -' + est.save.toFixed(1) + ' s' : ', no mechanic (Team)') + '. Worn tires cost more the longer the race and the more power.'));
       }
       // driving it yourself: the prizes at the difficulty set in Settings
-      var pk = selfPicked() ? T.diffId() : 'normal', pz = function (x) { return DR.money(T.diffPay(x, pk)); }, ptag = pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '';
+      var pk = selfPicked() || watchPicked() ? T.diffId() : 'normal', pz = function (x) { return DR.money(T.diffPay(x, pk)); }, ptag = pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '';
       if (rent) sum.appendChild(h('div', { class: 'gsmall dim' }, 'The rental: the ' + DR.CL.specOf(ev.stage).series + ' car built to the spec, prepped, with tires and fuel. About 1 in 5 of your driver\'s mistakes bends it: ' + DR.money(Math.round(rentP * DR.CL.DMG_K / 10) * 10) + ' each, after the race.'));
       if (teams) sum.appendChild(h('div', { class: 'gsmall dim' }, 'Team prizes' + ptag + ': ' + [1, 2, 3].map(function (p) { return (p === 1 ? '1st ' : p === 2 ? '2nd ' : '3rd ') + pz(T.teamPrize(cls, p, tid)); }).join(' • ') + '.',
         UI.info('Team race', ['Your two against two teams of two. Points 25-18-15-12-10-8 for every car; the team with the most wins.', 'The first car picked goes with the first driver.'])));
@@ -1184,8 +1207,8 @@
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {
           var hi0 = G.state.cars.filter(function (c) { return c.uid === selCar; })[0], hd = selfPicked() ? T.diffId() : selDrv && T.driver(selDrv);
-          var ht = hi0 && !T.eligible(hi0, cls, ev) && hd ? T.hotTarget(cls, hi0, ev, selfPicked() ? T.diff().k : 1) : null;
-          if (ht) sum.appendChild(h('div', { class: 'gsmall acc' }, 'The target: ' + T.fmtLap(ht.t) + ' (' + ht.name + '\'s lap)' + (selfPicked() && pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '') + '.'));
+          var ht = hi0 && !T.eligible(hi0, cls, ev) && hd ? T.hotTarget(cls, hi0, ev, pk !== 'normal' ? T.diff(pk).k : 1) : null;
+          if (ht) sum.appendChild(h('div', { class: 'gsmall acc' }, 'The target: ' + T.fmtLap(ht.t) + ' (' + ht.name + '\'s lap)' + (pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '') + '.'));
         }
       }
       else sum.appendChild(h('div', { class: 'gsmall dim' }, 'Prizes' + ptag + ': ' + cls.prize.filter(Boolean).map(function (p, i) { return 'P' + (i + 1) + ' ' + pz(T.prize(cls, i + 1, tid)); }).join(' • ') + (T.isNight(tid) ? ' (night race +25%)' : '')));
@@ -1236,14 +1259,15 @@
       // its circuit set of wheels and tires first (wheelsets.js)
       if (DR.WSet && !go._ws) { var wsU = teams ? cars2.slice() : selCar && selCar !== 'rent' ? [selCar] : []; if (wsU.some(function (u) { var c = G.state.cars.filter(function (x) { return x.uid === u; })[0]; return c && DR.WSet.needPrep(c, 'circuit'); })) return DR.WSet.circuitFirst(wsU, function () { go._ws = true; go.click(); go._ws = false; }); }
       go.classList.add('busy'); go.textContent = ev && ev.theme === 'hot' ? 'Heading out…' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
-      var self = selfPicked();
-      // driving it yourself: the 3D view loads first (no entry if it can't)
-      if (self) { go.textContent = 'Loading…'; DR.Drive.load(function () { setTimeout(enterIt, 30); }, function () { go.classList.remove('busy'); go.textContent = driveTxt; }); }
+      var self = selfPicked(), watch = watchPicked(), goTxt = self ? driveTxt : watch ? 'Watch in 3D ▶' : 'Send to the track';
+      // driving it yourself (or watching it in 3D): the 3D view loads first
+      // (no entry if it can't)
+      if (self || watch) { go.textContent = 'Loading…'; DR.Drive.load(function () { setTimeout(enterIt, 30); }, function () { go.classList.remove('busy'); go.textContent = goTxt; }); }
       else setTimeout(enterIt, 30);
       function enterIt() {
-        if (self) go.textContent = ev && ev.theme === 'hot' ? 'Heading out…' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
-        var res = series ? T.startSeries(cls.id, selCar, selDrv) : endur ? T.enter(cls.id, selCar, drvs2[0], tid, { ev: ev, endur: { drv2: drvs2[1], stop: stopLap, tires: tiresOn }, self: self }) : ev ? T.enter(cls.id, selCar === 'rent' ? null : selCar, selDrv, tid, { ev: ev, rent: selCar === 'rent', self: self }) : teams ? T.enter(cls.id, cars2[0], drvs2[0], tid, { mate: { uid: cars2[1], drv: drvs2[1] }, self: self }) : T.enter(cls.id, selCar, selDrv, tid, { self: self });
-        if (!res.race) { go.classList.remove('busy'); go.textContent = self ? driveTxt : 'Send to the track'; return UI.toast(res.msg); }
+        if (self || watch) go.textContent = ev && ev.theme === 'hot' ? 'Heading out…' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
+        var res = series ? T.startSeries(cls.id, selCar, selDrv, watch) : endur ? T.enter(cls.id, selCar, drvs2[0], tid, { ev: ev, endur: { drv2: drvs2[1], stop: stopLap, tires: tiresOn }, self: self, watch: watch }) : ev ? T.enter(cls.id, selCar === 'rent' ? null : selCar, selDrv, tid, { ev: ev, rent: selCar === 'rent', self: self, watch: watch }) : teams ? T.enter(cls.id, cars2[0], drvs2[0], tid, { mate: { uid: cars2[1], drv: drvs2[1] }, self: self, watch: watch }) : T.enter(cls.id, selCar, selDrv, tid, { self: self, watch: watch });
+        if (!res.race) { go.classList.remove('busy'); go.textContent = goTxt; return UI.toast(res.msg); }
         if (teams && s.invite) s.invite = null;
         if (res.race.self) { close(); A.cash && A.cash(); UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit'); DR.Drive.race(res.race); return; }
         close(); UI.watchRace = res.race.id; A.cash && A.cash(); UI.circuitTab = 'races'; UI.show(UI.RaceMenu, 'circuit');
@@ -1267,7 +1291,7 @@
       var t = r.done ? r.end : T.clock(r), c = cv.getContext('2d');
       c.imageSmoothingEnabled = false; c.drawImage(base.cv, 0, 0);
       var rows = T.standings(r, t);
-      // your car's engine, while it's racing (silent at 16x: too fast to follow)
+      // your car's engine, while it's racing (silent at 8x: too fast to follow)
       var mine = rows.filter(function (x) { return x.e.you && (!x.e.uid || x.e.uid === r.car); })[0], car = G.state.cars.filter(function (c) { return c.uid === r.car; })[0] || r.rentInst;
       if (mine && r.snd && car && !mine.w.done && !r.done && !r.ff && cv.isConnected) {
         if (!eng) engineStart(G.spec(car));
@@ -1292,7 +1316,7 @@
       head.appendChild(h('div', { class: 'grow' }, h('div', { class: 'plvl' }, (rev ? rev.name : cls.name).toUpperCase() + ' • ' + track.name + (r.endur && me ? ' • ' + me.e.name.split(' ')[0] + ' & ' + (me.e.d2 || '').split(' ')[0] : '')),
         h('div', { class: 'pix acc' }, allDone ? 'FINISHED' : r.hot ? 'HOT LAP' : 'LAP ' + Math.min(r.laps, lead.w.lap + 1) + ' / ' + r.laps),
         h('div', { class: 'dim gsmall' }, allDone ? 'Results are in.' : 'Race time ' + T.fmtLeft(st.t) + ' • back in ' + T.fmtLeft(T.left(r)))));
-      if (!allDone) head.appendChild(btn('⏩ 4× time' + (r.ff ? ' ON' : ''), function () { T.setFast(r, !r.ff); UI.refresh(); }, 'small chip' + (r.ff ? ' on' : '')));
+      if (!allDone) head.appendChild(speedChips(r));
       head.appendChild(btn('◀ Races', function () { UI.watchRace = null; UI.refresh(); }, 'small'));
       table.innerHTML = '';
       table.appendChild(h('table', { class: 'trktab' }, h('tr', {}, h('th', {}, 'P'), h('th', {}, 'Driver'), h('th', {}, 'Car'), h('th', {}, allDone ? 'Time' : 'Gap'), h('th', {}, 'Best')),
