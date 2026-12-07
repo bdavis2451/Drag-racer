@@ -70,6 +70,9 @@ the top of each section.
 Nothing (Dec 6).
 
 ## Waiting on a yes or no
+- **Car classes and ratings (owner's idea, Dec 7):** a circuit and a drag
+  rating, a way to fit a class without pulling parts. Research and options
+  in `docs/features/car-classes.md`; questions sent.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
