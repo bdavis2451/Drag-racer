@@ -2,6 +2,25 @@
 
 Short notes for testing, newest first.
 
+## More tire sizes (drag slicks and the gaps)
+
+- **Drag slicks:** the **28x10.0-15** and the **28x10.5-15** (the most-run
+  street/strip slick), the tall **30x9.0-15**, the **31x10.5-15W** and
+  **33x10.5-16W** (Outlaw 10.5's tire) and the Pro Mod **34.5x17-16**. On a
+  15 in wheel the 9 and 10 in widths now have two heights, the 10.5 four.
+- **Radial slicks:** 29.5x10.5R15, 30x9R15, 32x14R15.
+- **Street slicks (DOT):** 26x10.5, 26x11.5, 28x12.5, 30x12.5-15 and
+  26x11.5-17. **Drag radials:** 235/60R15, 315/50R17, 275/45R18, 305/35R19,
+  275/40R20.
+- **Classic street tires** (Sport): 235/60, 255/60, 275/60R15 and 295/50R15
+  for the muscle cars on 15s.
+- Also fixed: the tire shop's step chips had picked up the gearbox window's
+  styling; they look as before again.
+- **Try:** the Monte: Rear Tires > Drag Slick > 15 in > 10 in: the 26 and the
+  new 28. A Nova or Chevelle: the 28x10 fits the stock wells, the 28x10.5
+  needs tubs. **Look out for:** a size that won't fit where it should, or
+  fits where it shouldn't.
+
 ## Real gearboxes, built in stages
 
 - **Every gearbox is a real one now, sold once:** the TH400, Powerglide,

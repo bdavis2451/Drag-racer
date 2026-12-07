@@ -169,7 +169,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   await p.screenshot({ path: SH + 'trans_window.png' });
   const inside = await modal();
   if (!/Drums and hubs \(goes first\)/.test(inside)) bad.push('what\'s inside: ' + inside.slice(-300));
-  await p.evaluate(() => { const c = [...document.querySelectorAll('.tchip')].filter(x => /Stage 2/.test(x.textContent))[0]; c.click(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const c = [...document.querySelectorAll('.gbchip')].filter(x => /Stage 2/.test(x.textContent))[0]; c.click(); }); await p.waitForTimeout(300);
   const conf = await modal();
   if (!/Build Stage 2: .*Holds 500 lb-ft\. \$2,500, 8 h/.test(conf)) bad.push('confirm: ' + conf.slice(0, 300));
   await p.evaluate(() => { const bt = [...document.querySelectorAll('.modal button')].filter(x => /Build it/.test(x.textContent)).pop(); bt.click(); }); await p.waitForTimeout(400);

@@ -45,7 +45,7 @@ const PORT = process.env.PORT || 8131;
   console.log('CARS', JSON.stringify(r.cars));
   console.log('PKG', r.pkg.join(' | '));
   console.log('WEAR', JSON.stringify(r.wear), 'LEGAL', JSON.stringify(r.legal));
-  if (r.n < 140 || r.n > 160 || r.dupes) bad.push('count ' + r.n + ' dupes ' + r.dupes);
+  if (r.n < 165 || r.n > 185 || r.dupes) bad.push('count ' + r.n + ' dupes ' + r.dupes);
   if (r.problems.length) bad.push('problems ' + r.problems.slice(0, 8).join('; '));
   const lad = r.ladder.map(x => +x.split(' ').pop()); if (!lad.every((v, i) => i === 0 || v > lad[i - 1])) bad.push('ladder ' + r.ladder.join(' | '));
   if (!r.moved.slice(0, 3).every(x => /^Extreme Extreme 200/.test(x)) || !/^Street Slick dot true/.test(r.moved[3])) bad.push('moves ' + r.moved.join(' | '));

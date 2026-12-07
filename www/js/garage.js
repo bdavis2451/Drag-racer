@@ -931,7 +931,7 @@
       if (st < min && !here) return null;
       var locked = st > 0 && !G.partUnlocked('trans', X.lvl || 1, sid), canBuild = ownFam && next.indexOf(sid) >= 0;
       var price = canBuild ? G.partPrice('trans', { price: DR.transStep(cur, sid) }) : 0, lab = st ? 'Stage ' + st : 'Stock';
-      return h('button', { class: 'tchip' + (here ? ' on' : '') + (locked ? ' locked' : '') + (ownFam && st < curSt ? ' done' : ''), onclick: function () {
+      return h('button', { class: 'gbchip' + (here ? ' on' : '') + (locked ? ' locked' : '') + (ownFam && st < curSt ? ' done' : ''), onclick: function () {
         if (here) return;
         if (locked) return UI.toast(lab + ' unlocks in the career: ' + G.unlockWhere('trans', X.lvl || 1, sid));
         if (canBuild) {
@@ -942,7 +942,7 @@
         if (!ownFam) { closeIt(); partModal(inst, 'trans', sid); }
       } }, h('b', {}, lab), h('span', {}, X.holds + ''), canBuild ? h('span', { class: G.canAfford(price) ? 'good' : 'bad' }, '+' + DR.money(price)) : locked ? h('span', {}, '🔒') : null);
     }).filter(Boolean);
-    out.push(h('div', { class: 'plvl', style: { marginTop: '6px' } }, onCar ? 'BUILD YOUR BOX (lb-ft it holds)' : 'BUILDS (lb-ft it holds)'), h('div', { class: 'tchips' }, chips));
+    out.push(h('div', { class: 'plvl', style: { marginTop: '6px' } }, onCar ? 'BUILD YOUR BOX (lb-ft it holds)' : 'BUILDS (lb-ft it holds)'), h('div', { class: 'gbchips' }, chips));
     if (curSt >= (f.st || []).length && f.top) out.push(h('div', { class: 'dim gsmall' }, f.top));
     // what's inside
     var ins = DR.transInside(id);

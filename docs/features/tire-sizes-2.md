@@ -1,6 +1,6 @@
 # Tire sizes, round 2: drag slicks and the gaps (Dec 8)
 
-Status: **research and audit done; the plan waits on the owner's picks. No code.**
+Status: **built Dec 8 (the owner picked all 23; the 28x10 kept because it's the 28 that fits stock wells on 9 cars).** Build notes at the end.
 
 ## The owner's words (Dec 8)
 "can we add some more drag slick options? im assuming a 28x10-15 would be a
@@ -122,3 +122,29 @@ bias-ply street tires and the 16 in street slicks (no new choice).
 2. Radial slicks: which of #7-9?
 3. Street slicks and drag radials: which of #10-19?
 4. Classic 15 in street sizes (#20-23): yes or no?
+
+## Owner's picks (Dec 8)
+All of #1-23. On #1 the owner said: both 28s, or only the most-run one if
+the 28x10 is obscure. The 28x10 is Hoosier's (M/T doesn't make it), less
+common than the 28x10.5, but it's the 28 that fits the stock wells (11.5-12.4
+in across) of the Nova, Chevelle, Charger, 'Cuda, Bel Air, Cobra, Hellcat,
+Camaro SS and GT-R, where the 28x10.5 (12.5) needs tubs: kept, a real choice.
+
+## Build notes (Dec 8)
+- `data.js`: `add3` after `add2` (the 23 sizes; ids `slx_28010015`,
+  `slx_28010515`, `slx_30009015`, `slx_31010515w`, `slx_33010516w`,
+  `slx_34517016`, `rsx_295105r15`, `rsx_309r15`, `rsx_3214r15`,
+  `ss_26x105015lt`, `ss_26x115015lt`, `ss_28x125015lt`, `ss_30x125015lt`,
+  `ss_26x115017lt`, `drx_23560r15`, `drx_31550r17`, `drx_27545r18`,
+  `drx_30535r19`, `drx_27540r20`, `sp_23560r15`, `sp_25560r15`,
+  `sp_27560r15`, `sp_29550r15`), each type's own physics fields, `r` from
+  the height, `m` the pair (kg). The shop now 173 tires.
+- The 33x10.5-16W takes a 14-16 in wide 16 in wheel (the shop's 16x16
+  beadlock), per M/T's measured 15 in rim.
+- Fixed on the way: the gearbox Build chips had borrowed the tire steps'
+  `tchip` class and restyled the tire shop's chips: now `gbchip` /
+  `gbchips`.
+- Tests: `tires/catalog.js` (count bound 165-185), `tires/steps.js`,
+  `refine/trans.js`, the rivals snapshot identical; the quick run. A look:
+  the Monte's 15 in drag slicks: 9 in two heights, 10 in two (26, 28), 10.5 in
+  four.
