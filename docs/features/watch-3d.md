@@ -115,9 +115,19 @@ spin. ([Gran Turismo 4, Wikipedia](https://en.wikipedia.org/wiki/Gran_Turismo_4)
   calibration, C Night Series, D endurance, E not run = plan, G Hot Lap,
   H team race, F the map's speed); in `run_all.sh`. `web33` uses 8x.
 - **Calibration (Normal, watched race time over its planned time, against
-  the rivals'):** Pixel Raceway, 10 races: yours 1.015, rivals 1.016,
-  planned P2.9 → 3D P2.9 (even). Downtown, 6 races: yours 1.020, rivals
-  1.031, P3.2 → P2.3 (more races running).
+  the rivals' in the same races; the Mustang, a Club field):** Pixel
+  Raceway, 10 races: yours 1.015, rivals 1.016, planned P2.9 → 3D P2.9.
+  Downtown, 16 races: yours 1.030, rivals 1.029, P3.4 → P3.3. Canyon, 8
+  races: yours 1.023, rivals 1.032, P3.6 → P2.8. Endurance (Pixel, 3
+  races): yours 1.009, rivals 1.003. Within about 1% either way, no lean one
+  way across tracks: **no tuning added** (Normal matches the plan on
+  average). Push / Save it, 3 races each at Pixel: about 1.8% quicker / 1%
+  slower than the rivals against the plan, with their mistakes on top.
+- **Decisions made while building (for the owner's report):** a watched
+  race has no Restart (it would re-roll the result); if the app closes
+  during one, it finishes as planned (not a DNF); the autopilot car (yours
+  watched, and the endurance co-driver) now gets unstuck and passes / leaves
+  room like a rival; the 3D menu hides the driving settings while watching.
 
 ## Questions (for the owner)
 1. How it starts: a **Watch in 3D** choice at the entry (the 3D race decides;
