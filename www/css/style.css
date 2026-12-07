@@ -1421,3 +1421,19 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .lcard .lpic .lfit { position: absolute; left: 4px; bottom: 4px; background: #111; font-size: 8px; padding: 2px 4px; }
 .lcard .lpic .lfit.ok { color: #6fdc6f; } .lcard .lpic .lfit.no { color: #ff6b5b; }
 .ratechip { margin: 0 4px; white-space: nowrap; }
+/* (owner, Dec 7) the gearbox window: holds bar, the build chips, what's inside */
+.tholds { margin-top: 6px; padding: 6px 8px; background: #1b1d24; box-shadow: inset 0 0 0 2px #3a3d48; }
+.tholds.over { box-shadow: inset 0 0 0 2px var(--bad, #e04848); }
+.tbar { position: relative; height: 8px; background: #2c2f39; margin-top: 5px; }
+.tbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.tholds.over .tbar i { background: var(--bad, #e04848); }
+.tbar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; text-decoration: none; }
+.tchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip { display: flex; flex-direction: column; align-items: center; min-width: 64px; min-height: 48px; padding: 4px 6px; background: #22242c; color: inherit; border: 0; box-shadow: inset 0 0 0 2px #3a3d48; font: inherit; cursor: pointer; }
+.tchip b { font-size: 14px; } .tchip span { font-size: 13px; }
+.tchip.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.tchip.done { opacity: .55; }
+.tchip.locked { filter: grayscale(.8) brightness(.7); }
+.tinside { margin-top: 6px; }
+.tinside > summary { cursor: pointer; list-style: none; color: var(--accent); }
+.tinside > summary::-webkit-details-marker { display: none; }

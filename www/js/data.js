@@ -645,3 +645,350 @@ DR.CARS_RESERVE = {};
 DR.PAINTS = ['#d23a3a', '#c8102e', '#ff6a00', '#f0a020', '#ffcc00', '#efe14b', '#7cd320', '#2e7d4f', '#2fb3a8',
   '#7ec8e3', '#3a7bd2', '#1c3f9a', '#4b1a6e', '#a24bd6', '#e31b6d', '#ff8fb8', '#f4f4f4', '#b0b0b0', '#5a5a5a',
   '#151515', '#8b5a2b', '#e0d6b8', '#00c2a8', '#9ad600'];
+
+// ---------------------------------------------------------------------------
+// GEARBOXES (owner, Dec 7: docs/features/trans-system.md)
+// Every real gearbox once, on the engines it bolts to (bell), with the build
+// stages real builders sell (Stage 1-4; some top out). Holds are lb-ft at the
+// crank: a builder's rating for a built box, what owners run a stock one to
+// ("est." where nothing is published). Each box has its parts inside, each
+// with a rating; the box holds what its weakest part holds. Stage ids are
+// generated into DR.TRANS: 'th400', 'th400_s1'... A car's own grade of a box
+// (the C5's T56, the GNX's 200-4R) is an id of its own ('t56_c5').
+// The older boxes (m5_light, a3_400...) stay for the rivals' builds and old
+// saves (see DR.TRANS_LEGACY); the shop sells only these.
+// STORE RELEASE (owner, Dec 7): the box names and the builders named in the
+// texts are real brands: rename them before selling the game (the list is at
+// the top of docs/BACKLOG.md).
+// ---------------------------------------------------------------------------
+DR.TPARTS = {
+  auto: ['clutch', 'sprag', 'drum', 'input', 'gears', 'case'],
+  manual: ['gears', 'synchro', 'input', 'case'],
+  tx: ['gears', 'synchro', 'input', 'rp', 'case'],
+  dct: ['packs', 'gears', 'case'],
+  seq: ['dogs', 'gears', 'case']
+};
+DR.TPART_NAMES = { clutch: 'Clutches and bands', sprag: 'Sprag', drum: 'Drums and hubs', input: 'Input shaft', gears: 'Gearset', case: 'Case',
+  synchro: 'Synchros', rp: 'Ring and pinion', packs: 'Clutch packs', dogs: 'Dog rings' };
+// how far above the weakest part the others sit (x its holds)
+DR.TPART_K = { clutch: 1.15, sprag: 1.25, drum: 1.35, input: 1.5, gears: 1.9, case: 2.4, synchro: 1.15, rp: 1.25, packs: 1.2, dogs: 1.2 };
+DR.TPART_K_KIND = { manual: { gears: 1.2, input: 1.4, case: 2.0 }, tx: { gears: 1.2, input: 1.4, case: 2.0 }, dct: { gears: 1.4, case: 2.0 }, seq: { gears: 1.35, case: 1.8 } };
+// what a part takes with it when it breaks: [part or '*' (the whole box), chance]
+DR.TPART_TAKES = { clutch: [], sprag: [['drum', 0.5]], drum: [['gears', 0.25]], input: [['drum', 0.5], ['*', 0.25]], gears: [['clutch', 1], ['*', 0.25]], case: [['*', 1]],
+  synchro: [], rp: [['*', 0.25]], packs: [], dogs: [] };
+DR.TPART_TAKES_KIND = { manual: { gears: [['synchro', 1], ['*', 0.25]], input: [['gears', 0.5], ['*', 0.25]] }, tx: { gears: [['synchro', 1], ['*', 0.25]], input: [['gears', 0.5], ['*', 0.25]] },
+  dct: { gears: [['*', 0.25]] }, seq: { gears: [['*', 0.25]] } };
+// a part's share of the box's price (the repair bill)
+DR.TPART_COST = { clutch: 0.12, sprag: 0.05, drum: 0.12, input: 0.06, gears: 0.2, case: 0.25, synchro: 0.12, rp: 0.2, packs: 0.25, dogs: 0.15 };
+DR.TPART_COST_KIND = { manual: { gears: 0.35, input: 0.1 }, tx: { gears: 0.3, input: 0.1 }, dct: { gears: 0.35 }, seq: { gears: 0.35 } };
+// the engines' bellhousing families (a box bolts to its family; any other
+// rear-drive box takes an adapter). The shared "2.0L I4 Turbo" and the
+// Miata's engine follow their car until the engine audit (DR.CAR_BELL).
+DR.BELL = {
+  i3_10: 'geo', f4_16: 'vwac', i4_15: 'hondad', i4_23: 'ford23', i4_23t: 'ford23', i4_16: 'toy4a', i4_16sc: 'toy4a', i4_16b: 'toy4a',
+  i4_20k: 'hondak', i4_20t3s: 'toy3s', i4_18: 'hondab', i4_20: 'neon', i4_20hi: 'hondaf', i4_20t: 'sr20', i4_20tev: 'mitsu', f4_25t: 'subaru',
+  rot_13t: 'mazda13b', i6_30: 'toyjz', i6_30tt: 'toyjz', i6_32: 'bmw', i6_26tt: 'rb', v6_35: 'vq', v6_38: 'gmv6', v6_38sc: 'gmv6', v6_38t: 'gmv6',
+  v6_38gnx: 'gmv6', v6_38tt: 'vr38', f6_38tt: 'porsche', v8_46sc: 'fordmod', v8_305: 'gmv8', v8_50: 'fordsb', v8_50d: 'fordmod', v8_283: 'gmv8',
+  sbc350: 'gmv8', v8_57tbi: 'gmv8', v8_57: 'gmv8', v8_62: 'gmv8', v8_70: 'gmv8', v8_62sc: 'hemi3', hemi_70: 'moparb', bb_74: 'gmv8', bb_94: 'gmv8',
+  v10_84: 'viper', v12_65: 'lambo', d_67: 'cummins', v8_86b: 'gmv8'
+};
+DR.CAR_BELL = { mira: { i4_16: 'mazdab' }, volta: { i4_20t: 'vw20' }, cobaltss: { i4_20t: 'gm20' } };
+// cars whose gearbox sits at the back with the engine (or a rear transaxle):
+// their own box only
+DR.OWN_BOX_ONLY = { beetle: 1, p911: 1, lambo: 1, gtr: 1 };
+
+(function () {
+  var F = DR.TFAM = {};
+  // stage: [holds, price from stock, what it puts in, parts it upgrades, its weakest part, extras]
+  function fam(id, o) { F[id] = o; o.id = id; }
+  var ALLA = ['clutch', 'sprag', 'drum', 'input', 'gears', 'case'];
+  // ---- GM
+  fam('pg', { n: 'Powerglide 2-Speed', t: 'auto', bell: ['gmv8'], r: [1.82, 1.00], sh: 0.30, eff: 0.82, p: 900, lv: 1, k: 'auto', parts: ['clutch', 'drum', 'input', 'gears', 'case'], w: 'input', h: 330, est: 1,
+    d: 'Chevy\'s 2-speed automatic: the drag racer\'s box from the junkyard to Pro Mod.',
+    st: [[550, 1500, 'racing frictions, a heavy-duty band, a billet servo, a hardened input shaft', ['clutch', 'input', 'drum'], 'clutch', { est: 1, eff: 0.84 }],
+      [1100, 3800, 'a straight-cut gearset, a 7-clutch high gear pack, a billet clutch hub, a 300M input shaft, a heavier case', ['gears', 'clutch', 'drum', 'input', 'case'], 'drum', { eff: 0.86, r: [1.76, 1.00] }],
+      [1920, 6500, 'an SFI case, a 4340 output carrier', ['case', 'gears', 'input', 'clutch', 'drum'], 'gears', { eff: 0.87, sh: 0.18 }],
+      [2880, 9000, 'a billet case and carrier (SuperGlide-type)', ['case', 'gears', 'drum', 'input', 'clutch'], 'gears', { eff: 0.88, sh: 0.15, lu: true }]] });
+  fam('th400', { n: 'Turbo 400 (TH400)', t: 'auto', bell: ['gmv8', 'gmv6'], r: [2.48, 1.48, 1.00], sh: 0.25, eff: 0.83, p: 1500, lv: 1, k: 'auto', w: 'clutch', h: 450, kk: { gears: 2.4, case: 2.6, input: 1.7 },
+    d: 'GM\'s heavy-duty 3-speed automatic: the classic junkyard swap, built all the way to a billet Pro Mod box.',
+    st: [[700, 1800, 'racing frictions, an 8-clutch direct drum, a 34-element intermediate sprag, a heavy-duty low-reverse band', ['clutch', 'drum', 'sprag'], 'sprag'],
+      [1000, 3400, 'a 300M input shaft and main shaft, a billet forward hub, a 9-clutch direct drum, a Kevlar front band', ['input', 'drum', 'clutch', 'sprag'], 'drum'],
+      [1480, 5900, 'an SFI case, bellhousing and tailhousing', ['case', 'gears', 'clutch', 'sprag', 'drum', 'input'], 'gears', { eff: 0.85, sh: 0.20 }],
+      [3170, 9500, 'a billet case, center support and drums, gun-drilled shafts (Pro Mod)', ALLA, 'gears', { eff: 0.86, sh: 0.16, lu: true }]] });
+  fam('2004r', { n: '200-4R 4-Speed', t: 'auto', bell: ['gmv8', 'gmv6'], r: [2.74, 1.57, 1.00, 0.67], sh: 0.28, eff: 0.83, lu: true, p: 1200, lv: 1, k: 'auto', w: 'drum', h: 330, est: 1,
+    d: 'GM\'s overdrive automatic of the \'80s (Monte Carlo SS, Grand National): light parts built for small engines.',
+    st: [[400, 1500, 'a wide carbon intermediate band, a heavy-duty forward drum, a hardened stator shaft, a 10-vane pump', ['drum', 'clutch', 'sprag'], 'drum'],
+      [500, 2500, 'racing frictions, a billet servo, a 300M input shaft, a 300M forward drum and shaft', ['clutch', 'input', 'drum', 'sprag'], 'drum'],
+      [675, 3500, 'a 300M overdrive planetary, a rollerized geartrain, a 10-clutch direct drum', ['gears', 'drum', 'clutch', 'sprag'], 'clutch']],
+    top: 'Stage 3 is as far as the 200-4R goes: for more, a TH400 or a 4L80E.' });
+  fam('4l60e', { n: '4L60E 4-Speed', t: 'auto', bell: ['gmv8', 'gmv6'], r: [3.06, 1.63, 1.00, 0.70], sh: 0.28, eff: 0.83, lu: true, p: 1400, lv: 1, k: 'auto', w: 'drum', h: 360,
+    d: 'GM\'s electronic overdrive automatic (the 700R4\'s heir): the sun shell and 3-4 clutches are its weak spots.',
+    st: [[400, 1200, 'an extra-capacity 3-4 drum, a wide carbon 2-4 band, a Corvette servo', ['drum', 'clutch'], 'drum'],
+      [500, 1700, 'racing frictions, a 13-vane pump, a heavy-duty sun shell, a reinforced input drum', ['clutch', 'drum', 'sprag'], 'drum'],
+      [600, 2800, '5-pinion planetaries, hardened output and reaction shafts, a super 4th servo', ['gears', 'drum', 'clutch', 'input', 'sprag'], 'clutch'],
+      [650, 5200, 'a billet pump, a Smart Tech 3-4 drum, a super 2nd servo', ['drum', 'clutch', 'sprag'], 'clutch']],
+    top: 'Stage 4 is as far as the 4L60E goes: for more, a 4L80E or a TH400.' });
+  fam('4l80e', { n: '4L80E 4-Speed', t: 'auto', bell: ['gmv8'], r: [2.48, 1.48, 1.00, 0.75], sh: 0.28, eff: 0.83, lu: true, p: 1800, lv: 2, k: 'auto', w: 'clutch', h: 440,
+    d: 'The heavy-duty truck overdrive: a TH400 with a fourth gear and a computer.',
+    st: [[500, 1500, 'a heat-treated input shaft and main shaft, an extra 2nd-gear clutch, a heavy-duty sprag', ['input', 'clutch', 'sprag'], 'clutch'],
+      [600, 2500, 'racing frictions, a bigger forward drum and third drum', ['clutch', 'drum', 'sprag'], 'clutch'],
+      [750, 3500, 'a 300M input shaft, main shaft and forward hub', ['input', 'drum', 'clutch', 'sprag'], 'clutch'],
+      [1100, 6700, 'a billet direct drum, the case cut for an SFI bellhousing', ['case', 'drum', 'clutch', 'sprag', 'gears', 'input'], 'clutch']] });
+  fam('6l80e', { n: '6L80E 6-Speed', t: 'auto', bell: ['gmv8'], r: [4.03, 2.36, 1.53, 1.15, 0.85, 0.67], sh: 0.22, eff: 0.84, lu: true, p: 2500, lv: 2, k: 'auto', w: 'clutch', h: 590,
+    d: 'The LS cars\' 6-speed automatic.',
+    st: [[700, 2800, 'every clutch pack expanded, a billet pump rotor and 4-5-6 hub, a hardened rear planetary', ['clutch', 'drum', 'gears', 'sprag'], 'clutch']],
+    top: 'Stage 1 is as far as the 6L80E goes: for more, a TH400 or a 4L80E.' });
+  fam('muncie', { n: 'Muncie 4-Speed', t: 'manual', bell: ['gmv8'], r: [2.20, 1.64, 1.28, 1.00], sh: 0.40, eff: 0.87, p: 1200, lv: 1, k: 'manual', w: 'gears', h: 400, est: 1,
+    d: 'GM\'s muscle-car 4-speed (the M20, M21 and the M22 "Rock Crusher").',
+    st: [[450, 1500, 'M22 "Rock Crusher" gears', ['gears', 'synchro'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as the Muncie goes: for more, the clutched dog box (it bolts into the Muncie\'s place).' });
+  fam('t5', { n: 'Borg-Warner T-5 5-Speed', t: 'manual', bell: ['gmv8', 'gmv6', 'fordsb', 'ford23'], r: [3.35, 1.93, 1.29, 1.00, 0.68], sh: 0.38, eff: 0.86, p: 1200, lv: 1, k: 'manual', w: 'gears', h: 335,
+    d: 'The \'80s-\'90s pony car 5-speed: 3rd gear and the input bearing are its weak spots.',
+    st: [[500, 2500, 'G-Force gears and shafts ("600 hp, 500 lb-ft")', ['gears', 'input', 'synchro'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as the T-5 goes: for more, a Tremec T56.' });
+  fam('t56', { n: 'Tremec T56 / TR6060 6-Speed', t: 'manual', bell: ['gmv8', 'fordsb', 'fordmod', 'hemi3', 'viper'], r: [2.66, 1.78, 1.30, 1.00, 0.80, 0.63], sh: 0.33, eff: 0.86, p: 3500, lv: 2, k: 'manual', w: 'synchro', h: 450, kk: { input: 1.7, case: 2.2 },
+    d: 'The V8 6-speed (Camaro, Corvette, Cobra, Viper): synchros and 3rd gear go first.',
+    st: [[700, 2500, 'bronze fork pads, billet 3-4 keys, upgraded springs', ['synchro', 'gears'], 'synchro'],
+      [880, 3400, 'carbon synchro rings, a 30-spline Viper mainshaft', ['synchro', 'input', 'gears'], 'gears'],
+      [1060, 4500, 'Magnum internals: a one-piece countershaft, a stronger input shaft, wider gears', ['gears', 'input', 'synchro', 'case'], 'gears']],
+    top: 'Stage 3 is as far as the T56 goes: for more, a race box (dog box, sequential, Lenco).' });
+  fam('nv3500', { n: 'NV3500 5-Speed', t: 'manual', bell: ['gmv8'], r: [4.02, 2.32, 1.40, 1.00, 0.73], sh: 0.45, eff: 0.86, p: 1800, lv: 1, k: 'manual', w: 'gears', h: 340, est: 1,
+    d: 'The light-duty truck 5-speed.', st: [], top: 'The NV3500 isn\'t built up: for more, a T56 or an automatic.' });
+  fam('col3', { n: '3-Speed Manual (Column Shift)', t: 'manual', bell: ['gmv8'], r: [2.47, 1.53, 1.00], sh: 0.55, eff: 0.88, p: 600, lv: 1, k: 'manual', w: 'gears', h: 370, est: 1,
+    d: 'The \'50s three-on-the-tree.', st: [], top: 'Not built up: for more, a Muncie or an automatic.' });
+  // ---- Ford
+  fam('aod', { n: 'Ford AOD 4-Speed', t: 'auto', bell: ['fordsb'], r: [2.40, 1.47, 1.00, 0.67], sh: 0.28, eff: 0.82, lu: true, p: 1200, lv: 1, k: 'auto', w: 'input', h: 300, kk: { gears: 2.2 },
+    d: 'Ford\'s \'80s overdrive automatic: the input shaft is the weak link.',
+    st: [[375, 1500, 'a wide overdrive band, a 4-plate intermediate clutch, an updated sun shell', ['clutch', 'drum', 'input', 'sprag'], 'clutch'],
+      [500, 2500, 'racing frictions, an 8-friction direct clutch', ['clutch', 'drum', 'input', 'sprag'], 'clutch'],
+      [600, 3500, 'a carbon band, a 300M intermediate shaft, a heat-treated input shaft', ['input', 'clutch', 'drum', 'sprag'], 'clutch']],
+    top: 'Stage 3 is as far as the AOD goes: for more, a race box with an adapter.' });
+  fam('a4ld', { n: 'Ford A4LD 4-Speed', t: 'auto', bell: ['ford23'], r: [2.47, 1.47, 1.00, 0.75], sh: 0.30, eff: 0.82, lu: true, p: 1000, lv: 1, k: 'auto', w: 'clutch', h: 200, est: 1,
+    d: 'The light Ford automatic behind the 2.3.', st: [], top: 'Not built up: for more, a T-5 or a box with an adapter.' });
+  fam('4r100', { n: 'Ford 4R100 4-Speed', t: 'auto', bell: ['fordmod'], r: [2.71, 1.54, 1.00, 0.71], sh: 0.28, eff: 0.83, lu: true, p: 2800, lv: 3, k: 'auto', w: 'input', h: 530,
+    d: 'Ford\'s heavy-duty truck overdrive (the Lightning\'s).',
+    st: [[650, 2500, 'a 5-plate forward clutch, a steel overdrive planetary, a hardened input shaft, a 45-element sprag', ['clutch', 'gears', 'input', 'sprag', 'drum'], 'clutch']],
+    top: 'Stage 1 is as far as the 4R100 goes: for more, a 10R80 or a race box.' });
+  fam('10r80', { n: 'Ford 10R80 10-Speed', t: 'auto', bell: ['fordmod'], r: [4.70, 2.99, 2.15, 1.77, 1.52, 1.28, 1.00, 0.85, 0.69, 0.64], sh: 0.10, eff: 0.85, lu: true, tcm: true, p: 6500, lv: 3, k: 'auto', w: 'clutch', h: 600, est: 1,
+    d: 'Ford\'s computer-shifted 10-speed: it always shifts itself (no manual valve body exists for it); a transbrake works.',
+    st: [[750, 4000, 'more clutch surfaces in every pack', ['clutch', 'drum', 'sprag'], 'clutch'],
+      [1000, 5000, 'billet hubs, more frictions ("1,000 whp")', ['clutch', 'drum', 'input', 'sprag'], 'clutch'],
+      [1330, 6200, 'race clutch packs, hardened shafts ("1,300 whp")', ['clutch', 'drum', 'input', 'gears', 'sprag'], 'clutch']] });
+  fam('mt82', { n: 'Getrag MT82 6-Speed', t: 'manual', bell: ['fordmod'], r: [3.66, 2.43, 1.69, 1.32, 1.00, 0.65], sh: 0.33, eff: 0.86, p: 3000, lv: 2, k: 'manual', w: 'synchro', h: 425,
+    d: 'The Coyote Mustang\'s 6-speed: its 2nd and 3rd synchros are the weak spot.',
+    st: [[550, 4600, 'reinforced internals: new synchros, billet forks', ['synchro', 'gears'], 'synchro', { est: 1 }],
+      [900, 5900, 'a reinforced gearset and shafts ("1,000 hp, 900 lb-ft")', ['gears', 'input', 'synchro', 'case'], 'gears']],
+    top: 'Stage 2 is as far as the MT82 goes: for more, a race box.' });
+  // ---- Mopar
+  fam('727', { n: 'TorqueFlite 727 3-Speed', t: 'auto', bell: ['moparb'], r: [2.45, 1.45, 1.00], sh: 0.28, eff: 0.83, p: 1500, lv: 1, k: 'auto', w: 'clutch', h: 450,
+    d: 'Chrysler\'s muscle-car automatic (the Hemi grade).',
+    st: [[575, 2000, 'high-energy frictions, a 4-pinion planetary, a bolt-in sprag (StreetFighter class)', ['clutch', 'gears', 'sprag'], 'clutch'],
+      [700, 3300, 'racing frictions, a 300M input shaft and one-piece drum, a 5-clutch direct drum, a bolt-in sprag', ['clutch', 'input', 'drum', 'sprag'], 'clutch']],
+    top: 'Stage 2 is as far as the 727 goes: past ~750 hp Mopar racers run a TH400 or a Powerglide on a Chrysler bellhousing (adapter).' });
+  fam('a833', { n: 'Chrysler A833 4-Speed', t: 'manual', bell: ['moparb'], r: [2.44, 1.77, 1.34, 1.00], sh: 0.40, eff: 0.87, p: 1200, lv: 1, k: 'manual', w: 'gears', h: 430, est: 1,
+    d: 'Chrysler\'s muscle-car 4-speed (the Hemi\'s 18-spline version).', st: [],
+    top: 'Not built up: for more, the clutched dog box (adapter).' });
+  fam('8hp', { n: 'ZF 8HP90 8-Speed', t: 'auto', bell: ['hemi3'], r: [4.71, 3.14, 2.10, 1.67, 1.29, 1.00, 0.84, 0.67], sh: 0.14, eff: 0.85, lu: true, p: 6000, lv: 3, k: 'auto', w: 'clutch', h: 740,
+    d: 'ZF\'s 8-speed automatic (the Hellcat\'s).',
+    st: [[1100, 6800, 'more clutch plates and frictions, a billet input', ['clutch', 'drum', 'input', 'sprag'], 'clutch'],
+      [1300, 10000, 'race clutch packs, hardened shafts', ['clutch', 'drum', 'input', 'gears', 'sprag'], 'clutch']],
+    top: 'Stage 2 is as far as the 8HP goes: for more, a race box with an adapter.' });
+  // ---- Toyota, Nissan, Mazda, Honda, Subaru, Mitsubishi, Europe
+  fam('t50', { n: 'Toyota T50 5-Speed', t: 'manual', bell: ['toy4a'], r: [3.59, 2.06, 1.38, 1.00, 0.85], sh: 0.38, eff: 0.86, p: 800, lv: 1, k: 'manual', w: 'gears', h: 150, est: 1,
+    d: 'The AE86\'s light 5-speed: fine behind a stock 4A-GE.', st: [], top: 'Not built up: the usual step is a W58.' });
+  fam('w58', { n: 'Toyota W58 5-Speed', t: 'manual', bell: ['toyjz', 'toy4a'], r: [3.29, 1.90, 1.31, 1.00, 0.78], sh: 0.38, eff: 0.86, p: 1200, lv: 1, k: 'manual', w: 'gears', h: 350, est: 1,
+    d: 'Toyota\'s 5-speed from the Supra and Cressida: the AE86 swap (with a 4A bellhousing).', st: [], top: 'Not built up: for more, the V160.' });
+  fam('v160', { n: 'Getrag V160 6-Speed', t: 'manual', bell: ['toyjz'], r: [3.83, 2.36, 1.69, 1.31, 1.00, 0.79], sh: 0.33, eff: 0.86, p: 8000, lv: 2, k: 'manual', w: 'synchro', h: 550,
+    d: 'The Supra Turbo\'s 6-speed: famously strong, rare and dear.',
+    st: [[700, 6800, 'new synchros, a reinforced gearset', ['synchro', 'gears', 'input'], 'synchro', { est: 1 }]],
+    top: 'Stage 1 is as far as the V160 goes: for more, a race box.' });
+  fam('a340e', { n: 'Toyota A340E 4-Speed', t: 'auto', bell: ['toyjz'], r: [2.80, 1.53, 1.00, 0.71], sh: 0.30, eff: 0.83, lu: true, p: 1500, lv: 1, k: 'auto', w: 'clutch', h: 360,
+    d: 'The Supra\'s automatic.',
+    st: [[450, 3900, 'a full rebuild with high-energy clutches ("500 hp")', ['clutch', 'drum', 'sprag'], 'clutch'],
+      [700, 6000, 'race clutches, billet drums, a hardened input shaft ("800-1,000 rwhp")', ['clutch', 'drum', 'input', 'sprag', 'gears'], 'clutch', { est: 1 }]] });
+  fam('fs5w', { n: 'Nissan FS5W71C 5-Speed', t: 'manual', bell: ['sr20'], r: [3.32, 1.90, 1.31, 1.00, 0.76], sh: 0.38, eff: 0.86, p: 1000, lv: 1, k: 'manual', w: 'gears', h: 300,
+    d: 'The S14\'s 5-speed (NISMO\'s design figure is 217 lb-ft; owners run it to about 300).',
+    st: [[400, 2800, 'a built gearset ("500+ hp")', ['gears', 'synchro', 'input'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as it goes: for more, a box with an adapter.' });
+  fam('jatco4', { n: 'Jatco 4-Speed Automatic', t: 'auto', bell: ['sr20', 'mazdab', 'mazda13b'], r: [2.84, 1.54, 1.00, 0.70], sh: 0.30, eff: 0.82, lu: true, p: 1000, lv: 1, k: 'auto', w: 'clutch', h: 260, est: 1,
+    d: 'The Japanese sports cars\' 4-speed automatic.', st: [], top: 'Not built up.' });
+  fam('g233', { n: 'Getrag 233 6-Speed', t: 'manual', bell: ['rb'], r: [3.83, 2.36, 1.69, 1.31, 1.00, 0.79], sh: 0.33, eff: 0.86, p: 5000, lv: 2, k: 'manual', w: 'case', h: 500, kk: { case: 1.0, gears: 1.3, synchro: 1.2 },
+    d: 'The R34 GT-R\'s 6-speed (Getrag\'s design figure 361 lb-ft; owners run it near 600): shock loads twist the case.',
+    st: [[600, 3000, 'a billet intermediate housing (stops the case twisting)', ['case'], 'synchro', { est: 1 }]],
+    top: 'Stage 1 is as far as it goes: for more, the 6-speed sequential.' });
+  fam('cd009', { n: 'Nissan FS6R31A / CD009 6-Speed', t: 'manual', bell: ['vq'], r: [3.79, 2.32, 1.62, 1.27, 1.00, 0.79], sh: 0.33, eff: 0.86, p: 2500, lv: 2, k: 'manual', w: 'synchro', h: 350, est: 1,
+    d: 'The 350Z\'s 6-speed (the later CD009 got triple-cone synchros).',
+    st: [[400, 2800, 'CD009 internals: triple-cone synchros in 1st-3rd', ['synchro', 'gears'], 'synchro'],
+      [600, 8500, 'a reinforced straight-cut gearset', ['gears', 'synchro', 'input'], 'gears', { est: 1, eff: 0.88 }]] });
+  fam('re5r', { n: 'Jatco RE5R05A 5-Speed', t: 'auto', bell: ['vq'], r: [3.83, 2.36, 1.53, 1.00, 0.83], sh: 0.30, eff: 0.83, lu: true, p: 2500, lv: 2, k: 'auto', w: 'clutch', h: 370,
+    d: 'The 350Z\'s automatic (500 Nm).', st: [], top: 'Not built up.' });
+  fam('gr6', { n: 'Nissan GR6 Dual-Clutch', t: 'dct', bell: ['vr38'], r: [4.06, 2.30, 1.60, 1.25, 1.00, 0.80], sh: 0.10, eff: 0.88, p: 15000, lv: 3, k: 'dct', w: 'packs', h: 600,
+    d: 'The GT-R\'s rear transaxle dual-clutch: the clutch packs go first.',
+    st: [[800, 19000, 'race clutch packs, seals, selector rings', ['packs'], 'packs'],
+      [900, 30000, 'more clutch plates, hardened gears', ['packs', 'gears'], 'packs'],
+      [1200, 38500, 'billet clutch baskets, a built gearset', ['packs', 'gears', 'case'], 'packs'],
+      [1500, 65000, 'everything billet (the 1,500 lb-ft build)', ['packs', 'gears', 'case'], 'packs']] });
+  fam('miata5', { n: 'Mazda Miata 5-Speed', t: 'manual', bell: ['mazdab'], r: [3.14, 1.89, 1.33, 1.00, 0.81], sh: 0.38, eff: 0.86, p: 900, lv: 1, k: 'manual', w: 'gears', h: 230, est: 1,
+    d: 'The Miata\'s slick little 5-speed: 1st and 2nd go first under launches.',
+    st: [[300, 2500, 'a competition gearset (stronger tooth roots)', ['gears', 'synchro'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as it goes: for more, a box with an adapter.' });
+  fam('fd5', { n: 'Mazda RX-7 5-Speed', t: 'manual', bell: ['mazda13b'], r: [3.48, 2.02, 1.39, 1.00, 0.72], sh: 0.38, eff: 0.86, p: 1500, lv: 1, k: 'manual', w: 'gears', h: 310,
+    d: 'The FD\'s 5-speed: 3rd gear strips past about 400 lb-ft.',
+    st: [[450, 4000, 'a dog-engagement gearset', ['gears', 'synchro', 'input'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as it goes: for more, a box with an adapter.' });
+  fam('s2k6', { n: 'Honda S2000 6-Speed', t: 'manual', bell: ['hondaf'], r: [3.13, 2.05, 1.48, 1.16, 0.97, 0.81], sh: 0.33, eff: 0.86, p: 2000, lv: 1, k: 'manual', w: 'gears', h: 300,
+    d: 'The S2000\'s precise 6-speed ("keep it around 300 lb-ft").',
+    st: [[400, 4000, 'a PPG gearset', ['gears', 'synchro'], 'gears', { est: 1 }]],
+    top: 'Stage 1 is as far as it goes: the usual fix is a T56 with an adapter.' });
+  fam('ty856', { n: 'Subaru TY856 6-Speed', t: 'manual', bell: ['subaru'], r: [3.64, 2.24, 1.52, 1.13, 0.92, 0.78], sh: 0.33, eff: 0.86, p: 4000, lv: 2, k: 'manual', w: 'input', h: 450,
+    d: 'The STI\'s AWD 6-speed: the shafts break on hard launches.',
+    st: [[600, 10100, 'a PPG drag gearset (1st-4th)', ['gears', 'input', 'synchro'], 'gears', { est: 1 }],
+      [850, 23900, 'a PPG 6-speed sequential gearset', ['gears', 'input', 'synchro', 'case'], 'gears', { est: 1, sh: 0.08, eff: 0.88 }]] });
+  fam('w5m', { n: 'Mitsubishi Evo 5-Speed', t: 'manual', m: 'T', bell: ['mitsu'], r: [2.79, 1.95, 1.41, 1.03, 0.72], sh: 0.37, eff: 0.86, p: 2500, lv: 2, k: 'tx', w: 'gears', h: 450,
+    d: 'The Evo\'s AWD 5-speed: 3rd and 4th wear under abuse; the clutch usually gives first.',
+    st: [[550, 6000, 'a PPG synchro gearset', ['gears', 'synchro', 'rp'], 'gears', { est: 1 }],
+      [650, 9000, 'an Albins Extreme gearset (all five gears)', ['gears', 'synchro', 'input'], 'gears', { est: 1 }],
+      [1000, 12000, 'a PPG dog box (~1,200 hp)', ['gears', 'synchro', 'input', 'rp', 'case'], 'gears', { est: 1, sh: 0.15, eff: 0.88 }]] });
+  fam('g420', { n: 'Getrag 420G 6-Speed', t: 'manual', bell: ['bmw'], r: [4.23, 2.53, 1.67, 1.23, 1.00, 0.83], sh: 0.33, eff: 0.86, p: 3000, lv: 2, k: 'manual', w: 'gears', h: 370,
+    d: 'The E46 M3\'s 6-speed (499 Nm).', st: [], top: 'Not built up: for more, a box with an adapter.' });
+  fam('smg', { n: 'BMW SMG-II 6-Speed', t: 'seq', bell: ['bmw'], r: [4.23, 2.53, 1.67, 1.23, 1.00, 0.83], sh: 0.15, eff: 0.86, p: 3500, lv: 2, k: 'manual', w: 'gears', h: 370,
+    d: 'The 420G with a computer-run clutch and shift: quicker shifts, the same strength.', st: [], top: 'Not built up.' });
+  fam('pdk', { n: 'Porsche PDK 7-Speed', t: 'dct', bell: ['porsche'], r: [3.91, 2.29, 1.65, 1.30, 1.08, 0.88, 0.62], sh: 0.06, eff: 0.88, p: 12000, lv: 3, k: 'dct', w: 'packs', h: 620,
+    d: 'Porsche\'s dual-clutch (ZF 7DT).',
+    st: [[750, 9800, 'Dodson clutch packs', ['packs'], 'packs', { est: 1 }]] });
+  fam('isr', { n: 'Lamborghini ISR 7-Speed', t: 'dct', bell: ['lambo'], r: [3.91, 2.44, 1.81, 1.46, 1.19, 0.97, 0.84], sh: 0.06, eff: 0.88, p: 25000, lv: 4, k: 'seq', w: 'dogs', h: 560, est: 1,
+    d: 'The Aventador\'s single-clutch automated manual: brutal, quick shifts.', st: [], top: 'Not built up.' });
+  fam('type1', { n: 'VW Type 1 Transaxle', t: 'manual', bell: ['vwac'], r: [3.80, 2.06, 1.26, 0.89], sh: 0.40, eff: 0.87, p: 600, lv: 1, k: 'tx', w: 'rp', h: 150, est: 1,
+    d: 'The Beetle\'s 4-speed with its differential in one case: the small ring and pinion is the limit.',
+    st: [[200, 1800, 'a 4-spider super diff, a rebuilt gearset', ['rp', 'gears', 'synchro'], 'rp'], [300, 3300, 'an aluminum case, a spool, a stronger ring and pinion', ['rp', 'case', 'gears', 'input', 'synchro'], 'rp', { est: 1 }]],
+    top: 'Stage 2 is as far as it goes.' });
+  // ---- transaxles (front-drive, transverse AWD)
+  fam('hondad', { n: 'Honda D-Series 5-Speed', t: 'manual', m: 'T', bell: ['hondad'], r: [3.25, 1.90, 1.25, 0.91, 0.75], sh: 0.38, eff: 0.86, p: 700, lv: 1, k: 'tx', w: 'synchro', h: 200, est: 1,
+    d: 'The Civic\'s light 5-speed.', st: [], top: 'Not built up: a B- or K-series swap brings a stronger box.' });
+  fam('hondada', { n: 'Honda 4-Speed Automatic', t: 'auto', m: 'T', bell: ['hondad'], r: [2.72, 1.52, 1.03, 0.73], sh: 0.30, eff: 0.82, lu: true, p: 700, lv: 1, k: 'auto', w: 'clutch', h: 150, est: 1,
+    d: 'The Civic\'s automatic.', st: [], top: 'Not built up.' });
+  fam('hondab', { n: 'Honda B-Series 5-Speed', t: 'manual', m: 'T', bell: ['hondab'], r: [3.23, 2.11, 1.46, 1.11, 0.85], sh: 0.38, eff: 0.86, p: 1200, lv: 1, k: 'tx', w: 'synchro', h: 350, est: 1,
+    d: 'The Integra Type R\'s close-ratio 5-speed: synchros and the final drive go first.',
+    st: [[450, 1800, 'a shaft brace, a limited-slip diff, upgraded synchros, shot-peened gears', ['synchro', 'rp', 'case', 'gears'], 'synchro', { est: 1 }],
+      [750, 9200, 'a PPG 4-speed dog box ("1,000 hp")', ['gears', 'synchro', 'input', 'rp'], 'gears', { sh: 0.15, eff: 0.88 }],
+      [1100, 13000, 'a PPG drag dog box ("1,500 hp")', ['gears', 'synchro', 'input', 'rp', 'case'], 'gears', { est: 1, sh: 0.15, eff: 0.88 }]] });
+  fam('hondak', { n: 'Honda K-Series 6-Speed', t: 'manual', m: 'T', bell: ['hondak'], r: [3.27, 2.13, 1.52, 1.15, 0.92, 0.74], sh: 0.32, eff: 0.86, p: 1500, lv: 2, k: 'tx', w: 'synchro', h: 350, est: 1,
+    d: 'The K20\'s 6-speed.', st: [[750, 9000, 'a PPG 4-speed dog box', ['gears', 'synchro', 'input', 'rp', 'case'], 'gears', { est: 1, sh: 0.15, eff: 0.88 }]] });
+  fam('neon5', { n: 'Neon 5-Speed (NVG T350)', t: 'manual', m: 'T', bell: ['neon'], r: [3.54, 2.13, 1.36, 1.03, 0.81], sh: 0.38, eff: 0.86, p: 700, lv: 1, k: 'tx', w: 'gears', h: 200, est: 1,
+    d: 'The Neon\'s 5-speed.', st: [[300, 1500, 'the SRT-4\'s T850 gears and shafts', ['gears', 'synchro', 'rp', 'input'], 'gears', { est: 1 }]], top: 'Stage 1 is as far as it goes.' });
+  fam('metro5', { n: 'Metro 5-Speed', t: 'manual', m: 'T', bell: ['geo'], r: [3.42, 1.89, 1.28, 0.94, 0.76], sh: 0.38, eff: 0.86, p: 500, lv: 1, k: 'tx', w: 'gears', h: 120, est: 1,
+    d: 'The Metro\'s little 5-speed.', st: [], top: 'Not built up.' });
+  fam('metro3', { n: 'Metro 3-Speed Automatic', t: 'auto', m: 'T', bell: ['geo'], r: [2.73, 1.52, 1.00], sh: 0.32, eff: 0.80, p: 500, lv: 1, k: 'auto', w: 'clutch', h: 100, est: 1,
+    d: 'The Metro\'s 3-speed automatic.', st: [], top: 'Not built up.' });
+  fam('02q', { n: 'VW 02Q 6-Speed', t: 'manual', m: 'T', bell: ['vw20'], r: [3.36, 2.09, 1.47, 1.10, 0.89, 0.73], sh: 0.35, eff: 0.86, p: 1500, lv: 1, k: 'tx', w: 'synchro', h: 320, est: 1,
+    d: 'The GTI\'s 6-speed.', st: [], top: 'Not built up: for more, the DSG with clutch packs.' });
+  fam('dq250', { n: 'VW DQ250 DSG 6-Speed', t: 'dct', m: 'T', bell: ['vw20'], r: [3.46, 2.05, 1.30, 0.90, 0.91, 0.76], sh: 0.10, eff: 0.88, p: 3000, lv: 2, k: 'dct', w: 'packs', h: 280, kk: { gears: 1.8, case: 2.2 },
+    d: 'VW\'s wet dual-clutch (380 Nm in the factory software).',
+    st: [[450, 2300, 'clutch packs and a gearbox tune', ['packs'], 'packs', { est: 1 }], [550, 5300, 'Dodson Sportsman\'s Plus clutch packs', ['packs', 'gears'], 'packs']] });
+  fam('f35', { n: 'GM F35 5-Speed', t: 'manual', m: 'T', bell: ['gm20'], r: [3.38, 1.76, 1.18, 0.89, 0.71], sh: 0.37, eff: 0.86, p: 1200, lv: 1, k: 'tx', w: 'gears', h: 260,
+    d: 'The Cobalt SS\'s 5-speed (260 lb-ft).', st: [], top: 'Not built up.' });
+  fam('e153', { n: 'Toyota E153 5-Speed', t: 'manual', m: 'T', bell: ['toy3s'], r: [3.29, 1.89, 1.27, 0.92, 0.75], sh: 0.37, eff: 0.86, p: 1200, lv: 1, k: 'tx', w: 'gears', h: 300, est: 1,
+    d: 'The 3S-GTE\'s 5-speed.', st: [], top: 'Not built up.' });
+  // ---- diesel
+  fam('68rfe', { n: '68RFE 6-Speed', t: 'auto', bell: ['cummins'], r: [3.23, 1.84, 1.41, 1.00, 0.82, 0.63], sh: 0.24, eff: 0.83, lu: true, dsl: true, p: 6000, lv: 3, k: 'auto', w: 'clutch', h: 1000,
+    d: 'The Ram\'s 6-speed automatic (about 1,000 lb-ft with its programming).',
+    st: [[1100, 7000, 'performance clutches and a recalibrated valve body (Category 2)', ['clutch', 'drum'], 'clutch'],
+      [1500, 10000, 'billet shafts, more clutch capacity (Category 3)', ['clutch', 'drum', 'input', 'sprag'], 'clutch'],
+      [1920, 12000, 'the 900 hp build: billet everything', ['clutch', 'drum', 'input', 'sprag', 'gears'], 'clutch', { est: 1, sh: 0.22, eff: 0.84 }]] });
+  fam('g56', { n: 'Mercedes G56 6-Speed', t: 'manual', bell: ['cummins'], r: [5.94, 3.28, 1.98, 1.32, 1.00, 0.74], sh: 0.5, eff: 0.87, dsl: true, p: 3500, lv: 2, k: 'manual', w: 'case', h: 850, kk: { case: 1.0, gears: 1.3, synchro: 1.25 },
+    d: 'The Ram\'s manual (the factory ran it behind a 660 lb-ft calibration): the case flexes.', st: [], top: 'Not built up: for more, a built 68RFE or the 48RE.' });
+  fam('48re', { n: '48RE 4-Speed (Built)', t: 'auto', bell: ['cummins'], r: [2.45, 1.45, 1.00, 0.69], sh: 0.20, eff: 0.85, lu: true, dsl: true, p: 9500, lv: 4, k: 'auto', w: 'clutch', h: 3100,
+    d: 'The 4-speed the 1,000-1,400+ hp Cummins trucks run.', st: [], top: 'Built as it comes.' });
+  // ---- race boxes (any rear-drive car, with an adapter)
+  fam('dogbox', { n: 'Clutched 4-Speed Dog Box', t: 'manual', race: 1, bell: ['gmv8'], r: [2.48, 1.75, 1.33, 1.00], sh: 0.14, eff: 0.90, p: 9000, lv: 4, k: 'seq', w: 'dogs', h: 1700,
+    d: 'A G-Force / Jerico style dog-ring 4-speed for heavy sportsman cars (it bolts into a Chevy\'s Muncie spot).', st: [], top: 'Built as it comes.' });
+  fam('seq', { n: '6-Speed Sequential', t: 'seq', race: 1, awd: 1, bell: [], r: [2.90, 2.00, 1.50, 1.20, 1.00, 0.86], sh: 0.08, eff: 0.90, adj: true, p: 14000, lv: 4, k: 'seq', w: 'dogs', h: 1110,
+    d: 'A race sequential with adjustable ratios (AWD versions exist).',
+    st: [[1770, 8000, 'the heavy-duty gearset and case', ['dogs', 'gears', 'case'], 'dogs', { sh: 0.06 }]] });
+  fam('clutchless', { n: 'Clutchless 5-Speed (Pro Stock)', t: 'seq', race: 1, bell: [], r: [2.60, 1.90, 1.50, 1.22, 1.00], sh: 0.03, eff: 0.92, adj: true, p: 26000, lv: 5, k: 'seq', w: 'dogs', h: 2360,
+    d: 'A Liberty / G-Force style clutchless 5-speed: Pro Stock and nitrous cars.', st: [], top: 'Built as it comes.' });
+  fam('lenco', { n: 'Lenco 5-Speed Air-Shift', t: 'seq', race: 1, bell: [], r: [2.39, 1.69, 1.31, 1.12, 1.00], sh: 0.04, eff: 0.91, adj: true, p: 30000, lv: 5, k: 'seq', w: 'dogs', h: 3320, dslRace: 1,
+    d: 'A planetary air-shifted Lenco (the maker rates its CS1 past 3,500 hp).', st: [], top: 'Built as it comes.' });
+  F.th400.dslRace = 3; F.pg.dslRace = 3;     // behind a Cummins: Stage 3 and up
+  // boxes that only go in their own kind of car: the rear transaxles
+  // (Beetle, 911, Aventador, GT-R), BMW's SMG (its computer and hydraulics)
+  // and the AWD boxes with their transfer built in (STI, R34)
+  ['type1', 'pdk', 'isr', 'gr6', 'smg', 'ty856', 'g233'].forEach(function (id) { F[id].own = 1; });
+  // a car's own grade of a box: [family, holds, label]
+  DR.TGRADE = { t5_4: ['t5', 240, '4-cyl', [3.97, 2.34, 1.46, 1.00, 0.79]], t5_v6: ['t5', 300, 'V6', [3.75, 2.19, 1.41, 1.00, 0.72]], aod_50: ['aod', 335, '5.0'], '2004r_gn': ['2004r', 440, 'GN spec'], muncie_m22: ['muncie', 420, 'M22'],
+    '4l60e_ls1': ['4l60e', 390, 'LS1'], t56_c5: ['t56', 390, 'C5'], t56_z06: ['t56', 500, 'C6 Z06'], t56_tr: ['t56', 450, 'TR6060'], t56_vip: ['t56', 650, 'Viper TR6060'],
+    t56_hc: ['t56', 730, 'Hellcat TR6060'] };
+})();
+// Builds the gearbox entries from the families: each family's stock box,
+// its stages and the cars' grades go into DR.TRANS; the parts inside each.
+(function () {
+  var F = DR.TFAM, NM = 0.7376;
+  DR.TINSIDE = {};      // id -> { p: { part: lb-ft }, lab: { part: stage it last went in at } }
+  DR.TFLAGS = [];       // data checks: a part the stage list leaves below the box (tests read it)
+  function mult(f, p, stock) {
+    // (a family's own spread, kk, is its factory box's; builds use the usual one)
+    if (stock && p === f.w) return 1;
+    return (stock && f.kk && f.kk[p]) || (DR.TPART_K_KIND[f.k] || {})[p] || DR.TPART_K[p] || 1.5;
+  }
+  Object.keys(F).forEach(function (id) {
+    var f = F[id], P = f.parts || DR.TPARTS[f.k], cur = {}, lab = {};
+    f.P = P;
+    P.forEach(function (p) { cur[p] = Math.round(f.h * mult(f, p, true)); lab[p] = 0; });
+    cur[f.w] = f.h;
+    function put(tid, o, rat, lb) { DR.TRANS[tid] = o; DR.TINSIDE[tid] = { p: rat, lab: lb }; }
+    var base = { name: f.n, type: f.t, ratios: f.r, shift: f.sh, maxTq: Math.round(f.h / NM), eff: f.eff, price: f.p, mount: f.m || 'L',
+      fam: id, stage: 0, lvl: f.lv, holds: f.h, kind: f.k };
+    if (f.lu) base.lu = true; if (f.tcm) base.tcm = true; if (f.dsl) base.dsl = true; if (f.adj) base.adj = true; if (f.est) base.est = true;
+    put(id, base, Object.assign({}, cur), Object.assign({}, lab));
+    var rr = f.r;
+    (f.st || []).forEach(function (s, i) {
+      var n = i + 1, H = s[0], up = s[3] || [], weak = s[4], x = s[5] || {}, nx = {};
+      P.forEach(function (p) {
+        var v = cur[p];
+        if (up.indexOf(p) >= 0) { v = Math.max(v, Math.round(H * mult(f, p))); lab[p] = n; }
+        nx[p] = v;
+      });
+      nx[weak] = H; if (up.indexOf(weak) >= 0) lab[weak] = n;
+      P.forEach(function (p) { if (p !== weak && nx[p] < H * 1.05) { DR.TFLAGS.push(id + ' stage ' + n + ': ' + p + ' ' + nx[p] + ' under ' + H); nx[p] = Math.round(H * mult(f, p)); } });
+      cur = nx;
+      var o = Object.assign({}, base, { name: f.n + ' · Stage ' + n, maxTq: Math.round(H / NM), price: f.p + s[1], stage: n, lvl: n, holds: H, adds: s[2], stagePrice: s[1] });
+      delete o.est; if (x.est) o.est = true;
+      if (x.eff) o.eff = x.eff; if (x.sh) o.shift = x.sh; if (x.lu) o.lu = true; if (x.r) rr = x.r; o.ratios = rr;
+      put(id + '_s' + n, o, Object.assign({}, cur), Object.assign({}, lab));
+    });
+  });
+  Object.keys(DR.TGRADE).forEach(function (gid) {
+    var g = DR.TGRADE[gid], f = F[g[0]], b = DR.TRANS[g[0]], ins = DR.TINSIDE[g[0]], rat = {};
+    Object.keys(ins.p).forEach(function (p) { rat[p] = Math.round(ins.p[p] * g[1] / f.h); });
+    DR.TRANS[gid] = Object.assign({}, b, { name: f.n.replace(/ \d-Speed$| \/ TR6060 6-Speed$/, '') + ' (' + g[2] + ')', maxTq: Math.round(g[1] / NM), holds: g[1], grade: gid });
+    if (g[3]) DR.TRANS[gid].ratios = g[3];
+    DR.TINSIDE[gid] = { p: rat, lab: Object.assign({}, ins.lab) };
+  });
+  // the stages a box can still be built to (a car's grade skips the stages
+  // that hold no more than it does)
+  DR.transStages = function (id) {
+    var t = DR.TRANS[id]; if (!t || !t.fam) return [];
+    var f = F[t.fam], out = [];
+    (f.st || []).forEach(function (s, i) { var sid = t.fam + '_s' + (i + 1); if (DR.TRANS[sid].holds > t.holds) out.push(sid); });
+    return out;
+  };
+  // ---- the cars' factory boxes (the rivals keep the older ones: transAi)
+  DR.TRANS_FACTORY = { fox: 't5', fox23: 't5_4', camaro6: 't5_v6', camss: '6l80e', hachi: 't50', supra: 'v160', ronin: 'hondad', bolt: 'neon5', pip: 'metro5',
+    kaze: 'hondab', volta: '02q', cobaltss: 'f35', beetle: 'type1', mira: 'miata5', silvia: 'fs5w', s2k: 's2k6', rx7: 'fd5', evo: 'w5m', sti: 'ty856', r34: 'g233',
+    z35: 'cd009', gtr: 'gr6', m3: 'g420', p911: 'pdk', lambo: 'isr', nova: 'pg', chevelle: 'muncie_m22', charger: '727', cuda: 'a833', belair: 'pg', willys: 'muncie',
+    monte: '2004r', gnx: '2004r_gn', camaro: 't56', cobra03: 't56', stang15: 'mt82', vette5: 't56_c5', z06: 't56_z06', hellcat: '8hp', viper: 't56_vip', hauler: '4l60e',
+    lightning: '4r100', diesel: '68rfe', promod: 'lenco', rail: 'pg_s3' };
+  DR.TRANS_CHOICE_LEGACY = DR.TRANS_CHOICE;
+  DR.TRANS_CHOICE = { fox: [['aod_50', 600]], fox23: [['a4ld', 600]], camaro6: [['4l60e', 750]], camaro: [['4l60e_ls1', 750]], vette5: [['4l60e_ls1', 0]],
+    camss: [['t56_tr', -1185]], hellcat: [['t56_hc', -1995]], supra: [['a340e', 0]], ronin: [['hondada', 800]], pip: [['metro3', 800]], mira: [['jatco4', 900]],
+    silvia: [['jatco4', 900]], rx7: [['jatco4', 900]], volta: [['dq250', 1100]], z35: [['re5r', 1000]], chevelle: [['th400', 250]], cuda: [['727', 250]],
+    charger: [['a833', 0]], nova: [['th400', 100], ['muncie', 0]], belair: [['col3', -190]], hauler: [['nv3500', -900]], diesel: [['g56', -2695]],
+    stang15: [['10r80', 1595]], m3: [['smg', 1500]] };
+  Object.keys(DR.CARS).forEach(function (cid) { var c = DR.CARS[cid]; c.transAi = c.trans; if (DR.TRANS_FACTORY[cid]) c.trans = DR.TRANS_FACTORY[cid]; });
+  // the older boxes stay for the rivals' builds (and any old save that kept
+  // one): marked, and the rivals' ones under their real names
+  Object.keys(DR.TRANS).forEach(function (t) { if (!DR.TRANS[t].fam) DR.TRANS[t].legacy = true; });
+  var REAL = { a3_400: 'Turbo 400 (TH400) · Stage 3', pg2: 'Powerglide 2-Speed · Stage 3', seq6_hd: '6-Speed Sequential · Stage 1', m5_t5_v8: 'Borg-Warner T-5 5-Speed',
+    m4_cl: 'Muncie 4-Speed', a8: 'ZF 8HP90 8-Speed', a3_pm: 'Turbo 400 (TH400) · Stage 4', pg_pm: 'Powerglide 2-Speed · Stage 4' };
+  Object.keys(REAL).forEach(function (t) { DR.TRANS[t].name = REAL[t]; });
+})();

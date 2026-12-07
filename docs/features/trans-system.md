@@ -850,3 +850,52 @@ the adapter prices.
   TH400 L1-L5, TH350 L2-L4, 200-4R L2-L4, 4L60E L1-L5, 4L80E L2-L5 and Pro,
   6L80E L3-L4, 8L90E L3-L4, AOD L2-L4, 4R70W L2-L5, 4R100 L3-L4, 6R80
   L3-L4, 727 L2-L4, Powerglide and Powerglide Pro Series.
+
+## Build notes (Dec 7-8)
+- **Data** (`data.js`, the GEARBOXES block at the end): `DR.TFAM` (57
+  families: name, type, mount, bell families, ratios, shift, efficiency,
+  box price and level, kind, the weak part, stock holds, stages `[holds,
+  price from stock, what it puts in, parts it upgrades, weakest, extras]`,
+  the top-out line), `DR.TGRADE` (a car's own grade: the C5's T56 390, the
+  GNX's 200-4R 440...), `DR.BELL` / `DR.CAR_BELL` (engines' bellhousing
+  families; the shared 2.0 Turbo and the Miata's engine follow their car),
+  `DR.TPARTS` / `TPART_K` / `TPART_TAKES` / `TPART_COST` (internals, spread,
+  what a break takes, a part's share of the bill). The generator writes each
+  family's stock box, stages (`fam_sN`) and grades into `DR.TRANS` and the
+  ratings inside into `DR.TINSIDE`; `DR.TFLAGS` lists any part a stage left
+  under its box (0). Cars: `car.trans` = the real box, `car.transAi` = the old
+  one (rivals); `DR.TRANS_CHOICE` the real dealer alternatives
+  (`TRANS_CHOICE_LEGACY` the old). The old boxes stay in `DR.TRANS`
+  (`legacy: true`), the rivals' ones renamed.
+- **Logic** (`parts.js`): `DR.transOffer` (what a car can take, the adapter,
+  the group, own-box-only, AWD, diesel), `DR.transFits`, `DR.bellOf`,
+  `DR.transInside` / `transWeak`, `DR.transNext` / `transStep`,
+  `DR.transBreak` / `transBreakText`, the shop list (`partOptions('trans')`:
+  hidden stage entries so `getOption` finds them; the car's own stages are
+  `build: true` at the step price), `transFor` (packages: the cheapest box or
+  stage that holds it), `stockPart` (a swapped sideways engine brings its
+  transaxle, `DR.ENGINE_TX`; a converted front-driver gets a T-5 / 4L60E),
+  `swapFit` (the transaxle or the adapter line).
+- **Game** (`game.js`): `transV1` (old saves), `DR.transMapLegacy`,
+  `G.transBuild` (8 h job), `G.transAdapter` (charged at install, like an
+  engine's install), the itemized bill (a grenade: a new box), packages
+  build the box in the car, move-over quotes the adapter, an engine swap
+  shelves a box that no longer fits. `season.js`: a won rival car's box
+  mapped. `physics.js`: `DR.transLoad`, own-family stages keep the car's
+  ratios, the bottleneck and risk notes name the weak part, the G56 check.
+  `race.js` / `tuner.js`: a break picks the part (`DR.transBreak`).
+  `calendar.js`: a grenade 12 h.
+- **Screens:** `garage.js` (the list by group, the adapter group folded; the
+  slot header's **Build it up**; `transBlock` in the part window: Holds bar,
+  build chips, top-out line, What's inside; the bill's **While it's apart**;
+  the broken-box line), `ui.js` (Gearbox line on the spec sheet, the risk
+  warning names the part), `screens.js` (dealer lines name the box),
+  `guide.js` (the gearbox page rewritten, the swap page), `style.css`.
+- **Stock times that changed** (the snapshot's car lines, rivals identical):
+  the Nova (Powerglide), Charger (727), Aventador (ISR ratios), Willys (M21
+  ratios). Shifts and efficiencies of the other cars' boxes match their old
+  factory boxes.
+- **Test:** `tools/tests/refine/trans.js` (data, every car's offer, the
+  Monte's stages and build, breaks and bills, while it's apart, adapters,
+  packages, rivals' names, old saves, the screens). Shots in
+  `tools/tests/shots/trans_*.png`.

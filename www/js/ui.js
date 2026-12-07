@@ -438,7 +438,7 @@
     if (G.simMode()) return ratingsBox(S);
     var r = S.risk, out = [];
     if (r.engine > 0.001) out.push(h('div', { class: 'warnbox' }, 'Engine failure risk: ' + Math.round(r.engine * 100) + '% per run'));
-    if (r.trans > 0.001) out.push(h('div', { class: 'warnbox' }, 'Transmission failure risk: ' + Math.round(r.trans * 100) + '% per run'));
+    if (r.trans > 0.001) { var tw = DR.transWeak && DR.transWeak(S.transId); out.push(h('div', { class: 'warnbox' }, 'Transmission failure risk: ' + Math.round(r.trans * 100) + '% per run' + (tw ? ' (the ' + tw.name.toLowerCase() + ' go first)' : ''))); }
     if (r.axle > 0.001) out.push(h('div', { class: 'warnbox' }, 'Broken axle risk: ' + Math.round(r.axle * 100) + '% per run'));
     if (r.chassis > 0.001) out.push(h('div', { class: 'warnbox' }, 'Cracked chassis risk: ' + Math.round(r.chassis * 100) + '% per run',
       S.caged && UI.Parts ? btn('Tube chassis', function () { Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) { m.remove(); }); UI.show(UI.Parts, 'chassis'); }, 'small go') : null));
@@ -462,6 +462,7 @@
       S.fiType !== 'none' ? ['Intake air', Math.round(S.iat) + ' C / ' + Math.round(S.iat * 1.8 + 32) + ' F at full boost' + (S.diesel ? '' : ' • knocks past ' + S.knock + ' psi, power stops at ' + S.knockTop + (S.nosKnock ? ' (' + S.nosKnock + ' psi sooner on the spray)' : '')), S.iat > 75 || S.boostSet > S.knockTop - (S.nosKnock || 0) + 0.5 ? 'bad' : ''] : null,
       ['Weight', kgLb(S.m) + ' (' + Math.round(S.f * 100) + '% front)'],
       ['Drive', S.drive + ', ' + S.ratios.length + '-spd ' + { manual: 'manual', auto: 'auto', seq: 'sequential', dct: 'DCT' }[tr.type]],
+      ['Gearbox', tr.name.replace(' · ', ', ') + ' • holds ' + Math.round(tr.holds || tr.maxTq * 0.7376) + ' lb-ft' + (tr.est ? ' (est.)' : ''), DR.transLoad(S) > (tr.holds || tr.maxTq * 0.7376) * 1.05 ? 'bad' : ''],
       tr.type === 'auto' ? ['Converter', S.stall + ' stall' + (S.tbrake ? ' + transbrake' : ', foot brake')] : null,
       ['Tires', S.tire.name],
       ['Chassis', (S.shell === Infinity ? 'takes any power' : 'takes ' + Math.round(S.shell) + ' hp') + ' • ' + ['no roll bar', 'roll bar', 'roll cage'][S.tech || 0], S.peakHp + S.nosHp > S.shell ? 'bad' : ''],

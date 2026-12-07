@@ -44,6 +44,7 @@
     try { dtIcV1(s); } catch (e) { /* keep what loaded */ }
     try { wsShareV1(s); } catch (e) { /* keep what loaded */ }
     try { bigWheelsV1(s); } catch (e) { /* keep what loaded */ }
+    try { transV1(s); } catch (e) { /* keep what loaded */ }
     // traction control used to come switched off: cars that have the ECU and
     // never turned it on get it on, once
     if (!s.tcV2) { (s.cars || []).forEach(function (c) { if ((c.parts || {}).ecu === 'ecu3' && !(c.tune && c.tune.tcSlip > 0)) { c.tune = c.tune || {}; c.tune.tcSlip = DR.TC_DEFAULT || 12; } }); s.tcV2 = true; }
@@ -151,6 +152,34 @@
       return !!inCatalog(it.cat, it.id);
     });
     if (typeof s.money !== 'number' || !isFinite(s.money)) s.money = 0;
+  }
+  // (owner, Dec 7: docs/features/trans-system.md) the gearboxes became real
+  // boxes with stages: what a car has keeps going, as its real box at the
+  // lowest stage that holds at least as much (nothing breaks that didn't);
+  // a box with no such stage stays as it was. The dealer's other box maps
+  // to the car's new one. A box broken in the old save: burnt clutches.
+  function transV1(s) {
+    if (s.transV1) return;
+    (s.cars || []).forEach(function (c) {
+      if (!DR.CARS[c.carId]) return;
+      c.parts = c.parts || {};
+      if (c.facTrans && !(DR.TRANS[c.facTrans] || {}).fam) {
+        var oldAlts = (DR.TRANS_CHOICE_LEGACY[c.carId] || []).map(function (x) { return x[0]; }), i = oldAlts.indexOf(c.facTrans), alt = (DR.TRANS_CHOICE[c.carId] || [])[i];
+        if (alt) c.facTrans = alt[0]; else delete c.facTrans;
+      }
+      var t = c.parts.trans;
+      if (t && !(DR.TRANS[t] || {}).fam) { var n = DR.transMapLegacy(c, t); if (n === DR.stockPart('trans', c)) delete c.parts.trans; else c.parts.trans = n; }
+      if (c.damage && c.damage.trans && !c.damage.tparts) {
+        var nid = DR.partId('trans', c), T = DR.TRANS[nid];
+        if (T && T.fam) c.damage = { trans: true, tbox: nid, tparts: [{ auto: 'clutch', dct: 'packs', seq: 'dogs' }[T.kind] || 'synchro'] };
+      }
+    });
+    (s.inv || []).forEach(function (it) {
+      if (it.cat !== 'trans' || (DR.TRANS[it.id] || {}).fam) return;
+      var from = (s.cars || []).filter(function (c) { return c.uid === it.from; })[0];
+      if (from) it.id = DR.transMapLegacy(from, it.id);
+    });
+    s.transV1 = true;
   }
   // v1 -> v2: the car list was narrowed, converters were renamed and the
   // career ladder was rebuilt. Keep money, settings and any cars still sold.
@@ -713,8 +742,13 @@
     if (item.cat === 'weight' && DR.getOption('chassis', inst).tube) return 'A tube chassis is already as light as it gets';
     if (item.cat === 'engine' && item.id === inst.engine) return 'Already in this car';
     if (item.cat === 'engine') { var fit = DR.swapFit(inst, item.id); if (fit.block) return fit.block; }
-    if (item.cat === 'trans' && item.id && !DR.transFits(inst, item.id)) return DR.transMount(inst) === 'T' ? 'A rear-drive gearbox: this car takes a transaxle' : 'A transaxle only fits a car with a sideways engine and its factory driveline';
-    if (item.cat === 'converter' && DR.getOption('converter', inst, item.id).lockup && !DR.TRANS[DR.partId('trans', inst)].lu) return 'Needs a lockup-capable automatic (Pro Mod Powerglide/TH400 or a factory electronic one)';
+    if (item.cat === 'trans' && item.id && !DR.transFits(inst, item.id)) {
+      var tf = DR.TRANS[item.id] || {}, tw = tf.fam ? DR.transOffer(inst, tf.fam).why : '';
+      if (tw) return tw;
+      if (tf.fam && DR.ENGINES[inst.engine].diesel) return 'Behind a diesel only its race build (Stage ' + (DR.TFAM[tf.fam].dslRace || 3) + ' and up)';
+      return DR.transMount(inst) === 'T' ? 'A rear-drive gearbox: this car takes a transaxle' : 'A transaxle only fits a car with a sideways engine and its factory driveline';
+    }
+    if (item.cat === 'converter' && DR.getOption('converter', inst, item.id).lockup && !DR.TRANS[DR.partId('trans', inst)].lu) return 'Needs a lockup-capable automatic (a Powerglide or TH400 built to Stage 4, or a factory electronic one)';
     if (item.cat === 'layout') {
       if (!DR.partOptions('layout', inst).some(function (o) { return o.id === item.id; })) return 'Does not fit this car';
       var opt = DR.getOption('layout', inst, item.id);
@@ -790,6 +824,9 @@
       stash(inst, 'engine');
       inst.engine = id;
       if (inst.damage && inst.damage.engine) inst.damage = null;
+      // a gearbox that doesn't go with the new engine comes off to the shelf
+      // (a transaxle of another engine; the new one's own goes in)
+      if (inst.parts.trans && !DR.transFits(inst, inst.parts.trans)) { stash(inst, 'trans'); delete inst.parts.trans; delete inst.tune.gears; }
     } else {
       stash(inst, cat);
       if (id === DR.stockPart(cat, inst)) delete inst.parts[cat]; else inst.parts[cat] = id;
@@ -812,6 +849,30 @@
     if (t && !DR.transFits(inst, t)) { stash(inst, 'trans'); delete inst.parts.trans; delete inst.tune.gears; }
   }
 
+  // the adapter a box from another family needs on this engine ($)
+  G.transAdapter = function (inst, id) {
+    var t = DR.TRANS[id];
+    if (!t || !t.fam || inst.ai || id === DR.stockPart('trans', inst) || t.fam === (DR.TRANS[DR.stockPart('trans', inst)] || {}).fam) return 0;
+    return DR.transOffer(inst, t.fam).adapter || 0;
+  };
+  // (owner, Dec 7) build the box in the car up a stage: the box comes out,
+  // gets the stage's parts, goes back in (a job on the bench). o.free: paid
+  // already (a package, the repair's "while it's apart"); o.noJob: no bench
+  // time of its own.
+  DR.TRANS_STAGE_H = 8;
+  G.transBuild = function (inst, sid, o) {
+    o = o || {};
+    var cur = DR.partId('trans', inst), T = DR.TRANS[sid];
+    if (!T || DR.transNext(inst).indexOf(sid) < 0) return { ok: false, msg: 'That stage doesn\'t go on this box' };
+    if (!o.free && G.partUnlocked && !G.partUnlocked('trans', T.lvl, sid)) return { ok: false, msg: 'Stage ' + T.stage + ' isn\'t unlocked yet' };
+    var step = o.free ? 0 : G.partPrice('trans', { price: DR.transStep(cur, sid) });
+    if (!G.canAfford(step)) return { ok: false, msg: 'The build costs ' + DR.money(step) };
+    G.pay(step); inst.spent += step;
+    if (sid === DR.stockPart('trans', inst)) delete inst.parts.trans; else inst.parts.trans = sid;
+    if (!o.noJob && G.work) G.work(inst, DR.TRANS_STAGE_H, T.name);
+    G.save();
+    return { ok: true, msg: 'Stage ' + T.stage + ' built: the box holds ' + T.holds + ' lb-ft' };
+  };
   G.buyPart = function (cat, id) {
     var inst = G.car(), opt = DR.getOption(cat, inst, id), price = G.partPrice ? G.partPrice(cat, opt) : opt.price || 0;
     if (!G.canAfford(price)) return null;
@@ -828,7 +889,7 @@
     if (why) { inv.push(item); return { ok: false, msg: why }; }
     // an engine swap pays the shop for the install (labour, adapters,
     // fabrication); it is work, not a part, so it never comes back
-    var fee = item.cat === 'engine' ? DR.swapFit(inst, item.id).install : 0;
+    var fee = item.cat === 'engine' ? DR.swapFit(inst, item.id).install : item.cat === 'trans' ? G.transAdapter(inst, item.id) : 0;
     if (fee && !G.canAfford(fee)) { inv.push(item); return { ok: false, msg: 'The install costs ' + DR.money(fee) }; }
     if (fee) G.pay(fee);
     setPart(inst, item.cat, item.id);
@@ -903,6 +964,7 @@
     } else {
       q.issue = G.partFitIssue({ cat: cat, id: id, eng: G.isEngineBound(cat) ? d.engine : undefined, car: G.isCarBound(cat) ? d.carId : undefined }, target) || G.removeIssue(d, cat);
       q.cost = G.factoryFor(d, cat).cost;
+      if (cat === 'trans' && !q.issue) q.fee = G.transAdapter(target, id);
     }
     return q;
   };
@@ -949,6 +1011,7 @@
     G.pay(plan.price);
     var k = plan.full ? plan.price / plan.full : 1;
     plan.steps.forEach(function (s) {
+      if (s.cat === 'trans' && s.opt && s.opt.build) { G.transBuild(inst, s.id, { free: true }); return; }
       var item = { uid: G.state.uid++, cat: s.cat, id: s.id, price: Math.round((s.opt.price || 0) * k), eng: G.isEngineBound(s.cat) ? inst.engine : undefined, car: G.isCarBound(s.cat) ? inst.carId : undefined };
       G.state.inv.push(item);
       G.installPart(inst, item.uid);
@@ -1130,6 +1193,32 @@
     return true;
   };
 
+  // An older box (before the real gearboxes) -> the real box at the lowest
+  // stage that holds at least as much; '*' = the car's own box of that kind
+  // when it has one. Kept as it is when nothing real holds as much.
+  var LEGACY_FAM = { m5_t5_4: 't5', m5_t5_v6: 't5', m5_t5_v8: 't5', m5_hd: 't5', m4_cl: '*4', m6: '*m', m6_hd: 't56', m6_tr: 't56', a4: '*a', a6: '*a', a8: '*a',
+    a10: '10r80', a10_b: '10r80', a3_400: 'th400', a3_th: 'th400', a3_pm: 'th400', pg2: 'pg', a2_pg: 'pg', pg_pm: 'pg', dct6: '*d', dct7: '*d', seq6: 'seq', seq6_hd: 'seq',
+    dog4: 'dogbox', cl5: 'clutchless', lenco5: 'lenco', a4_hd: '4r100', a6_hd: '68rfe', a6_68b: '68rfe', a4_48re: '48re', m6_g56: 'g56', a5_z: 're5r', a3_727: '727',
+    m3_col: 'col3', m5_nv: 'nv3500', m5_light: '*m', tx5: '*m', tx5_hd: '*m', tx6: '*m', tx6_hd: '*m', tx4a: '*a', txdct: '*d', txseq: '*m' };
+  var KIND_DEF = { gmv8: { m: 't56', a: 'th400', 4: 'muncie' }, gmv6: { m: 't5', a: '4l60e' }, fordsb: { m: 't5', a: 'aod' }, fordmod: { m: 'mt82', a: '4r100' }, ford23: { m: 't5', a: 'a4ld' },
+    moparb: { m: 'a833', a: '727', 4: 'a833' }, hemi3: { m: 't56', a: '8hp' }, viper: { m: 't56' }, vwac: { m: 'type1', 4: 'type1' } };
+  DR.transMapLegacy = function (inst, id) {
+    var old = DR.TRANS[id], key = LEGACY_FAM[id];
+    if (!old || !key) return id;
+    var fac = DR.stockPart('trans', inst), facT = DR.TRANS[fac] || {}, want = old.type === 'auto' ? 'a' : old.type === 'dct' ? 'd' : 'm', fam = key;
+    if (key.charAt(0) === '*') {
+      var k = key.slice(1), sameKind = facT.fam && (k === 'a' ? facT.type === 'auto' : k === 'd' ? facT.type === 'dct' || facT.type === 'seq' : facT.type === 'manual');
+      if (sameKind && (k !== '4' || facT.ratios.length === 4)) fam = facT.fam;
+      else { var kd = KIND_DEF[DR.bellOf(inst)] || {}; fam = kd[k] || kd[want] || (want === 'a' ? 'th400' : want === 'd' ? 'seq' : 't56'); }
+    }
+    var need = old.maxTq * 0.7376 - 1, cands = [];
+    if (facT.fam === fam) cands.push(fac);
+    cands.push(fam);
+    (DR.TFAM[fam].st || []).forEach(function (x, i) { cands.push(fam + '_s' + (i + 1)); });
+    for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (DR.TRANS[c].holds >= need && (c === fac || DR.transFits(inst, c))) return c; }
+    return id;
+  };
+
   // ---------------------------------------------------------------- damage
   // the full bill, always: short on money, it's the bank or selling something
   G.repairCost = function (inst) { return fullRepairCost(inst); };
@@ -1147,8 +1236,20 @@
       L.push(['Machine work (bore, hone, crank)', r5(250 + e.cyl * 35 + e.price * 0.05)]);
       L.push(['Bearings, gaskets & assembly', r5(200 + e.price * 0.06)]);
     } else if (d.trans) {
-      var tr = DR.TRANS[DR.partId('trans', inst)];
-      L.push(['Remove & refit', 300]); L.push(['Rebuild parts (gears, bands, clutches)', r5(tr.price * 0.3)]); L.push(['Rebuild labour', r5(150 + tr.price * 0.08)]);
+      var tid = DR.partId('trans', inst), tr = DR.TRANS[tid];
+      if (!d.tparts || !tr.fam) { L.push(['Remove & refit', 300]); L.push(['Rebuild parts (gears, bands, clutches)', r5(tr.price * 0.3)]); L.push(['Rebuild labour', r5(150 + tr.price * 0.08)]); }
+      else {
+        // (owner, Dec 7) what broke and what it took, at the box's grade;
+        // a grenade is a new box (the old one goes back as a core)
+        var val = DR.TFAM[tr.fam].p + (tr.stagePrice || 0), lab = DR.TINSIDE[tid].lab, nm = tr.name.replace(/ · Stage \d$/, '') + (tr.stage ? ' (Stage ' + tr.stage + ')' : '');
+        L.push(['Remove & refit', 300]);
+        if (d.grenade) L.push(['A new ' + nm + ': it grenaded', r5(val * 0.85)]);
+        else {
+          L.push(['Teardown & inspection', r5(150 + val * 0.02)]);
+          d.tparts.forEach(function (p) { var k = (DR.TPART_COST_KIND[tr.kind] || {})[p] || DR.TPART_COST[p] || 0.1; L.push([DR.TPART_NAMES[p] + (lab[p] ? ' (Stage ' + lab[p] + ')' : ''), r5(Math.max(80, val * k))]); });
+          L.push(['Rebuild labour', r5(200 + val * 0.04)]);
+        }
+      }
     } else if (d.axle) {
       var ax = DR.getOption('rearend', inst);
       L.push(['Axle shaft', ax.price ? r5(ax.price * 0.25) : 250]); L.push(['Bearings & seals', 120]); L.push(['Labour', 230]);

@@ -114,6 +114,9 @@
     inst.tune = JSON.parse(JSON.stringify(o.tune || {}));
     inst.vis = Object.assign({}, o.vis || {}); inst.color = o.color || DR.CARS[o.carId].col; inst.stripe = o.stripe || ''; inst.rim = o.rim || '#c8c8c8';
     inst.won = o.name;
+    // (owner, Dec 7) the rival's gearbox comes home as its real box (the
+    // lowest stage that holds as much), like an old save's
+    if (inst.parts.trans && DR.transMapLegacy && !(DR.TRANS[inst.parts.trans] || {}).fam) { var nt = DR.transMapLegacy(inst, inst.parts.trans); if (nt === DR.stockPart('trans', inst)) delete inst.parts.trans; else inst.parts.trans = nt; }
     G.raceReady(inst);
     c.pinkSlots = (c.pinkSlots || 0) + 1;
     G.state.cars.push(inst);
