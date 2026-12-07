@@ -70,10 +70,12 @@ the top of each section.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Transmission system (owner, Dec 7):** audit done; the plan (one box
-  per family, Stage 1/2/3/Pro Mod on top, real internals underneath,
-  part-level breaks with collateral, boxes by bellhousing family) waits on
-  8 questions: `docs/features/trans-system.md`.
+- **Transmission system (owner, Dec 7):** the 8 first questions answered;
+  research done; **the full plan is written** (every real box once by
+  bellhousing family, Stage 1-4 where builders sell them, real internals,
+  breaks with collateral, the rebuild offer, adapters, old saves, rivals):
+  waits on the owner's approval and 4 questions, `docs/features/trans-system.md`
+  sections 3-4.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 

@@ -1,7 +1,7 @@
 # Transmissions: audit and plan (Dec 7)
 
-Status: **owner's answers in (Dec 7); deeper research on the unrated boxes,
-then every family's stage table, then the plan for approval. No code.** The first talk (the Monte's problem, the first options) is in
+Status: **the plan is written (section 3, Dec 7): waiting on the owner's
+approval and the four questions in section 4. No code.** The first talk (the Monte's problem, the first options) is in
 `trans-depth.md`; this file is the working plan from here.
 
 ## The owner's words (Dec 7)
@@ -532,110 +532,225 @@ engines they were built for, the boxes they share parts with), marked
   have asked for them). Nobody we found does internals under a simple stage:
   this would be ours.
 
-## 3. The plan (draft)
+## 3. The plan (for approval, Dec 7)
 
-### 3a. What the player sees
-- **One box per family** in the gearbox slot (the TH400 once, the Powerglide
-  once, the 200-4R once...), then a **Build** row on it: **Stock · Stage 1 ·
-  Stage 2 · Stage 3 · (Pro Mod)**. One tap per stage, like the other parts.
-- On the box: **"Holds 500 lb-ft · your engine makes 441"** (red when over),
-  and a **"What's inside"** card: each internal part, its grade and what it
-  holds, the weakest marked ("Weakest: the sun shell, 400 lb-ft").
-- A stage's card says what it puts in ("Stage 2: a 300M input shaft, a
-  billet servo, racing frictions, a 10-vane pump"), what it holds, its price
-  and the job (the box out, built and back in).
+### 3a. The plan on one page
+**What the player sees**
+- **Each real gearbox once** in the gearbox slot, named for what it is (the
+  TH400, the 200-4R, the T56, the V160, the GR6...), only the ones that
+  fit the car's engine (its bellhousing), plus any rear-drive box **with an
+  adapter** (+$600 for a manual: a bellhousing for your engine; +$700 for
+  an automatic: an adapter plate, flexplate and converter spacer).
+- On a box: a **Build** row, **Stock · Stage 1 · Stage 2 · Stage 3 · Stage
+  4**. One tap per stage; a box only has the stages real builders sell for
+  it, so some **top out** ("Stage 2 is as far as the 727 goes: for more, a
+  TH400 or Powerglide on a Chrysler bellhousing").
+- **Holds bar:** "Holds 500 lb-ft · your engine makes 441" (red when over,
+  with the chance of breaking per pass).
+- **Stage card:** what it puts in ("racing frictions, a billet servo, a 300M
+  input shaft"), what it holds, the price, the job (8 h: the box out,
+  built, back in).
+- **What's inside:** each internal part, its grade and what it holds, the
+  weakest marked ("Weakest: the input shaft, 700 lb-ft").
 
-### 3b. Underneath: the internals
-Each box family has its own parts, each with a grade and a real rating:
-- **Automatics:** clutches and bands, input shaft, sprag / one-way clutch,
-  drums and shells (forward drum, sun shell), planetaries, output shaft,
-  pump, case. The valve body (shift kit, manual valve body) and transbrake
-  stay their own parts, as now.
-- **Manuals:** the gear set (1st / 2nd the usual weak gears), synchros, input
-  shaft and bearing, shift forks, case. The clutch stays its own part.
-- **Dual-clutches:** clutch packs, the mechatronic / its software limit, the
-  gear set, case.
-- **Sequentials, dog boxes, Lencos:** dog rings, gears, selector barrel,
-  case.
-A stage is a set of those parts at a grade. The box holds what its weakest
-part holds. No percentages: every grade of every part has its own number.
+**The rules**
+- **Holds** = the torque at the crank where trouble starts: the builder's
+  rating for a built box; for a stock box, what owners run it to (where
+  that's all there is, the maker's figure); a factory box always holds its
+  own factory engine (question 1). Ratings in lb-ft at the crank, like the
+  builders give them.
+- **Breaking:** the same chance per pass as today (from 5% over), but per
+  part: each internal part has its own rating and the one most over goes
+  first. Load = the engine's peak torque plus nitrous (as now).
+- **What a break takes** (section 3c): burnt clutches are just the
+  clutches; a snapped input shaft takes its drum half the time and
+  grenades the box 1 time in 4 (a new box).
+- **The repair** (10 h, a grenade 12 h): a teardown, then a bill listing
+  what broke and what it took ("The input shaft snapped and took the
+  forward drum"): those parts at their grade, labour and $300 to pull and
+  refit. **While it's apart**, go a stage up for the difference.
+- **Stages open** with the drivetrain levels: Stage 1 and 2 at Class 1
+  section 3, Stage 3 at Class 2 section 3, Stage 4 at Class 3 section 3
+  (question 2). The Monte's 200-4R Stage 2 (500 lb-ft, $2,500 from stock)
+  then comes at Class 1 section 3.
+- **Prices:** from the builders' level prices (the step between levels)
+  plus $800 for the job; kits at their price plus $800 (section 3b).
 
-Worked example, the **TH400** (numbers to settle with question 7):
+**Where it lives:** Parts > Drivetrain > Gearbox, as now (the Build row and
+What's inside in the box's window). The valve body (shift kit, manual
+valve body), transbrake, converter, clutch and shifter stay their own
+parts: a stage never includes them.
 
-| Stage | Puts in | Holds (lb-ft) | Price from stock | Opens |
+**What it touches:** physics (each box's real ratios, shift time, the
+rating per part), the race (which part breaks), the repair bill and the
+calendar, the shelf (a box keeps its stage), packages and Ray's pick (the
+cheapest box and stage that hold your torque), sponsors' discounts, the
+spec sheet and warnings, the bottleneck line ("The input shaft holds
+700"), the data logger, the build sheet, the Guide (a Gearboxes topic),
+rentals' damage bill, old saves, the rivals' display names.
+
+**Old saves** keep what's in: each box maps to its family at the **lowest
+stage that holds at least as much as before** (nothing breaks that didn't);
+where the family has no such stage, the old box stays as it is (no longer
+sold). A box broken in an old save comes back as burnt clutches (the
+cheapest repair).
+
+**Rivals:** unchanged: their builds keep today's boxes behind the scenes
+(the snapshot stays identical); their boxes show the real names. The stock
+player cars' snapshot lines change only where the factory box changes
+(the Nova's Powerglide, the Charger's 727, the Aventador's ISR).
+
+**Left out:** wear (breaks only, owner); ratio choices inside a stage (a
+Powerglide's 1.76 vs 1.80); torque management in the ECU; box weights;
+transfer cases; boxes no car needs (TH350, 4R70W, C4/C6, TKX); other
+families' boxes in the rear- and mid-engine cars (Beetle, 911, Aventador)
+and the GT-R (their box sits at the back: own family only); in the AWD
+cars (STI, R34), other families' boxes need the RWD conversion first, except
+the 6-speed sequential (it comes in AWD versions) (question 4).
+
+### 3b. Every box: stages, ratings, prices
+Holds in lb-ft at the crank; prices **from stock** (a stage's chip shows the
+step); "est." = no published number, estimated from owners' reports and the
+boxes it shares parts with (section 2d). Opens: the box's level (Street 1,
+Sport 2, Pro 3, Race 4, Pro Mod 5); every Stage n opens at level n.
+
+**GM (Chevy V8s, LS; the Buick and 3800 V6s on GM's other pattern, to check
+in the engine audit)**
+
+| Box (fits; factory on) | Box price, level | Stock | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
+|---|---|---|---|---|---|---|
+| Powerglide 2-speed (Chevy V8; Bel Air, Top Dragster at Stage 3, Nova's other box) | $900, 1 | 330 est. (the '57 cast iron) | 550 · $1,500 est.: racing frictions, HD band, billet servo, hardened input shaft (600 hp class) | 1,100 · $3,800: straight-cut gears, 7-clutch high gear, billet hub, 300M input shaft (ATI 1,200-1,500 hp) | 1,920 · $6,500: SFI case, 4340 output carrier (Gearstar Pro, 2,000 hp) | 2,880 · $9,000: billet case and carrier (ATI SuperGlide 4, 3,500 hp) |
+| TH400 3-speed (Chevy V8, Buick V6; Chevelle and Nova other box) | $1,500, 1 | 450 | 700 · $1,800: racing frictions, 8-clutch direct drum, 34-element sprag, HD low-reverse band (Gearstar L3) | 1,000 · $3,400: 300M input and main shafts, billet forward hub, 9-clutch drum, Kevlar band (L4) | 1,480 · $5,900: SFI case, bellhousing, tailhousing (L5, 2,000 hp) | 3,170 · $9,500: billet case, center support and drums, gun-drilled shafts (Pro Mod) |
+| 200-4R 4-speed (Chevy V8, Buick V6; Monte, GNX at "GN spec" 440) | $1,200, 1 | 330 est. | 400 · $1,500: wide carbon band, HD forward drum, hardened stator shaft, 10-vane pump (L2) | 500 · $2,500: racing frictions, billet servo, 300M input shaft and forward drum (L3) | 675 · $3,500: 300M overdrive planetary, rollerized geartrain, 10-clutch drum (L4) | tops out (the TH400 or 4L80E) |
+| 4L60E / 700R4 (Chevy V8, 3800; Camaro V6, C1500; Camaro Z28 and C5 at 390) | $1,400, 1 | 360 | 400 · $1,200: 3-4 drum, wide carbon 2-4 band, Corvette servo (L2) | 500 · $1,700: racing frictions, 13-vane pump, HD sun shell, reinforced input drum (L3) | 600 · $2,800: 5-pinion planetaries, hardened output and reaction shafts (L4) | 650 · $5,200: billet pump, Smart Tech drum (L5) |
+| 4L80E 4-speed (Chevy V8) | $1,800, 2 | 440 | 500 · $1,500: heat-treated shafts, extra 2nd clutch, HD sprag (L2) | 600 · $2,500: racing frictions, bigger drums (L3) | 750 · $3,500: 300M input and main shafts, forward hub (L4) | 1,100 · $6,700: case cut for an SFI bellhousing (Pro, 1,200 hp) |
+| 6L80E 6-speed (LS; Camaro SS) | $2,500, 2 | 590 | 700 · $2,800: every clutch pack expanded, billet pump rotor and hub, hardened planetary (L4) | tops out | | |
+| Muncie 4-speed (Chevy V8; Chevelle at M22 420, Nova, Willys, Nova's other box) | $1,200, 1 | 400 est. | 450 · $1,500 est.: M22 "Rock Crusher" gears | tops out (the dog box bolts in its place) | | |
+| T-5 5-speed (GM and Ford; Mustangs, Camaro V6) | $1,200, 1 | 4-cyl 240, V6 300 est., V8 335 | 500 · $2,500 est.: G-Force gears and shafts ("600 hp, 500 lb-ft") | tops out (the T56) | | |
+| Tremec 6-speed T56 / TR6060 (GM, Ford, Mopar; Z28 450, C5 390, Cobra 450, Z06 500, Camaro SS 450, Viper 650, Hellcat 730) | $3,500, 2 | by car | 700 · $2,500: bronze fork pads, billet 3-4 keys (Tick L2) | 880 · $3,400: carbon synchros, 30-spline Viper mainshaft (Tick L3) | 1,060 · $4,500: Magnum internals: one-piece countershaft, wider gears (Tick L4) | tops out (race boxes) |
+| NV3500 5-speed (C1500's other box) | $1,800, 1 | 340 est. | tops out | | | |
+| 3-speed column (Bel Air's other box) | $600, 1 | 370 est. | tops out | | | |
+
+A stage that holds less than a car's factory grade is skipped for that car
+(the Hellcat's TR6060 starts at 730, so its first stage is Stage 2).
+
+**Ford** (the T-5 and the Tremec 6-speed come in Ford versions too)
+
+| Box | Box price, level | Stock | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|---|---|
+| AOD 4-speed (302; Mustang GT '89 other box at 335) | $1,200, 1 | 300 | 375 · $1,500: wide OD band, 4-plate intermediate, updated sun shell (L2) | 500 · $2,500: racing frictions, 8-friction direct (L3) | 600 · $3,500: carbon band, 300M intermediate shaft, heat-treated input shaft (L4) |
+| A4LD 4-speed (2.3; Mustang LX other box) | $1,000, 1 | 200 est. | tops out | | |
+| 4R100 4-speed (modular; Lightning) | $2,800, 3 | 530 | 650 · $2,500: 5-plate forward, steel OD planetary, hardened input, 45-element sprag (L4) | tops out | |
+| 10R80 10-speed (Coyote; Mustang '18 other box) | $6,500, 3 | 600 est. | 750 · $4,000: more clutch surfaces | 1,000 · $5,000 (RSA Stage 1) | 1,330 · $6,200 (RSA Stage 3) |
+| MT82 6-speed (Coyote; Mustang '18 at 425) | $3,000, 2 | 425 | 550 · $4,600 est. (Calimer Stage 2) | 900 · $5,900 (Calimer Stage 3, "1000 hp 900 tq") | tops out |
+
+**Mopar**
+
+| Box | Box price, level | Stock | Stage 1 | Stage 2 |
 |---|---|---|---|---|
-| Stock | | 450 | | |
-| Stage 1 | high-energy frictions and steels, wider bands, shift kit | 550 | $800 | drivetrain level 1 |
-| Stage 2 | + a 300M input shaft, a 36-element intermediate sprag in a billet drum, a heavy-duty forward hub | 800 | $2,000 | level 2 |
-| Stage 3 | + a 300M output shaft, 5-pinion planetaries, a high-capacity pump, a billet forward drum | 1,150 (the stock case's limit) | $3,800 | level 3 |
-| Pro Mod | + a billet SFI case, billet drums, gun-drilled shafts | 3,000 | $9,800 | level 4 |
+| TorqueFlite 727 (B/RB; Charger, 'Cuda's other box) | $1,500, 1 | 450 (Hemi grade) | 575 · $2,000 (TCI StreetFighter class) | 700 · $3,300: racing frictions, 300M input shaft and one-piece drum, 5-clutch direct (Gearstar L4); tops out |
+| A833 4-speed (B/RB; 'Cuda at 430, Charger's other box) | $1,200, 1 | 430 est. (Hemi 18-spline) | tops out (the dog box) | |
+| ZF 8HP90 8-speed (Hemi; Hellcat) | $6,000, 3 | 740 | 1,100 · $6,800 (Pure Stage 1) | 1,300 · $10,000 (Pure Stage 2); tops out |
 
-The other families get their own tables the same way (the 200-4R from
-Gearstar's levels: 400 / 500 / 675).
+**Imports** (each on its own engine family; "tops out" = for more, another
+box with an adapter, or the race boxes)
 
-### 3c. Breaking and the rebuild
-- The load on the box is the engine's torque, more on a transbrake launch
-  and through the converter's multiplication. Each part over its rating
-  carries a chance to fail; the part most over goes first.
-- **What a failure takes** depends on the part: burnt clutches are the
-  clutches; a snapped input shaft or a shattered sprag can take drums,
-  gears or the pump with it, and sometimes cracks the case (a grenade: a
-  new box).
-- **The repair:** a teardown, then the bill lists what broke and what it
-  took ("The input shaft snapped and took the forward drum"), the parts and
-  the labour. Burnt clutches are a cheap rebuild; a grenade costs a box.
-- Option: **"While it's apart"**: the rebuild can go a stage up for the
-  difference (question 4).
+| Box (factory on) | Box price, level | Stock | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
+|---|---|---|---|---|---|---|
+| Toyota T50 (AE86) | $800, 1 | 150 est. | tops out (the W58) | | | |
+| Toyota W58 (4A with its bellhousing, JZ) | $1,200, 1 | 350 est. | tops out | | | |
+| Getrag V160 (Supra) | $8,000, 2 | 550 (owners) | 700 · $6,800 est.: new synchros, a reinforced gearset | | | |
+| Toyota A340E (Supra's other box, at 360) | $1,500, 1 | 360 | 450 · $3,900 (ATF Stage III, "500 hp") | 700 · $6,000 est. ("800-1,000 rwhp" builds) | | |
+| Nissan FS5W71C (S14) | $1,000, 1 | 300 (owners; NISMO's design 217) | 400 · $2,800 est. ("500+ hp" builds) | | | |
+| Jatco 4-speed auto (S14, Miata, RX-7 other box) | $1,000, 1 | 260 est. | tops out | | | |
+| Getrag 233 (R34) | $5,000, 2 | 500 (owners; Getrag's 361) | 600 · $3,000 est.: billet intermediate housing | | | |
+| FS6R31A / CD009 (350Z) | $2,500, 2 | 350 est. | 400 · $2,800: CD009 internals (triple-cone synchros) | 600 · $8,500 est.: straight-cut gearset | | |
+| RE5R05A (350Z's other box) | $2,500, 2 | 370 | tops out | | | |
+| Nissan GR6 dual-clutch (GT-R) | $15,000, 3 | 600 | 800 · $19,000 (JustJap Stage 2) | 900 · $30,000 (Stage 3) | 1,200 · $38,500 (Stage 4) | 1,500 · $65,000 (Stage 5) |
+| Mazda Miata 5-speed | $900, 1 | 230 est. | 300 · $2,500 est.: competition gearset | | | |
+| Mazda FD 5-speed (RX-7) | $1,500, 1 | 310 | 450 · $4,000 est.: dog gearset | | | |
+| Honda S2000 6-speed | $2,000, 1 | 300 | 400 · $4,000 est.: PPG gearset | (the T56 with an adapter: the usual fix) | | |
+| Subaru TY856 6-speed (STI) | $4,000, 2 | 450 (owners) | 600 · $10,100 est.: PPG V2 drag gearset | 850 · $23,900 est.: PPG 6-speed sequential | | |
+| Getrag 420G (M3) / SMG-II (the M3's other box, quicker shifts) | $3,000, 2 | 370 | tops out | | | |
+| Porsche PDK (911) | $12,000, 3 | 620 | 750 · $9,800 est.: Dodson clutch packs | | | |
+| Lamborghini ISR (Aventador) | $25,000, 4 | 560 est. | tops out | | | |
+| VW Type 1 transaxle (Beetle) | $600, 1 | 150 est. | 200 · $1,800: super diff (Rancho Pro Street) | 300 · $3,300 est.: aluminum case, spool | | |
 
-### 3d. Which boxes a car can get
-- Engines get a **bellhousing family** (GM small / big block and LS, Ford,
-  Mopar, Toyota, Nissan, Honda, Subaru, VW, BMW, Mazda, Cummins...). A car
-  is offered its family's boxes (a small block Monte: the 200-4R, 700R4,
-  TH350, TH400, Powerglide, 4L60E, 4L80E, T5, T56, Muncie...).
-- **Race boxes** (the dog box, sequentials, clutchless, Lenco, Pro Mod TH400
-  and Powerglide) fit any engine with an adapter (a bellhousing / adapter
-  plate, priced on the swap).
-- A swapped engine brings its family's boxes.
+**Transaxles** (front-drive and transverse AWD; each on its engine family)
 
-### 3e. The factory boxes fixed (from 1b)
-Real names everywhere (the T-5, AOD, 200-4R, 4L60E, T56, TR6060, V160, T50,
-GR6, PDK, 8HP90...), and the wrong ones replaced: the Charger's built TH400
-→ the 727 (the A833 its other choice), the Aventador's DCT → the ISR, the
-Beetle's close-ratio 4-speed → its own 4-speed transaxle, the '68 Nova's
-4-speed auto → the Powerglide (the TH400 and the Muncie its other choices),
-the Metro's 4-speed auto → its 3-speed, and real ratings (some drop: the
-Beetle's from 664 to about 100, the T-5s to their real 240-300).
+| Box (factory on) | Box price, level | Stock | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|---|---|
+| Honda D 5-speed / 4-speed auto (Civic) | $700, 1 | 200 est. / 150 est. | tops out | | |
+| Honda B 5-speed (Integra Type R) | $1,200, 1 | 350 est. | 450 · $1,800 est.: shaft brace, LSD, upgraded synchros | 750 · $9,200: PPG 4-speed dog box ("1,000 hp") | 1,100 · $13,000 est.: PPG AWD drag box ("1,500 hp") |
+| Honda K 6-speed (with a K20 swap) | $1,500, 2 | 350 est. | 750 · $9,000 est.: PPG 4-speed dog box | | |
+| Neon 5-speed (Neon R/T) | $700, 1 | 200 est. | 300 · $1,500 est.: the SRT-4's T850 gears | | |
+| Metro 5-speed / 3-speed auto | $500, 1 | 120 est. / 100 est. | tops out | | |
+| VW 02Q 6-speed (GTI) | $1,500, 1 | 320 est. | tops out | | |
+| VW DQ250 DSG (GTI's other box) | $3,000, 2 | 280 (VW's 380 Nm) | 450 · $2,300: clutch packs and a gearbox tune | 550 · $5,300: Dodson Sportsman's Plus | |
+| GM F35 5-speed (Cobalt SS) | $1,200, 1 | 260 | tops out | | |
+| Toyota E153 5-speed (with a 3S-GTE swap) | $1,200, 1 | 300 est. | tops out | | |
+| Mitsubishi 5-speed (Evo) | $2,500, 2 | 450 (owners) | 550 · $6,000 est.: PPG synchro gearset | 650 · $9,000 est.: Albins Extreme gearset | 1,000 · $12,000 est.: PPG dog box (~1,200 hp) |
 
-### 3f. Unlocks and prices
-- Stage n opens with drivetrain level n (Stage 1 from the start, Stage 2 at
-  Class 1 section 3, Stage 3 at Class 2 section 3, Pro Mod at level 4). The
-  Monte's 200-4R Stage 2 (500 lb-ft) then opens at Class 1 section 3.
-- Prices from the builders' kits and the game's economy (the table above).
+**Diesel (Cummins)**: 68RFE (Ram): $6,000, level 3; 1,000 (owners, "with
+programming") · Stage 1 1,100 $7,000 (SunCoast Cat 2) · Stage 2 1,500
+$10,000 (Cat 3) · Stage 3 1,920 $12,000 est. (900 hp builds). G56 (the
+Ram's other box): 850 (it must hold the game's Cummins), tops out. 48RE
+(built): 3,100, $9,500, level 4, no stages. Behind a Cummins the race boxes
+diesel drag trucks run stay offered (TH400 and Powerglide Stage 3-4, the
+Lenco), as now.
 
-### 3g. What it changes
-- **Saves:** each box a car has maps to its family and the stage that holds
-  about what it holds now; a box no longer offered for that car stays in as
-  a swap (question 3).
-- **Rivals:** unchanged: their builds keep the boxes they have (kept for
-  them, out of the shop); the rivals snapshot identical.
-- Packages, the tuner, the data logger, the build sheet, the part windows,
-  the pit (no rebuilds at the track), the Guide and the repair bill all
-  follow.
+**Race boxes** (any rear-drive car with an adapter; the dog box bolts into a
+Chevy's Muncie spot): clutched 4-speed dog box (G-Force / Jerico) 1,700,
+$9,000, level 4; 6-speed sequential 1,110, $14,000, level 4, Stage 1
+"heavy duty" 1,770 (+$8,000); clutchless 5-speed (Liberty / G-Force Pro
+Stock) 2,360, $26,000, level 5; Lenco 5-speed 3,320, $30,000, level 5. No
+other stages (none sold).
 
-### 3h. Smallest first
-1. **Phase 1:** the factory boxes and names fixed, the bellhousing families,
-   the stage + internals framework, the breaking and the rebuild, and the
-   stages for the core drag boxes: TH400, Powerglide, 200-4R, 700R4 / 4L60E,
-   4L80E, AOD, 727, T-5, T56 / TR6060, Muncie / A833.
-2. **Phase 2:** the imports' boxes, the dual-clutches, the modern
-   automatics (6L80, 8HP, 10R80, A340E, RE5R05A, 4R100), the diesel boxes
-   and the race boxes' internals.
-3. Later, if wanted: wear (clutch packs glazing, synchros) and warnings
-   before a break (a slip you can see in the data logger).
+**Factory boxes fixed** (from 1b): Charger → the 727 (A833 its other box);
+'68 Nova → the Powerglide (TH400 and Muncie its other boxes); Aventador → the
+ISR; Beetle → the Type 1 transaxle; Metro's automatic → the 3-speed; the M3
+gets the SMG-II as its other box. Every car keeps its own factory ratios
+(already in the game for most); a new box brings its real ratios.
 
-### 3i. Left out
-Gear ratio choices inside a stage (a Powerglide's 1.76 vs 1.80), torque
-management in the ECU, the TH350 and other boxes no car has, transfer cases.
+### 3c. The internals and what a break takes
+| Kind | Parts inside | When it breaks, it takes |
+|---|---|---|
+| Automatic | clutches and bands · sprag · drums and hubs · input shaft · gearset · case | clutches: only themselves · sprag: its drum half the time · a drum: its gearset 1 in 4 · input shaft: its drum half the time, the whole box 1 in 4 · gearset: the clutches, the whole box 1 in 4 · case: the whole box |
+| Manual | gears · synchros · input shaft · case | a stripped gear: the gearset, the case 1 in 4 · input shaft: the gears half the time, the whole box 1 in 4 |
+| Transaxle | + ring and pinion | the diff, the case 1 in 4 |
+| Dual-clutch | clutch packs · gears · case | clutch packs: only themselves |
+| Sequential, dog box, Lenco | dog rings · gears · case | dog rings: only themselves |
+
+Each part has a rating per stage; the stage's "holds" is its weakest part,
+the rest sit above it. Worked example, the **TH400** (lb-ft):
+
+| Part | Stock | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
+|---|---|---|---|---|---|
+| Clutches and bands | **450** | 800 | 1,150 | 1,700 | 3,500 |
+| Intermediate sprag | 550 | **700** (34-element) | 1,150 | 1,700 | 3,500 |
+| Drums and hubs | 600 | 750 | **1,000** (9-clutch, billet hub) | 1,700 | 3,300 |
+| Input shaft | 700 | 760 | 1,500 (300M) | 1,500 | 3,500 |
+| Gearset | 900 | 900 | 1,200 | **1,480** | **3,170** |
+| Case | 1,100 | 1,100 | 1,100 | 2,500 (SFI) | 4,000 (billet) |
+
+The stock case is why Stage 3 is a new case: past ~1,100-1,500 lb-ft the
+die-cast one cracks (section 2a). The other families get the same table at
+build time from their builders' lists (what a stage doesn't touch keeps its
+rating), each stage's weakest part the one builders name.
+
+### 3d. Build order (all at once, tested in steps)
+1. The data: every box, its stages and internals; the engines' bellhousing
+   families (the shared "2.0L I4 Turbo" and the Miata's 4A-GE follow their
+   car until the engine audit); the old-box map for saves.
+2. The shop: the list by family and adapter, the Build row, the Holds bar,
+   What's inside, the stage job; packages and Ray's pick.
+3. Physics and breaking: ratings per part, the break, what it takes, the
+   repair bill, While it's apart; rentals.
+4. Saves, the rivals' names, the spec sheet, warnings, bottleneck line,
+   logger, build sheet, the Guide.
+5. Tests: a new `refine/trans.js` (every car's list, every stage, a break
+   of each kind, a grenade, the rebuild offer, adapters, old saves), the
+   rivals snapshot identical, the full run; a look at the screens on a phone.
 
 ## Owner's answers (Dec 7)
 1. **Boxes offered:** the engine's family **plus anything with an adapter**
@@ -650,22 +765,22 @@ management in the ECU, the TH350 and other boxes no car has, transfer cases.
 8. **All at once**: every family in one build (still a written plan and
    its approval first).
 
-## 4. Questions (for the owner)
-1. Which boxes a car can get: its engine's family plus race boxes for all
-   (adapter priced); or its family plus anything with an adapter kit; or
-   everything for everyone (as now)?
-2. Wear: breaks only for now; or internals wear too (like tires and the
-   clutch)?
-3. Old saves and the fixed factory boxes (the Charger, the Nova, the
-   Beetle...): keep what's in (as a swap); or put the right one in?
-4. The rebuild's "while it's apart, go a stage up" offer: yes or no?
-5. Stage names: Stage 1 / 2 / 3 / Pro Mod; or Stage 1-4?
-6. Real stock ratings even where they drop (the Beetle, the T-5s, the
-   generic 5- and 6-speeds): yes or keep today's?
-7. Boxes with no published rating: estimate from owners' and builders'
-   reports (marked in the data); or dig deeper (vendor catalogs, service
-   manuals) before building?
-8. Phase 1 first (the core drag boxes), then Phase 2; or all at once?
+## 4. Questions (Dec 7, on the plan)
+The eight questions of the first draft are answered above. On this plan:
+1. **Which "holds" number:** what owners and builders run a box to (the
+   plan; the S14's box 300, the R34's 500), or the makers' design figures
+   (lower: 217 and 361, so a boosted import breaks its box often)?
+2. **When stages open:** with the drivetrain levels (the plan: Stage 1-2 at
+   Class 1 section 3, so the Monte's 200-4R Stage 2 comes there), or by price
+   like other parts (most stages at Class 2 section 3, as today's boxes)?
+3. **The estimates** ("est." in 3b: about 25 boxes or stages with no
+   published number anywhere): use them as shown, or leave those boxes
+   without stages?
+4. **AWD and rear-engine cars:** their own box only (plus the sequential
+   for AWD; other boxes after the RWD conversion), as in the plan, or any
+   box with an adapter like the rear-drive cars?
+Also open to change, just say: what a break takes (3c), the prices (3b),
+the adapter prices.
 
 ## Sources
 - Car boxes: Wikipedia infoboxes (Mustang 3rd gen, Camaro 4th / 5th gen,
@@ -715,3 +830,8 @@ management in the ECU, the TH350 and other boxes no car has, transfer cases.
   [Forza forums: sport transmission](https://forums.forza.net/t/sport-transmission-gear-ratio/100067),
   [NFS wiki: drivetrain package](https://nfs.fandom.com/wiki/Need_for_Speed:_Underground/Customisation/Performance/Drivetrain_Package),
   [Steam: CMS gearbox internals request](https://steamcommunity.com/app/645630/discussions/0/1470840994977938607).
+- Gearstar build sheets (fetched Dec 7; one page per box and level, e.g.
+  https://gearstar.com/chevrolet-th400-performance-transmission-2wd-level-3/):
+  TH400 L1-L5, TH350 L2-L4, 200-4R L2-L4, 4L60E L1-L5, 4L80E L2-L5 and Pro,
+  6L80E L3-L4, 8L90E L3-L4, AOD L2-L4, 4R70W L2-L5, 4R100 L3-L4, 6R80
+  L3-L4, 727 L2-L4, Powerglide and Powerglide Pro Series.
