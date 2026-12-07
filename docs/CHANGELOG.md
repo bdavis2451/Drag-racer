@@ -2,6 +2,40 @@
 
 Short notes for testing, newest first.
 
+## Real gearboxes, built in stages
+
+- **Every gearbox is a real one now, sold once:** the TH400, Powerglide,
+  200-4R, 4L60E, 4L80E, T-5, T56, Muncie, 727, the imports' own boxes (V160,
+  Getrag 233, GR6, the Honda and Mitsubishi transaxles...). Parts >
+  Transmission lists the boxes that **fit your engine**, the **race boxes**,
+  and (folded) **any other rear-drive box with an adapter** ($600 manual,
+  $700 automatic, fitted).
+- **Build your box up:** the **Build it up** button on your box opens its
+  window: **Holds N lb-ft vs your engine**, then **Stock · Stage 1-4**
+  where real builders sell them (frictions and a shift kit, then drums and
+  sprags, 300M shafts, a billet case). Some boxes top out and say what to
+  go to next. A stage costs the build and 8 h in the shop; Stage 1-2 open
+  at Class 1 section 3, Stage 3 at Class 2 section 3, Stage 4 at Class 3.
+- **What's inside:** the box's parts and what each holds; the weakest goes
+  first. A break says what went ("The input shaft snapped and took the
+  drums and hubs"); sometimes the box **grenades** (a new box). The shop
+  bill lists it, and **while it's apart** offers the next stage for the
+  difference.
+- **Cars' own boxes fixed:** the '68 Nova has its Powerglide (TH400 or
+  Muncie at the dealer), the Charger its 727, the Aventador its ISR, the
+  Beetle its own transaxle; the M3 can come with the SMG. The Nova, Charger,
+  Aventador and Willys run slightly different times stock.
+- **Swaps:** a sideways engine swapped in brings its own transaxle (a K20
+  brings the K box); a rear-drive box from another engine pays an adapter.
+  The Beetle, 911, Aventador and GT-R keep their own box; the STI and R34
+  their own or the sequential.
+- **Old saves keep what's in:** each box becomes its real box at the
+  lowest stage that holds at least as much.
+- **Try:** the Monte: Parts > Transmission > Build it up: Stage 2 (500
+  lb-ft, $2,500) holds the turbo. **Look out for:** a box offered that
+  shouldn't be (or missing), a stage price that feels off, a break or bill
+  that reads wrong.
+
 ## Car classes: two ratings, the restrictor plate
 
 - **Every car has two ratings**, a number and a letter (bigger is quicker):
