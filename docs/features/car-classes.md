@@ -1,6 +1,6 @@
 # Car classes and ratings (talk, Dec 7)
 
-Status: **built Dec 7** (build notes below); full suite, then ship.
+Status: **shipped Dec 7** (full suite clean, rivals identical; build notes below).
 
 ## The owner's words (Dec 7)
 "got the turbo working on the Monty, and at the lowest boost, lowest

@@ -25,6 +25,15 @@ Short notes for testing, newest first.
   pull the plate. **Look out for:** a rating that seems off for a car, a
   plate that doesn't come out or go back in.
 
+## Fix: wastegate springs past the draw-through's limit
+
+- On a draw-through the springs now stop at **10 psi** (the most the kit
+  takes): a 14 or 18 psi spring held the gate shut past it, so boost was
+  stuck at 10 with no range. Your 14 runs as the 10; the spring row says
+  why. For a range below 10, pick the 5 or 7 psi spring. More than 10 psi
+  needs a blow-through carb or EFI (Fuel & Spark).
+- **Try:** the Monte: Setup > Wastegate Spring (now 5 / 7 / 10), then Boost.
+
 ## Front wheels fit in an hour
 
 - Fitting front wheels is now 1 hour of work, the same as the rears (it

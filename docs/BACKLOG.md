@@ -67,11 +67,13 @@ the top of each section.
 
 ## In progress
 
-- **Car classes and ratings (Dec 7, approved):** two ratings, the open
-  races on the career's classes, the Restrictor Plate Set
-  (`docs/features/car-classes.md`). Built in `cls`; full suite, then ship.
+Nothing (Dec 7).
 
 ## Waiting on a yes or no
+- **Transmission depth (owner, Dec 7 night):** a build slot (Street /
+  Performance / Race), the trans in parts like the engine, junkyard boxes,
+  the unlock pace, a holds-vs-makes bar, repair upsell. Options in
+  `docs/features/trans-depth.md`.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
@@ -232,6 +234,12 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Car classes and ratings** (Dec 7): circuit and drag ratings (number +
+  letter) on the garage, parts screen, part window, race cards and badges;
+  the open races on the career's six classes; the Restrictor Plate Set
+  (out at drag, in at circuit, 10 min) (`docs/features/car-classes.md`).
+- **Wastegate springs stop at what the system takes** (Dec 7, owner's bug:
+  the draw-through's 10 psi).
 - **Front wheels fit in 1 h like the rears** (Dec 7, owner: "make both one
   hour"; `fwheels` added to calendar.js HOURS).
 - **A wheel or tire on both sets** (Dec 6, owner's report): Use on both
