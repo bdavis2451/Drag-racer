@@ -1,6 +1,6 @@
 # Car classes and ratings (talk, Dec 7)
 
-Status: **research done, talking with the owner. No code.**
+Status: **owner's first answers in (Dec 7); plan written, waiting on approval. No code.**
 
 ## The owner's words (Dec 7)
 "got the turbo working on the Monty, and at the lowest boost, lowest
@@ -77,8 +77,85 @@ trying to participate in or the current events that they have unlocked."
 5. **Class names:** the career and the open races use two different class
    lists today; one list would read better with letters.
 
-## Open questions
-Sent Dec 7 (see the chat).
+## Owner's answers (Dec 7)
+- **Look:** a number and a letter for each side (Forza style).
+- **Fitting a class:** not a free power limit, not a fit-to-class button.
+  "these all kind of tackle the power side but leave the handling side out.
+  I want the player to kind of have to build a few cars for different
+  things, I just want them to be able to see what theyre building easily.
+  Im fine with adding a restrictor and with having it be adjustable but lets
+  make it a purchasable part that maybe unlocks with our first turbo, the
+  first real big power adder. besides this the player can go back and change
+  tires or whatever manually to help fit the class."
+- **Where:** the part window, the parts screen, the garage, the event cards.
+- **Drag:** a rating only (no caps).
+
+## Data (Dec 7, the game as it is)
+- Stock cars' ideal laps at Pixel Raceway: 1:28.0 (Aventador) to 2:06.5
+  (Beetle); the Monte stock 1:53.3; the Fox 1:47.2; the Miata 1:49.4.
+- The drag classes' regulars (1/4 mile, fastest / median / slowest): Class 1
+  Backroad Beaters 14.49 / 16.14 / 17.92; 2 Rookie Nights 12.54 / 13.64 /
+  14.84; 3 Bracket Bandits 10.70 / 11.69 / 13.01; 4 Street Outlaws 9.14 /
+  9.90 / 11.02; 5 Radial Wars 7.40 / 8.33 / 9.41; 6 Pro Mod Legends 6.76 /
+  7.15 / 7.45.
+- The first turbo (5057 T3/T4, $1,200) is a level 2 power part: drag Class
+  1, section 3.
+- Restrictors for real: turbo inlet restrictors 33 / 34 / 36 mm (FIA, rally
+  classes) about $169 each; throttle-body restrictor plate sets $25-80
+  (SCCA, NASA GTS); an adjustable billet plate for carburetors exists.
+  ([Get-Primitive: VF turbo restrictor][gp], [Possum Bourne: Subaru turbo
+  restrictor][pb], [BimmerWorld: NASA GTS plate set][bw], [SCCA
+  Enterprises TB-01-2022][scca], [JEGS: Willy's adjustable restrictor
+  plate][wil])
+
+## The plan (Dec 7, for approval)
+1. **Two ratings per car, a number and a letter.** Bigger is quicker.
+   - **Circuit** from the car's ideal lap at Pixel Raceway (its circuit set
+     of wheels and circuit setup), the same lap the classes use now:
+     **D** up to 400 = Club (1:44 and slower), **C** 401-500 = Touring (to
+     1:38), **B** 501-600 = Sport (to 1:34), **A** 601-700 = GT (to 1:29),
+     **S** 701-800 = GT Pro (to 1:25), **R** 801-999 = Unlimited. A class
+     allows its letter and below. Dragsters and Pro Mods: no circuit rating.
+   - **Drag** from the car's 1/4 mile estimate (drag set, drag tune), the
+     letters lined up with the drag classes' fields: **D** up to 400 (14.5 s
+     and slower: Class 1), **C** to 12.5 (Class 2), **B** to 10.7 (Class 3),
+     **A** to 9.1 (Class 4), **S** to 7.4 (Class 5), **R** quicker (Class 6).
+     Information only: no caps.
+   - The "?" gives the real numbers (the ideal lap, the 1/4 mile time).
+2. **Where they show:** the part window (before and after for both, and
+   "takes you out of Club" when a part moves you past a class you race),
+   the parts screen's top, the garage's car card, the event cards (circuit:
+   the class's letter and "fits" / "too quick: C 512"; drag: the field's
+   letter next to yours). The entry screen's "Too quick" line says it in
+   ratings too.
+3. **The Restrictor Plate Set** (Intake section, about **$300**): a set of
+   plates that cut the air the engine can take, so top-end power drops (low
+   rpm much less). **Unlocks with the first turbo** (the same unlock, drag
+   Class 1 section 3, or the circuit career's). Adjusted in Setup > Engine >
+   Restrictor: Open, then 95% down to 50% of the engine's top-end air, each
+   step showing the power and the circuit rating it gives. Not on the
+   electric truck.
+4. **Everything else stays manual** (tires, parts), as the owner wants.
+5. **Rivals:** unchanged (no ratings on their builds; the rivals snapshot
+   identical). **Saves:** nothing to convert (ratings are worked out; no
+   plate = Open).
+6. **Left out:** a free power limit, a fit-to-class button, ballast, parts
+   switched off in a setup, drag caps; index drag events with a throttle
+   stop parked as an idea.
+
+## Open questions (sent Dec 7)
+- The open races' classes (Club Cup 1:45, Sport Series 1:37, GT Challenge
+  1:31, Supercar Trophy 1:25) don't line up with the career's: move them
+  onto the same six classes, or keep them and show their own caps?
+- The plate: its own setting for drag and for circuit (drag left open), or
+  one plate for both?
+- The plate on any engine (NA too), or boosted engines only?
+
+[gp]: https://get-primitive.com/product/motorsport-and-rally-prep/rally-prep-misc-motorsport-and-rally-prep/turbo-restrictor
+[pb]: https://possumbournemotorsport.com/subaru-turbo-restrictor
+[bw]: https://www.bimmerworld.com/Intake-Fuel/Throttle-Body/NASA-GTS-E36-6-Cylinder-Restrictor-Plate-Set_2.html
+[scca]: https://scca-e.com/wp-content/uploads/2022/01/TB-01-2022.pdf
+[wil]: https://Jegs.com/p/Willys-Carburetor-Dyno-Shop/Willys-Carburetor-Dyno-Shop-Adjustable-Restrictor-Plate/7007744/10002/-1
 
 [fm]: https://en.wikipedia.org/wiki/Forza_Motorsport
 [sg]: https://samurai-gamers.com/forza-motorsport-8/car-class-list-and-guide/
