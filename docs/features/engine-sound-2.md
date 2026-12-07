@@ -1,6 +1,6 @@
 # Engine sound, round 2: better recordings, parts that change the voice
 
-Status: **research (Dec 8), no code.** Waiting on the owner's picks.
+Status: **research (Dec 8), no code.** Answers in; waiting on the owner's picks by ear (listening page).
 
 ## The owner's words (Dec 8)
 - "can you look into our 305 engine sound... For a stock, nutless 305 it is
@@ -115,6 +115,29 @@ from a short test page).
    the Beetle (the contact-mic bug); look further for a GN/GNX and a Viper.
 5. **Paid game libraries** if free ones fall short (the owner's call: I can
    research what's sold for games, with prices).
+
+## Owner's answers (Dec 8)
+1. **Free first** (CC0 / CC BY).
+2. Downloads: asked for a burner email + account; declined (no making
+   accounts on outside services). **Using the public previews** (~185 kbps
+   MP3) for now; originals swapped in if the owner downloads them later.
+3. **Stock and built voices** (a Stage 2+ cam or open/straight pipes switch
+   to the built recording, with a real lumpy cam idle).
+4. First: **Classic V8s, Pro Mod / drag, Cummins + V12 + Beetle** (GN/GNX
+   and Viper later, no free recordings found yet).
+
+## Listening step (Dec 8)
+Measured each candidate's preview (`track.py` on the preview, seconds held
+near each rpm band): the hot-rod 350 (#123685) reaches ~6,100; the open-
+header parade (#432508) covers 800-5,500 well; the 5.9 Cummins (#610771)
+idle to 3,200 (its whole range); the contact-mic Beetle (#331707) 800-5,500;
+the Pro Mod (#264913) and the Lambos (#112075, #564373) are mostly idle; the
+drag passes are mostly far-off runs. Published a listening page for the owner
+to pick by ear (the game's stock and built 305 on top for comparison):
+https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm (files from the scratchpad:
+`listen/`, `fsdl/`, `fs_db.json`). **Next:** the owner's picks, then the
+written plan (banks, which parts switch to the built voice, the cam lope on
+recordings, the rev ceiling), approval, build.
 
 ## Questions (for the owner)
 1. Where recordings come from: free (CC0 / CC BY) first, paid libraries, or
