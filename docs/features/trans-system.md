@@ -457,6 +457,53 @@ Superglide 2 2,400, Superglide 4 3,500 ($6,995-8,995).
   in the results); originals are rare and dear and need a rebuild.
   ([DX Engineering: the Rock Crusher is back](https://www.dxengineering.com/techarticles/newproductreleases/silver-sport-transmissions-m22-four-speed-transmissions-the-rock-crusher-is-back))
 
+- **T56, Tick Performance's rebuild levels** (rated at the wheels): Level 1
+  stock refresh (from $1,900); Level 2 "600 rwtq" (bronze fork pads, billet
+  3-4 keys, upgraded springs, ~$2,500); Level 3 "Viperized" 750 rwtq (carbon
+  synchro rings, a 30-spline Viper mainshaft, $3,400); Level 4-5: Magnum
+  conversions 900+ rwtq. ([Tick: T56 rebuild cost](https://tickperformance.com/happening-now/how-much-does-a-t56-rebuild-cost),
+  [Tick: option guide](https://www.tickperformance.com/option-guide-for-t56-transmission-rebuilds/),
+  [FI Performance: Level 3 Viperized](https://fiperformance.com/products/tick-performance-level-3-viperized-t56-rebuild-750rwtq-for-94-02-camaro-firebird),
+  [Tick: Level 2 Magnum](https://tickperformance.com/tick-performance-level-2-t56-magnum-magnum-f-magnum-xl-rebuild-900rwtq-and-up))
+- **MT82, Calimer's stages:** Stage 1 ~$3,000; Stage 2 $3,799-4,799 (core
+  in); Stage 3 "1000hp 900tq" $5,100; Stage 3+ "up to 1,200 hp" $3,875 + core.
+  ([Juggernaut: Calimer Stage 1](https://juggernautpower.com/products/calimer-built-stage-1-mt82-transmission-assembly),
+  [AmericanMuscle: Calimer Stage 2](https://www.americanmuscle.com/calimers-transmissions-mustang-stage-2-complete-mt82-transmission-stg2-comp-15-17.html),
+  [Beefcake: Calimer Stage 3](https://beefcakeracing.com/calimer-stg3mt82-2011-2017),
+  [Ford Muscle: Stage 3-Plus](https://www.fordmuscle.com/?p=991360))
+- **TorqueFlite 727, the race end:** TCI StreetFighter 575 hp $2,728; Super
+  StreetFighter 750 hp $3,296; TCI drag race units "up to 750 HP" $1,874,
+  with a transbrake and reverse manual valve body $2,996; JW Performance 727s
+  "up to 700 HP" $2,836-4,356. No SFI-case 727 found: past ~750 hp Mopar
+  racers run a TH400 or Powerglide with a Chrysler bellhousing.
+  ([JEGS: TCI Super StreetFighter](https://www.jegs.com/i/tci-890-111005-super-streetfighter-transmission-chrysler-1967-79-torqueflite-727),
+  [Speedway: TCI 727 transbrake](https://www.speedwaymotors.com/TCI-112700-Torqueflite-727-Transbrake-Drag-Race-Trans-for-SBC%2C333324.html),
+  [JEGS: JW 727](https://jegs.com/p/JW-Performance/JW-Performance-Chrysler-Torqueflite-727-Transmissions/2932644/10002/-1))
+- **Liberty pro-shifted Muncies, built A833s:** nothing published found
+  (prices or ratings); Passon and Liberty quote by call.
+
+- **350Z CD009:** new about $2,000-3,700; the mid-2004 update (triple-cone
+  synchros in 1st-3rd) fixed the FS6R31A's grinding; "600+ hp" by swap
+  sellers (low-authority); ADOPT's reinforced straight-cut gearset $7,700.
+  ([Z1: new CD009](https://www.z1motorsports.com/manual-transmission/nissan/new-oem-cd009-6m-transmission-p-3342.html),
+  [G Force crossmembers: CD009](https://www.crossmembers.com/cd009/),
+  [ADOPT: CD009 gear set](https://adopt-motorsports.com/products/vehicles-and-parts-example-product-2))
+- **Supra A340E (automatic):** ATF Stage III $3,895; Level 10 "500 hp,
+  up to 700"; C&C Stage 2 "1,000 rwhp" and Marko's "800+ rwhp" (sellers);
+  owners keep it near 420-450 whp. ([Powerhouse: ATF Stage III](https://www.powerhouseracing.com/shop/atf-toyota-a340e-stage-iii-automatic-transmission-factory-stage-iii-a340e-transmission-13660?page=2),
+  [XA Racing: Level 10 A340](https://xatracing.com/level10-built-A340-transmission),
+  [MVP: C&C Stage 2](https://www.mvpmotorsports.com/drivetrain/transmissions/c-c-motorsports-built-stage-2-a340e-transmission-1-000rwhp/c-c-stage-2/),
+  [SupraMania: A340E lessons](https://supramania.com/threads/sharing-lessons-learned-from-upgrading-the-a340e.203041))
+- **Billet input shafts:** Hughes's 4L80E Extreme Duty shaft "1,500+ hp"
+  $523 (the part the 4L80E's Level 4-5 adds). ([JEGS: Hughes input shaft](https://www.jegs.com/p/Hughes-Performance/Hughes-Performance-Extreme-Duty-Input-Shaft/3854769/10002/-1))
+- **Porsche PDK, Lamborghini ISR, BMW SMG:** no aftermarket ladders: a Dodson
+  PDK clutch pack ~$9,000 (old forum figure); the ISR's clutch $15,000-20,000,
+  with solenoids $18,000-28,000 (estimates); the E46 M3's SMG-to-6-speed
+  conversion $4,500 (+ labour). These stay as their factory box (no stages)
+  or a swap. ([Everything M3s / Top Gear: CSL manual](https://www.topgear.com/car-news/retro/you-can-now-get-manual-box-your-e46-bmw-m3-csl),
+  [EAS: SMG to 6-speed](https://europeanautosource.com/products/eas-smg-to-6-speed-manual-conversion-bmw-e46-m3),
+  [KBB: Aventador transmission](https://www.kbb.com/lamborghini/aventador/2022/transmission-repair-and-replacement/))
+
 **Gaps left (Dec 7):** no number anywhere for the T50, S20, Metro, Neon T350,
 02Q, A833, Muncie M20/M21, R154, Liberty 5-speed or G-Force GF5R. These get
 **best estimates from the evidence** above (owners' failure reports, the
