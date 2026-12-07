@@ -1,7 +1,7 @@
 # Transmissions: audit and plan (Dec 7)
 
-Status: **the plan is written (section 3, Dec 7): waiting on the owner's
-approval and the four questions in section 4. No code.** The first talk (the Monte's problem, the first options) is in
+Status: **the plan is written (section 3, Dec 7); the owner picked the
+recommended answer on all four questions. Waiting on the go-ahead to build.** The first talk (the Monte's problem, the first options) is in
 `trans-depth.md`; this file is the working plan from here.
 
 ## The owner's words (Dec 7)
@@ -764,6 +764,16 @@ rating), each stage's weakest part the one builders name.
 7. **Dig deeper first** on the boxes with no published rating.
 8. **All at once**: every family in one build (still a written plan and
    its approval first).
+
+## Owner's answers on the plan (Dec 7)
+1. **Holds = what owners run** (the builder's rating for a built box, owners'
+   limit for a stock box, the maker's figure only where nothing else exists).
+2. **Stages open with the drivetrain levels** (Stage 1-2 at Class 1 section 3,
+   Stage 3 at Class 2 section 3, Stage 4 at Class 3 section 3).
+3. **Use the estimates** (marked "est." in the data).
+4. **Own box only** for the rear/mid-engine cars and the GT-R; the AWD cars
+   their own family plus the 6-speed sequential (others after the RWD
+   conversion).
 
 ## 4. Questions (Dec 7, on the plan)
 The eight questions of the first draft are answered above. On this plan:
