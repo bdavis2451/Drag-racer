@@ -443,7 +443,7 @@
     opt('tcp7', 'Pro Mod Converter (7000)', 3800, { lvl: 5, stall: 7000, tr: 2.25 }, 'Flashes to 7000 rpm, for the biggest turbos (full boost near 7000 rpm). Needs an engine that revs and makes power up there.'),
     // a clutch inside the converter locks engine to gearbox once the car is
     // moving: no slip, so more mph; the gear it locks in is set in Tuning
-    opt('tclu', 'Lockup Race Converter (5000)', 4500, { lvl: 5, stall: 5000, tr: 2.15, lockup: true }, 'Flashes like a high stall on the hit, then a clutch inside it locks the engine to the gearbox from the gear you pick in Tuning: no converter slip, more mph. Lock too early and you lose the converter\'s torque multiplication and can shake the tires; most Pro Mod racers lock in high gear. Needs a lockup-capable automatic: a Pro Mod Powerglide or TH400, or a factory electronic automatic.'),
+    opt('tclu', 'Lockup Race Converter (5000)', 4500, { lvl: 5, stall: 5000, tr: 2.15, lockup: true }, 'Flashes like a high stall on the hit, then a clutch inside it locks the engine to the gearbox from the gear you pick in Tuning: no converter slip, more mph. Lock too early and you lose the converter\'s torque multiplication and can shake the tires; most Pro Mod racers lock in high gear. Needs a lockup-capable automatic: a Powerglide or TH400 built to Stage 4, or a factory electronic automatic.'),
     opt('tclu7', 'Lockup Pro Mod Converter (7000)', 5500, { lvl: 5, stall: 7000, tr: 2.25, lockup: true }, 'The big-turbo Pro Mod converter: flashes to 7000 rpm to keep the turbos lit, then locks up from the gear you pick in Tuning. Needs a lockup-capable automatic.'),
     // bolt-together race converters: the shell comes apart, so the stall is
     // changed by fitting a different stator instead of buying a converter
@@ -839,7 +839,90 @@
   // (L). A transverse AWD conversion keeps the transaxle.
   DR.converted = function (inst) { var l = inst.parts && inst.parts.layout; return !!l && l !== 'stock' && !!(C.layout.options.filter(function (o) { return o.id === l; })[0] || {}).lw; };
   DR.transMount = function (inst) { return DR.CARS[inst.carId].mount === 'T' && !DR.converted(inst) ? 'T' : 'L'; };
-  DR.transFits = function (inst, id) { return (DR.TRANS[id].mount || 'L') === DR.transMount(inst); };
+  // (owner, Dec 7: docs/features/trans-system.md) a box from the gearbox
+  // families fits when this car can take it (its own engine's boxes, any
+  // other rear-drive box with an adapter); the older boxes (rivals' builds,
+  // old saves) only need the right kind (rear-drive or transaxle)
+  DR.transFits = function (inst, id) {
+    var t = DR.TRANS[id];
+    if (!t) return false;
+    if (!t.fam || inst.ai) return (t.mount || 'L') === DR.transMount(inst);
+    if (id === DR.stockPart('trans', inst)) return true;
+    var o = DR.transOffer(inst, t.fam);
+    return o.ok && (t.stage || 0) >= (o.minStage || 0);
+  };
+  // the engine's bellhousing family (a shared engine follows its car)
+  DR.bellOf = function (inst) {
+    var eng = inst.engine || DR.CARS[inst.carId].engine, cb = DR.CAR_BELL[inst.carId];
+    return (cb && cb[eng]) || DR.BELL[eng] || '';
+  };
+  // Can this car take a box of this family? { ok, adapter $, group, why,
+  // minStage }: its engine's own boxes fit as they are; a rear-drive car
+  // takes any other rear-drive box with an adapter; a transaxle only goes
+  // on its own engine; the rear- and mid-engine cars and the GT-R keep
+  // their own box; a factory AWD car takes its own and the sequential
+  // (others after the RWD conversion); behind a Cummins, the diesel boxes
+  // and the race boxes diesel drag trucks run.
+  DR.transOffer = function (inst, fid) {
+    var f = DR.TFAM[fid], car = DR.CARS[inst.carId], E = DR.ENGINES[inst.engine || car.engine], mount = DR.transMount(inst);
+    if (!f) return { ok: false, why: 'Not sold' };
+    if ((f.m || 'L') !== mount) return { ok: false, why: mount === 'T' ? 'A rear-drive gearbox: this car takes a transaxle' : 'A transaxle: it only fits a car with a sideways engine and its factory driveline' };
+    var native = f.bell.indexOf(DR.bellOf(inst)) >= 0, ad = f.t === 'auto' ? 700 : 600;
+    if (E.diesel) {
+      if (f.dsl) return { ok: true, adapter: native ? 0 : ad, group: 'Fits your engine' };
+      if (f.dslRace) return { ok: true, adapter: ad, group: 'Race boxes', minStage: f.dslRace > 1 ? f.dslRace : 0 };
+      return { ok: false, why: 'Not made to go behind a diesel' };
+    }
+    if (f.dsl) return { ok: false, why: 'A diesel truck\'s box' };
+    if (mount === 'T') return native ? { ok: true, adapter: 0, group: 'Fits your engine' } : { ok: false, why: 'Made for another engine (a transaxle only bolts to its own)' };
+    if (f.own && !native) return { ok: false, why: f.m === 'T' ? '' : 'Only goes in its own car (' + (fid === 'ty856' || fid === 'g233' ? 'its AWD transfer is built in' : fid === 'smg' ? 'BMW\'s own computer and hydraulics' : 'it sits at the back with the drive') + ')' };
+    if (DR.OWN_BOX_ONLY[inst.carId] && !native) return { ok: false, why: 'The ' + car.name + '\'s gearbox sits at the back' + (inst.carId === 'gtr' ? ' (a rear transaxle)' : ' with the engine') + ': only its own fits' };
+    if (car.drive === 'AWD' && DR.driveOf(inst) === 'AWD' && !native && !f.awd) return { ok: false, why: 'An AWD car: other boxes need the RWD conversion first (Drivetrain > Drivetrain Layout)' };
+    if (native) return { ok: true, adapter: 0, group: f.race ? 'Race boxes' : 'Fits your engine' };
+    return { ok: true, adapter: ad, group: f.race ? 'Race boxes' : 'With an adapter' };
+  };
+  DR.TRANS_ADAPTER = 'an adapter for your engine (a bellhousing on a manual; an adapter plate, flexplate and converter spacer on an automatic)';
+  // the parts inside a box, weakest first: [{ part, name, holds, stage }]
+  DR.transInside = function (id) {
+    var i = DR.TINSIDE[id]; if (!i) return [];
+    return Object.keys(i.p).map(function (p) { return { part: p, name: DR.TPART_NAMES[p], holds: i.p[p], stage: i.lab[p] || 0 }; })
+      .sort(function (a, b) { return a.holds - b.holds; });
+  };
+  DR.transWeak = function (id) { var l = DR.transInside(id); return l.length ? l[0] : null; };
+  // the next stages for the box in this car (none behind a diesel below the
+  // race stages)
+  DR.transNext = function (inst) {
+    var id = DR.partId('trans', inst), t = DR.TRANS[id];
+    if (!t || !t.fam) return [];
+    var o = DR.transOffer(inst, t.fam), min = (o && o.minStage) || 0;
+    return DR.transStages(id).filter(function (sid) { return DR.TRANS[sid].stage >= min; });
+  };
+  // what a stage costs on the box you have (the box is yours: just the build)
+  DR.transStep = function (fromId, toId) { return Math.max(0, (DR.TRANS[toId].stagePrice || 0) - (DR.TRANS[fromId].stagePrice || 0)); };
+  // When a box breaks: its weakest part goes, and what that part takes with
+  // it (a snapped input shaft can take its drum, or grenade the box).
+  DR.transBreak = function (inst, rnd) {
+    rnd = rnd || Math.random;
+    var id = DR.partId('trans', inst), t = DR.TRANS[id], w = DR.transWeak(id);
+    if (!t || !t.fam || !w) return { trans: true };
+    var took = [w.part], gren = false, k = t.kind;
+    var takes = ((DR.TPART_TAKES_KIND[k] || {})[w.part]) || DR.TPART_TAKES[w.part] || [];
+    takes.forEach(function (x) {
+      if (gren || rnd() >= x[1]) return;
+      if (x[0] === '*') gren = true;
+      else if (DR.TINSIDE[id].p[x[0]] != null && took.indexOf(x[0]) < 0) took.push(x[0]);
+    });
+    return gren ? { trans: true, tbox: id, tparts: took, grenade: true } : { trans: true, tbox: id, tparts: took };
+  };
+  // "The input shaft snapped and took the drums and hubs" / "grenaded"
+  var BROKE_VERB = { clutch: 'burnt up', packs: 'burnt up', synchro: 'gave out', dogs: 'rounded off', gears: 'stripped', rp: 'stripped', input: 'snapped', sprag: 'shattered', drum: 'split', case: 'cracked' };
+  DR.transBreakText = function (d) {
+    if (!d || !d.tparts) return 'Transmission broken.';
+    var n = function (p) { return (DR.TPART_NAMES[p] || p).toLowerCase(); }, first = d.tparts[0];
+    var s = 'The ' + n(first) + ' ' + (BROKE_VERB[first] || 'broke');
+    if (d.tparts.length > 1) s += ' and took the ' + d.tparts.slice(1).map(n).join(' and the ');
+    return s + (d.grenade ? ': the box grenaded.' : '.');
+  };
   // the nearest box of the other kind (rear-drive box -> transaxle and back)
   var TX_EQUIV = { m5_light: 'tx5', m5_t5_4: 'tx5', m5_t5_v6: 'tx5', m5_t5_v8: 'tx5', m5_hd: 'tx5_hd', m4_cl: 'tx5_hd', m6: 'tx6', m6_hd: 'tx6_hd',
     a4: 'tx4a', a6: 'tx4a', a4_hd: 'tx4a', a6_hd: 'tx4a', m6_tr: 'tx6_hd', a8: 'tx4a', a3_400: 'tx4a', pg2: 'tx4a', a2_pg: 'tx4a', dct6: 'txdct', dct7: 'txdct', seq6: 'txseq', lenco5: 'txseq', pg_pm: 'tx4a', a3_pm: 'tx4a', dog4: 'tx6_hd', seq6_hd: 'txseq', cl5: 'txseq',
@@ -855,11 +938,20 @@
   };
   // Stock option id for a category on this car instance.
   // the gearbox the car came with: the one picked at the dealer, or the car's
-  DR.facTrans = function (inst) { var car = DR.CARS[inst.carId]; return inst.facTrans && DR.TRANS[inst.facTrans] ? inst.facTrans : car.trans; };
+  // (rivals keep the older boxes: their builds and times stay as they were)
+  DR.facTrans = function (inst) { var car = DR.CARS[inst.carId]; if (inst.ai) return car.transAi || car.trans; return inst.facTrans && DR.TRANS[inst.facTrans] ? inst.facTrans : car.trans; };
+  // a front-driver converted to a lengthways driveline gets a rear-drive box
+  // with the conversion (and the adapter for its engine)
+  DR.TX_REAR_BOX = { manual: 't5', auto: '4l60e', dct: '4l60e', seq: 't5' };
   DR.stockPart = function (cat, inst) {
     var car = DR.CARS[inst.carId];
     if (cat === 'engine') return car.engine;
-    if (cat === 'trans') { var ft = DR.facTrans(inst); return DR.converted(inst) && DR.TX_REAR[ft] ? DR.TX_REAR[ft] : ft; }
+    if (cat === 'trans') {
+      var ft = DR.facTrans(inst);
+      if (!DR.converted(inst)) return ft;
+      if (inst.ai || !DR.TRANS[ft].fam) return DR.TX_REAR[ft] || ft;
+      return DR.TRANS[ft].mount === 'T' ? DR.TX_REAR_BOX[DR.TRANS[ft].type] || 't5' : ft;
+    }
     if (cat === 'rtires') return car.tire;
     if (cat === 'diff') return car.diff;
     if (cat === 'fi') { var e = DR.ENGINES[inst.engine || car.engine]; return e.fi ? e.fi.part : 'none'; }
@@ -1141,10 +1233,35 @@
       var fac = DR.stockPart('trans', inst);
       list.push({ id: fac, name: DR.TRANS[fac].name + (fac === DR.facTrans(inst) ? ' (Factory)' : ' (with the conversion)'), price: 0, desc: transDesc(fac) });
       var dslE = !!DR.ENGINES[inst.engine || car.engine].diesel;
-      // behind a Cummins: the diesel boxes and the race boxes diesel drag
-      // cars run (TH400, Powerglide, Lenco); no car gearboxes
-      var DSL_RACE = { a3_400: 1, a3_pm: 1, pg_pm: 1, lenco5: 1 };
-      DR.TRANS_SHOP.forEach(function (t) { if (t !== fac && DR.transFits(inst, t) && (dslE ? DR.TRANS[t].dsl || DSL_RACE[t] : !DR.TRANS[t].dsl)) list.push({ id: t, name: DR.TRANS[t].name, price: DR.TRANS[t].price, desc: transDesc(t) }); });
+      if (inst.ai) {
+        // (rivals' builds: the older boxes, as they always were)
+        var DSL_RACE = { a3_400: 1, a3_pm: 1, pg_pm: 1, lenco5: 1 };
+        DR.TRANS_SHOP.forEach(function (t) { if (t !== fac && DR.transFits(inst, t) && (dslE ? DR.TRANS[t].dsl || DSL_RACE[t] : !DR.TRANS[t].dsl)) list.push({ id: t, name: DR.TRANS[t].name, price: DR.TRANS[t].price, desc: transDesc(t) }); });
+        return list;
+      }
+      // (owner, Dec 7) every real box once: the ones this car can take, by
+      // family. The shop shows a family's stock box; its stages are built on
+      // the box in the car (the Build row in its window). A stage of the
+      // car's own box costs just the build.
+      var cur = DR.partId('trans', inst), curFam = (DR.TRANS[cur] || {}).fam, facFam = DR.TRANS[fac].fam, seen = {};
+      seen[fac] = 1;
+      Object.keys(DR.TFAM).forEach(function (fid) {
+        var f = DR.TFAM[fid], o = DR.transOffer(inst, fid);
+        if (!o.ok) return;
+        var ids = [fid].concat((f.st || []).map(function (x, i) { return fid + '_s' + (i + 1); }))
+          .concat(Object.keys(DR.TGRADE).filter(function (g) { return DR.TGRADE[g][0] === fid; }));
+        ids.forEach(function (id) {
+          if (seen[id]) return; seen[id] = 1;
+          var T = DR.TRANS[id], st = T.stage || 0, own = fid === facFam, min = o.minStage || 0;
+          if (st < min) return;
+          var show = id === cur || (fid !== curFam && !own && (id === fid || st === min && min > 0));
+          var ad = own ? 0 : o.adapter || 0;
+          list.push({ id: id, name: T.name, price: own ? DR.transStep(fac, id) : T.price, lvl: T.lvl, install: ad, group: o.group, build: own && st > 0, hide: !show,
+            desc: transDesc(id) + (ad ? ' Needs ' + DR.TRANS_ADAPTER + ': $' + ad.toLocaleString('en-US') + ', fitted.' : '') });
+        });
+      });
+      // a box no longer sold, still on the car (an older save's)
+      if (!seen[cur]) list.push({ id: cur, name: DR.TRANS[cur].name, price: DR.TRANS[cur].price, desc: transDesc(cur) });
       return list;
     }
     if (cat === 'rtires' || cat === 'ftires') return tireOptions(cat, inst);
@@ -1370,6 +1487,13 @@
 
   function transDesc(t) {
     var x = DR.TRANS[t];
+    if (x.fam) {
+      var f = DR.TFAM[x.fam], w = DR.transWeak(t), kd = { manual: 'Manual', auto: 'Automatic', seq: 'Sequential', dct: 'Dual-clutch' }[x.type];
+      if (x.fam === 'smg' || x.fam === 'isr') kd = 'Automated manual';
+      return (x.stage ? 'Stage ' + x.stage + ': ' + x.adds + '. ' : '') + f.d + ' ' + kd + ', ' + x.ratios.length + ' gears, ' + Math.round(x.shift * 1000) + ' ms shifts. Holds ' +
+        x.holds + ' lb-ft' + (x.est ? ' (estimated: no published figure)' : '') + (w ? '; the ' + w.name.toLowerCase() + ' go first' : '') + '.' +
+        (x.adj ? ' Adjustable gear ratios.' : '') + (x.mount === 'T' ? ' A transaxle, for a sideways engine.' : '');
+    }
     var kind = { manual: 'Manual', auto: 'Automatic', seq: 'Sequential', dct: 'Dual-clutch' }[x.type];
     return kind + ', ' + x.ratios.length + ' gears, ' + Math.round(x.shift * 1000) + ' ms shifts, holds ' + x.maxTq + ' Nm' +
       (x.adj ? '. Adjustable gear ratios.' : '.') + (x.mount === 'T' ? ' A transaxle, for a sideways engine.' : '') +
@@ -1537,12 +1661,25 @@
     // sequential (still on a clutch); the strongest of its kind otherwise
     // (a dual-clutch only ever steps up to a sequential: a manual shifts slower)
     var fam = tr.type === 'auto' ? ['auto'] : tr.type === 'dct' ? ['dct', 'seq'] : [tr.type, 'manual', 'seq'];
-    for (var f = 0; f < fam.length; f++) {
-      var ok = DR.TRANS_SHOP.filter(function (t) { return DR.transFits(inst, t) && DR.TRANS[t].type === fam[f] && DR.TRANS[t].maxTq >= need; }).sort(function (a, b) { return DR.TRANS[a].price - DR.TRANS[b].price; });
-      if (ok.length) return ok[0];
+    if (inst.ai || !tr.fam) {
+      for (var f = 0; f < fam.length; f++) {
+        var ok = DR.TRANS_SHOP.filter(function (t) { return DR.transFits(inst, t) && DR.TRANS[t].type === fam[f] && DR.TRANS[t].maxTq >= need; }).sort(function (a, b) { return DR.TRANS[a].price - DR.TRANS[b].price; });
+        if (ok.length) return ok[0];
+      }
+      return DR.TRANS_SHOP.filter(function (t) { return DR.transFits(inst, t) && fam.indexOf(DR.TRANS[t].type) >= 0; }).sort(function (a, b) { return DR.TRANS[b].maxTq - DR.TRANS[a].maxTq; })[0];
     }
-    return DR.TRANS_SHOP.filter(function (t) { return DR.transFits(inst, t) && fam.indexOf(DR.TRANS[t].type) >= 0; }).sort(function (a, b) { return DR.TRANS[b].maxTq - DR.TRANS[a].maxTq; })[0];
+    // (owner, Dec 7) the cheapest box or stage that holds it: building up
+    // the box in the car first, then another box (with its adapter)
+    var cur = DR.partId('trans', inst), opts = DR.partOptions('trans', inst).filter(function (o) { var T = DR.TRANS[o.id]; return o.id !== cur && T && T.fam && (o.price || o.build) && DR.transFits(inst, o.id) && T.holds >= tr.holds; });
+    var cost = function (o) { return (o.price || 0) + (o.install || 0); };
+    for (var k = 0; k < fam.length; k++) {
+      var hold = opts.filter(function (o) { return DR.TRANS[o.id].type === fam[k] && DR.TRANS[o.id].maxTq >= need; }).sort(function (a, b) { return cost(a) - cost(b); });
+      if (hold.length) return hold[0].id;
+    }
+    var best = opts.filter(function (o) { return fam.indexOf(DR.TRANS[o.id].type) >= 0; }).sort(function (a, b) { return DR.TRANS[b.id].maxTq - DR.TRANS[a.id].maxTq; })[0];
+    return best ? best.id : null;
   }
+
   function clutchFor(min) { return function (inst) {
     var need = torqueNm(inst) * 1.1, opts = C.clutch.options;
     for (var i = min; i < opts.length; i++) if (opts[i].cap >= need) return opts[i].id;

@@ -601,7 +601,7 @@
     S.dsl = null;
     if (e.diesel) {
       var tlev = ai ? 2 : (ecu.dslTune || 0), capHp = Math.min(S.fuelInj, S.fuelPump);
-      var manCal = tlev === 0 && DR.facTrans && DR.facTrans(inst) === 'm6_g56' && inst.engine === stockEng.id;
+      var manCal = tlev === 0 && DR.facTrans && (DR.facTrans(inst) === 'm6_g56' || DR.facTrans(inst) === 'g56') && inst.engine === stockEng.id;
       var reqHp = tlev === 0 ? (manCal ? 350 : e.hp) : tlev === 1 ? Math.max(e.hp * 1.35, e.hp + 120) * (1 + 0.15 * B) : capHp;
       reqHp = Math.min(reqHp, capHp);
       S.dsl = { tune: tlev, hp: reqHp, cap: capHp, manCal: manCal, fuelK: 1, tqCap: manCal ? 660 / 0.7376 : 0,
@@ -1011,7 +1011,11 @@
   function withRatios(S, ratios) { var o = Object.create(S); o.ratios = ratios; return o; }
   // a box's ratios in a car: the factory box keeps the car's own gearing
   DR.boxRatios = function (trId, car) {
-    var r = trId === car.trans && car.gears ? car.gears : DR.TRANS[trId].ratios;
+    // (a stage built on the factory box keeps its gearing; rivals' builds
+    // name the older factory box, transAi)
+    var t = DR.TRANS[trId], f = DR.TRANS[car.trans];
+    var own = trId === car.trans || trId === car.transAi || (t.fam && f && f.fam === t.fam);
+    var r = own && car.gears ? car.gears : t.ratios;
     return r.slice();
   };
 
@@ -1228,7 +1232,7 @@
     if (S.icWasted) out.ic = 'Does nothing on a draw-through';
     if (S.plateW) out.restrictor = 'Holds it to ' + Math.round(S.peakHp) + ' hp (' + Math.round(S.plateK * 100) + '% air)';
     if (r.axle > 0.005) out.rearend = 'Axles may snap';
-    if (r.trans > 0.005) out.trans = 'Too much torque';
+    if (r.trans > 0.005) { var tw = DR.transWeak && DR.transWeak(S.transId); out.trans = tw ? 'Too much torque: the ' + tw.name.toLowerCase() + ' hold' + (/s$/.test(tw.name) ? '' : 's') + ' ' + tw.holds + ' lb-ft' : 'Too much torque'; }
     // a diesel's exhaust temperature: a drag pass lives with 1,600 F, past
     // ~1,700 F pistons melt and turbine wheels crack
     if (S.dsl) {
@@ -1285,6 +1289,9 @@
   };
 
   // The worst failure chance per run, whatever breaks.
+  // the torque a gearbox takes (lb-ft at the crank): the engine's peak plus
+  // the nitrous (the same load its risk is figured on)
+  DR.transLoad = function (S) { return S.peakTq + (S.nosW ? S.nosW / (4000 * Math.PI / 30) * 0.7376 : 0); };
   DR.riskMax = function (r) { return Math.max(r.engine, r.trans, r.axle || 0, r.chassis || 0); };
   // Probability (0..1) of engine / gearbox failure on a run.
   // Fuel the build needs against what the injectors and pump feed (hp):
@@ -1380,7 +1387,7 @@
     }
     var tqNm = S.peakTq / 0.7376 + (S.nosW ? S.nosW / (4000 * RPM2W) : 0);
     // gearbox ratings carry a little margin: trouble starts 5% past them
-    if (tqNm > S.trMaxTq * 1.05) { r.trans = Math.min(0.75, (tqNm / S.trMaxTq - 1.05) * 1.1); r.notes.push('Torque exceeds what the transmission can hold'); }
+    if (tqNm > S.trMaxTq * 1.05) { r.trans = Math.min(0.75, (tqNm / S.trMaxTq - 1.05) * 1.1); var tw2 = DR.transWeak && DR.transWeak(S.transId); r.notes.push('Torque exceeds what the transmission can hold' + (tw2 ? ' (the ' + tw2.name.toLowerCase() + ' go first)' : '')); }
     // axles take the launch hit: torque x converter multiplication
     var hit = tqNm * (S.trType === 'auto' ? Math.min(1.4, S.TR / 1.5) : 1) * (S.slider ? 0.9 : 1);
     r.axle = 0; r.hit = hit;

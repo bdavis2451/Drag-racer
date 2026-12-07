@@ -180,7 +180,7 @@
   hook('stripCar', function (r, inst) { if (r) G.work(inst, Math.max(2, r * 1.5), 'Stripping ' + r + ' parts'); });
   var repair0 = G.repair;
   // a repair is shop work: the car's there this long
-  G.repairHours = function (inst) { var d = inst && inst.damage; return !d ? 0 : d.engine ? 20 : d.trans ? 10 : d.axle ? 4 : d.chassis ? 16 : 6; };
+  G.repairHours = function (inst) { var d = inst && inst.damage; return !d ? 0 : d.engine ? 20 : d.trans ? (d.grenade ? 12 : 10) : d.axle ? 4 : d.chassis ? 16 : 6; };
   G.repair = function (inst) {
     var d = inst.damage, h = G.repairHours(inst);
     var r = repair0.apply(this, arguments);

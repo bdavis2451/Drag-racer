@@ -1183,8 +1183,10 @@
         }
       }
       if (damaged) {
+        // (owner, Dec 7) a gearbox break: which part went and what it took
+        if (damaged.trans && DR.transBreak) damaged = DR.transBreak(inst);
         inst.damage = damaged;
-        var what = damaged.engine ? 'Engine blown.' : damaged.axle ? 'Snapped an axle.' : damaged.chassis ? 'Cracked the chassis.' : 'Transmission broken.', fix = G.repairCost(inst);
+        var what = damaged.engine ? 'Engine blown.' : damaged.axle ? 'Snapped an axle.' : damaged.chassis ? 'Cracked the chassis.' : DR.transBreakText ? DR.transBreakText(damaged) : 'Transmission broken.', fix = G.repairCost(inst);
         // auto-repair (Settings): the shop fixes it straight away when you can pay
         // (not in the middle of a race day: the car's at the track, its pit
         // is where it gets fixed)

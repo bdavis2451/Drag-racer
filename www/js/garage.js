@@ -389,6 +389,8 @@
     }
     if (dhp) out.push(h('span', { class: dhp > 0 ? 'good' : 'bad' }, (dhp > 0 ? '+' : '') + dhp + ' hp'));
     if (dlb) out.push(h('span', { class: dlb < 0 ? 'good' : 'bad' }, (dlb > 0 ? '+' : '') + dlb + ' lb'));
+    // a gearbox: what it holds (lb-ft at the crank)
+    if (cat === 'trans' && DR.TRANS[id] && DR.TRANS[id].holds) out.unshift(h('span', { class: 'acc' }, 'holds ' + DR.TRANS[id].holds + ' lb-ft'));
     // a gear set: its ratio (a quick-change: adjustable)
     if (cat === 'gears') out.unshift(h('span', { class: 'acc' }, S1.qc ? 'adjustable' : S1.fdSet.toFixed(2) + ':1'));
     // then the limit the part moves: its own rating first (an upgrade that
@@ -433,6 +435,25 @@
   }
 
   // ---------------------------------------------------------------- GARAGE (hub)
+  // (owner, Dec 7) a broken gearbox is apart anyway: the repair can build it
+  // up a stage for the difference (no second trip in and out)
+  function apart(closeIt) {
+    var inst = G.car(), d = inst.damage;
+    if (!d || !d.trans || !d.tparts || !DR.transNext) return null;
+    var cur = DR.partId('trans', inst), fix = G.repairCost(inst);
+    var opts = DR.transNext(inst).filter(function (sid) { return G.partUnlocked('trans', DR.TRANS[sid].lvl || 1, sid); });
+    if (!opts.length) return null;
+    return h('div', { class: 'col', style: { marginTop: '8px' } }, h('div', { class: 'plvl' }, 'WHILE IT\'S APART'),
+      opts.map(function (sid) {
+        var X = DR.TRANS[sid], step = G.partPrice('trans', { price: DR.transStep(cur, sid) }), tot = fix + step;
+        return h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', {}, 'Repair and build Stage ' + X.stage + ' (holds ' + X.holds + ' lb-ft)'),
+          btn(DR.money(tot), function () {
+            if (!G.canAfford(tot)) return UI.toast('Not enough money');
+            if (!G.repair(inst)) return UI.toast('Not enough money');
+            var r = G.transBuild(inst, sid, { noJob: true }); A.cash(); UI.toast(r.ok ? 'Repaired and built: Stage ' + X.stage + ', holds ' + X.holds + ' lb-ft' : r.msg); closeIt(); UI.refresh();
+          }, 'small go' + (G.canAfford(tot) ? '' : ' disabled')));
+      }));
+  }
   UI.Garage = function () {
     var inst = G.car(), S = G.spec(inst), cars = G.state.cars, idx = cars.indexOf(inst);
     var cv = UI.dragCam(DR.roomCanvas(inst, { theme: 'garage' }));
@@ -440,13 +461,14 @@
     var dmg = null;
     if (inst.damage) {
       var cost = G.repairCost(inst);
-      dmg = h('div', { class: 'gdmg warnbox' }, (inst.damage.engine ? 'ENGINE BLOWN! ' : inst.damage.axle ? 'BROKEN AXLE! ' : inst.damage.chassis ? 'CRACKED CHASSIS! ' : 'TRANSMISSION BROKEN! ') + 'Repair: ' + DR.money(cost) + ' ',
+      dmg = h('div', { class: 'gdmg warnbox' }, (inst.damage.engine ? 'ENGINE BLOWN! ' : inst.damage.axle ? 'BROKEN AXLE! ' : inst.damage.chassis ? 'CRACKED CHASSIS! ' : 'TRANSMISSION BROKEN! ' + (inst.damage.tparts ? DR.transBreakText(inst.damage) + ' ' : '')) + 'Repair: ' + DR.money(cost) + ' ',
         btn('Repair', function () { if (G.repair(inst)) { A.cash(); UI.refresh(); } else UI.toast('Not enough money: the bank (Home > Bank) lends, or sell parts or a car'); }, 'small go'),
         btn('Bill', function () {
           var bill = G.repairBill(inst), close = UI.modal([h('div', { class: 'pix acc' }, 'SHOP BILL'),
             bill.lines.map(function (l) { return h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', {}, l[0]), h('span', {}, DR.money(l[1]))); }),
             !G.canAfford(cost) ? h('div', { class: 'warn gsmall' }, 'You\'re ' + DR.money(cost - G.state.money) + ' short: the bank (Home > Bank) lends, or sell parts or a car.') : null,
             h('div', { class: 'row', style: { justifyContent: 'space-between', borderTop: '1px solid #444', marginTop: '4px' } }, h('span', { class: 'acc' }, 'Total'), h('span', { class: 'acc' }, DR.money(bill.total))),
+            apart(function () { close(); }),
             h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('Close', function () { close(); }))]);
         }, 'small'));
     }
@@ -596,7 +618,20 @@
       if (!fitsNow.length) fold.open = true;
       return h('div', {}, h('h3', { class: 'pgroup' }, 'Fits your ' + wd + ' in wheels'), top, others.length ? fold : null);
     }
+    if (cat === 'trans' && DR.TFAM && !inst.ai) return transGrid();
     return cardsFor(opts, true);
+    // (owner, Dec 7: docs/features/trans-system.md) your box first (tap it to
+    // build it up), then every real box this car can take: its engine's
+    // own, the race boxes, and the rest with an adapter (folded away)
+    function transGrid() {
+      var vis = opts.filter(function (o) { return !o.hide && o.price && o.id !== curId; });
+      var byG = function (g) { return vis.filter(function (o) { return o.group === g; }).sort(function (a, b) { return (lvlOf(a) - lvlOf(b)) || (a.price - b.price); }).map(function (o) { return Object.assign({}, o, { group: null }); }); };
+      var fits = byG('Fits your engine'), race = byG('Race boxes'), ad = byG('With an adapter');
+      return h('div', {},
+        fits.length ? h('h3', { class: 'pgroup' }, 'Fits your engine') : null, fits.length ? cardsFor(fits, false) : null,
+        race.length ? h('h3', { class: 'pgroup' }, 'Race boxes') : null, race.length ? cardsFor(race, false) : null,
+        ad.length ? h('details', { class: 'tirefold' }, h('summary', { class: 'pgroup' }, 'With an adapter (another engine\'s box) ▸ ' + ad.length), cardsFor(ad, false)) : null);
+    }
     function tireSteps() {
       // (a new visit to the slot starts on the types; a refresh, like a
       // purchase or the set switch, keeps the step)
@@ -702,7 +737,7 @@
     function cardsFor(list, emptyNote) {
     var grid = h('div', { class: 'pgrid' }), wrap = null, lastGroup = null;
     list.forEach(function (o) {
-      if (!o.price) return;
+      if (!o.price || o.hide) return;
       // turbos come in sections: single, twin, then the superchargers
       if (o.group && o.group !== lastGroup) {
         if (!wrap) wrap = h('div', {});
@@ -875,6 +910,49 @@
     return h('div', { class: 'col' }, added.map(function (t) { return h('div', { class: 'warnbox' }, 'Can\'t race like this: ' + t + '.'); }),
       fixed.map(function (t) { return h('div', { class: 'good' }, 'Fixes: ' + t + '.'); }));
   }
+  // (owner, Dec 7) a gearbox's window: what it holds against your engine,
+  // its build (Stock, Stage 1-4: tap the next one to build the box in the
+  // car; on a box in the shop, to see that build), and the parts inside
+  function transBlock(inst, id, closeIt) {
+    var T = DR.TRANS[id]; if (!T || !T.fam) return null;
+    var cur = DR.partId('trans', inst), onCar = id === cur, S1 = DR.buildSpec(hypothetical(inst, 'trans', id)), load = Math.round(DR.transLoad(S1)), f = DR.TFAM[T.fam];
+    var over = load > T.holds * 1.05, pct = Math.min(100, Math.round(100 * load / Math.max(1, T.holds) / 1.5));
+    var out = [];
+    out.push(h('div', { class: 'tholds' + (over ? ' over' : '') },
+      h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', {}, 'Holds ' + T.holds + ' lb-ft' + (T.est ? ' (est.)' : '')), h('span', { class: over ? 'bad' : 'dim' }, 'your engine makes ' + load)),
+      h('div', { class: 'tbar' }, h('i', { style: { width: pct + '%' } }), h('u', { style: { left: Math.round(100 / 1.5) + '%' } })),
+      over ? h('div', { class: 'bad gsmall' }, 'About ' + Math.max(1, Math.round(S1.risk.trans * 100)) + '% chance of breaking each pass.') : null));
+    // the build row
+    var curT = DR.TRANS[cur], fac = DR.stockPart('trans', inst), ownFam = !!curT && curT.fam === T.fam;
+    var stockId = ownFam ? (DR.TRANS[fac].fam === T.fam ? fac : T.fam) : (T.grade || T.fam);
+    var curSt = ownFam ? (curT.stage || 0) : (T.stage || 0), next = ownFam ? DR.transNext(inst) : [], min = DR.transOffer(inst, T.fam).minStage || 0;
+    var chips = [stockId].concat(DR.transStages(stockId)).map(function (sid) {
+      var X = DR.TRANS[sid], st = X.stage || 0, here = st === curSt;
+      if (st < min && !here) return null;
+      var locked = st > 0 && !G.partUnlocked('trans', X.lvl || 1, sid), canBuild = ownFam && next.indexOf(sid) >= 0;
+      var price = canBuild ? G.partPrice('trans', { price: DR.transStep(cur, sid) }) : 0, lab = st ? 'Stage ' + st : 'Stock';
+      return h('button', { class: 'tchip' + (here ? ' on' : '') + (locked ? ' locked' : '') + (ownFam && st < curSt ? ' done' : ''), onclick: function () {
+        if (here) return;
+        if (locked) return UI.toast(lab + ' unlocks in the career: ' + G.unlockWhere('trans', X.lvl || 1, sid));
+        if (canBuild) {
+          return UI.confirm('Build ' + lab + ': ' + X.adds + '. Holds ' + X.holds + ' lb-ft. ' + DR.money(price) + ', ' + DR.TRANS_STAGE_H + ' h in the shop (the box comes out, gets built and goes back in).', function () {
+            var r = G.transBuild(inst, sid); UI.toast(r.msg); if (r.ok) { A.cash(); closeIt(); UI.refresh(); }
+          }, 'Build it');
+        }
+        if (!ownFam) { closeIt(); partModal(inst, 'trans', sid); }
+      } }, h('b', {}, lab), h('span', {}, X.holds + ''), canBuild ? h('span', { class: G.canAfford(price) ? 'good' : 'bad' }, '+' + DR.money(price)) : locked ? h('span', {}, '🔒') : null);
+    }).filter(Boolean);
+    out.push(h('div', { class: 'plvl', style: { marginTop: '6px' } }, onCar ? 'BUILD YOUR BOX (lb-ft it holds)' : 'BUILDS (lb-ft it holds)'), h('div', { class: 'tchips' }, chips));
+    if (curSt >= (f.st || []).length && f.top) out.push(h('div', { class: 'dim gsmall' }, f.top));
+    // what's inside
+    var ins = DR.transInside(id);
+    out.push(h('details', { class: 'tinside' }, h('summary', { class: 'pgroup' }, 'What\'s inside ▸'),
+      ins.map(function (x, i) {
+        return h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: i === 0 ? 'bad' : '' }, x.name + (i === 0 ? ' (goes first)' : '')),
+          h('span', { class: 'dim' }, (x.stage ? 'Stage ' + x.stage : 'Stock') + ' · ' + x.holds + ' lb-ft'));
+      })));
+    return h('div', { class: 'col' }, out);
+  }
   function partModal(inst, cat, id) {
     var opt = DR.getOption(cat, inst, id), lvl = lvlOf(opt), locked = !G.partUnlocked(cat, lvl, id);
     var S0 = G.spec(inst), copy = hypothetical(inst, cat, id), S1 = DR.buildSpec(copy);
@@ -905,6 +983,7 @@
       h('div', { class: 'row', style: { alignItems: 'center' } }, h('div', { class: 'pic big' }, iconEl(cat, lvl, id, 72)),
         h('div', { class: 'grow' }, h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl] + ' • ' + DR.catName(cat, inst)), h('div', { class: 'pix acc' }, opt.name),
           opt.desc ? h('div', { style: { marginTop: '4px' } }, opt.desc) : null)),
+      cat === 'trans' && !inst.ai ? transBlock(inst, id, function () { close(); }) : null,
       fits && cat === 'engine' ? engineRows(S0, S1, opt) : fits ? UI.statsGrid([
         ['Power', deltaRow(S0.peakHp + S0.nosHp, S1.peakHp + S1.nosHp, ' hp')],
         S0.red !== S1.red ? ['Rev limiter', deltaRow(S0.red, S1.red, ' rpm')] : null,
@@ -934,12 +1013,12 @@
         cat === 'fi' ? 'Needs an ECU tune: on the stock ECU it can only run about 5 psi. Plan on injectors and a fuel pump too.' : 'Needs an ECU tune (Fuel & Spark > ECU: a flash or a standalone). Without one ' + (cat === 'injectors' ? 'it runs pig-rich and loses power.' : cat === 'fueltype' ? 'it runs lean and can burn a piston.' : 'the stock ECU can\'t run it properly.')) : null,
       locked ? h('div', { class: 'warnbox' }, '🔒 ' + DR.LEVEL_NAMES[lvl] + '-level ' + ({ drag: 'drag ', circuit: 'circuit ' }[DR.partDisc(cat, id)] || '') + (DR.UNLOCK_NAMES[DR.groupOf(cat)] || '').toLowerCase() + ' parts unlock in the career: ' + G.unlockWhere(cat, lvl, id) + '.') :
         h('div', { class: 'row', style: { flexWrap: 'wrap' } },
-          btn('Buy ' + DR.money(price), function () { buy(false); }, 'go' + (G.canAfford(price) ? '' : ' disabled')),
+          opt.build || (cat === 'trans' && installed) ? null : btn('Buy ' + DR.money(price), function () { buy(false); }, 'go' + (G.canAfford(price) ? '' : ' disabled')),
           fits && !installed && owned && !(opt.fit && opt.fit.block) ? btn('Install Yours' + (opt.install ? ' ' + DR.money(opt.install) : ''), function () {
             var it = G.state.inv.filter(function (x) { return x.cat === cat && x.id === id; })[0];
             fitAsk(inst, cat, function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); close(); UI.refresh(); });
           }, 'primary') : null,
-          fits && !installed && !owned && !(opt.fit && opt.fit.block) ? btn('Buy & Install' + (total !== opt.price ? ' ' + DR.money(total) : ''), function () { buy(true); }, 'primary' + (G.canAfford(total) ? '' : ' disabled')) : null),
+          fits && !installed && !owned && !opt.build && !(opt.fit && opt.fit.block) ? btn('Buy & Install' + (total !== opt.price ? ' ' + DR.money(total) : ''), function () { buy(true); }, 'primary' + (G.canAfford(total) ? '' : ' disabled')) : null),
       btn('Close', function () { close(); }, 'small')));
   }
 
@@ -1092,7 +1171,9 @@
             else if (used) UI.confirm('Take off the ' + opt.name + '?' + used, go, 'Remove');
             else go();
           }, 'small red');
-        })()),
+        })(),
+        // (owner, Dec 7) the gearbox: its window (holds, the build, what's inside)
+        bayCat === 'trans' && DR.TFAM && !inst.ai && (DR.TRANS[id] || {}).fam ? btn(DR.transNext(inst).length ? 'Build it up' : 'What\'s inside', function () { partModal(inst, 'trans', id); }, 'small go') : null),
       null);
     // (QoL round 2) the shelf's block only when it has something for this slot
     var items = G.invFor(bayCat);
@@ -1104,8 +1185,9 @@
         h('div', { class: 'name' }, h('div', {}, G.partName(it)), why ? h('div', { class: 'warn', style: { fontSize: '15px' } }, why) : gainLine(inst, it.cat, it.id)),
         why ? null : btn('Install', function () {
           var go = function () { fitAsk(inst, it.cat, function () { var r = G.installPart(inst, it.uid); UI.toast(r.msg); if (r.ok) A.click(); UI.refresh(); }); };
-          var fee = it.cat === 'engine' ? DR.swapFit(inst, it.id).install : 0;
-          if (it.cat === 'engine') UI.confirm('Swap in the ' + G.partName(it) + '?' + (fee ? ' The install costs ' + DR.money(fee) + '.' : '') + ' Your current engine parts come off with the old engine.', go, 'Swap');
+          var fee = it.cat === 'engine' ? DR.swapFit(inst, it.id).install : it.cat === 'trans' && G.transAdapter ? G.transAdapter(inst, it.id) : 0;
+          if (it.cat === 'trans' && fee) UI.confirm('Fit the ' + G.partName(it) + '? It needs ' + DR.TRANS_ADAPTER + ': ' + DR.money(fee) + '.', go, 'Fit it');
+          else if (it.cat === 'engine') UI.confirm('Swap in the ' + G.partName(it) + '?' + (fee ? ' The install costs ' + DR.money(fee) + '.' : '') + ' Your current engine parts come off with the old engine.', go, 'Swap');
           else go();
         }, 'small go'),
         btn('Sell ' + DR.money(G.partSellValue(it)), function () {

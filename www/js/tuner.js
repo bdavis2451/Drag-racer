@@ -633,7 +633,7 @@
     G.addWear(inst, S, sim, 1);
     DR.Team.learnDrag(d, false);
     var res = { et: sim.finished ? sim.et : 99, sixty: sim.splits['60ft'] ? sim.splits['60ft'].t : 9, aborted: abortWhy(sim) || (DR.Logbook.level(inst) >= 2 && (sim.wspin || 0) > 0.3 ? 'the tires spun' : '') };
-    if (sim.blown || sim.broke) { inst.damage = sim.blown ? { engine: true } : { trans: true }; res.broke = true; }
+    if (sim.blown || sim.broke) { inst.damage = sim.blown ? { engine: true } : DR.transBreak ? DR.transBreak(inst) : { trans: true }; res.broke = true; }
     return res;
   };
   function abortWhy(sim) { return sim.blown || sim.broke ? 'it broke' : !sim.finished ? 'didn\'t finish' : sim.shakeMax > 0.6 ? 'tire shake' : ''; }

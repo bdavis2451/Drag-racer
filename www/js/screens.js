@@ -1033,8 +1033,10 @@
   function boxLine(t) {
     var T = DR.TRANS[t], n = T.ratios.length + '-speed ';
     // the Ram's manual: the factory ran its engine on a milder calibration
-    if (t === 'm6_g56') return [n + 'manual (G56)', 'You shift, with a clutch. The factory detunes the engine for it: 350 hp / 660 lb-ft (a diesel tune unlocks the rest; then the clutch is the limit).'];
-    return T.type === 'manual' ? [n + 'manual', 'You shift, with a clutch.'] : T.type === 'dct' ? [n + 'dual-clutch', 'Shifts itself, very quickly.'] : [n + 'automatic', 'Shifts itself. The torque converter makes launches easier.'];
+    if (t === 'm6_g56' || t === 'g56') return [n + 'manual (G56)', 'You shift, with a clutch. The factory detunes the engine for it: 350 hp / 660 lb-ft (a diesel tune unlocks the rest; then the clutch is the limit).'];
+    var nm = T.fam ? ' (' + T.name.replace(/ \d+-Speed.*$/, '').replace(/ \(.*\)$/, '') + ')' : '';
+    if (T.fam === 'smg') return [n + 'SMG' + nm, 'The same box with a computer working the clutch and the shifts: quicker shifts.'];
+    return T.type === 'manual' ? [n + 'manual' + nm, 'You shift, with a clutch.'] : T.type === 'dct' ? [n + 'dual-clutch' + nm, 'Shifts itself, very quickly.'] : [n + 'automatic' + nm, 'Shifts itself. The torque converter makes launches easier.'];
   }
   // free: the sponsor's free car (either gearbox, no charge)
   function buyPopup(id, free) {
