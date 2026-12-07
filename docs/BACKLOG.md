@@ -70,8 +70,6 @@ the top of each section.
 Nothing (Dec 6).
 
 ## Waiting on a yes or no
-- **Front wheels take 2 h to fit, rear wheels 1 h** (found Dec 6:
-  `fwheels` missing from the job hours). Make both 1 h?
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
@@ -229,6 +227,8 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Front wheels fit in 1 h like the rears** (Dec 7, owner: "make both one
+  hour"; `fwheels` added to calendar.js HOURS).
 - **A wheel or tire on both sets** (Dec 6, owner's report): Use on both
   sets, ask both / this set, remount +1 h a pair at the swap, old saves
   share (`docs/features/shop-drag-circuit.md`).

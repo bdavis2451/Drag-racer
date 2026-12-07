@@ -82,7 +82,7 @@ const PORT = process.env.PORT || 8131;
     if (!/^street18x8 /.test(o.after2.on) || /street18x8/.test(o.after2.off)) bad.push('the 18s on the drag set only ' + JSON.stringify(o.after2));
     if (!/^fwheels:street18x8 ftires:/.test(o.from) || o.fromT !== 'fwheels ftires') bad.push('the circuit set offered the 18s and their tires ' + o.from + ' / ' + o.fromT);
     const u = o.use;
-    if (!/on both sets now/.test(u.msg) || !/"fwheels":true/.test(u.share) || !/"ftires":true/.test(u.share) || u.cc !== u.on || u.paid !== 0 || u.spent !== 0 || u.jobs.split(',').length !== 2) bad.push('use on both ' + JSON.stringify(u));
+    if (!/on both sets now/.test(u.msg) || !/"fwheels":true/.test(u.share) || !/"ftires":true/.test(u.share) || u.cc !== u.on || u.paid !== 0 || u.spent !== 0 || u.jobs !== '1,1') bad.push('use on both ' + JSON.stringify(u));
     if ((u.shelfW.match(/stock|fac/g) || []).length < 1) bad.push('the circuit set\'s old wheels to the shelf ' + u.shelfW);
     if (!/rtires \(wheels shared\)/.test(o.rem.remounts) || o.rem.hours !== 1.5 || !/remounted/.test(o.rem.line) || o.rem.quote !== 170) bad.push('remount ' + JSON.stringify(o.rem));
     if (o.swap.min !== 90 || o.swap.on !== 'circuit' || !/^street18x8 /.test(o.swap.fw)) bad.push('the swap ' + JSON.stringify(o.swap));

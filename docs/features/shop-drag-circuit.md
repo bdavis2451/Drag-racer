@@ -202,8 +202,8 @@ stays on the car when the sets are swapped.
   Move over, the wheel + tire chips). `circuitui.js`: the entry line
   says the real swap time. `game.js`: `wsShareV1` (old saves).
   `guide.js`: Wheels and tires, a line on sharing.
-- Found, not changed (a question): front wheels take 2 h to fit, the
-  rears 1 h (`fwheels` isn't in calendar.js HOURS).
+- Found: front wheels took 2 h to fit, the rears 1 h (`fwheels` wasn't
+  in calendar.js HOURS). Owner (Dec 7): both 1 h; done.
 - Tests: `tools/tests/wsets/ws3.js` (new), ws1 / ws2 updated (their cars
   share the wheels with different tires: the swap is 1 h 30 min, $170).
 

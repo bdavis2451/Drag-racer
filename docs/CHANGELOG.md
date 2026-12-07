@@ -2,6 +2,11 @@
 
 Short notes for testing, newest first.
 
+## Front wheels fit in an hour
+
+- Fitting front wheels is now 1 hour of work, the same as the rears (it
+  was 2). **Try:** fit front wheels and check the work bar says 1 h.
+
 ## A wheel or tire on both sets
 
 - **Use on both sets:** in Upgrade > Parts, a wheel or tire slot, pick the
