@@ -259,6 +259,7 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   for a couple of dollars). So: nothing that would block a store later
   without saying so (real brand names and logos, music or art we don't own,
   tracking or ads); flag such things when they come up.
+  **The renaming list for a store release is at the top of `docs/BACKLOG.md`** (owner asked, Dec 7: cars, engines, gearboxes and the builders named in their texts).
 - **Time in the game:** keep it as is for now (Dec 6); open question,
   parked in BACKLOG.
 - Plain, short replies; questions as multiple choice; "don't mean to
