@@ -66,6 +66,13 @@ run an intercooler on a draw through maybe?"
 - `tuner.js`: on an external gate, a target below the spring takes the
   stiffest spring under it.
 - Guide: the creep and spring line. Test: `tools/tests/refine/boost.js`.
+- **Fix (Dec 7, owner's report: "my 14 psi spring ... wont budge from
+  10psi"):** a spring stiffer than the system takes (the turbo's limit, a
+  carb's: the draw-through's 10 psi) held the gate shut past the cap and
+  left a 10-10 boost range. Now `S.wgMaxI` (physics.js) stops the springs
+  at the stiffest that fits (the draw-through: 10 psi), a stiffer pick runs
+  as that one, Setup's spring row says why (`S.wgCapWhy`), the boost "?"
+  says 5 to N psi. EFI turbo cars keep all five. Test: boost.js (dt14).
 
 [wg]: https://en.wikipedia.org/wiki/Wastegate
 [cobb]: https://www.cobbtuning.com/subaru-tuning-a-quick-look-into-boost-creep/

@@ -638,6 +638,17 @@
         // (an external gate's spring is the player's pick: Setup, Wastegate Spring)
         var wsI = gate.ext && inst.tune && inst.tune.wgSpring != null ? clamp(Math.round(inst.tune.wgSpring), 0, DR.WG_SPRINGS.length - 1) : null;
         S.wgExt = !!gate.ext && !oem;
+        // (owner's bug, Dec 7) a spring stiffer than the system can take (the
+        // turbo's limit, a carb's: a draw-through's 10 psi) would hold the
+        // gate shut past it and leave no boost range: the springs stop at
+        // the stiffest that fits, and a stiffer one picked runs as that one
+        if (S.wgExt) {
+          var capB = comp, okC0;
+          if (cb && fiU.type !== 'none') { okC0 = (fiU.type === 'turbo' || fiU.type === 'cent') ? !!cOpt.blow : !!cOpt.blower; capB = Math.min(capB, okC0 ? cOpt.boost || 0 : S.drawThru ? DR.DT_PSI : 0); S.wgCapWhy = okC0 ? S.carb.name : S.drawThru ? 'the draw-through' : ''; }
+          else S.wgCapWhy = 'the turbo';
+          S.wgMaxI = 0; DR.WG_SPRINGS.forEach(function (p, i) { if (p <= capB + 1e-6) S.wgMaxI = i; });
+          if (wsI != null && wsI > S.wgMaxI) wsI = S.wgMaxI;
+        }
         var spring = wsI != null && S.wgExt ? DR.WG_SPRINGS[wsI] : Math.max(gate.spring || 7, fSpring), ctrl = gate.ctrl || 'none', top;
         if (oem && (DR.partId('wastegate', inst) === 'stock' || e.diesel)) { ctrl = 'ecu'; spring = fSpring; top = tuned ? e.fi.boost * 1.4 : e.fi.boost; }
         // a diesel turbo runs what the fuel drives it to (gate-less or
@@ -1052,7 +1063,7 @@
       show: function (S) { return S.fiType !== 'none'; }, req: 'Requires a turbo or supercharger', group: 'Engine',
       help: 'More boost = more power, but watch how much your engine takes on its fuel (knock) and your internals.' },
     // (owner, Dec 6) an external gate's spring: the least boost it runs
-    { key: 'wgSpring', label: 'Wastegate Spring', unit: '', step: 1, min: function () { return 0; }, max: function () { return DR.WG_SPRINGS.length - 1; },
+    { key: 'wgSpring', label: 'Wastegate Spring', unit: '', step: 1, min: function () { return 0; }, max: function (S) { return S && S.wgMaxI != null ? S.wgMaxI : DR.WG_SPRINGS.length - 1; },
       show: function (S) { return !!S.wgExt; }, req: 'Requires an external wastegate', group: 'Engine',
       fmt: function (v) { return DR.WG_SPRINGS[Math.round(v)] + ' psi'; },
       help: 'The gate opens at spring pressure, so the spring is the least boost it runs. A manual controller goes up to twice the spring, an electronic one to the turbo\'s limit. A soft spring runs low boost cleanly (no creep on an external gate).' },
@@ -1285,7 +1296,7 @@
     } else {
       if (w.ctrl === 'ecu') out.push('Factory turbo: the ECU holds ' + S.eng.fi.boost + ' psi' + (S.tuned ? ', and your flash lets it run up to ' + w.ctrlMax + ' psi.' : '. A flash lets it run about 40% more; a boost controller works too.'));
       else {
-        out.push('Wastegate spring: ' + w.spring + ' psi. The gate opens at spring pressure, so that is the least boost it runs.' + (S.wgExt ? ' Swap it in Setup (Wastegate Spring, 5 to 18 psi).' : ''));
+        out.push('Wastegate spring: ' + w.spring + ' psi. The gate opens at spring pressure, so that is the least boost it runs.' + (S.wgExt ? ' Swap it in Setup (Wastegate Spring, 5 to ' + DR.WG_SPRINGS[S.wgMaxI != null ? S.wgMaxI : DR.WG_SPRINGS.length - 1] + ' psi' + (S.wgMaxI != null && S.wgMaxI < DR.WG_SPRINGS.length - 1 && S.wgCapWhy ? ': ' + S.wgCapWhy + ' takes no more' : '') + ').' : ''));
         out.push(w.ctrl === 'none' ? 'No boost controller: boost stays at the spring. A manual controller doubles it; an electronic one goes to the turbo\'s limit.' :
           w.ctrl === 'mbc' ? 'Manual boost controller: up to twice the spring, ' + w.ctrlMax + ' psi.' : 'Electronic boost controller: any target up to the turbo\'s limit.');
       }

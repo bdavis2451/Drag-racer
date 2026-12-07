@@ -5,6 +5,7 @@
 // both gets it on the shelf); rivals unchanged.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
+const DR_IDX10 = 2;   // 10 psi in DR.WG_SPRINGS (5, 7, 10, 14, 18)
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 844, height: 390 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack)); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
@@ -18,8 +19,11 @@ const PORT = process.env.PORT || 8131;
     o.internal = sp(); inst.parts.wastegate = 'wg1'; o.ext10 = sp();
     inst.tune.wgSpring = DR.WG_SPRINGS.indexOf(7); inst.tune.boost = 7; o.ext7 = sp();
     o.springs = DR.WG_SPRINGS.join(',');
+    // (owner's bug, Dec 7) a 14 psi spring on the draw-through (it takes 10 psi): runs as the 10, the springs stop at 10
+    inst.tune.wgSpring = DR.WG_SPRINGS.indexOf(14); o.dt14 = sp(); o.dtMaxI = G.spec(inst).wgMaxI; o.dtWhy = G.spec(inst).wgCapWhy; inst.tune.wgSpring = DR.WG_SPRINGS.indexOf(7);
     // creep: internal at a low and a high target, ported, external; a big turbo; a small engine
     const cr = (car, fi, gate, boost) => { G.newGame(car); const c = G.car(); c.parts.fi = fi; if (gate) c.parts.wastegate = gate; if (boost != null) c.tune.boost = boost; return G.spec(c).creep; };
+    { G.newGame('fox'); const f = G.car(); f.parts.fi = 't_budget'; f.parts.wastegate = 'wg1'; o.efiMaxI = G.spec(f).wgMaxI; G.newGame('monte'); }
     o.creep = { fox5057at7: cr('fox', 't_budget', null, 7), fox5057at14: cr('fox', 't_budget', 'ws2', 14), fox5057ported10: cr('fox', 't_budget', 'ws3', 10), fox5057int10: cr('fox', 't_budget', 'ws1', 10),
       fox5057ext: cr('fox', 't_budget', 'wg1', 10), fox7685: cr('fox', 't_large', null, 7), kaze5057: cr('kaze', 't_budget', null, 7), pip: cr('pip', 't_budget', null, 7) };
     // the intercooler on a draw-through
@@ -36,6 +40,7 @@ const PORT = process.env.PORT || 8131;
   console.log(JSON.stringify(r, null, 1));
   if (r.internal.ext || !r.ext10.ext || r.ext10.min !== 10) bad.push('spring choice shows ' + JSON.stringify([r.internal, r.ext10]));
   if (r.ext7.min !== 7 || r.ext7.set !== 7 || r.ext7.creep !== 0 || r.ext7.max !== 10) bad.push('a clean 7 psi ' + JSON.stringify(r.ext7));
+  if (r.dt14.min !== 10 || r.dt14.max !== 10 || r.dtMaxI !== DR_IDX10 || r.dtWhy !== 'the draw-through' || r.efiMaxI !== 4) bad.push('springs past the draw-through ' + JSON.stringify([r.dt14, r.dtMaxI, r.dtWhy, r.efiMaxI]));
   const c = r.creep;
   if (!(c.fox5057at7 > c.fox5057at14)) bad.push('a low target creeps more ' + JSON.stringify(c));
   if (!(c.fox5057ported10 > 0 && c.fox5057ported10 <= c.fox5057int10 / 2 + 0.5)) bad.push('ported halves ' + JSON.stringify(c));
