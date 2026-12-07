@@ -156,6 +156,313 @@ Not found yet: the S2000, RX-7 FD, S14, Evo IX, STI, M3, 350Z, F35, NV T-350
 and 02Q gearboxes' ratings, the 6L80's, the Liberty's and the G-Force dog
 box's (question 7).
 
+### 2d. Deeper research (Dec 7, the owner's "dig deeper")
+- **Subaru STI 6-speed (TY856):** no official rating; a forum "550 lb-ft"
+  (source unknown), one failure reported ~720 lb-ft on sticky tires; a tuner
+  blog "450 whp reliably on stock internals", the input and output shafts
+  breakable on hard launches / a stiff clutch.
+  ([iwsti: 6 speed torque rating](https://www.iwsti.com/threads/6-speed-torque-rating.54643/),
+  [NASIOC](https://forums.nasioc.com/forums/showthread.php?t=1475128),
+  [JDM Florida: STI 6-speed vs WRX 5-speed](https://jdmflorida.com/blogs/news/sti-6-speed-vs-wrx-5-speed-which-subaru-transmission-should-you-buy))
+- **Mitsubishi Evo 4-9 5-speed:** "Mitsu rated it at 350-375 ft-lbs" (forum,
+  "iirc"); practical 450-600 whp / ~500 wtq; the clutch usually gives first;
+  3rd and 4th worn after abuse. Upgrades: PPG 1-4 drag gearset (stock 5th),
+  the Albins Extreme set (all five), PPG helical synchro set, the PPG
+  dog box (~1,200 hp).
+  ([EvolutionM: stock gear limits](https://www.evolutionm.net/forums/evo-engine-turbo-drivetrain/762381-stock-transmission-gear-hp-limits.html),
+  [Precision Racing: Evo package](https://precisionracing.com.au/evo-transmission-package/),
+  [Jack's Transmissions: Evo builds](https://www.jackstransmissions.com/transmission-services/evo/evo-8-9-build-services),
+  [DSMtuners](https://www.dsmtuners.com/threads/awd-5-speed-transmission-are-strong.371941/))
+- **Honda S2000 6-speed (Aisin):** no official rating; "keep it around 300
+  lb-ft"; one gave out within months at 280 rw lb-ft driven hard; gearsets
+  only from Honda and PPG; the usual fix is a T56 swap (600+ lb-ft built).
+  ([VWVortex: strength of an S2000 six speed](https://www.vwvortex.com/threads/strength-of-an-s2000-six-speed.3064151/),
+  [DSport: 757 whp S2000](https://dsportmag.com/the-cars/features/757-whp-honda-s2000/))
+- **Mazda RX-7 FD 5-speed:** strips 3rd gear around 400-425 lb-ft (500+
+  whp); "keep it under ~310 lb-ft"; others report 350-450 or ~500 rwhp
+  driven gently. Upgrades: OS Giken close-ratio sets, dog gearsets (a few
+  thousand dollars), or a swap (350Z CD009 with an adapter, a TKO).
+  ([MotoIQ: FD transmission upgrade](https://motoiq.com/project-fd-rx7-restomod-part-18-choosing-a-transmission-upgrade/),
+  [RX7Club: FD 500+ hp](https://www.rx7club.com/3rd-generation-specific-1993-2002-16/fd-transmission-solution-500-hp-905977/),
+  [RX7Club: rebuild/upgrade options](https://www.rx7club.com/3rd-generation-specific-1993-2002-16/transmission-rebuild-upgrade-options-397485/))
+- **Nissan S14 5-speed (FS5W71C):** NISMO: "designed allowable engine torque
+  approx. 30 kgf-m" (~217 lb-ft; its reinforced 6-speed ~40 kgf-m); owners
+  run 300-450 whp on it; a Level 10 build "500+ hp"; an R32 GT-R box bolts on
+  with its bellhousing (~450 whp).
+  ([Japan Parts: NISMO reinforced 6-speed](https://www.japanparts.com/parts/detail/?id=954),
+  [Z31.com: transmissions](https://www.z31.com/transmission.shtml),
+  [NICOclub: S13/14 limits](https://forums.nicoclub.com/s13-14-transmission-limits-t5584.html))
+- **BMW E46 M3 Getrag 420G:** designed for up to 499 Nm (368 lb-ft); the
+  SMG-II is built on it (clutch and hydraulics the weak points).
+  ([Wikipedia: Getrag 420G](https://en.wikipedia.org/wiki/Getrag_420G_transmission))
+- **Wikipedia's transmission pages** (downloaded Dec 7): **F35** (Cobalt
+  SS) 260 lb-ft (353 Nm); **4L60E** 360 lb-ft (later versions with a 7th 3-4
+  clutch and a hardened input shaft 380); **4L80E** 440 (the 4L85E 690);
+  **6L80** 800 Nm (590 lb-ft; the 6L90 1,200 Nm); **ZF 8HP70 / 8HP90** 700 /
+  900 Nm; **48RE** input 450 lb-ft; **4R70W** 700 Nm; **DSG DQ250** paired
+  to engines up to 350 Nm (the DQ500 600 Nm); **Powerglide** cast iron
+  1950-63, aluminum from 1962 (a heavy-duty aluminum one for the 409).
+  **T-56 by car (lb-ft):** '92 Viper 330, '93-95 Viper 550, '93 Camaro M28
+  350 / M29 400, '94-02 Camaro/Firebird 450, C5 Corvette 375, C5 Z06 385,
+  '03-04 Cobra 450, Viper SRT-10 550, later Corvette 370.
+  ([Wikipedia: F35](https://en.wikipedia.org/wiki/F35_transmission),
+  [4L60-E](https://en.wikipedia.org/wiki/GM_4L60-E_transmission),
+  [4L80-E](https://en.wikipedia.org/wiki/GM_4L80-E_transmission),
+  [6L80](https://en.wikipedia.org/wiki/GM_6L80_transmission),
+  [ZF 8HP](https://en.wikipedia.org/wiki/ZF_8HP_transmission),
+  [TorqueFlite](https://en.wikipedia.org/wiki/TorqueFlite),
+  [AOD](https://en.wikipedia.org/wiki/Ford_AOD_transmission),
+  [DSG](https://en.wikipedia.org/wiki/Direct-shift_gearbox),
+  [Powerglide](https://en.wikipedia.org/wiki/Powerglide),
+  [T-56](https://en.wikipedia.org/wiki/Tremec_T-56_transmission))
+- **A factory box must hold its factory engine:** where a real rating sits
+  under the game's stock engine (the Z06's T-56 vs the LS7's 471 lb-ft, the
+  8HP90's 664 vs the game's Hellcat at 693), the factory box gets at least
+  the engine's torque plus a margin, and the engine audit checks the engine.
+- **NA Miata 5-speed:** no official rating; "~200 wheel torque with rough
+  shifts, ~250 without"; drag launches break it around 200-225 wtq; 1st gear
+  the most stressed; the 1999+ box stronger; the 1998 NA car got an
+  RX-7-derived box. ([Miata.net: stock driveline limits](https://forum.miata.net/vb/archive/index.php/t-358332.html),
+  [Miata Turbo: 5-speed with boost](https://www.miataturbo.net/suspension-brakes-drivetrain-49/5-speed-power-capabilities-boost-78835/))
+- **Supra Mk4:** W58 5-speed (NA), Getrag V160 6-speed (turbo), A340E
+  automatic (Toyota's own spec page). No official ratings: the W58 "500
+  lb-ft upper limit" / 578 Nm run fine (owners); the V160 the strongest of
+  them (section 2a). ([Supras.org.nz: MKIV specs](http://mkiv.supras.org.nz/specs.htm),
+  [mkivsupra.net: W58](https://www.mkivsupra.net/topic/241901-how-much-torque-and-hp-are-the-w58-boxes-known-to-hold/))
+- **350Z:** the FS6R31A has no published rating; the later CD009 "around 400
+  lb-ft" stock (has held far more in swaps, 500-600 hp reliably); the
+  RE5R05A automatic 500 Nm (369 lb-ft).
+  ([JDM Florida: CD009](https://jdmflorida.com/blogs/news/cd009-transmission-guide-what-every-swap-needs-to-know),
+  [HGM: RE5R05A](https://hgmelectronics.com/blogs/hgmelectronics/re5r05a-transmission-control-and-the-compushift-pro),
+  [Wikipedia: Jatco 5R05](https://en.wikipedia.org/wiki/Jatco_5R05_transmission))
+- **MT82 (Mustang GT 2011+):** no official Ford/Getrag figure; owners and
+  sellers put it at 375-400 lb-ft at the crank (one recalls "380" from
+  engineer interviews); the MT82-D4 (2018+) improved. Built with upgrades,
+  ~650 hp. ([Mustang6G: torque ratings](https://www.mustang6g.com/forums/threads/transmissions-torque-ratings.38610/),
+  [Bearing Kits: MT82 parts](https://www.bearingkits.co.uk/FORD-GEARBOX-PARTS/FORD-MUSTANG-6-SPEED-MT82-GEARBOX-PARTS/C1-101-1-0.htm))
+- **Lenco CS1 (2-, 3-, 4-speed):** the maker's own ratings: Standard Design
+  "3500+ HP", the newer CS1 "4000+ HP" (blown alcohol and nitro cars, Top
+  Sportsman, Pro Mod); the CS2-CS4 smaller and lighter. Planetary, air or
+  lever shifted, no clutch between gears. ([Lenco: CS1](https://lencoracing.com/cs1),
+  [Lenco: CS1 3-speed](https://lencoracing.com/cs1--3speed))
+- **VW Beetle (Type 1) transaxle:** sized for ~60 hp; stock "about 200 hp"
+  built in a light car, one tuner's "250 safe" for a stock box; the ring and
+  pinion and the small diff gears are the limit, abuse breaks them more
+  than peak power; the axles/CVs often go first. Bigger aftermarket boxes
+  (larger ring and pinion) ~400 hp. ([TheSamba: swing axle upgrades](https://www.thesamba.com/vw/forum/viewtopic.php?p=10017003),
+  [Glamis: The Transaxle Thread](https://glamisdunes.com/threads/the-transaxle-thread.222/),
+  [GRM: VW transaxle](https://grassrootsmotorsports.com/forum/grm/ah-volkswagen-transaxle/88498/page1/))
+- **AE86 T50:** no published rating; lives ~100k miles behind a stock 4A-GE,
+  breaks when pushed well past stock torque (drifting counts as abuse); the
+  W58 swap is the usual stronger box (84 lb vs 65 lb with bellhousing and
+  clutch; then the diff is the weak point). ([Toymods: T50 power rating](https://www.toymods.org.au/forums/threads/43823-T50-Power-rating),
+  [Club4AG: W58 questions](https://club4ag.com/forums/viewtopic.php?p=128524),
+  [MotoIQ: AE86 drivetrain](https://motoiq.com/project-ae86-updating-the-drivetrain-with-sq-engineering-and-battle-garage))
+- **G56 (Ram Cummins 2005-18):** the trucks' rated torque was 610 lb-ft (660
+  for 2018) behind it; rebuilders: "up to 600 lb-ft" stock. The NV5600
+  before it: 550 lb-ft max input (a 650 version never used in Rams).
+  ([DieselHub: G56](https://www.dieselhub.com/transmission/g56.html),
+  [DieselHub: NV5600](https://www.dieselhub.com/transmission/nv5600.html),
+  [Diesel World: G56 problems](https://www.dieselworldmag.com/features/g56-transmission-problems-common-fixes/))
+- **Muncie M20/M21/M22 and the A833:** neither maker ever published a torque
+  rating. The M22 "Rock Crusher" (the heavy-duty, coarser-pitch gear version
+  of the close-ratio M21) took the factory big blocks; the A833 the 440 and
+  the Hemi (the 440/Hemi versions with an 18-spline input; 23-spline is the
+  stronger later one, "fine behind 400 hp"). ([SlashGear: M22](https://www.slashgear.com/1838573/muncie-m22-transmission-called-rock-crusher-reason),
+  [Junkyard Mob: A833](https://junkyardmob.com/misc/mopar-a-833-transmission),
+  [FABO: 833 behind a 440](https://www.forabodiesonly.com/mopar/threads/833-behind-a-stout-440.433385/post-1972483268))
+- **Honda B-series (Y80/S80, Integra Type R):** no factory rating; owners:
+  "don't exceed 400 lb-ft" without a ~$5k build, some stock boxes holding
+  ~600 whp with careful launches; how it's driven breaks them more than the
+  number (shaft braces, the final drive and 2nd/3rd synchros the known
+  failures). The Civic's D-series S20: nothing found (a smaller box).
+  ([Honda-Tech: weak points](https://honda-tech.com/forums/transmission-drivetrain-127/transmission-weak-points-3310464/),
+  [Honda-Tech: H/F series limit](https://honda-tech.com/forums/drag-racing-36/h-f-series-transmission-limit-3318544/),
+  [Honda-Tech: final drive](https://honda-tech.com/forums/forced-induction-16/blew-my-final-drive-opinions-aftermarket-final-drives-turbo-hpde-car-3202126/))
+- **Getrag 233 (R34 GT-R):** about 490 Nm (361 lb-ft) by Getrag (second-hand
+  figure), used up to ~600 lb-ft; shock loads break it more than steady
+  power; billet intermediate housings stop the case twisting.
+  ([SAU: GT-R driveline strength](https://www.sau.com.au/forums/topic/97299-gtr-driveline-strenght),
+  [SAU: R34 GT-R gearbox limits](https://www.sau.com.au/forums/topic/380109-34-gtr-gearbox-limitations))
+- **Liberty:** no published rating on the clutchless 5-speed (the same box as
+  the clutchless 4-speed plus a gear); their Extreme 3-speed "approximately
+  1100 HP and 1000 lb-ft"; the purpose-built Pro Mod 2- and 3-speeds "over
+  4,000 horsepower". **G-Force GF5R:** no rating found.
+  ([Dragzine: Liberty 3 and 5 speeds](https://www.dragzine.com/features/libertys-new-3-and-5-speed-drag-racing-transmissions/),
+  [Competition Plus: Liberty 3 and 2 speeds](https://competitionplus.com/node/32370))
+- **VW 02Q (GTI 6-speed) and the Neon's box:** no rating found; the 02Q is
+  close to the 02M (input bearing changed). The Neon R/T's box (NVG T350)
+  has nothing published; the SRT-4 got its own T850.
+  ([FCP Euro: VW 6-speeds](https://www.fcpeuro.com/blog/definitive-guide-vw-audi-6-speed-manual-transmissions-mq350-02m-02q-0fb),
+  [Car and Driver via Yahoo: SRT-4](https://autos.yahoo.com/2003-dodge-neon-srt-4-120000820.html))
+- **A design rating is where trouble starts, not where it breaks** (the S14's
+  217 lb-ft design vs 300-450 whp run): the game's "holds" is the design
+  number, the chance of breaking grows past it.
+
+### 2e. Build levels: what's inside each step (Gearstar's build sheets, Dec 7)
+Gearstar sells every common automatic in numbered levels, complete with a
+converter, each with a crank rating and a parts list: the real "Stage"
+ladder. Prices are complete boxes (a $650 core and ATF extra); "+" lists
+what each level adds over the one below (the overhaul kit, filter, bands,
+bushings, pump and pan come with every level). From each product page on
+gearstar.com (fetched Dec 7; pages listed in Sources).
+
+| Box | Level | Holds (crank) | Price | Adds |
+|---|---|---|---|---|
+| TH400 | 1 | 400 hp / 400 lb-ft | $4,995 | overhaul, high-energy frictions, shift kit, HD direct drum, HD forward hub, high-volume pump, hardened pump gears |
+| TH400 | 2 | 550 / 500 | $5,495 | (as L1, bigger converter range) |
+| TH400 | 3 | 750 / 700 | $5,995 | racing frictions, reprogrammed valve body, HD-lug low-reverse band, 8-clutch direct drum, 34-element intermediate sprag, hardened race |
+| TH400 | 4 | 1,000 / 1,000 | $7,595 | competition valve body (or full manual), Kevlar front band, 9-clutch direct drum, extra intermediate clutches, high-rev springs, **300M** billet forward hub, input shaft, reinforced forward drum, main shaft |
+| TH400 | 5 | 2,000 / 2,000 | call | all of L4 + **Reid SFI case, bellhousing and tailhousing** |
+| TH350 | 2 | 400 / 375 | $4,995 | shift kit, boost valve, 5-clutch direct, 36-element sprag, hardened race |
+| TH350 | 3 | 500 / 475 | $5,995 | racing frictions, competition shift kit, Kevlar band, HD center support |
+| TH350 | 4 | 700 / 550 | $7,495 | 300M input shaft and forward drum |
+| 200-4R | 2 | 400 / 400 | $5,995 | wide carbon intermediate band, recalibrated valve body, 10-vane pump, hardened stator shaft, HD forward drum |
+| 200-4R | 3 | 550 / 500 | $6,995 | racing frictions, billet servo, 300M input shaft, 300M forward drum and shaft, extra-capacity direct drum |
+| 200-4R | 4 | 750 / 675 | $7,995 | full race shift kit, high-rev governor, 300M overdrive ring gear and planetary, rollerized geartrain, 10-clutch direct drum |
+| 4L60E | 1 | 350 / 325 | $3,495 | hardened sun shell, 29-element sprag, HD 2-4 band, 4-pinion planetaries |
+| 4L60E | 2 | 400 / 400 | $4,095 | extra-capacity 3-4 drum, wide carbon 2-4 band, Corvette servo |
+| 4L60E | 3 | 500 / 500 | $4,395 | racing frictions, 13-vane pump, HD sun shell, reinforced input drum, high-rev springs |
+| 4L60E | 4 | 650 / 600 | $5,495 | **5-pinion** front and rear planetaries, hardened output and reaction shafts, super 4th servo |
+| 4L60E | 5 | 700 / 650 | $7,895 | billet pump rotor and gears, Smart Tech 3-4 drum, super 2nd servo |
+| 4L80E | 2 | 500 / 500 | $5,295 | heat-treated input and main shafts, extra 2nd clutch, HD sprag |
+| 4L80E | 3 | 600 / 600 | $6,295 | racing frictions, recalibrated valve body, bigger forward and third drums, heat-treated forward hub |
+| 4L80E | 4 | 800 / 750 | $7,295 | 300M input shaft, main shaft, forward hub |
+| 4L80E | 5 | 1,000 / 900 | $8,895 | billet direct drum (and more) |
+| 4L80E | Pro | 1,200 / 1,100 | $10,495 | case machined for an SFI bellhousing |
+| 6L80E | 3 | 650 / 600 | $8,095 | every clutch pack expanded, hardened hubs, billet converter |
+| 6L80E | 4 | 750 / 700 | $9,095 | billet pump rotor and 4-5-6 hub, hardened rear planetary |
+| AOD | 2 | 400 / 375 | $6,495 | wide OD band, 4-plate intermediate, HD direct clutch, updated sun shell |
+| AOD | 3 | 500 / 500 | $7,495 | racing frictions, 8-friction direct pack |
+| AOD | 4 | 700 / 600 | $8,495 | carbon OD band, 300M intermediate shaft, heat-treated input shaft, wide reverse drum with mechanical diode |
+| 4R70W | 2-5 | 400/400, 500/450, 650/550, 750/700 | $5,495-9,495 | the AOD's path; L5 billet valve body, Smart Tech drum |
+| 4R100 | 3 | 600 / 550 | $8,495 | 5-plate forward, steel OD planetary, hardened input, 45-element sprag, 6-pinion front planetary |
+| 4R100 | 4 | 700 / 650 | $9,495 | 4-plate intermediate |
+| 6R80 | 3-4 | 650/600, 750/700 | $7,895 / $8,895 | L4: stronger planetary, hardened intermediate shaft |
+| 8L90E | 3-4 | 600/550, 700/650 | $8,095 / $9,095 | |
+| 727 | 2 | 400 / 400 | $7,295 | 4-pinion planetary, HE band, bolt-in sprag |
+| 727 | 4 | 700 / 700 | $9,495 | racing frictions, high-RPM governor, carbon band, reinforced front planetary, **300M input shaft and one-piece drum**, 5-clutch direct |
+| Powerglide | Pro | 2,000 hp | $10,295 | SFI case, 9310 straight-cut gears, 4340 output, transbrake, 300M input shaft, billet hub, 7-clutch high gear |
+
+Read across: **frictions and a shift kit first, then drums, sprags and
+bands, then 300M shafts and billet hubs, then the case**: the same order
+every builder uses. The 727 Level 3 page repeats Level 2 (their error).
+ATI's Powerglides for the race end: Footbrake Pro Glide 600 hp, straight-cut
+Pro Glide 1,200-1,500 ($4,990 in SuperCase form), High Impact 1,700-1,900,
+Superglide 2 2,400, Superglide 4 3,500 ($6,995-8,995).
+([ATI: Superglide 4](https://atiracing.com/products/trans/pg/superglide4.htm),
+[ATI: Footbrake Pro Glide](https://www.atiracing.com/products/trans/pg/footbrake-proglide.htm),
+[Chevy Hardcore: ATI's Powerglides](https://www.chevyhardcore.com/news/ati-racings-versatile-range-of-powerglides/))
+
+### 2f. Manuals, diesels and race boxes: upgrade parts and prices (Dec 7)
+- **Tremec's ladder (V8 manuals):** T-5 (265-330) → TKO 500 / TKO 600 / TKX
+  (all 600 lb-ft for the 600 and TKX; the TKX adds a mid plate) → T56
+  Magnum (700 lb-ft: stronger input shaft, one-piece countershaft, wider
+  gears; the TR6060 it's built from carries the same). Prices not in the
+  results (check: ~$3,000-4,000 new). ([Holley: TKX vs TKO vs T56](https://holley.com/blog/post/inside_tremec_s_new_tkx_five-speed_manual_transmissions_and_how_they_compare_to_the_tko_t56/),
+  [Street Muscle: T-56 Magnum](https://www.streetmusclemag.com/?p=198387),
+  [American Powertrain: TKO vs TKX](https://americanpowertrain.com/tko-vs-tkx))
+- **Gearsets in the stock case (imports):** Honda B-series PPG 4-speed dog
+  box $8,399 ("1000hp", seller), AWD drag version "1500HP"; Albins helical
+  dog set $10,400. Subaru STI 6-speed: PPG straight-cut 1st-4th synchro set
+  $13,120 (synchros extra), PPG V2 drag set $9,349, PPG 6-speed sequential
+  $23,099. ([Drag Cartel: B-series dog box](https://dragcartel.com/products/4-speed-b-series-dog-box),
+  [Speed Science: PPG B-series AWD](https://speedscience.co.nz/collections/close-ratio-gear-kits/products/copy-of-ppg-4-speed-b-series-dog-box-for-honda),
+  [IAG: PPG STI straight-cut](https://www.iagperformance.com/Albins-5-Speed-Subaru-WRX-Synchromesh-Gear-Set-p/21810.htm),
+  [IAG: PPG V2 drag set](https://www.iagperformance.com/ppg-v2-subaru-1st-4th-drag-gear-set-26-spline-07-21-sti),
+  [1320 Motorsports: PPG sequential](https://www.1320motorsports.com.au/products/ppg-subaru-6-speed-sequential-gear-system-post-2006))
+- **Sequentials:** Quaife QBE69G heavy-duty 6-speed RWD from about £8,751,
+  QBE60G £6,929, QBE89G 7-speed £7,551; Quaife's gearkits reuse the stock
+  case, clutch and diff. Holinger SG 365 Nm (endurance life); Samsonas RS90
+  up to 1,400 Nm. ([Quaife: QBE69G](https://shop.quaife.co.uk/shop/gearboxes/sequential/qbe69g/),
+  [Holinger: SG](https://holinger.com.au/showroom/sg),
+  [Tegiwa: Samsonas Type 9](https://tegiwa.com/products/samsonas-type-9-rwd-sequential-gearbox))
+- **68RFE (Ram Cummins), SunCoast's categories:** Cat 1 450 hp $8,295; Cat 2
+  500 hp $9,995; Cat 3 750 hp $12,995 (each + a $3,000 core); others sell
+  a "Stage 3" 900 hp. ([Diesel Power Products: Cat 1](https://dieselpowerproducts.com/products/suncoast-68rfe-cat1-450hp-transmission-with-converter-0819-ram),
+  [Diesel Power Products: Cat 2](https://dieselpowerproducts.com/products/suncoast-68rfe-cat-2-500hp-transmission-with-converter-0819-ram),
+  [SunCoast: Cat 3](https://suncoastdiesel.com/i-30498425-68rfe-category-3-750hp-with-converter.html),
+  [Willys Workshop: Stage 3](https://willysworkshop.com.au/product/68rfe-transmission-stage-3-2019/))
+
+- **Tremec prices:** TKX ~$2,895 (Ford Performance $3,495), 600 lb-ft; a
+  bare T-56 Magnum $3,545 (a 700 hp install kit $6,318; Bowler's upgraded
+  packages ~$12,400). G-Force T5: "600 hp and 500 lb-ft" (no price found).
+  ([Speedway: TKX](https://www.speedwaymotors.com/shop/transmissions-61-64-gm-c-body~8454278-1-949-20-345-117_118),
+  [Ford Performance: TKX](https://www.performanceparts.ford.com/part/M-7003-TKX81),
+  [Bowler: GM transmissions](https://bowlertransmissions.com/collections/gm-transmissions),
+  [JEGS: G-Force](https://www.jegs.com/v/g-force-transmissions))
+- **GT-R GR6 (JustJap's stages):** Stage 1 600 lb-ft $11,999 (Dodson seals,
+  selector rings, filter); Stage 2 800 $18,999; Stage 3 900 $29,999; Stage 4
+  1,200 $38,499; Stage 5 1,500+ $65,000. Colab's KS1 from $28,999 (1,300).
+  The clutch packs go first. ([JustJap: GR6 upgrades](https://justjap.com/pages/gr6-transmission-upgrade),
+  [MotoIQ: a 1,200 lb-ft GR6](https://motoiq.com/project-r35-gt-r-what-is-inside-our-1200-lb-ft-capable-gr-6-transmission),
+  [Colab: KS1](https://colab-garage.squarespace.com/store/p/gr6-ks1-transmission))
+- **ZF 8HP90 (Hellcat):** stock ~1,000 Nm (738 lb-ft) by most sources (900 by
+  ZF's own name); built: Pure Drivetrain Stage 1 ~1,300 hp / 1,100 lb-ft,
+  Stage 2 ~1,500 / 1,300 ($5,999-14,999 for three stages); a complete
+  replacement ~$5,995. ([Jalopnik: 8HP70 vs 8HP90](https://jalopnik.com/2081826/dodge-8hp70-8hp90-differences/),
+  [Street Machine: ZF 8HP](https://www.streetmachine.com.au/features/tech-eight-speed-zf-8hp-transmission),
+  [5150 Autosport: ATS 8HP9x](https://5150autosport.com/products/ats-8hp9x-performance-transmission))
+- **VW DQ250 (DSG) clutch packs:** RTMG Stage 1 620 lb-ft $959; APR $1,500;
+  HPA Stage 1 550 lb-ft $2,499; Dodson Sportsman's Plus 550+ lb-ft $4,500;
+  each needs a transmission tune. ([Edo: Dodson Sportsman's Plus](https://www.edoperformance.com/products/dodson-motorsport-dsg-sportsmans-plus-clutch-kit),
+  [EQ Tuning: RTMG Stage 1](https://eqtuning.com/products/performance-upgrade-kit-for-dsg-dq250-stock-clutches-stage-1-850nm),
+  [Urotuning: HPA](https://urotuning.com/products/hpa-motorsports-performance-clutch-pack-dq250-dsg-transmissions-hva-380))
+- **Lenco, Liberty, Jerico prices:** none published (call for a quote);
+  Jalopnik: the CS1 "in excess of 3,500 horses"; a 5-speed Jerico "almost 3
+  times the price of a DR4". ([Jalopnik: Lenco explained](https://www.jalopnik.com/1961973/what-are-lenco-transmissions/),
+  [Jerico: transmission guide](https://www.jericoperformance.com/startup.html))
+
+- **Powerglides below the Pro end:** JW Performance's Powerglides 600-1,600
+  hp at ~$2,500-7,500; JEGS's own 1,200-1,400 hp race Powerglide $3,960;
+  Hughes competition 1,500+; TCI Pro-X ~2,000; Gearstar's SFI-case
+  Powerglide 1,500 hp, the Pro Series 2,000 ($10,295).
+  ([JEGS: JW Powerglides](https://www.jegs.com/p/JW-Performance/JW-Performance-Competition-Stock-Case-Powerglide-Transmissions/2930395/10002/-1),
+  [JEGS: 1200 hp Powerglide](https://www.jegs.com/i/jegs-555-60319-1200-hp-powerglide-transmission-with-sfi-case),
+  [JEGS: Hughes competition Powerglide](https://Jegs.com/p/Hughes-Performance/Hughes-Performance-Competition-Powerglide-Transmissions/760483/10002/-1),
+  [Gearstar: Powerglide](https://gearstar.com/chevrolet-powerglide-performance-transmission/))
+- **Bellhousing adapters:** bolt-on kits sit around $250-500 (Summit's
+  adapter listings: GM TH350/TH400/700R4 to a Ford 289/302, a Mopar LA to a
+  Powerglide, a Toyota R150 to a small block Chevy); FTI's 2JZ to Powerglide
+  $279. A special converter or flexplate often goes with it.
+  ([Summit: bellhousing adapters $250-500](https://www.summitracing.com/search/part-type/bellhousing-adapters/price-range/250-500),
+  [Summit: Toyota bellhousing adapters](https://www.summitracing.com/search/part-type/bellhousing-adapters/sfi-approved/no/bellhousing-bolt-pattern/toyota))
+- **10R80 (Mustang 2018+):** no common ladder; Tier One Stage 1 600 hp, Stage
+  2 725-750 hp $10,699; RSA Stage 3 "1300 whp" $5,350 (core in); Monster's
+  StreetMonster from $4,799. ([Blessed: Tier One Stage 2](https://blessedperformance.com/tier-one-stage-2-transmission-10r80-725hp-2018-to-2024-mustang),
+  [Beefcake: RSA Stage 3](https://www.beefcakeracing.com/rsa-10r80stage3),
+  [Monster: 10R80](https://monstertransmission.com/collections/transmissions-ford-10r80))
+- **Supra V160:** rare and dear: rebuilt or new "well over $8,000"; a used
+  one ~$4,000 with new synchros; a gearset ~$6,000 (2012 quote). Third-gear
+  synchros the known wear point. ([Granna's: V160 rebuild cost](https://grannasracing.com/blogs/news/how-much-will-that-v160-rebuild-cost),
+  [Club Lexus: V160 pricing](https://clublexus.com/forums/performance-and-maintenance/613542-pricing-for-v160-6-speed-v160-getrag-transmission-rebuilt-or-new.html),
+  [mkivsupra.net: V161 prices](https://mkivsupra.net/topic/238964-v161-prices))
+
+- **VW Beetle, built transaxles:** Rancho's Pro Street (4-spider super diff)
+  $996 exchange, another street unit $1,349 exchange; the street/strip one
+  (super diff or spool, an aluminum "Rhino" case) call for price; a
+  "PRObuilt" box $2,500 no core. No hp ratings: owners run ~150-180 hp
+  through a super diff. ([Rancho: VW transaxles](https://ranchotransaxles.com/?p=1300),
+  [Rancho: street/strip](https://ranchotransaxles.com/?p=12762),
+  [TheSamba: PRObuilt](https://www.thesamba.com/vw/classifieds/detail.php?id=1949943))
+- **Miata, past the 5-speed:** one owner broke a 5-speed at 260 whp; the
+  later 6-speed is "the stronger of the 2" on turbo cars; Mazda Motorsports
+  sells a competition gearset with stronger tooth roots (no number); Quaife
+  sells a synchro gearkit for the NA/NB 5-speed and the QBE60G sequential.
+  ([GRM: turbo Miata reliability](https://grassrootsmotorsports.com/forum/grm/turbo-miata-reliability-question/27921/page1),
+  [SPS: MX-5 gearbox guide](https://sps-motorsportshop.com/en/blog/MX-5-Transmission-Guide-Which-Gearbox-Handles-Your-Power-Upgrade-SPS-Motorsport),
+  [Mazda Motorsports: competition gearset](https://www.mazdamotorsports.com/2025/07/09/competition-spec-miata-5-speed-gearset-sm-legal/),
+  [Quaife: MX-5 gearkit](https://shop.quaife.co.uk/shop/gear-kits/h-pattern-2/synchromesh-2/mazda-mx5-miata-na-nb-5-speed-synchromesh-quaife-gearkit/))
+- **Muncie M22 today:** Silver Sport builds new M22-style 4-speeds (no price
+  in the results); originals are rare and dear and need a rebuild.
+  ([DX Engineering: the Rock Crusher is back](https://www.dxengineering.com/techarticles/newproductreleases/silver-sport-transmissions-m22-four-speed-transmissions-the-rock-crusher-is-back))
+
+**Gaps left (Dec 7):** no number anywhere for the T50, S20, Metro, Neon T350,
+02Q, A833, Muncie M20/M21, R154, Liberty 5-speed or G-Force GF5R. These get
+**best estimates from the evidence** above (owners' failure reports, the
+engines they were built for, the boxes they share parts with), marked
+"est." in the plan.
+
 ### 2b. What breaks and what it takes with it
 - **Clutches and bands burn** (slip, heat): a rebuild replaces the frictions
   and steels; the hard parts live. The fluid gets the debris.
