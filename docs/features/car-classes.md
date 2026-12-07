@@ -1,6 +1,6 @@
 # Car classes and ratings (talk, Dec 7)
 
-Status: **owner's first answers in (Dec 7); plan written, waiting on approval. No code.**
+Status: **plan approved Dec 7; building.**
 
 ## The owner's words (Dec 7)
 "got the turbo working on the Monty, and at the lowest boost, lowest
@@ -133,8 +133,7 @@ trying to participate in or the current events that they have unlocked."
    rpm much less). **Unlocks with the first turbo** (the same unlock, drag
    Class 1 section 3, or the circuit career's). Adjusted in Setup > Engine >
    Restrictor: Open, then 95% down to 50% of the engine's top-end air, each
-   step showing the power and the circuit rating it gives. Not on the
-   electric truck.
+   step showing the power and the circuit rating it gives. Any engine.
 4. **Everything else stays manual** (tires, parts), as the owner wants.
 5. **Rivals:** unchanged (no ratings on their builds; the rivals snapshot
    identical). **Saves:** nothing to convert (ratings are worked out; no
@@ -143,7 +142,19 @@ trying to participate in or the current events that they have unlocked."
    switched off in a setup, drag caps; index drag events with a throttle
    stop parked as an idea.
 
-## Open questions (sent Dec 7)
+## Owner's decisions on the plan (Dec 7)
+- All four items in (the two ratings, where they show, the Restrictor Plate
+  Set, nothing else changes).
+- **Open races:** onto the career's six classes (one letter means the same
+  everywhere); their fields and purses adjusted to match.
+- **One plate for the car**, quick to pull: it comes out automatically at a
+  drag race (offered at entry like the tire swap, in the same window when
+  the tires need swapping too) and goes back in at a circuit race at the
+  size picked in Setup. **10 minutes** each way, free, done yourself.
+- **Any engine.** (The F-150 Lightning is the older gas one, not electric:
+  no exception.)
+
+## Open questions (sent Dec 7; answered above)
 - The open races' classes (Club Cup 1:45, Sport Series 1:37, GT Challenge
   1:31, Supercar Trophy 1:25) don't line up with the career's: move them
   onto the same six classes, or keep them and show their own caps?
