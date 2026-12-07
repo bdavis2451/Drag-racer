@@ -22,13 +22,13 @@ car z35 13.7125@103.76
 car gtr 10.9300@124.89
 car m3 13.4450@104.61
 car p911 10.6600@127.73
-car lambo 10.4900@136.05
-car nova 14.4200@95.36
+car lambo 10.2200@137.44
+car nova 15.0950@93.59
 car chevelle 13.4200@103.78
-car charger 13.4175@104.77
+car charger 13.5475@103.71
 car cuda 13.7275@104.19
 car belair 16.8250@82.91
-car willys 13.5400@102.73
+car willys 13.5775@102.71
 car monte 16.0025@85.31
 car gnx 13.8500@100.81
 car camaro 13.0600@106.36
