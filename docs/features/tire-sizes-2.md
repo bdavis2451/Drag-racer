@@ -1,6 +1,6 @@
 # Tire sizes, round 2: drag slicks and the gaps (Dec 8)
 
-Status: **built Dec 8 (the owner picked all 23; the 28x10 kept because it's the 28 that fits stock wells on 9 cars).** Build notes at the end.
+Status: **shipped Dec 8 (e2ce60a); built (the owner picked all 23; the 28x10 kept because it's the 28 that fits stock wells on 9 cars).** Build notes at the end.
 
 ## The owner's words (Dec 8)
 "can we add some more drag slick options? im assuming a 28x10-15 would be a
