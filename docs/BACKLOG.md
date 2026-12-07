@@ -74,8 +74,8 @@ Nothing (Dec 7).
   research done; **the full plan is written** (every real box once by
   bellhousing family, Stage 1-4 where builders sell them, real internals,
   breaks with collateral, the rebuild offer, adapters, old saves, rivals):
-  waits on the owner's approval and 4 questions, `docs/features/trans-system.md`
-  sections 3-4.
+  approved Dec 7 (all four recommended answers): building,
+  `docs/features/trans-system.md` sections 3-4.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 
