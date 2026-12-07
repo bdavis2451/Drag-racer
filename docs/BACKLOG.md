@@ -72,6 +72,10 @@ the top of each section.
   (`docs/features/car-classes.md`).
 
 ## Waiting on a yes or no
+- **Transmission depth (owner, Dec 7 night):** a build slot (Street /
+  Performance / Race), the trans in parts like the engine, junkyard boxes,
+  the unlock pace, a holds-vs-makes bar, repair upsell. Options in
+  `docs/features/trans-depth.md`.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
