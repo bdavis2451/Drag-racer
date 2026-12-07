@@ -70,10 +70,12 @@ the top of each section.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Transmission depth (owner, Dec 7 night):** a build slot (Street /
-  Performance / Race), the trans in parts like the engine, junkyard boxes,
-  the unlock pace, a holds-vs-makes bar, repair upsell. Options in
-  `docs/features/trans-depth.md`.
+- **Transmission system (owner, Dec 7):** audit done; the plan (one box
+  per family, Stage 1/2/3/Pro Mod on top, real internals underneath,
+  part-level breaks with collateral, boxes by bellhousing family) waits on
+  8 questions: `docs/features/trans-system.md`.
+- **Engine audit** (owner, Dec 7): next after the transmissions; parked in
+  `docs/features/engine-audit.md`.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.

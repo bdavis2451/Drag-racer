@@ -1,6 +1,6 @@
 # Transmission depth (talk, Dec 7 night)
 
-Status: **owner reading the doc (Dec 7); his direction below. No research or code until he says go.**
+Status: **superseded by `trans-system.md` (Dec 7): the audit, the research and the plan live there.** This file keeps the first talk.
 
 ## The owner's words (Dec 7, night)
 "having a hard time winning races in the monte. Trans is the limiting factor.
