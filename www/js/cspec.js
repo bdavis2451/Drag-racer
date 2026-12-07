@@ -58,7 +58,7 @@
   // Unlimited's World Final runs the Super Trofeo car too
   CLD.specOf = function (si) { return CLD.SPECS[Math.min(si, CLD.SPECS.length - 1)]; };
   // always free: no performance in them, or safety
-  var FREE = { logger: 1, battery: 1, safety: 1, ballast: 1, cooling: 1, clutch: 1, mounts: 1, hitch: 1 };
+  var FREE = { logger: 1, battery: 1, safety: 1, ballast: 1, cooling: 1, clutch: 1, mounts: 1, hitch: 1, restrictor: 1 };
   var CAGE = { cg2: 1, cg3: 1 };
   var EXTRA = ['engine', 'fi', 'trans', 'rtires', 'nitrous'];
   function cats() { var o = Object.keys(DR.PART_CATS); EXTRA.forEach(function (c) { if (o.indexOf(c) < 0) o.push(c); }); return o; }

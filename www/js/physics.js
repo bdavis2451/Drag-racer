@@ -128,8 +128,8 @@
   DR.knockDeg = knockDeg;
   // (kdP: psi off the knock point while the nitrous sprays)
   function boostedTorque(S, rpm, boost, kdT, kdP) {
-    if (S.dsl) return Math.min(dieselState(S, rpm, boost).T, S.fuelW / Math.max(rpm, 300) / RPM2W);
     var w = Math.max(rpm, 300) * RPM2W;
+    if (S.dsl) return plateCap(S, Math.min(dieselState(S, rpm, boost).T, S.fuelW / w), w);
     var Tna = S.Tpk * shape(S, rpm);
     // past the mechanical limit the valves float: power falls away fast
     if (S.mech && rpm > S.mech) Tna *= Math.max(0.3, 1 - (rpm - S.mech) / 1200);
@@ -153,11 +153,14 @@
     // a carb (or throttle body) out of air: the top end flattens and falls
     // (a draw-through carb flows the air ahead of the turbo, at outside pressure: boost doesn't add to its flow)
     if (S.carbW) { var cw = S.carbW * (S.drawThru ? 1 : 1 + Math.max(0, boost) / 14.7); if (T * w > cw) T = cw * (1 - 0.1 * Math.min(1, (T * w - cw) / cw)) / w; }
-    T = Math.min(T, S.fuelW / w);
+    T = plateCap(S, Math.min(T, S.fuelW / w), w);
     // (a blower overdriven far past what the engine can use can cost more to
     // spin than the engine makes: it never pushes the engine backwards)
     return Math.max(0, T);
   }
+  // (owner, Dec 7) a restrictor plate: the air it lets in holds the power
+  // flat from where the engine wants more, easing off a little past that
+  function plateCap(S, T, w) { return S.plateW && T * w > S.plateW ? S.plateW * (1 - 0.05 * Math.min(1, (T * w - S.plateW) / S.plateW)) / w : T; }
 
   // Boost creep (psi) at this rpm: builds from the power peak to redline.
   function creepAt(S, rpm) { var c = (S.creep || 0) + (S.creepEgt || 0); return c ? c * clamp((rpm - S.pkRpm) / Math.max(300, S.red - S.pkRpm), 0, 1) : 0; }
@@ -958,6 +961,12 @@
     // entered in such a race.
     var capHp = inst.tune && inst.tune.capHp;
     if (capHp > 0 && dyno.peakHp > capHp) { S.Tpk *= capHp / dyno.peakHp; dyno = DR.dyno(S); }
+    // (owner, Dec 7) the restrictor plate, when it's in: a share of the
+    // engine's top-end air (docs/features/car-classes.md)
+    S.plateFit = !ai && DR.plateFitted ? DR.plateFitted(inst) : false;
+    S.plateK = S.plateFit ? DR.plateFrac(inst) : 1;
+    S.plateOut = !!(S.plateFit && inst.plateOut && DR.plateStep(inst) > 0);
+    if (S.plateK < 1) { S.openHp = dyno.peakHp; S.plateW = S.plateK * dyno.peakHp * DR.HP; dyno = DR.dyno(S); }
     // what the engine would make with all the fuel it wants (for lean risk)
     var fw = S.fuelW; S.fuelW = 1e12; S.fuelDemand = DR.dyno(S).peakHp; S.fuelW = fw;
     S.peakHp = dyno.peakHp; S.peakTq = dyno.peakTq; S.peakHpRpm = dyno.peakHpRpm;
@@ -1008,6 +1017,7 @@
     return {
       boost: fiDef,
       wgSpring: DR.WG_SPRINGS ? DR.WG_SPRINGS.indexOf(10) : 2,   // (an external gate: 10 psi to start)
+      plate: 0,                                                 // (the restrictor plate: open)
       dslFuel: 100,
       // manuals launch near peak torque, or for a turbo near its full-boost
       // rpm (a 2-step builds boost there before the clutch drops)
@@ -1051,6 +1061,11 @@
     { key: 'boost', label: 'Boost Pressure', unit: 'psi', step: 0.5, min: function (S) { return S.boostMin || 0; }, max: function (S) { return S.maxBoost; },
       show: function (S) { return S.fiType !== 'none'; }, req: 'Requires a turbo or supercharger', group: 'Engine',
       help: 'More boost = more power, but watch how much your engine takes on its fuel (knock) and your internals.' },
+    // (owner, Dec 7) the restrictor plate in: Open, or a share of the air
+    { key: 'plate', label: 'Restrictor', unit: '', step: 1, min: function () { return 0; }, max: function () { return DR.PLATE_STEPS.length - 1; },
+      show: function (S) { return !!S.plateFit; }, req: 'Requires the Restrictor Plate Set (Bolt-Ons)', group: 'Engine',
+      fmt: function (v) { v = Math.round(v); return v ? Math.round(DR.PLATE_STEPS[v] * 100) + '% air' : 'Open'; },
+      help: 'Each plate lets in less air: the top-end power drops (low revs much less) to fit a class. One plate for the car: it comes out for drag races and goes back in for circuit races, 10 minutes each (offered when you enter). Open: no plate.' },
     // (owner, Dec 6) an external gate's spring: the least boost it runs
     { key: 'wgSpring', label: 'Wastegate Spring', unit: '', step: 1, min: function () { return 0; }, max: function () { return DR.WG_SPRINGS.length - 1; },
       show: function (S) { return !!S.wgExt; }, req: 'Requires an external wastegate', group: 'Engine',
@@ -1200,6 +1215,7 @@
     if (S.flowW && S.peakHp >= S.flowW / DR.HP * 0.98) out.fi = 'Out of breath';
     if (S.carbW && S.peakHp >= S.carbW / DR.HP * (S.drawThru ? 1 : 1 + (S.boostSet || 0) / 14.7) * 0.97) out.carb = 'Out of air';
     if (S.icWasted) out.ic = 'Does nothing on a draw-through';
+    if (S.plateW) out.restrictor = 'Holds it to ' + Math.round(S.peakHp) + ' hp (' + Math.round(S.plateK * 100) + '% air)';
     if (r.axle > 0.005) out.rearend = 'Axles may snap';
     if (r.trans > 0.005) out.trans = 'Too much torque';
     // a diesel's exhaust temperature: a drag pass lives with 1,600 F, past

@@ -430,7 +430,7 @@
     var d = Math.abs(S.tune.psi - S.tire.optP) / S.tire.optP;
     if (d > 0.18) out.push('Tire pressure is ' + (S.tune.psi < S.tire.optP ? 'low' : 'high') + ' for corners (best near ' + S.tire.optP + ' psi): the drag launch setting costs grip here.');
     // (nitrous: only in the Unlimited races, for the share of the race it sprays)
-    var hotHp = S.peakHp + (S.nosHp && DR.Team && DR.Team.nosRace ? S.nosHp * (DR.Team.nosRace(inst, TRACK, DR.Team.classById('O').laps, 1).spray || 0) : 0);
+    var hotHp = S.peakHp + (S.nosHp && DR.Team && DR.Team.nosRace ? S.nosHp * (DR.Team.nosRace(inst, TRACK, DR.Team.classById('R').laps, 1).spray || 0) : 0);
     if (hotHp > S.coolHp * 1.05) out.push('Cooling: ' + Math.round(hotHp) + ' hp is more than the radiator was built for (about ' + Math.round(S.coolHp) + '): it will run hot and lose pace over a long race. A bigger radiator and oil cooler fix it.');
     if (!out.length) out.push('A balanced build. More grip (tires, suspension, downforce) or power is what makes it faster now.');
     return out;
@@ -851,7 +851,8 @@
       var won = s.wins[cls.id] || 0, unl = [];
       grid.appendChild(h('div', { class: 'ecard clcard' },
         h('div', { class: 'drow' }, h('span', { class: 'clbadge' }, cls.id), h('div', { class: 'grow' }, h('div', { class: 'acc ename' }, cls.name),
-          h('div', { class: 'gsmall dim' }, cls.floor ? 'Ideal lap ' + T.fmtLap(cls.floor) + ' or slower' : 'Any car, no limits')), won ? h('span', { class: 'etype good' }, '✔ ' + won) : null),
+          h('div', { class: 'gsmall dim' }, cls.floor ? 'Up to ' + DR.Rating.classMax(cls) + ' (a ' + T.fmtLap(cls.floor) + ' lap or slower)' : 'Any car, no limits'),
+          G.car() ? (function () { var ft = DR.Rating.fit(G.car(), cls); return h('div', { class: 'gsmall ' + (ft.ok ? 'good' : 'warn') }, 'Your car: ' + DR.Rating.text(ft.r) + (ft.ok ? ' ✓' : ft.r ? ' (too quick)' : '')); })() : null), won ? h('span', { class: 'etype good' }, '✔ ' + won) : null),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LAPS'), h('span', { class: 'v' }, String(T.lapsAt(cls, tid)))),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'ENTRY'), h('span', { class: 'v' }, DR.money(T.fee(cls, tid)) + ' + wage')),
         h('div', { class: 'gst' }, h('span', { class: 'k' }, 'WIN'), h('span', { class: 'v acc' }, DR.money(T.prize(cls, 1, tid)) + (T.isNight(tid) ? ' ☾' : ''))),
@@ -912,7 +913,10 @@
       var racing = T.active().some(function (r) { return r.ev === ev.id; });
       var cv = h('canvas', { class: 'trk', width: CW, height: CH });
       UI.later(function () { try { UI.circuitThumb(cv, tr); } catch (e) { /* no picture */ } });
+      // (owner, Dec 7) the class's letter and whether your car fits (not on a spec race: the series car)
+      var ft = DR.Rating && G.car() && ev.theme !== 'spec' && ev.theme !== 'soon' ? DR.Rating.fit(G.car(), cs.cls, ev) : null;
       return UI.lcard({ cls: 't-c' + ev.theme + (w ? ' won' : '') + (lock && !racing ? ' locked' : ''), art: cv,
+        fit: ft ? { ok: ft.ok, text: ft.letter + (ft.ok ? ' ✓' : ' ✗') } : null,
         dist: ev.theme === 'hot' ? '1 LAP' : ev.laps + ' LAPS', title: th.name + ' · ' + tr.name + (tr.theme ? ' ☾' : ''), when: UI.lwhen(CLD.slotFor(ev)),
         line: racing ? '▶ Racing now' : w ? '✓ Won' : lock ? '🔒 ' + DR.shortLock(lock) : 'Win ' + DR.money(ev.cash), lineCls: w ? 'good' : lock ? 'dim' : 'acc',
         glyph: CGLYPH[ev.theme], sel: ev === cSel, next: ev === next, isNew: !seen, flip: !seen && UI.lflip(k),
@@ -1047,7 +1051,7 @@
             var b = e.currentTarget;
             gateC('series', 'A Night Series round', function () {
               // the season's car needs its circuit set of wheels and tires on (wheelsets.js)
-              if (DR.WSet && !b._ws) { var sc = G.state.cars.filter(function (c) { return c.uid === se.car; })[0]; if (sc && DR.WSet.needSwap(sc, 'circuit')) return DR.WSet.offer(sc, 'circuit', function () { b._ws = true; b.click(); b._ws = false; }); }
+              if (DR.WSet && !b._ws) { var sc = G.state.cars.filter(function (c) { return c.uid === se.car; })[0]; if (sc && DR.WSet.needPrep(sc, 'circuit')) return DR.WSet.offer(sc, 'circuit', function () { b._ws = true; b.click(); b._ws = false; }); }
               b.classList.add('busy'); b.textContent = 'Lining up…';
               // your season (you drive it): the 3D view loads first, then the round
               var go2 = function () { var res = T.nextRound(); if (!res.race) { UI.toast(res.msg); UI.refresh(); return; } if (res.race.self) { UI.refresh(); DR.Drive.race(res.race); return; } UI.watchRace = res.race.id; UI.refresh(); };
@@ -1150,7 +1154,7 @@
       sum.innerHTML = '';
       if (go && !go.classList.contains('busy')) go.textContent = selfPicked() ? driveTxt : 'Send to the track';
       // a picked car with its drag set of wheels and tires on (wheelsets.js)
-      if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (' + DR.WSet.fmtH(DR.WSet.swapHours(c)) + ').')); });
+      if (DR.WSet) (teams ? cars2 : [selCar]).forEach(function (u) { var c = u && u !== 'rent' && G.state.cars.filter(function (x) { return x.uid === u; })[0]; if (c && DR.WSet.needSwap(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'drag set of wheels and tires on. You\'ll swap to the circuit set first (' + DR.WSet.fmtH(DR.WSet.prepHours(c, 'circuit')) + ').')); else if (c && DR.WSet.plateNeed(c, 'circuit')) sum.appendChild(h('div', { class: 'gsmall warn' }, (teams ? 'The ' + DR.CARS[c.carId].name + ': ' : '') + 'the restrictor plate is out. It goes back in first (10 min).')); });
       sum.appendChild(h('div', {}, 'Entry ' + DR.money(fees) + ' + wage' + (teams || endur ? 's ' : ' ') + DR.money(wages) + (rent ? ' + rental ' + DR.money(rent) : '') + (mw ? ' + mechanic ' + DR.money(mw) : '') + ' = ', h('b', { class: 'acc' }, DR.money(cost))));
       // the tires it will race on (its rating is on new ones)
       (teams ? cars2 : selCar && selCar !== 'rent' ? [selCar] : []).forEach(function (uid) {
@@ -1230,7 +1234,7 @@
       if (endur && drvs2.length < 2) return UI.toast('Pick two drivers for the car: the first starts');
       if (!teams && !endur && !selDrv) return UI.toast(ev ? 'None of your free drivers has the license for this class (Team: the drivers\' school)' : 'Pick a driver');
       // its circuit set of wheels and tires first (wheelsets.js)
-      if (DR.WSet && !go._ws) { var wsU = teams ? cars2.slice() : selCar && selCar !== 'rent' ? [selCar] : []; if (wsU.some(function (u) { var c = G.state.cars.filter(function (x) { return x.uid === u; })[0]; return c && DR.WSet.needSwap(c, 'circuit'); })) return DR.WSet.circuitFirst(wsU, function () { go._ws = true; go.click(); go._ws = false; }); }
+      if (DR.WSet && !go._ws) { var wsU = teams ? cars2.slice() : selCar && selCar !== 'rent' ? [selCar] : []; if (wsU.some(function (u) { var c = G.state.cars.filter(function (x) { return x.uid === u; })[0]; return c && DR.WSet.needPrep(c, 'circuit'); })) return DR.WSet.circuitFirst(wsU, function () { go._ws = true; go.click(); go._ws = false; }); }
       go.classList.add('busy'); go.textContent = ev && ev.theme === 'hot' ? 'Heading out…' : ev && (ev.champ || ev.theme === 'endur' || ev.king) ? 'Qualifying…' : 'Lining up…';
       var self = selfPicked();
       // driving it yourself: the 3D view loads first (no entry if it can't)

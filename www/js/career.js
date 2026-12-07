@@ -62,7 +62,10 @@
   // ---------------------------------------------------------------- performance levels
   // Performance parts are grouped into levels 1-5 by price; each shop group
   // has its own unlocked level.
+  // (owner, Dec 7) a part that opens with another group's level
+  DR.UNLOCK_WITH = { restrictor: 'power' };
   DR.groupOf = function (cat) {
+    if (DR.UNLOCK_WITH[cat]) return DR.UNLOCK_WITH[cat];
     for (var i = 0; i < DR.PART_GROUPS.length; i++) if (DR.PART_GROUPS[i].cats.indexOf(cat) >= 0) return DR.PART_GROUPS[i].unlock || DR.PART_GROUPS[i].id;
     return 'engine';
   };

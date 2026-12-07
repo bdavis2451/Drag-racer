@@ -153,7 +153,7 @@
   // race lengths are settled. A bottle sprays while you're flat out above
   // `rpm`, and runs down at `use` lb a second per rated hp of the shot.
   DR.CNOS = {
-    classes: { O: 1, unl: 1 },   // where the bottle opens: the open Unlimited GP and the career's Unlimited class (not its spec races)
+    classes: { R: 1, unl: 1 },   // where the bottle opens: the open Unlimited GP and the career's Unlimited class (not its spec races)
     lb: 10,                      // the bottle that comes with a kit (lb); the 15 lb bottle is a part (nosLb)
     use: 0.0008,                 // lb per second per hp of the rated shot (0.8 lb per 10 s per 100 hp)
     full: 0.6, heaterFull: 0.8,  // full power for this share of the bottle (with the Bottle Heater: longer)...

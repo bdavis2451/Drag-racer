@@ -1409,3 +1409,15 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .lbanner .pix { font-size: 16px; color: var(--accent); margin-top: 4px; }
 @keyframes lbanner { 0% { transform: scale(.6); opacity: 0; } 15% { transform: scale(1.06); opacity: 1; } 25% { transform: none; } }
 .lcard .lpic canvas.trk { object-fit: contain; background: #0c1220; }
+
+/* (owner, Dec 7) car ratings: a number and a class letter (ratings.js) */
+.rateline { align-items: center; gap: 6px; flex-wrap: wrap; }
+.rateline .k { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); }
+.rateline .rate { font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 2px 4px; background: #111; border: 1px solid #333; }
+.gst.rateline { justify-content: flex-start; }
+.bay-quick.rateline { justify-content: center; font-size: 14px; }
+.rate.rD { color: #8fd3ff; } .rate.rC { color: #ffd84a; } .rate.rB { color: #ff9f43; }
+.rate.rA { color: #ff5b5b; } .rate.rS { color: #c77dff; } .rate.rR { color: #4dffb8; } .rate.rX { color: var(--dim); }
+.lcard .lpic .lfit { position: absolute; left: 4px; bottom: 4px; background: #111; font-size: 8px; padding: 2px 4px; }
+.lcard .lpic .lfit.ok { color: #6fdc6f; } .lcard .lpic .lfit.no { color: #ff6b5b; }
+.ratechip { margin: 0 4px; white-space: nowrap; }

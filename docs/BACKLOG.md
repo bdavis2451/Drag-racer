@@ -69,7 +69,7 @@ the top of each section.
 
 - **Car classes and ratings (Dec 7, approved):** two ratings, the open
   races on the career's classes, the Restrictor Plate Set
-  (`docs/features/car-classes.md`).
+  (`docs/features/car-classes.md`). Built in `cls`; full suite, then ship.
 
 ## Waiting on a yes or no
 
@@ -114,6 +114,9 @@ to answer later.
   clutch low enough (tuner work).
 
 ## Parked ideas
+- **Index drag events** (Dec 7, from the classes talk): a Super Comp-style
+  index with a breakout and a throttle stop part. Parked: the drag side has
+  a rating only for now.
 
 - **Time in the game (owner, Dec 6: keep it as is for now):** the owner
   wondered whether the clock adds enough for what it asks (a lot to read

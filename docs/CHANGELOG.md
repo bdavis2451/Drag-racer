@@ -2,6 +2,29 @@
 
 Short notes for testing, newest first.
 
+## Car classes: two ratings, the restrictor plate
+
+- **Every car has two ratings**, a number and a letter (bigger is quicker):
+  **circuit** (from the ideal lap: D up to 400 = Club, C Touring, B Sport,
+  A GT, S GT Pro, R Unlimited) and **drag** (from the 1/4 mile, lettered
+  like the drag classes). They show in the garage, at the top of Upgrade >
+  Parts, and in a part's window (before and after, with **"Takes you out of
+  Club"** when a part would).
+- **Race cards:** circuit road cards show the class letter with ✓ or ✗ for
+  your car; the badges show the class and your rating (drag: the field's
+  letter next to yours).
+- **Open races use the career's six classes** now (Club Cup D, the new
+  Touring Cup C, Sport Series B, GT Challenge A, Supercar Trophy S,
+  Unlimited GP R).
+- **Restrictor Plate Set** ($300, Bolt-Ons, opens with the first turbo):
+  Setup > Engine > Restrictor, Open down to 50% air. One plate: it comes
+  out when you enter a drag race and goes back in for a circuit race, 10
+  minutes each, offered like the tire swap (one window when both are due).
+- **Try:** the turbo Monte: fit the plate, step it down in Setup until the
+  Club card shows D ✓, then race the Club. Then a drag pass: it offers to
+  pull the plate. **Look out for:** a rating that seems off for a car, a
+  plate that doesn't come out or go back in.
+
 ## Front wheels fit in an hour
 
 - Fitting front wheels is now 1 hour of work, the same as the rears (it

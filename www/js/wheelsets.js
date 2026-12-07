@@ -51,6 +51,17 @@
     return WS.CATS.some(function (c) { return !WS.shared(inst, c) && idOf(inst.parts, c) !== idOf(s.off, c); });
   };
   WS.needSwap = function (inst, want) { return !!(inst && WS.differ(inst) && WS.on(inst) !== want); };
+  // (owner, Dec 7) the restrictor plate: out for drag races, back in for
+  // circuit races (when one's picked in Setup), 10 minutes each
+  WS.PLATE_H = 1 / 6;
+  WS.plateNeed = function (inst, want) {
+    if (!inst || !DR.plateFitted || !DR.plateFitted(inst) || !DR.plateStep(inst)) return false;
+    return want === 'drag' ? !inst.plateOut : !!inst.plateOut;
+  };
+  // anything to do before a race of this kind: the wheel set or the plate
+  WS.needPrep = function (inst, want) { return WS.needSwap(inst, want) || WS.plateNeed(inst, want); };
+  function plateTo(inst, want) { if (want === 'drag') inst.plateOut = true; else delete inst.plateOut; }
+  function plateText(inst) { return 'the ' + Math.round(DR.PLATE_STEPS[DR.plateStep(inst)] * 100) + '% restrictor plate'; }
   // a car's second set, made the first time it's wanted: what's on the car,
   // every part on both sets (one set till something different goes on)
   WS.ensure = function (inst) {
@@ -125,54 +136,65 @@
   // ---------------------------------------------------------------- the swap
   // do it: yourself (30 min, an hour more a pair of tires remounted: the
   // clock moves) or the shop (in its hours)
-  WS.swapMyself = function (inst) {
-    var why = WS.swapIssue(inst); if (why) return why;
-    var hrs = WS.swapHours(inst);
-    WS.exchange(inst);
+  // (want: the race's kind; the plate follows it. No want: the garage's
+  // Swap sets, the wheels only)
+  WS.prepHours = function (inst, want) { var other = want || WS.other(WS.on(inst)); return (WS.needSwap(inst, other) || !want ? WS.swapHours(inst) : 0) + (want && WS.plateNeed(inst, want) ? WS.PLATE_H : 0); };
+  WS.swapMyself = function (inst, want) {
+    var wheels = !want || WS.needSwap(inst, want), plate = want && WS.plateNeed(inst, want);
+    var why = wheels ? WS.swapIssue(inst) : ''; if (why) return why;
+    var hrs = WS.prepHours(inst, want);
+    if (wheels) WS.exchange(inst);
+    if (plate) plateTo(inst, want);
     var news = G.advance(hrs);
     G.save();
     if (news && news.length && UI.timeNews) UI.timeNews(news);
     return '';
   };
-  WS.shopQuote = function (inst) {
-    var hrs = WS.swapHours(inst), cost = Math.round(hrs * CAL.SHOP_RATE / 10) * 10, until = null, t = G.now(), need = Math.max(0.5, hrs * 0.5), guard = 0;
+  WS.shopQuote = function (inst, want) {
+    var hrs = WS.prepHours(inst, want), cost = Math.round(hrs * CAL.SHOP_RATE / 10) * 10, until = null, t = G.now(), need = Math.max(0.5, hrs * 0.5), guard = 0;
     while (need > 1e-6 && guard++ < 400) { var w = G.slotWindow('dyno', t); if (!w) break; if (t < w.start) t = w.start; var take = Math.min(need, w.end - t); t += take; need -= take; if (need > 1e-6) t = w.end + 0.01; }
     until = t;
     return { cost: cost, until: until, hours: hrs };
   };
-  WS.toShop = function (inst) {
-    var why = WS.swapIssue(inst); if (why) return why;
-    var q = WS.shopQuote(inst);
+  WS.toShop = function (inst, want) {
+    var wheels = !want || WS.needSwap(inst, want), plate = want && WS.plateNeed(inst, want), wasOut = inst.plateOut;
+    var why = wheels ? WS.swapIssue(inst) : ''; if (why) return why;
+    var q = WS.shopQuote(inst, want);
     if (!G.canAfford(q.cost)) return 'The shop wants ' + DR.money(q.cost);
-    WS.exchange(inst);
-    G.work(inst, q.hours, 'Wheels and tires: the ' + WS.NAME[WS.on(inst)] + ' on');
+    if (wheels) WS.exchange(inst);
+    if (plate) plateTo(inst, want);
+    G.work(inst, q.hours, 'Wheels and tires: the ' + WS.NAME[WS.on(inst)] + ' on' + (plate ? (want === 'drag' ? ', the restrictor plate out' : ', the restrictor plate in') : ''));
     var w = DR.Work && DR.Work.toShop ? DR.Work.toShop(inst.uid) : G.rush(inst.uid);
-    if (w) { WS.exchange(inst); G.state.cal.jobs = G.state.cal.jobs.filter(function (j) { return !(j.uid === inst.uid && /^Wheels and tires: /.test(j.label)); }); G.save(); return w; }
+    if (w) { if (wheels) WS.exchange(inst); if (wasOut) inst.plateOut = true; else delete inst.plateOut; G.state.cal.jobs = G.state.cal.jobs.filter(function (j) { return !(j.uid === inst.uid && /^Wheels and tires: /.test(j.label)); }); G.save(); return w; }
     G.save();
     return '';
   };
   // the choice, in a dialog: want = the set a race needs; then: go on after
   // a swap you did yourself (the shop keeps the car a while: no going on)
-  WS.offer = function (inst, want, then, why) {
+  // (the garage's Swap sets: garage = true, the wheels only)
+  WS.offer = function (inst, want, then, why, garage) {
     var busy = G.carBusy && G.carBusy(inst);
     if (busy) return UI.toast(G.busyText(inst));
-    var issue = WS.swapIssue(inst), q = WS.shopQuote(inst), close;
-    var other = WS.on(inst);
-    close = UI.modal([h('div', { class: 'pix acc' }, 'WHEELS AND TIRES'),
-      h('p', {}, why ? why + ': ' + WS.setText(inst, want) + '.' : 'The ' + carName(inst) + ' has its ' + WS.NAME[other] + ' on. ' + (want === 'drag' ? 'Drag racing' : 'Circuit racing') + ' needs the ' + WS.NAME[want] + '.'),
-      issue ? h('p', { class: 'bad gsmall' }, issue + '. Sort it in Upgrade > Parts first.') : h('p', { class: 'gsmall dim' }, 'Yourself: ' + WS.fmtH(q.hours) + '. The shop: ' + DR.money(q.cost) + ', ready ' + CAL.fmt(q.until) + '.'),
-      issue ? null : WS.remountLine(inst) ? h('p', { class: 'gsmall warn' }, WS.remountLine(inst)) : null,
+    var wheels = garage || WS.needSwap(inst, want), plate = !garage && WS.plateNeed(inst, want), w0 = garage ? null : want;
+    var issue = wheels ? WS.swapIssue(inst) : '', q = WS.shopQuote(inst, w0), close;
+    var other = WS.on(inst), lines = [];
+    if (wheels) lines.push(why ? why + ': ' + WS.setText(inst, want) + '.' : 'The ' + carName(inst) + ' has its ' + WS.NAME[other] + ' on. ' + (want === 'drag' ? 'Drag racing' : 'Circuit racing') + ' needs the ' + WS.NAME[want] + '.');
+    if (plate) lines.push(want === 'drag' ? 'Drag racing: ' + plateText(inst) + ' comes out (10 min). It goes back in for your next circuit race.' : 'Circuit racing: ' + plateText(inst) + ' goes back in (10 min).');
+    close = UI.modal([h('div', { class: 'pix acc' }, wheels ? 'WHEELS AND TIRES' : 'RESTRICTOR PLATE'),
+      lines.map(function (t) { return h('p', {}, t); }),
+      issue ? h('p', { class: 'bad gsmall' }, issue + '. Sort it in Upgrade > Parts first.') : h('p', { class: 'gsmall dim' }, 'Yourself: ' + WS.fmtH(q.hours) + '.' + (wheels ? ' The shop: ' + DR.money(q.cost) + ', ready ' + CAL.fmt(q.until) + '.' : '')),
+      issue || !wheels ? null : WS.remountLine(inst) ? h('p', { class: 'gsmall warn' }, WS.remountLine(inst)) : null,
       h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' } },
         btn('Cancel', function () { close(); }),
-        issue ? null : btn('The shop: ' + DR.money(q.cost), function () { var w = WS.toShop(inst); close(); if (w) return UI.toast(w); UI.toast('The shop has the ' + carName(inst) + ' till ' + CAL.fmt(q.until) + ': the ' + WS.NAME[want] + ' goes on'); UI.refresh(); }),
-        issue ? null : btn('Swap them myself', function () { var w = WS.swapMyself(inst); close(); if (w) return UI.toast(w); if (then) then(); else UI.refresh(); }, 'primary'))]);
+        issue || !wheels ? null : btn('The shop: ' + DR.money(q.cost), function () { var w = WS.toShop(inst, w0); close(); if (w) return UI.toast(w); UI.toast('The shop has the ' + carName(inst) + ' till ' + CAL.fmt(q.until) + ': the ' + WS.NAME[want] + ' goes on'); UI.refresh(); }),
+        issue ? null : btn(wheels ? 'Swap them myself' : want === 'drag' ? 'Pull it' : 'Put it in', function () { var w = WS.swapMyself(inst, w0); close(); if (w) return UI.toast(w); if (then) then(); else UI.refresh(); }, 'primary'))]);
   };
   // the swap from the garage (no race waiting): the same choice
-  WS.offerSwap = function (inst) { WS.offer(inst, WS.other(WS.on(inst)), null, 'Put the ' + WS.NAME[WS.other(WS.on(inst))] + ' on'); };
+  WS.offerSwap = function (inst) { WS.offer(inst, WS.other(WS.on(inst)), null, 'Put the ' + WS.NAME[WS.other(WS.on(inst))] + ' on', true); };
 
   // ---------------------------------------------------------------- the circuit side reads the circuit set
   var cc0 = T.circuitCar;
-  T.circuitCar = function (inst) { return cc0.call(this, WS.carWith(inst, 'circuit')); };
+  T.circuitCar = function (inst) { var c = WS.carWith(inst, 'circuit'); if (c && c.plateOut) { var k, x = {}; for (k in c) x[k] = c[k]; delete x.plateOut; c = x; } return cc0.call(this, c); };
 
   // ---------------------------------------------------------------- which set races
   function byUid(uid) { return (G.state.cars || []).filter(function (c) { return c.uid === uid; })[0]; }
@@ -181,34 +203,37 @@
   var enter0 = T.enter;
   T.enter = function (clsId, uid, drvId, tid, opts) {
     var cars = [opts && opts.rent ? null : byUid(uid), opts && opts.mate ? byUid(opts.mate.uid) : null];
-    for (var i = 0; i < cars.length; i++) if (cars[i] && WS.needSwap(cars[i], 'circuit')) return { msg: 'The ' + carName(cars[i]) + ' has its drag set of wheels and tires on: swap to the circuit set first (Upgrade > Parts > Wheels & Tires)' };
+    for (var i = 0; i < cars.length; i++) {
+      if (cars[i] && WS.needSwap(cars[i], 'circuit')) return { msg: 'The ' + carName(cars[i]) + ' has its drag set of wheels and tires on: swap to the circuit set first (Upgrade > Parts > Wheels & Tires)' };
+      if (cars[i] && WS.plateNeed(cars[i], 'circuit')) return { msg: 'The ' + carName(cars[i]) + '\'s restrictor plate is out: it goes back in first (10 min)' };
+    }
     return enter0.apply(this, arguments);
   };
   // the cars a circuit entry needs swapped, and the swaps one after another
   WS.circuitFirst = function (uids, then) {
-    var need = uids.map(byUid).filter(function (c) { return c && WS.needSwap(c, 'circuit'); });
+    var need = uids.map(byUid).filter(function (c) { return c && WS.needPrep(c, 'circuit'); });
     if (!need.length) return then();
     WS.offer(need[0], 'circuit', function () { WS.circuitFirst(uids, then); });
   };
   // Drive a lap and a test day: the car goes to the track
   if (DR.Drive && DR.Drive.open) {
     var open0 = DR.Drive.open;
-    DR.Drive.open = function (inst, tid) { var real = inst && byUid(inst.uid), args = arguments, self = this; if (real && WS.needSwap(real, 'circuit')) return WS.offer(real, 'circuit', function () { args[0] = real; open0.apply(self, args); }); return open0.apply(this, arguments); };
+    DR.Drive.open = function (inst, tid) { var real = inst && byUid(inst.uid), args = arguments, self = this; if (real && WS.needPrep(real, 'circuit')) return WS.offer(real, 'circuit', function () { args[0] = real; open0.apply(self, args); }); return open0.apply(this, arguments); };
   }
   if (DR.Tuner && DR.Tuner.openCircuit) {
     var tday0 = DR.Tuner.openCircuit;
-    DR.Tuner.openCircuit = function (inst) { var real = inst && byUid(inst.uid), args = arguments, self = this; if (real && WS.needSwap(real, 'circuit')) return WS.offer(real, 'circuit', function () { args[0] = real; tday0.apply(self, args); }); return tday0.apply(this, arguments); };
+    DR.Tuner.openCircuit = function (inst) { var real = inst && byUid(inst.uid), args = arguments, self = this; if (real && WS.needPrep(real, 'circuit')) return WS.offer(real, 'circuit', function () { args[0] = real; tday0.apply(self, args); }); return tday0.apply(this, arguments); };
   }
   // drag: every pass you or your people make in your car, the race day card
   // and the load-up before a race day
-  function dragFirst(cfg) { var inst = G.car(); return !(cfg && cfg.inst) && inst && WS.needSwap(inst, 'drag') ? inst : null; }
+  function dragFirst(cfg) { var inst = G.car(); return !(cfg && cfg.inst) && inst && WS.needPrep(inst, 'drag') ? inst : null; }
   var start0 = DR.Race.start;
   DR.Race.start = function (cfg) { var inst = dragFirst(cfg), self = this, args = arguments; if (inst) return WS.offer(inst, 'drag', function () { start0.apply(self, args); }); return start0.apply(this, arguments); };
   var rd0 = DR.Race.raceDay;
   DR.Race.raceDay = function (cfg) { var inst = dragFirst(cfg), self = this, args = arguments; if (inst) return WS.offer(inst, 'drag', function () { rd0.apply(self, args); }); return rd0.apply(this, arguments); };
   if (UI.loadUp) {
     var lu0 = UI.loadUp;
-    UI.loadUp = function (ev, go) { var inst = G.car(), self = this, args = arguments; if (inst && WS.needSwap(inst, 'drag')) return WS.offer(inst, 'drag', function () { lu0.apply(self, args); }); return lu0.apply(this, arguments); };
+    UI.loadUp = function (ev, go) { var inst = G.car(), self = this, args = arguments; if (inst && WS.needPrep(inst, 'drag')) return WS.offer(inst, 'drag', function () { lu0.apply(self, args); }); return lu0.apply(this, arguments); };
   }
 
   // ---------------------------------------------------------------- the shop: fitting to a set

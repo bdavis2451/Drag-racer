@@ -120,6 +120,22 @@
     opt('tb2', 'Big-Bore Throttle Body', 450, { bw: 0.01 }, 'A bigger blade for big-cam and boosted builds.'),
     opt('tb3', 'Billet Race Throttle Body', 900, { bw: 0.02 }, 'Never the restriction.')
   ]};
+  // (owner, Dec 7: docs/features/car-classes.md) a set of restrictor plates:
+  // the air a plate lets in caps the engine's top-end power (low revs much
+  // less), to fit a class. One plate for the car, its size picked in Setup
+  // (DR.PLATE_STEPS: share of the engine's air at the top); it comes out
+  // for drag races and goes back in for circuit races (wheelsets.js)
+  C.restrictor = { name: 'Restrictor Plate', options: [
+    opt('stock', 'No Restrictor Plate', 0, { rp: 0 }, 'The engine breathes all the air it can.'),
+    opt('rp1', 'Restrictor Plate Set', 300, { rp: 1, lvl: 2 }, 'A set of plates that go in at the throttle body or the turbo inlet: each lets in less air, so the top-end power drops to fit a class. Pick the plate in Setup (Engine). It comes out for drag races and goes back in for circuit races, 10 minutes each.')
+  ]};
+  DR.PLATE_STEPS = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5];
+  // the plate set is on the car (a player's car)
+  DR.plateFitted = function (inst) { if (!inst || inst.ai) return false; var o = DR.getOption('restrictor', inst); return !!(o && o.rp); };
+  // the plate picked in Setup (0: open)
+  DR.plateStep = function (inst) { var v = inst && inst.tune && inst.tune.plate; return v > 0 ? Math.min(DR.PLATE_STEPS.length - 1, Math.round(v)) : 0; };
+  // the share of the engine's top-end air it gets now (1: no plate in)
+  DR.plateFrac = function (inst) { return DR.plateFitted(inst) && !inst.plateOut ? DR.PLATE_STEPS[DR.plateStep(inst)] : 1; };
   // (on a turbo car the turbo manifold takes the headers' place)
   C.headers = { name: 'Headers', engineScaled: true, notTurbo: true, options: [
     opt('stock', 'Stock Manifolds', 0, { bw: 0 }),
@@ -742,7 +758,7 @@
 
   // Shop groups. unlock: which career unlock track the group's parts use.
   DR.PART_GROUPS = [
-    { id: 'engine', name: 'Bolt-Ons',      icon: 'intake',  cats: ['engine', 'airfilter', 'intake', 'throttle', 'headers', 'exhaust', 'pulleys', 'cooling'] },
+    { id: 'engine', name: 'Bolt-Ons',      icon: 'intake',  cats: ['engine', 'airfilter', 'intake', 'throttle', 'restrictor', 'headers', 'exhaust', 'pulleys', 'cooling'] },
     { id: 'top',    name: 'Top End',       icon: 'heads',   unlock: 'engine', cats: ['heads', 'cams', 'valvetrain', 'headstud'] },
     { id: 'bottom', name: 'Bottom End',    icon: 'pistons', unlock: 'engine', cats: ['pistons', 'rods', 'crank', 'block', 'oiling'] },
     { id: 'fuel',   name: 'Fuel & Spark',  icon: 'fuelsys', unlock: 'engine', cats: ['carb', 'drawthru', 'injectors', 'fuelpump', 'fueltype', 'ignition', 'revlim', 'ecu', 'logger'] },
@@ -1375,7 +1391,7 @@
   // Engine-related categories that get removed on an engine swap.
   // (is the draw-through kit on and working: it applies and it's fitted)
   DR.drawThruOn = function (inst) { return !inst.ai && DR.partApplies('drawthru', inst) && !!(DR.getOption('drawthru', inst) || {}).dt; };
-  DR.ENGINE_BOUND = ['drawthru', 'airfilter', 'intake', 'throttle', 'exhaust', 'headers', 'heads', 'cams', 'valvetrain',
+  DR.ENGINE_BOUND = ['drawthru', 'airfilter', 'intake', 'throttle', 'restrictor', 'exhaust', 'headers', 'heads', 'cams', 'valvetrain',
     'pistons', 'rods', 'crank', 'block', 'oiling', 'fi', 'ic', 'wastegate', 'bov', 'tmanifold', 'headstud', 'pulleys',
     // made for the engine too: its injectors and coils, the ECU's calibration,
     // the turbo's downpipe and heat wrap, the flywheel bolted to its crank

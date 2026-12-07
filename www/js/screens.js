@@ -270,7 +270,7 @@
     var badge = UI.lbadge('CLASS ' + (selStage + 1) + ' · ' + st.name.toUpperCase() + (G.stageDone(selStage) ? ' ✔' : ''),
       selStage > 0 ? function () { selStage--; selEv = null; UI.refresh(); } : null,
       DR.STAGES[selStage + 1] && G.stageUnlocked(selStage + 1) ? function () { selStage++; selEv = null; UI.refresh(); } : null,
-      btn(seasonOn ? '◀ Road' : 'Season', function () { seasonOn = !seasonOn; UI.refresh(); }, 'small' + (seasonOn ? ' on' : '')));
+      [UI.rateChip ? UI.rateChip('drag', selStage) : null, btn(seasonOn ? '◀ Road' : 'Season', function () { seasonOn = !seasonOn; UI.refresh(); }, 'small' + (seasonOn ? ' on' : ''))]);
     if (seasonOn) return h('div', {}, tabs, badge, seasonView(selStage));
     return h('div', {}, tabs, banner, badge, sectionsView(c));
   }
@@ -294,7 +294,7 @@
     banner = UI.lbanner('circ');
     var badge = UI.lbadge('CIRCUIT ' + (selCStage + 1) + ' · ' + DR.CSTAGES[selCStage].cls.name.toUpperCase() + (G.cupWon(selCStage) ? ' ✔' : ''),
       selCStage > 0 ? function () { selCStage--; UI.refresh(); } : null,
-      selCStage < cs ? function () { selCStage++; UI.refresh(); } : null);
+      selCStage < cs ? function () { selCStage++; UI.refresh(); } : null, UI.rateChip ? UI.rateChip('circuit', selCStage) : null);
     return h('div', {}, tabs, banner, badge, UI.circuitCareerView(selCStage));
   }
   // the King event: #5 up to #1 on King nights (a win stays won, the night
@@ -661,10 +661,17 @@
     var statBox = h('div', { class: 'tstats' }), statInner = h('div');
     var pv = h('canvas', { class: 'preview' }); DR.drawPreview(pv, inst, { aspect: 0.36 });
     statBox.appendChild(pv); statBox.appendChild(statInner);
-    var timer = 0;
+    var timer = 0, plateNote = null;
+    function plateLine() {
+      if (!plateNote || !DR.Rating) return;
+      var x = {}, k; for (k in inst) x[k] = inst[k]; delete x.plateOut;
+      var hp = Math.round(DR.buildSpec(x).peakHp), c = DR.Rating.circuit(inst);
+      plateNote.textContent = (DR.plateStep(inst) ? 'In: ' + hp + ' hp, circuit ' + DR.Rating.text(c) + '.' + (inst.plateOut ? ' Out now (drag): it goes back in for your next circuit race.' : '') : 'No plate in: ' + hp + ' hp, circuit ' + DR.Rating.text(c) + '.');
+    }
     function recalc() {
       clearTimeout(timer);
       timer = setTimeout(function () {
+        plateLine();
         var S2 = G.spec(inst), best = inst.best || {};
         DR.drawPreview(pv, inst, { aspect: 0.36 });   // ride height / rake show on the car
         statInner.innerHTML = '';
@@ -717,6 +724,8 @@
       if (labSpan) labSpan.appendChild(UI.info(def.label, why));
       var short = def.key === 'psi' ? 'Ideal: ' + S.tire.optP + ' psi.' : def.key === 'boost' && S.boostWhy && S.boostWhy.carb && !S.boostWhy.carb.psi ? 'No boost: the ' + S.boostWhy.carb.name + ' can\'t take it. It needs ' + DR.carbNeeds(S.boostWhy.type) + '.' : def.key === 'boost' ? 'Range ' + (S.boostMin || 0) + '-' + S.maxBoost + ' psi' + (S.dsl ? '; the head gasket holds about ' + S.headPsi + ' psi.' : S.knock < S.maxBoost ? '; knocks past about ' + S.knock + ' psi on this fuel.' : '.') : '';
       if (short) row.appendChild(h('div', { class: 'help' }, short));
+      // (owner, Dec 7) the plate: the power and the circuit rating it gives
+      if (def.key === 'plate') { plateNote = h('div', { class: 'help' }); row.appendChild(plateNote); }
       // jets: how the plugs read (any data logger brings a wideband: the
       // exact air/fuel ratio)
       if (def.key === 'jets') {

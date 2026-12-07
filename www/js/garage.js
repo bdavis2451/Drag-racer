@@ -92,6 +92,10 @@
         r(4, 17, 16, 3, M4); r(3, 20, 18, 1, M2); break;
       case 'fuelpump':
         r(7, 4, 10, 16, M3); r(7, 4, 10, 1, M2); r(8, 6, 8, 5, ac); r(10, 1, 4, 3, M2); r(10, 20, 4, 3, M2); r(17, 12, 5, 2, '#3a4a8a'); r(2, 12, 5, 2, '#3a4a8a'); break;
+      case 'restrictor':
+        // a restrictor plate: the flange, its small hole, the bolt holes
+        disc(12, 12, 9, M3); disc(12, 12, 8, M2); disc(12, 12, 3, BK); ring(12, 12, 4, 1, ac);
+        disc(5, 5, 1, M4); disc(19, 5, 1, M4); disc(5, 19, 1, M4); disc(19, 19, 1, M4); break;
       case 'drawthru':
         // a carb up on a plenum, the pipe down to the turbo
         r(6, 3, 12, 6, M3); r(6, 3, 12, 1, M2); r(8, 5, 3, 3, M1); r(13, 5, 3, 3, M1);
@@ -479,6 +483,7 @@
       stat('WEIGHT', UI.kgLb(S.m)),
       stat('DRIVE', S.drive + ' • ' + S.ratios.length + '-spd'),
       stat('BEST 1/4', inst.best && inst.best.q ? inst.best.q.toFixed(3) + 's' : '—', 'acc'),
+      UI.ratingsRows ? UI.ratingsRows(inst) : null,
       h('div', { class: 'gst' }, h('span', { class: 'k' }, 'LOOKS'), starMeter(stars)),
       !G.simMode() && S.fiType !== 'none' && !S.diesel && S.iat > 75 ? h('div', { class: 'bad gsmall' }, '🌡 Hot intake: ' + Math.round(S.iat) + ' C at ' + S.boostSet + ' psi') : null,
       !G.simMode() && DR.riskMax(S.risk) > 0.001 ? h('div', { class: 'bad gsmall' }, '⚠ ' + Math.round(DR.riskMax(S.risk) * 100) + '% failure risk') : null,
@@ -874,6 +879,14 @@
     var opt = DR.getOption(cat, inst, id), lvl = lvlOf(opt), locked = !G.partUnlocked(cat, lvl, id);
     var S0 = G.spec(inst), copy = hypothetical(inst, cat, id), S1 = DR.buildSpec(copy);
     var fits = DR.partApplies(cat, inst), owned = G.ownedCount(cat, id), installed = DR.partId(cat, inst) === id;
+    // (owner, Dec 7) the ratings before and after, and the circuit class it takes you out of (or back into)
+    var RT = DR.Rating, R0c = null, R1c = null, R0d = null, R1d = null, outOf = null;
+    if (RT && fits && !installed) {
+      try { R0c = RT.circuit(inst); R1c = RT.circuit(copy); R0d = RT.drag(inst); R1d = RT.drag(copy); } catch (e) { R0c = R1c = R0d = R1d = null; }
+      var rk = RT.raceClass();
+      if (rk && rk.floor && R0c && R1c) { var mx = RT.classMax(rk); if (R0c.n <= mx && R1c.n > mx) outOf = h('div', { class: 'warnbox' }, 'Takes you out of ' + rk.name + ': the car would rate ' + RT.text(R1c) + ', ' + rk.name + ' takes ' + RT.classLetter(rk) + ' (' + mx + ' and under).'); else if (R0c.n > mx && R1c.n <= mx) outOf = h('div', { class: 'good' }, 'Brings you back into ' + rk.name + ' (' + RT.text(R1c) + ').'); }
+    }
+    function rateRow(k, a, b) { return a && b ? [k, a.n === b.n ? RT.text(a) : RT.text(a) + ' → ' + RT.text(b), b.n > a.n ? 'acc' : b.n < a.n ? 'dim' : ''] : null; }
     var close;
     var price = G.partPrice(cat, opt), total = price + (opt.install || 0);
     function buy(andInstall) {
@@ -902,10 +915,12 @@
         Math.round(S0.axleTq) !== Math.round(S1.axleTq) ? ['Axles hold', deltaRow(S0.axleTq, S1.axleTq, ' Nm')] : null,
         Math.abs(S0.f - S1.f) > 0.002 ? ['Front weight', deltaRow(S0.f * 100, S1.f * 100, '%', 1, true)] : null,
         Math.round(S0.m * 2.2046) !== Math.round(S1.m * 2.2046) ? ['Car weight', deltaRow(S0.m * 2.2046, S1.m * 2.2046, ' lb', 0, true)] : null,
+        rateRow('Circuit', R0c, R1c), rateRow('Drag', R0d, R1d),
         ['Price', DR.money(price) + (price < opt.price ? ' (sponsor price, list ' + DR.money(opt.price) + ')' : ''), 'good'],
         owned ? ['On your shelf', '×' + owned, 'acc'] : null
       ]) : h('div', { class: 'warnbox' }, G.partFitIssue({ cat: cat, id: id }, inst)),
       fits ? UI.riskBox(S1) : null,
+      outOf,
       wtFitBox(inst, cat, id, S1, function () { close(); }),
       WT_PAIR[cat] ? null : fitDelta(S0, S1),
       cat === 'fi' && S1.boostWhy && S1.boostWhy.carb && !S1.boostWhy.carb.psi ? h('div', { class: 'warnbox' }, 'Your ' + S1.boostWhy.carb.name + ' can\'t take boost: this makes no boost until ' + DR.carbNeeds(S1.boostWhy.type) + ' goes on.') : null,
@@ -1122,6 +1137,7 @@
       h('div', { class: 'content splithost' }, h('div', { class: 'split' },
         h('div', { class: 'left bay-left' }, cv,
           h('div', { class: 'row bay-quick' }, h('span', { class: 'acc' }, Math.round(S.peakHp + S.nosHp) + ' hp'), h('span', {}, UI.kgLb(S.m)), h('span', { class: 'good' }, inst.best && inst.best.q ? '1/4 ' + inst.best.q.toFixed(2) + 's' : 'no 1/4 yet')),
+          UI.ratingsLine ? UI.ratingsLine(inst, 'bay-quick') : null,
           UI.riskBox(S), list),
         h('div', { class: 'right' }, right))));
   };

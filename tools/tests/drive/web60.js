@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 8131;
   const plan = await p.evaluate(() => { DR.SCHED_OFF = true; document.querySelectorAll('.phonenote').forEach(n => n.remove());
     const G = DR.Game, T = DR.Team, inst = G.car(), L = [];
     L.push('spec: nosHp ' + G.spec(inst).nosHp + ' bottle ' + G.spec(inst).nosLb + ' heater ' + G.spec(inst).nosHeater);
-    L.push('open: O ' + T.nosOpen(T.classById('O')) + ', unl ' + T.nosOpen({ id: 'unl' }) + ', unl spec ' + T.nosOpen({ id: 'unl' }, { theme: 'spec' }) + ', D ' + T.nosOpen(T.classById('D')));
+    L.push('open: O ' + T.nosOpen(T.classById('R')) + ', unl ' + T.nosOpen({ id: 'unl' }) + ', unl spec ' + T.nosOpen({ id: 'unl' }, { theme: 'spec' }) + ', D ' + T.nosOpen(T.classById('D')));
     const g = T.nosGain(inst, 'pixel'), r12 = T.nosRace(inst, 'pixel', 12, 1), r36 = T.nosRace(inst, 'pixel', 36, 2);
     L.push('gain/lap ' + g.dt.toFixed(2) + ' s, ' + g.lb.toFixed(1) + ' lb/lap, spray ' + g.t.toFixed(0) + ' s | 12 laps: -' + r12.dt.toFixed(2) + ' s/lap, spray share ' + r12.spray.toFixed(3) + ' | 36 laps 2 bottles: -' + r36.dt.toFixed(2));
     // a hired driver's race in each class: your planned base and heat

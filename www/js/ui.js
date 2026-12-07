@@ -280,7 +280,8 @@
   // A card: { cls, art, dist, title, when, line, lineCls, glyph, sel, next, isNew, flip, onclick }
   UI.lcard = function (o) {
     return h('div', { class: 'lcard ev ' + (o.cls || '') + (o.sel ? ' sel' : '') + (o.next ? ' next' : '') + (o.flip ? ' flip' : ''), onclick: o.onclick },
-      h('div', { class: 'lpic' }, o.art || null, o.dist ? h('span', { class: 'pix spotdist' }, o.dist) : null, o.isNew ? h('span', { class: 'pix lnew' }, 'NEW') : o.tag ? h('span', { class: 'pix lnew' }, o.tag) : null),
+      h('div', { class: 'lpic' }, o.art || null, o.dist ? h('span', { class: 'pix spotdist' }, o.dist) : null, o.isNew ? h('span', { class: 'pix lnew' }, 'NEW') : o.tag ? h('span', { class: 'pix lnew' }, o.tag) : null,
+        o.fit ? h('span', { class: 'pix lfit ' + (o.fit.ok ? 'ok' : 'no') }, o.fit.text) : null),
       h('div', { class: 'acc ename' }, o.title),
       o.when ? h('div', { class: 'gsmall dim' }, o.when) : null,
       o.line ? h('div', { class: 'gsmall' + (o.lineCls ? ' ' + o.lineCls : '') }, o.line) : null,

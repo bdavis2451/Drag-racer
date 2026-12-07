@@ -72,20 +72,34 @@
 
   // Classes by pace: a car may enter if its ideal (test) lap is no quicker
   // than the floor, like a breakout class; the AI field runs from the floor
-  // to a few seconds slower. First win in each class opens parts and cars.
+  // to a few seconds slower. (owner, Dec 7: docs/features/car-classes.md)
+  // the career's six classes, one letter each, the same as the circuit
+  // rating's (ratings.js): D Club 1:44, C Touring 1:38, B Sport 1:34, A GT
+  // 1:29, S GT Pro 1:25, R Unlimited.
   T.CLASSES = [
-    { id: 'D', name: 'Club Cup', floor: 105, spread: 9, laps: 5, fee: 300, prize: [2000, 1200, 700, 400, 200, 0], ai: [30, 55], perf: 2, stages: [0, 1] },
-    { id: 'C', name: 'Sport Series', floor: 97, spread: 8, laps: 6, fee: 800, prize: [5000, 3000, 1800, 1000, 500, 0], ai: [40, 68], perf: 3, stages: [2] },
-    { id: 'B', name: 'GT Challenge', floor: 91, spread: 6, laps: 8, fee: 2000, prize: [12000, 7200, 4200, 2400, 1200, 0], ai: [52, 78], perf: 4, stages: [3] },
-    { id: 'A', name: 'Supercar Trophy', floor: 85, spread: 6, laps: 10, fee: 5000, prize: [30000, 18000, 10000, 6000, 3000, 0], ai: [62, 88], perf: 5, stages: [4] },
-    { id: 'O', name: 'Unlimited GP', floor: 0, spread: 8, laps: 12, fee: 10000, prize: [60000, 36000, 20000, 12000, 6000, 0], ai: [72, 95], pace: 79, stages: [5] }
+    { id: 'D', name: 'Club Cup', floor: 104, spread: 9, laps: 5, fee: 300, prize: [2000, 1200, 700, 400, 200, 0], ai: [30, 55], perf: 2, stages: [0] },
+    { id: 'C', name: 'Touring Cup', floor: 98, spread: 8, laps: 6, fee: 500, prize: [3500, 2100, 1250, 700, 350, 0], ai: [36, 62], perf: 2, stages: [1] },
+    { id: 'B', name: 'Sport Series', floor: 94, spread: 7, laps: 6, fee: 800, prize: [5000, 3000, 1800, 1000, 500, 0], ai: [44, 70], perf: 3, stages: [2] },
+    { id: 'A', name: 'GT Challenge', floor: 89, spread: 6, laps: 8, fee: 2000, prize: [12000, 7200, 4200, 2400, 1200, 0], ai: [52, 78], perf: 4, stages: [3] },
+    { id: 'S', name: 'Supercar Trophy', floor: 85, spread: 6, laps: 10, fee: 5000, prize: [30000, 18000, 10000, 6000, 3000, 0], ai: [62, 88], perf: 5, stages: [4] },
+    { id: 'R', name: 'Unlimited GP', floor: 0, spread: 8, laps: 12, fee: 10000, prize: [60000, 36000, 20000, 12000, 6000, 0], ai: [72, 95], pace: 79, stages: [5] }
   ];
+  // (old saves: the five classes before, D C B A O, by name onto the six)
+  T.CLS_V2 = { D: 'D', C: 'B', B: 'A', A: 'S', O: 'R' };
+  function clsV2(s) {
+    if (s.clsV2) return;
+    var m = T.CLS_V2, f = function (x) { if (x && x.cls && m[x.cls]) x.cls = m[x.cls]; };
+    (s.races || []).forEach(f); (s.history || []).forEach(f); f(s.invite); f(s.series);
+    var w = {}; Object.keys(s.wins || {}).forEach(function (k) { w[m[k] || k] = s.wins[k]; }); s.wins = w;
+    s.clsV2 = true;
+  }
   T.classById = function (id) { return T.CLASSES.filter(function (c) { return c.id === id; })[0]; };
 
   // ---------------------------------------------------------------- state
   function st() {
     var s = G.state.team;
-    if (!s) s = G.state.team = { drivers: [], board: null, races: [], history: [], done: 0, boardAt: 0, wins: {}, nid: 1 };
+    if (!s) s = G.state.team = { drivers: [], board: null, races: [], history: [], done: 0, boardAt: 0, wins: {}, nid: 1, clsV2: true };
+    if (!s.clsV2) clsV2(s);
     s.drivers = s.drivers || []; s.races = s.races || []; s.history = s.history || []; s.wins = s.wins || {};
     // the drag side and the staff tuners (saves from before them start empty)
     s.ddrivers = s.ddrivers || []; s.tuners = s.tuners || []; s.mechs = s.mechs || [];
@@ -435,7 +449,11 @@
     if (ev && !ev.cl) return '';
     // a spec event: the series car built to its spec (cspec.js), no floor
     if (ev && ev.theme === 'spec' && DR.CL && DR.CL.specIssue) return DR.CL.specIssue(inst, ev.stage);
-    if (cls.floor && T.idealLap(inst) < cls.floor) return 'Too quick for this class: its ideal lap is ' + fmtLap(T.idealLap(inst)) + ', the class allows ' + fmtLap(cls.floor) + ' or slower';
+    if (cls.floor && T.idealLap(inst) < cls.floor) {
+      // (owner, Dec 7) in ratings: the class's letter and the car's
+      var RT = DR.Rating, rc = RT && RT.circuit(inst), cl = RT && RT.classLetter(cls);
+      return 'Too quick for ' + (cls.name || 'this class') + (rc ? ': your car rates ' + RT.text(rc) + ', the class takes ' + cl + ' (' + RT.MAX[cl] + ' and under)' : '') + '. Ideal lap ' + fmtLap(T.idealLap(inst)) + ', the class allows ' + fmtLap(cls.floor) + ' or slower';
+    }
     return '';
   };
   function fmtLap(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
@@ -765,7 +783,7 @@
     if (DR.Phone) DR.Phone.send('street', 'invite', s.invite);
     return s.invite;
   };
-  T.STAGE_CLASS = ['D', 'D', 'C', 'B', 'A', 'O'];
+  T.STAGE_CLASS = ['D', 'C', 'B', 'A', 'S', 'R'];
   T.stageClass = function (si) { return T.STAGE_CLASS[Math.min(si, T.STAGE_CLASS.length - 1)]; };
 
   // ---------------------------------------------------------------- team races

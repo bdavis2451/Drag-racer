@@ -78,7 +78,12 @@ What's what:
   progress line, the badge and teaser, NEW and the flip, the new-class
   banner, Season, the old ways in, The field, an old save;
   drawthru: the Draw-Through Kit on a carb with a turbo or centrifugal,
-  10 psi, no intercooler, the fuel's cooling, where it shows; boost: the
+  10 psi, no intercooler, the fuel's cooling, where it shows; classes: the
+  two ratings and their bands, the open races on the six classes (an old
+  save mapped), the Restrictor Plate Set (unlock, steps, any engine,
+  Setup), the plate out at drag / in at circuit entry (with the tire swap
+  in one window), the ratings on the garage, parts screen, part window,
+  road cards, open races and badges; boost: the
   external gates' spring in Setup, creep from the turbo's size and the
   target, ported / external gates, no intercooler on a draw-through).
 - `polish/`: the drivable races' polish (step 5): `models.js` the car

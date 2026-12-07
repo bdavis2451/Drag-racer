@@ -1,6 +1,6 @@
 # Car classes and ratings (talk, Dec 7)
 
-Status: **plan approved Dec 7; building.**
+Status: **built Dec 7** (build notes below); full suite, then ship.
 
 ## The owner's words (Dec 7)
 "got the turbo working on the Monty, and at the lowest boost, lowest
@@ -153,6 +153,48 @@ trying to participate in or the current events that they have unlocked."
   size picked in Setup. **10 minutes** each way, free, done yourself.
 - **Any engine.** (The F-150 Lightning is the older gas one, not electric:
   no exception.)
+
+## Build notes (Dec 7)
+- `ratings.js` (new, after `wheelsets.js`): `DR.Rating.circuit(inst)` (from
+  `T.idealLap(inst, 'pixel')`: the circuit set, the circuit setup, the plate
+  in; none for Pro cars) and `.drag(inst)` (from `DR.simulate` on the drag
+  set, the tune, the plate out, fresh tires); piecewise through the class
+  lines (`R.CIRC`, `R.DRAG`), rounded up so a car a hair past a line reads
+  past it; cached by parts/tune/setup. `R.classLetter(cls)` (by its floor),
+  `R.fit(inst, cls, ev)` (uses `T.eligible`), `R.raceClass()` (the circuit
+  career's class), `R.help(inst)` (the "?"). Screens: `UI.ratingsLine`
+  (parts screen), `UI.ratingsRows` (garage), `UI.rateChip` (the badges).
+- `team.js`: `T.CLASSES` = the career's six (D Club Cup 1:44, C Touring Cup
+  1:38 new, B Sport Series 1:34, A GT Challenge 1:29, S Supercar Trophy
+  1:25, R Unlimited GP); old saves' ids mapped by name (`clsV2`: C->B, B->A,
+  A->S, O->R; races, history, invite, series, wins); `T.STAGE_CLASS` one per
+  stage; `T.eligible`'s "Too quick" line in ratings. `circuit.js`: nitrous
+  opens in R (was O).
+- `parts.js`: `C.restrictor` (`rp1`, $300, lvl 2, in Bolt-Ons after the
+  throttle body, engine-bound), `DR.PLATE_STEPS` (1, 0.95 ... 0.5),
+  `DR.plateFitted / plateStep / plateFrac` (no plate on a rival; out =
+  `inst.plateOut`). `career.js`: `DR.UNLOCK_WITH = { restrictor: 'power' }`
+  (opens with the first turbo). `physics.js`: `plateCap` holds the power
+  flat at a share of the open engine's peak (a little falloff past it), in
+  the diesel branch too; `S.plateFit`, `S.plateK`, `S.openHp`; the setting
+  `plate` (Setup > Engine > Restrictor: Open, 95% ... 50% air); a parts-list
+  line "Holds it to N hp". `calendar.js`: fitting the set 0.5 h. `cspec.js`:
+  free in a spec race. `garage.js`: its icon.
+- `wheelsets.js`: `WS.plateNeed(inst, want)`, `WS.needPrep` (the wheels or
+  the plate) at every way in (T.enter, the entry screen, Drive a lap, the
+  test day, Race.start, raceDay, the load-up); `WS.offer` shows the wheels,
+  the plate or both in one window ("Pull it" / "Put it in", 10 min;
+  `WS.prepHours`); `T.circuitCar` always counts the plate in.
+- Screens: the part window (Circuit / Drag before and after, "Takes you out
+  of Club" / "Brings you back into Club" for the circuit career's class),
+  the parts screen's line, the garage's rows, the road cards' chip (D ✓ /
+  D ✗, not on spec races), the open races' cards ("Up to 400 (a 1:44.00 lap
+  or slower)", your car), the drag badge (Field D · you D 389), the circuit
+  badge (Club D (400) · you D 326 ✓), Setup's plate line (In: N hp, circuit
+  ...). Guide: "Car classes and ratings" (new), the circuit career and open
+  races topics.
+- Tested: `tools/tests/refine/classes.js`; ws1-3, c1a, c3ui, ss1, boost,
+  drawthru; rivals identical.
 
 ## Open questions (sent Dec 7; answered above)
 - The open races' classes (Club Cup 1:45, Sport Series 1:37, GT Challenge
