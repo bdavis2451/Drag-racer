@@ -7,6 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 7: trans plan answers** (in `trans-system.md`): family + any box with an adapter; breaks only; old saves keep what's in; rebuild offers a stage up; **Stage 1-4**; real ratings; **dig deeper** on the unrated boxes first; **all families at once**. Now: deeper research (section 2d of the doc), then every family's stage table, then the plan for approval. No code.
 - **Dec 7: transmission audit + plan** (owner: go; stages 1/2/3 on top, real internals underneath, part-level breaks with collateral: a snapped input shaft can grenade the box): `docs/features/trans-system.md` (car-by-car audit, ratings research, draft plan, 8 questions). Engine audit parked in `docs/features/engine-audit.md` (the Miata's 4A-GE...). **No code** until the owner answers.
 - **Dec 7: transmission direction** (owner, before reading the doc in full): audit and dedupe the gearbox list (each box once: the TH400, the Powerglide... then upgrades up to the billet case), realistic per-box upgrade steps, **no percentages**. He's reading `docs/features/trans-depth.md` first: **no research until he says go.**
 - **Dec 7: the chat's game link updated** (owner: it was the Dec 3 build): https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU now holds 3692327 (bundle_web.py --fragment, published to the same URL). It's a separate copy from GitHub Pages: it only changes when we republish it. Sent the trans doc again.

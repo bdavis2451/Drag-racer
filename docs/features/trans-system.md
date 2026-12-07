@@ -1,7 +1,7 @@
 # Transmissions: audit and plan (Dec 7)
 
-Status: **audit and research done; the plan is a draft for the owner. No
-code.** The first talk (the Monte's problem, the first options) is in
+Status: **owner's answers in (Dec 7); deeper research on the unrated boxes,
+then every family's stage table, then the plan for approval. No code.** The first talk (the Monte's problem, the first options) is in
 `trans-depth.md`; this file is the working plan from here.
 
 ## The owner's words (Dec 7)
@@ -282,6 +282,19 @@ Beetle's from 664 to about 100, the T-5s to their real 240-300).
 ### 3i. Left out
 Gear ratio choices inside a stage (a Powerglide's 1.76 vs 1.80), torque
 management in the ECU, the TH350 and other boxes no car has, transfer cases.
+
+## Owner's answers (Dec 7)
+1. **Boxes offered:** the engine's family **plus anything with an adapter**
+   (an adapter kit priced for a box from another family).
+2. **Breaks only** for now (no wear).
+3. **Old saves keep what's in** (as a swap, mapped to its family and stage).
+4. **Yes**: the rebuild offers "while it's apart, go a stage up" (pay the
+   difference).
+5. **Stage 1-4** (no "Pro Mod" name: Stage 4 is the billet build).
+6. **Real ratings**, even where they drop.
+7. **Dig deeper first** on the boxes with no published rating.
+8. **All at once**: every family in one build (still a written plan and
+   its approval first).
 
 ## 4. Questions (for the owner)
 1. Which boxes a car can get: its engine's family plus race boxes for all
