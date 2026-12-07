@@ -657,6 +657,9 @@ DR.PAINTS = ['#d23a3a', '#c8102e', '#ff6a00', '#f0a020', '#ffcc00', '#efe14b', '
 // (the C5's T56, the GNX's 200-4R) is an id of its own ('t56_c5').
 // The older boxes (m5_light, a3_400...) stay for the rivals' builds and old
 // saves (see DR.TRANS_LEGACY); the shop sells only these.
+// STORE RELEASE (owner, Dec 7): the box names and the builders named in the
+// texts are real brands: rename them before selling the game (the list is at
+// the top of docs/BACKLOG.md).
 // ---------------------------------------------------------------------------
 DR.TPARTS = {
   auto: ['clutch', 'sprag', 'drum', 'input', 'gears', 'case'],

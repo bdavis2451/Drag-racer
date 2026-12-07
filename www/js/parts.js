@@ -818,6 +818,14 @@
       else if (car.drive === 'FWD') out.block = 'A longitudinal engine needs a RWD or lengthways AWD conversion first (Drivetrain)';
       else add('Longitudinal conversion: transfer case & tunnel', 8000);
     }
+    // (owner, Dec 7) the gearbox: a sideways engine brings its own transaxle;
+    // a rear-drive box from another engine family needs an adapter
+    if (!inst.ai && DR.TFAM) {
+      var tmp = { carId: inst.carId, engine: engId, parts: inst.parts || {}, tune: {}, facTrans: inst.facTrans };
+      var oldBox = DR.stockPart('trans', inst), newBox = DR.stockPart('trans', tmp), cb = DR.TRANS[DR.partId('trans', inst)];
+      if (newBox !== oldBox && DR.TRANS[newBox] && DR.TRANS[newBox].mount === 'T') add('Its transaxle: the ' + DR.TRANS[newBox].name, DR.TRANS[newBox].price);
+      else if (cb && cb.fam && !e.diesel && cb.mount !== 'T') { var tob = DR.transOffer(tmp, cb.fam); if (tob.ok && tob.adapter) add('Gearbox adapter for it (your ' + cb.name.replace(/ · Stage \d$/, '') + ')', tob.adapter); }
+    }
     var over = e.size - car.bay;
     if (over === 1) add('Fabrication: crossmember notch, shock-tower & header clearance', 1800);
     else if (over === 2) add('Fabrication: tube front clip, firewall set back', 6000);
@@ -875,8 +883,15 @@
     }
     if (f.dsl) return { ok: false, why: 'A diesel truck\'s box' };
     if (mount === 'T') return native ? { ok: true, adapter: 0, group: 'Fits your engine' } : { ok: false, why: 'Made for another engine (a transaxle only bolts to its own)' };
-    if (f.own && !native) return { ok: false, why: f.m === 'T' ? '' : 'Only goes in its own car (' + (fid === 'ty856' || fid === 'g233' ? 'its AWD transfer is built in' : fid === 'smg' ? 'BMW\'s own computer and hydraulics' : 'it sits at the back with the drive') + ')' };
-    if (DR.OWN_BOX_ONLY[inst.carId] && !native) return { ok: false, why: 'The ' + car.name + '\'s gearbox sits at the back' + (inst.carId === 'gtr' ? ' (a rear transaxle)' : ' with the engine') + ': only its own fits' };
+    // a box that only goes in its own car goes in it with any engine (an
+    // adapter when the engine isn't its own: a Beetle's transaxle behind a
+    // Subaru); the rear- and mid-engine cars and the GT-R take only theirs
+    var facFam = (DR.TRANS[DR.facTrans(inst)] || {}).fam;
+    if (f.own) {
+      if (fid === facFam) return { ok: true, adapter: native ? 0 : ad, group: 'Fits your engine' };
+      return { ok: false, why: 'Only goes in its own car (' + (fid === 'ty856' || fid === 'g233' ? 'its AWD transfer is built in' : fid === 'smg' ? 'BMW\'s own computer and hydraulics' : 'it sits at the back with the drive') + ')' };
+    }
+    if (DR.OWN_BOX_ONLY[inst.carId]) return { ok: false, why: 'The ' + car.name + '\'s gearbox sits at the back' + (inst.carId === 'gtr' ? ' (a rear transaxle)' : ' with the engine') + ': only its own fits' };
     if (car.drive === 'AWD' && DR.driveOf(inst) === 'AWD' && !native && !f.awd) return { ok: false, why: 'An AWD car: other boxes need the RWD conversion first (Drivetrain > Drivetrain Layout)' };
     if (native) return { ok: true, adapter: 0, group: f.race ? 'Race boxes' : 'Fits your engine' };
     return { ok: true, adapter: ad, group: f.race ? 'Race boxes' : 'With an adapter' };
@@ -943,12 +958,19 @@
   // a front-driver converted to a lengthways driveline gets a rear-drive box
   // with the conversion (and the adapter for its engine)
   DR.TX_REAR_BOX = { manual: 't5', auto: '4l60e', dct: '4l60e', seq: 't5' };
+  // the transaxle a sideways engine comes with (an engine swap brings it)
+  DR.ENGINE_TX = { hondak: 'hondak', hondab: 'hondab', hondad: 'hondad', toy3s: 'e153', neon: 'neon5', geo: 'metro5', vw20: '02q', gm20: 'f35', mitsu: 'w5m' };
   DR.stockPart = function (cat, inst) {
     var car = DR.CARS[inst.carId];
     if (cat === 'engine') return car.engine;
     if (cat === 'trans') {
       var ft = DR.facTrans(inst);
-      if (!DR.converted(inst)) return ft;
+      if (!DR.converted(inst)) {
+        // a sideways engine swapped in brings its own transaxle
+        var fT = DR.TRANS[ft];
+        if (!inst.ai && fT && fT.fam && fT.mount === 'T') { var bl = DR.bellOf(inst); if (DR.TFAM[fT.fam].bell.indexOf(bl) < 0 && DR.ENGINE_TX[bl]) return DR.ENGINE_TX[bl]; }
+        return ft;
+      }
       if (inst.ai || !DR.TRANS[ft].fam) return DR.TX_REAR[ft] || ft;
       return DR.TRANS[ft].mount === 'T' ? DR.TX_REAR_BOX[DR.TRANS[ft].type] || 't5' : ft;
     }

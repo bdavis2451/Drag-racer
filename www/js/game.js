@@ -824,6 +824,9 @@
       stash(inst, 'engine');
       inst.engine = id;
       if (inst.damage && inst.damage.engine) inst.damage = null;
+      // a gearbox that doesn't go with the new engine comes off to the shelf
+      // (a transaxle of another engine; the new one's own goes in)
+      if (inst.parts.trans && !DR.transFits(inst, inst.parts.trans)) { stash(inst, 'trans'); delete inst.parts.trans; delete inst.tune.gears; }
     } else {
       stash(inst, cat);
       if (id === DR.stockPart(cat, inst)) delete inst.parts[cat]; else inst.parts[cat] = id;
