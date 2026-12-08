@@ -1,6 +1,6 @@
 # Engine audit (Dec 8)
 
-Status: **plan drafted (section 7), waiting on its questions. No code.** Like the transmission audit
+Status: **plan answered (section 7, Dec 8); phase 1 next.** Like the transmission audit
 (`trans-system.md`): what the game has, car by car against the real
 factory engines, the engine list, what a fix would touch, and questions.
 The plan comes after the owner's answers.
@@ -275,7 +275,7 @@ price and shop level set like their neighbours):
 | VW EA113 2.0 TFSI | Golf GTI Mk5 | 197 @ 5,100-6,000 / 207 @ 1,800-5,000 / 6,500 | BorgWarner K03; bellhousing VW 02Q |
 | GM LNF 2.0 turbo, direct injection | Cobalt SS | 260 @ 5,300 / 260 @ 2,000-5,250 / 6,300 | BorgWarner K04 twin-scroll; bellhousing GM F35 |
 | Ford 5.4 SOHC supercharged | F-150 Lightning | 380 @ 4,750 / 450 @ 3,250 / ~5,000 | Eaton M112, the '01-04 truck |
-| GM L99 6.2 | Camaro SS with the automatic | 400 @ 5,900 / 410 @ 4,300 / 6,000 | cylinder deactivation, cam phasing (question 1) |
+| (no new record) L99 = the LS3 + its factory parts | Camaro SS with the automatic | 400 @ 5,900 / 410 @ 4,300 / 6,000 | owner's answer 1 |
 | Chrysler 440 Magnum | Charger R/T | ~310 / ~410 (estimates from the 1971-72 net ratings) / 5,200 | owner: the 440, the Hemi a swap |
 The generic "2.0L I4 Turbo" leaves the dealer (stays for rivals and old
 saves that have it).
@@ -332,6 +332,27 @@ so far, with the real gain where a source gives one:
   intake and cams.
 Each family gets its own research (gains, prices, what it fits) when it's
 picked.
+
+### Owner's answers on the plan (Dec 8)
+1. **Camaro SS:** "Is the L99 a modified LS3 more or less? Could we do what
+   we do with Camaro vs Corvette and just add a DOD cam and ECU changes...?
+   If not go ahead with building the L99." **It is** (Wikipedia: "derived
+   from the LS3 with reduced output but adds Active Fuel Management and
+   variable valve timing"; SlashGear, "LS3 vs L99"): the same 6.2 block and
+   rectangular-port heads, with (a) a **milder cam with less duration**
+   (the deactivation lifters can't take the LS3's lobes), (b) the
+   **AFM (cylinder deactivation) lifters** and a **cam phaser**, (c)
+   **valve-relief pistons, 10.4:1** vs 10.7, (d) **heavier intake valves**
+   (it revs to 6,000, the LS3 to 6,600). So: **one LS3 record; the
+   automatic Camaro SS carries the L99's factory parts** (cam + lifters +
+   phaser, pistons, valves, its tune): 400 hp / 410 lb-ft, 6,000 rpm. OEM+:
+   the **AFM delete with an LS3 cam** (the common real conversion) takes it
+   to the LS3's 426.
+2. **Rivals:** follow the change (snapshot re-baselined for those cars).
+3. **Old saves:** factory-engine cars move to their real engine; swapped
+   engines stay.
+4. **OEM+ research:** all four families (import NA, import turbo, Ford and
+   Mopar, GM V8s and Buick), after phase 1.
 
 ### Questions for the plan
 1. **Camaro SS '12:** the automatic car on the L99 (real), or make its
