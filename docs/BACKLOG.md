@@ -89,7 +89,7 @@ Nothing (Dec 7).
 
 ## Waiting on a yes or no
 - **Engine audit** (owner, Dec 8: "do an engine audit similar to the trans
-  audit, addressing the Miata having the 4AGE, etc."): in progress; audit and questions
+  audit, addressing the Miata having the 4AGE, etc."): audit and questions
   in `docs/features/engine-audit.md`; no code until the owner answers.
 - **PixelLab** (owner, Dec 8: subscription? 3D models?): `docs/features/pixellab.md`
   (no 3D models; our 3D cars come from the 2D art; worth it for the art
