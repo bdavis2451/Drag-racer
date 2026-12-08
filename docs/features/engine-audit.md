@@ -1,6 +1,6 @@
 # Engine audit (Dec 8)
 
-Status: **audit and questions, no code.** Like the transmission audit
+Status: **audit done; owner's answers in (Dec 8); researching for the plan. No code.** Like the transmission audit
 (`trans-system.md`): what the game has, car by car against the real
 factory engines, the engine list, what a fix would touch, and questions.
 The plan comes after the owner's answers.
@@ -176,6 +176,83 @@ wrong number (the LS6 at the LS5's 360).
 7. **Rivals:** follow the change (their ETs move a little), or keep their
    builds as they are behind the scenes (like the gearboxes)?
 
+## Owner's answers (Dec 8)
+1. **Scope: option 1 (factory engines + per-car ratings), but through real
+   differences:** "look into what each engine's differences are. Say the
+   Corvette gets a more aggressive cam and that's how it achieves its extra
+   power, let's make sure our engine does that as well. If this requires
+   adding OEM+ parts like Corvette cams, etc, go ahead and start planning
+   for that as well." So a shared engine's per-car output comes from the
+   real parts that differ (cam, intake, exhaust, heads...), modelled as
+   parts, and those factory parts become upgrades (OEM+).
+2. **Muscle-car hp:** "find the in between if we can, let's use real crank
+   HP for most displays and wheel hp only at the dyno. See if you can find
+   realistic crank HP numbers for these vehicles." Research real crank
+   numbers (as installed: factory exhaust, accessories) for the gross-rated
+   cars.
+3. **Charger R/T:** the 440 Magnum, the Hemi as a swap.
+4. **PixelLab:** hold for now.
+Next: research (shared engines' real differences, OEM+ parts, realistic
+crank hp), then the one-page plan with item-by-item questions. No code.
+
+## Research for the plan (Dec 8, in progress)
+
+### What "real crank hp" means
+- **Gross** (the 1960s-1970 ads): the bare engine on a stand, no
+  accessories, no air cleaner, open headers, timing and jetting optimised.
+- **Net** (SAE J1349, from 1971-72): **still at the crankshaft**, but as
+  installed: water pump, alternator, air cleaner, the car's exhaust and
+  mufflers, stock timing. It is *not* wheel horsepower; magazines got that
+  wrong in 1971-72 and the myth stuck (Severson, Ate Up With Motor).
+- **Wheel hp** (a chassis dyno): net minus the drivetrain (roughly 15-20%
+  with a manual, 20-25% with an old 3-speed automatic).
+- So "real crank hp, wheel hp only at the dyno" = **net-equivalent crank
+  numbers** in the garage, shop and spec lines (the game's dyno already
+  shows wheel hp, SAE corrected), with the famous gross figure shown as the
+  car's advertised rating.
+- There's **no formula** from gross to net: the gap ran 5-10% on honest
+  engines to 25-30%+ on hot ones (Severson). The best anchors are the
+  **1971 brochures that printed both** for the same engine, adjusted for
+  1971's lower compression where it changed.
+
+### Anchors and estimates for the game's gross-era cars
+| Car / engine | Advertised (gross) | Anchor | Realistic crank (net-equivalent) | Game now |
+|---|---|---|---|---|
+| Hemi 'Cuda '70, 426 Hemi | 425 hp / 490 lb-ft | 1971, same spec: 425 gross = **350 net** / 390 lb-ft (Chrysler, both printed) | **350** / ~390 | 350 / 404 |
+| Chevelle SS '70, 454 LS6 | 450 / 500 | 1971 LS6 at 9.0:1 (vs 11.25:1 in 1970): 425 gross = **325 net**; 1971 LS5: 365 / 285 | **~350** (1970's compression on top of 1971's 325) | 360 / 398 |
+| Nova SS '68-70, 350 L48 | 295-300 / 380 | 1971 L48 at 8.5:1 (vs 10.25:1): 270 gross = **210 net** | **~240** | 240 / 306 |
+| Charger R/T '69, 440 Magnum | 375 / 480 | 1971: 370 gross; 1972 (8.2:1, unleaded): **280 net** | **~310** (to firm up) | (new) |
+| Bel Air '57, 283 2-barrel | 185 | Chevrolet's 265 two-barrel, 1955: 162 gross = **137 net** (factory figures, Severson) | **~155-160** | 180 / 234 |
+The game's numbers are already near net for most of these (someone set them
+that way); the changes would be the Bel Air (down ~20), the Chevelle (down
+~10, and correctly named), the Charger's new 440, and torques checked.
+
+### Shared engines: what really differs
+- **LS1, Camaro Z28 vs Corvette C5** (the only factory engine two of our
+  cars share once the audit's fixes are in): Z28 305-310 hp @ 5,200, SS
+  320-325, Corvette 345-350 @ 5,600 (Wikipedia, LS-based small block).
+  What made the difference: the **exhaust** (the F-body's single catalytic
+  converter and merged single pipe vs the Corvette's true duals), the
+  **intake air path** (the F-body's airbox; the SS's ram-air hood is what
+  gave it +15), and from 2001 a **milder F-body cam** than the Corvette's
+  (LS6 intake manifold on both from 2001). Owners report the two
+  dyno within 5-10 wheel hp stock-for-stock (LS1Tech, CorvetteForum
+  threads: forum-level, not GM documents); GM's lower Camaro rating is
+  widely held to be partly marketing.
+- **Plan idea:** the Camaro's LS1 is the same engine with the Camaro's
+  factory exhaust, airbox and cam as its fitted parts (rated 305), and
+  the OEM+ parts (SS ram-air hood, Corvette true duals, LS6 intake, LS6 /
+  Z06 cam) are upgrades that take it to the Corvette's numbers and past.
+
+### Blocked sources (owner asked)
+- Hagerty, "Muscle Car Horsepower: How Exaggerated Was It?" (period
+  chassis-dyno numbers; the LS6 ~285 rwhp in Super Chevy): **403 to scripts
+  and the fetch tool.**
+- EngineLabs, "Bringing a Classic LS6 454 Back to Factory Specs" (a stock
+  rebuild's dyno sheet): **403.**
+- Dodge Garage, "Manifold Mystery Tour" (a stock-spec 426 Street Hemi on
+  the dyno with factory manifolds): **redirects to dodge.com's news index.**
+
 ## Sources
 - Wikipedia (Dec 8): Ford Mustang (third generation); Chevrolet Camaro
   (fourth and fifth generation); Toyota AE86; Toyota Supra; Honda Civic
@@ -191,5 +268,6 @@ wrong number (the LS6 at the LS5's 360).
   Ram pickup; Ford Mustang SVT Cobra.
 - The game's data: `DR.ENGINES`, `DR.CARS`, `DR.ENGINE_FIT`, `DR.BELL`,
   `DR.CAR_BELL`, `roster.js` (dumped Dec 8).
+- Also (Dec 8): Aaron Severson, "Understanding Gross Versus Net Horsepower Ratings", Ate Up With Motor; Wikipedia: Chevrolet small-block (1954-2003), Chevrolet big-block, Chrysler B engine, Chrysler Hemi engine, GM LS-based small-block, Horsepower; LS1Tech and CorvetteForum threads on the F-body vs Corvette LS1.
 - To check before the plan: the Monte Carlo SS's torque, the 1970 LS6's
   net estimate, the Lima 2.3's torque, each fix's price and shop level.
