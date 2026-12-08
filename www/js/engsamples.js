@@ -19,11 +19,26 @@
   var DR = globalThis.DR, A = DR.Audio;
   var decoded = {}, pending = {};
 
-  // which bank voices an engine
-  DR.engineBank = function (eng) {
+  // which bank voices an engine. (owner, Dec 8: docs/features/engine-sound-2.md)
+  // A classic V8 built up (Stage 2+ cams or straight / open pipes) plays the
+  // hot-rod recordings, one making 1,000+ hp the drag cars' (build: from
+  // A.buildOf); stock, the engine's own
+  DR.engineBank = function (eng, build) {
     var B = DR.ENG_BANKS || {}, by = DR.ENG_BANK_BY_ENGINE || {}, own = by[eng.id] || by[eng.soundAs];
+    var bb = build && (DR.ENG_BANK_BUILT || {})[eng.id || eng.soundAs];
+    if (bb) {
+      var v = build.big && bb.race ? bb.race : build.built && bb.built ? bb.built : null;
+      if (v && B[v]) return v;
+    }
     return own && B[own] ? own : null;
   };
+  // every bank an engine may play (its own, built, race): loaded together
+  function banksOf(eng) {
+    var B = DR.ENG_BANKS || {}, out = [], own = DR.engineBank(eng), bb = (DR.ENG_BANK_BUILT || {})[eng.id || eng.soundAs] || {};
+    [own, bb.built, bb.race].forEach(function (id) { if (id && B[id] && out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  DR.engineBanks = banksOf;
 
   // ---------------------------------------------------------------- worklet
   function loopMain() {
@@ -55,6 +70,7 @@
         if (!lay[0].length) lay[0] = lay[1];
         if (!lay[1].length) lay[1] = lay[0];
         this.lay = lay;
+        this.offTop = this.rpm[lay[0][lay[0].length - 1]] || 1e9;
         this.g = new Float32Array(n);       // each loop's gain, gliding to tg
         this.tg = new Float32Array(n);
         this.q = new Float64Array(n);       // where each loop is, in engine cycles
@@ -180,8 +196,13 @@
         if (this.crkT > 0) { this.crkT -= B; if (Math.random() < P.crk[0] * 7 * B / sampleRate) this.pop(0.25 + Math.random() * 0.45); }
         this.tg.fill(0);
         var W = this.spread ? this.weighSpread : this.weigh;
-        W.call(this, this.lay[0], target, Math.cos(load * Math.PI / 2));
-        W.call(this, this.lay[1], target, Math.sin(load * Math.PI / 2));
+        // (Dec 8) above the coasting ladder's top (a classic V8's stops at
+        // ~3,300 rpm) its last loop would play sped up past recognition: the
+        // pulling loops take over, equal power, darkened off throttle
+        var cw = Math.cos(load * Math.PI / 2), pw = Math.sin(load * Math.PI / 2), ov = target > this.offTop * 1.08 ? Math.min(1, (target / this.offTop - 1.08) / 0.25) : 0;
+        if (ov > 0) { pw = Math.sqrt(pw * pw + cw * cw * ov); cw *= Math.sqrt(1 - ov); }
+        W.call(this, this.lay[0], target, cw);
+        W.call(this, this.lay[1], target, pw);
         // a loop coming in starts on the engine's current cycle phase, at a
         // random whole cycle (so two loops never line up the same stretch)
         for (i = 0; i < this.tg.length; i++) {
@@ -307,11 +328,12 @@
     // (no audio at all - sound off or not started yet: nothing to wait for;
     // otherwise a caller waiting on the banks would ask forever)
     if (!A.ctx) return true;
-    return (!DR.ENG_POPS || decoded.__pops !== undefined) && engs.every(function (e) { var id = DR.engineBank(e); return !id || decoded[id] !== undefined; });
+    return (!DR.ENG_POPS || decoded.__pops !== undefined) && engs.every(function (e) { return banksOf(e).every(function (id) { return decoded[id] !== undefined; }); });
   };
   // fn once every bank these engines need (and the pops) is decoded (or failed)
   A.whenBanks = function (engs, fn) {
-    var ids = engs.map(function (e) { return DR.engineBank(e); }).filter(Boolean);
+    var ids = [];
+    engs.forEach(function (e) { banksOf(e).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
     if (DR.ENG_POPS) ids.push('__pops');
     var left = ids.length;
     if (!left) return fn();
@@ -319,7 +341,7 @@
   };
   A.preloadEngines = function (engs) {
     if (DR.ENG_POPS) A.loadBank('__pops');
-    engs.forEach(function (e) { var id = DR.engineBank(e); if (id) A.loadBank(id); });
+    engs.forEach(function (e) { banksOf(e).forEach(function (id) { A.loadBank(id); }); });
   };
 
   // How the car's parts colour the recording: a stock muffler is darker and
@@ -348,7 +370,7 @@
   };
 
   function attach(v, eng, build) {
-    var id = DR.engineBank(eng), bank = id && DR.ENG_BANKS[id], buf = id && decoded[id];
+    var id = DR.engineBank(eng, build), bank = id && DR.ENG_BANKS[id], buf = id && decoded[id];
     if (!buf || !A.loopsWk) { if (id) A.loadBank(id); return false; }
     var c = A.ctx, ex = build.exhaust || 0;
     var sm = v.smp = { bank: bank };
@@ -380,7 +402,7 @@
   // too (played by the loop worklet): the modelled ones stay quiet
   var baseCfg = A.engineConfig;
   A.engineConfig = function (eng, build) {
-    var c = baseCfg(eng, build), id = DR.engineBank(eng);
+    var c = baseCfg(eng, build), id = DR.engineBank(eng, build);
     if (id && decoded[id] && A.loopsWk && !A.forceSynth && !A.noSamples) { c.bangChance = 0; c.crackle = 0; }
     return c;
   };
@@ -400,6 +422,13 @@
     if (!sm) return;
     st = st || {};
     var t = A.ctx.currentTime, r = Math.max(400, rpm);
+    var lp = (v.lope || 0) * Math.max(0, 1 - (r - 900) / 2600) * (1 - Math.min(1, thr) * 0.6), lmod = 1;
+    if (lp > 0.005) {
+      var dtl = Math.min(0.1, Math.max(0, t - (sm.lt || t))); sm.lt = t;
+      sm.lph = ((sm.lph || 0) + dtl * 2 * Math.PI * (1.4 + 0.5 * Math.sin((sm.lph || 0) * 0.37))) % (2 * Math.PI * 100);
+      var sw = Math.sin(sm.lph) + 0.35 * Math.sin(2.3 * sm.lph + 1);
+      r *= 1 + lp * 0.22 * sw; lmod = 1 + lp * 0.7 * Math.sin(sm.lph + 0.7);
+    } else sm.lt = t;
     // load: throttle, smoothed so the pull / coast blend doesn't click
     sm.load = sm.load == null ? thr : sm.load + (thr - sm.load) * 0.25;
     var on = Math.min(1, Math.max(0, (sm.load - 0.05) / 0.45));
@@ -417,7 +446,7 @@
     // off throttle the exhaust note loses its top end (as racing-game sound
     // designers EQ it); level grows with load and rpm
     sm.tone.frequency.setTargetAtTime(sm.cut * (0.5 + 0.5 * on), t, 0.05);
-    var lvl = v.vol * sm.lvl * (0.3 + 0.7 * sm.load) * (0.45 + 0.55 * Math.min(1, r / (v.b.red || 7000))) * (1 + (st.nos ? 0.15 : 0));
+    var lvl = v.vol * sm.lvl * (0.3 + 0.7 * sm.load) * (0.45 + 0.55 * Math.min(1, r / (v.b.red || 7000))) * (1 + (st.nos ? 0.15 : 0)) * lmod;
     // (the limiter's cuts and the pops are shaped in the worklet)
     sm.out.gain.setTargetAtTime(lvl * A.SMP_GAIN, t, 0.02);
   };

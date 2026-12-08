@@ -173,7 +173,7 @@ The APK appears at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Sound credits
 
-Engine recordings from Wikimedia Commons, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), and the Internet Archive, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut into seamless constant-rpm loops, and real exhaust pops (see `tools/engine_samples/`):
+Engine recordings from Wikimedia Commons, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), the Internet Archive and Freesound, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or [CC0](https://creativecommons.org/publicdomain/zero/1.0/). They were cut into seamless constant-rpm loops, and real exhaust pops (see `tools/engine_samples/`):
 
 - Subaru WRX STI: "Subaru WRX STI - engine and exhaust sound (YouTube--bynUdphkbc)" by Hungarian Supercar Spotters, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_-_engine_and_exhaust_sound_(YouTube--bynUdphkbc).opus)
 - Volkswagen Passat B5 1.9 TDI: "Volkswagen Passat B5 1.9 TDI (remapped, 185 hp) - engine and exhaust sound (YouTube 12P7SQ 48k4)" by tomeko0o3769, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Volkswagen_Passat_B5_1.9_TDI_(remapped,_185_hp)_-_engine_and_exhaust_sound_(YouTube_12P7SQ_48k4).opus)
@@ -218,3 +218,7 @@ Engine recordings from Wikimedia Commons, used under [CC BY 3.0](https://creativ
 - Pontiac Firebird (exhaust pops): "Pontiac Firebird - engine and exhaust sound (YouTube nj7bWj-io88)" by Luciano's Classics, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pontiac_Firebird_-_engine_and_exhaust_sound_(YouTube_nj7bWj-io88).opus)
 - Pontiac GTO (exhaust pops): "Pontiac GTO - engine and exhaust sound (YouTube Ub3c7nxJC5w)" by Luciano's Classics, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Pontiac_GTO_-_engine_and_exhaust_sound_(YouTube_Ub3c7nxJC5w).opus)
 - Toyota Supra (A80) (exhaust pops): "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4)" by Fabio Rojas Pichardo, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus)
+- V8 hot rod: "V-8HotRodApproachRevUpsDrivePast-cut-DR087.wav" by Ears68, CC0, via Freesound (https://freesound.org/s/213977/)
+- Hot-rod Chevy 350: "Chev 350 rev and idle.wav" by lonemonk, CC BY 4.0, via Freesound (https://freesound.org/s/123685/)
+- 2,000 hp drag car: "V-8dragRacer-2000HP-Idle-sloDrivePastDR086.wav" by Ears68, CC0, via Freesound (https://freesound.org/s/213975/)
+- VW Beetle (1974): "auto, '74 vw bug, ext, contact mic on hood, idle, revs, accelerate, drive on tarmac road, various speeds.wav" by be_a_hero_not_a_patriot, CC0, via Freesound (https://freesound.org/s/331707/)

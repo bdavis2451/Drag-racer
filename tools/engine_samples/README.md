@@ -101,3 +101,38 @@ recording, drives the player (`wk.js`, the game's worklet run in Node) with
 its tracked rpm and throttle, and compares the two: loudness fluctuation at
 2-20 Hz (what the ear hears as choppiness), cycle-to-cycle level and
 spectral change, clicks, and 1/3-octave timbre, plus spectrograms.
+
+## Round 2 (Dec 8): Freesound recordings, built voices, levelling
+
+See `docs/features/engine-sound-2.md` and `docs/features/sound-audit.md`.
+
+- **Freesound** recordings (CC0 / CC BY 4.0; never NC: the game may be sold)
+  are listed in `fs_sel.json` (id -> wav name, title, author, licence). Their
+  originals need a Freesound account; the banks were built from the public
+  previews (`https://cdn.freesound.org/previews/...-hq.mp3`, ~185 kbps, the
+  link is on each sound's page): `ffmpeg -i ID.mp3 -ac 1 -ar 44100
+  "wav/FS_Name.wav"` (the name from `fs_sel.json`, non-alphanumerics as `_`).
+- **One main car per bank.** A bank pooled from several cars changes voice
+  every few hundred rpm (what made the old classic V8 pool sound thin and
+  "digital"). `v8_hotrod` is built from Ears68's hot rod plus lonemonk's 350;
+  `v8_promod` from Ears68's 2,000 hp drag car alone (sparse: 6 real loops,
+  the rest made from them).
+- **`relevel.py BANKDIR ID [OUTID]`** after `loops.py` for free recordings:
+  it sets every loop onto a smooth trend of its broadband level (60 Hz up)
+  against log rpm (loops.py levels by the energy above 300 Hz, so close and
+  far recordings jump 10+ dB in the bass).
+- **Built voices:** `banks.json` `by_build` (engine -> {built, race}) becomes
+  `DR.ENG_BANK_BUILT`; `DR.engineBank(eng, build)` picks it (`A.buildOf`:
+  built = Stage 2+ cams or straight / open pipes; race = 1,000+ hp). Bank
+  `gain` (hot rod 0.55, Beetle 0.45) was set by rendering against the old
+  voices and the LS.
+- **Rebuilding `engbanks.js` without the old recordings:** the banks can be
+  unpacked from `www/js/engbanks.js` back into `lbanks/` (each bank's base64
+  Ogg and its loop table), then `ENGOUT=... build_engbanks.py lbanks
+  banks.json` packs them again (checked identical, Dec 8).
+- **Known gap:** `sel.json` lacks seven Wikimedia recordings the old pools
+  used (Bronco, Thunderbird, Cobra, DeVille, Fury, Corvette Stingray, CTS-V,
+  Mach 1, i8, Santa Fe); their credits live in `banks.json`, so `mkcfg.py`
+  can't regenerate it from scratch: edit `banks.json` directly.
+- Tried and not used (too little steady rpm): the 5.9 Cummins (#610771, real
+  loops only to ~1,500 rpm) and the Lamborghini V12 (#112075, #564373).

@@ -2,6 +2,24 @@
 
 Short notes for testing, newest first.
 
+## Engine sound: built V8s sound built
+
+- **A built classic V8 now plays a hot-rod recording**: a 305, 283, 302,
+  350, 454, 572 or 426 Hemi with a **Stage 2+ cam or straight / open pipes**
+  switches from the stock show-car sound to a real hot rod's (revving to
+  7,000+). Past **1,000 hp**, and on the **billet Pro Mod**, it's a 2,000 hp
+  drag car's. Stock engines sound as before.
+- **Big cams lope at idle** now on every recorded engine: the idle surges
+  and stumbles, more with each cam stage.
+- **The VW Beetle** sounds like a Beetle (it was a Subaru).
+- Lifting off at high revs no longer plays a sped-up, chipmunky coasting
+  sound on engines whose recordings stop low (the classic V8s).
+- **Try:** your blown 305: a dyno pull, then a pass, then a 3D race (listen
+  at idle for the lope). Then a stock car for the difference. **Look out for:** a voice that
+  changes character in the middle of a rev, anything too loud or quiet next
+  to other cars, a click or gap. Before/after clips:
+  https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm
+
 ## Fix: picking how you get to a race day
 
 - A race day still goes the way you went last time, but the card now shows

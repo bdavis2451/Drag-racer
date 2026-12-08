@@ -88,15 +88,6 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Engine sound, round 2 (owner, Dec 8: "id love this game to have kick ass
-  amazing sound"):** the 305 and every classic V8 (incl. the 572 and the
-  Pro Mod) use a pool of stock show-car clips that tops out at 5,820 rpm and
-  that parts only EQ; several engines borrow another engine's voice (GN/GNX
-  on an NSX, the Cummins on a VW TDI, the Viper on the LS, the V12 on a
-  doubled inline six). Free CC0 / CC BY candidates found (a cammed tunnel-
-  ram 350 to 6,000, hot rods on open headers, Pro Mod and drag cars, a 5.9
-  Cummins, a Lambo V12, a contact-mic Beetle). Plan ideas + 4 questions in
-  `docs/features/engine-sound-2.md`; no code.
 - **Engine audit** (owner, Dec 7): next after the transmissions; parked in
   `docs/features/engine-audit.md`.
 
@@ -231,9 +222,9 @@ to answer later.
   waiting on the owner: `docs/features/diesel.md`.
 - **Ghost duels (online step 1).** Race a friend's recorded run from a
   share link. Plan and 4 open questions in `docs/features/ghost-duels.md`.
-- **Engine sound by parts on recorded engines.** Recordings change with the
-  exhaust (tone, level, limiter, pops) but not headers or cams. Ideas: a
-  bigger exhaust spread with a pipe drone, cam lope at idle, header bark.
+- **Engine sound by parts on recorded engines.** Dec 8: cams lope, a built
+  classic V8 switches recording. Still open: header bark, an exhaust drone,
+  intake roar, big-block / Hemi voices of their own (`docs/features/sound-audit.md`).
 - **Time-specific tunes for brackets.** The tuner tunes to a target ET
   ("8.50 prepped", "9.10 street"), saved as setups. Expensive. See
   `docs/features/street-tune.md`.
@@ -244,7 +235,8 @@ to answer later.
   week agenda; calendar-day marks are still open.
 - **Engine Simulator audio.** Real or simulated engine recordings, for when
   the game is sold. Open question: how to give access to the tools.
-- **Free-to-use engine recordings.** Researched, nothing integrated.
+- **Free-to-use engine recordings.** Dec 8: first ones in (Freesound); the
+  sources, licence rules and what's left: `docs/features/sound-audit.md`.
 - **Ray's tab.** When you can't pay Ray on the 1st, his share goes on a tab
   that grows with no limit and no consequence; it's paid in full on any 1st
   you can cover it, or any time with the Pay button (Nov 15). Maybe: Ray takes a cut of race winnings once the tab gets
@@ -259,6 +251,12 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Engine sound, round 2** (Dec 8, `docs/features/engine-sound-2.md`): built
+  classic V8s play a hot-rod recording, 1,000+ hp and the Pro Mod a drag
+  car's, the Beetle its own; cam lope on recordings; no sped-up coasting
+  loop. The whole sound picture and what's next: `docs/features/sound-audit.md`
+  (voices still wrong: GN/GNX, Viper, Cummins, V12; drag launches; YouTube:
+  only CC BY videos, via Wikimedia's import tool, or the creator's OK).
 - **Watch your hired driver race in 3D** (Dec 8, option B,
   `docs/features/watch-3d.md`): a Watch in 3D choice at the entry (and on
   the Night Series card), your driver on the autopilot at their planned

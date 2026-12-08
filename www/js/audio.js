@@ -145,7 +145,11 @@
       blower: fi === 'roots' || fi === 'screw' || fi === 'cent',
       antilag: S.twostep === 2,
       twostep: S.twostep > 0,
-      red: S.red
+      red: S.red,
+      // (owner, Dec 8) which recording a classic V8 plays: built up (Stage 2+
+      // cams, or straight / open pipes) or big power (1,000+ hp)
+      built: stage(parts.cams, ['stock', 'c1', 'c2', 'c3', 'c4']) >= 2 || stage(parts.exhaust, ['stock', 'e1', 'e2', 'e3']) >= 2,
+      big: (S.peakHp || 0) >= 1000
     };
   };
 

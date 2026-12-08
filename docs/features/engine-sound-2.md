@@ -1,6 +1,6 @@
 # Engine sound, round 2: better recordings, parts that change the voice
 
-Status: **research (Dec 8), no code.** Answers in; waiting on the owner's picks by ear (listening page).
+Status: **built (Dec 8)** (owner: "go ahead and use what you think is best... do what we can with what we got"). The whole sound picture, sources and plans: `docs/features/sound-audit.md`.
 
 ## The owner's words (Dec 8)
 - "can you look into our 305 engine sound... For a stock, nutless 305 it is
@@ -138,6 +138,44 @@ https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm (files from the scratchpad:
 `listen/`, `fsdl/`, `fs_db.json`). **Next:** the owner's picks, then the
 written plan (banks, which parts switch to the built voice, the cam lope on
 recordings, the rev ceiling), approval, build.
+
+## Build (Dec 8)
+- **Banks (built from the Freesound previews, `tools/engine_samples/`):**
+  `v8_hotrod` = Ears68's V8 hot rod (#213977, CC0) + lonemonk's hot-rod 350
+  (#123685, CC BY 4.0): real loops 650-7,043 rpm; `v8_promod` = Ears68's
+  2,000 hp drag car (#213975, CC0): 6 real loops from 1,393, the rest made;
+  `vw_bug` = the '74 Beetle, contact mic (#331707, CC0): real to 5,820.
+  **One main car per bank** (a first build pooling 6 / 4 recordings changed
+  voice every few hundred rpm and jumped 10+ dB). Then `relevel.py` (new):
+  each loop onto a smooth broadband trend (hot rod within 1 dB, Pro Mod
+  0.3 dB steps, Beetle 0.1 dB). **Not built:** the Cummins (real loops only
+  to ~1,500) and the Lambo V12 (idle-only): those engines keep their voices.
+- **Which voice:** `banks.json` `by_build` -> `DR.ENG_BANK_BUILT`;
+  `DR.engineBank(eng, build)` (engsamples.js) picks the hot rod when a
+  classic V8 (305, 283, 302 HO, 350, TBI 350, 426 Hemi, 454, 572) is built
+  (`A.buildOf`: Stage 2+ cams or straight / open pipes), the drag car at
+  1,000+ hp; the billet Pro Mod always the drag car; the Beetle its own.
+  `DR.engineBanks(eng)` = every bank an engine may play: `banksReady`,
+  `whenBanks`, `preloadEngines` load them all. Rivals' built cars too (they
+  share `A.buildOf`).
+- **Loudness** (rendered vs the old voices and the LS, `snd305.js` in the
+  scratchpad): hot rod gain 0.55 (the owner's 305: pull 1.3 dB over the old
+  voice, idle ~5 dB over), Beetle 0.45 (back to the old level), Pro Mod 1.0
+  (pulls at the LS's level, idles loud).
+- **Cam lope on recordings** (engsamples.js `A.update`): `v.lope` (by cam
+  stage) swings the revs (±22% of lope) and level (±70% of lope) ~1.4 Hz
+  with a wobble, fading by ~3,500 rpm and under load.
+- **Coasting above the coasting ladder** (every bank, worklet `process`):
+  past 1.08x the top coasting loop's rpm the weight moves to the pulling
+  loops (equal power), darkened off throttle, instead of a sped-up loop
+  (the classic pool's coasting ladder stops at ~3,300 rpm).
+- **Files:** `engbanks.js` 5.4 -> 6.5 MB; README sound credits; the Guide's
+  credits list reads the banks (automatic).
+- **Tests:** `tools/tests/polish/voices.js` (which bank per build, a live
+  voice with the lope, an offline render: no clipping / dropouts), in
+  `run_all.sh`; `polish/sound.js`, `drive/web12c.js` clean.
+- **Listening page** with before / after renders:
+  https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm
 
 ## Questions (for the owner)
 1. Where recordings come from: free (CC0 / CC BY) first, paid libraries, or

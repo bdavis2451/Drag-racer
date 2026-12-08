@@ -44,12 +44,23 @@
   },
   "v8_modern": {
    "credit": "Chevrolet Corvette Z06: \"Chevrolet Corvette Z06 - engine and exhaust sound (YouTube 8kg9FOz-zR8)\" by Odonnell Chevy Buick, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_Z06_-_engine_and_exhaust_sound_(YouTube_8kg9FOz-zR8).opus); BMW M3 E92: \"2008 BMW M3 E92 s65 V8 Exhaust Sound Recordings (Raw WAV Files)\" by Nate Lee, CC BY 4.0, via Internet Archive (https://archive.org/details/2008-bmw-m3-e92-s65-exhaust-sound-recordings); Chevrolet Corvette Stingray: \"Chevrolet Corvette Stingray - engine and exhaust sound (YouTube TiObDdbrbOs)\" by Gripforce Clutches, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_Stingray_-_engine_and_exhaust_sound_(YouTube_TiObDdbrbOs).opus); Cadillac CTS-V: \"Cadillac CTS-V - engine and exhaust sound (YouTube Hy 3QD QdCg)\" by Whiep, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cadillac_CTS-V_-_engine_and_exhaust_sound_(YouTube_Hy_3QD_QdCg).opus); Ford Mustang GT (S550): \"Ford Mustang GT (S550) - engine and exhaust sound (YouTube 2ceiDjGgpI8)\" by Cestni dirka\u010d, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus); Ford Mustang Mach 1 (2021): \"Ford Mustang Mach 1 (2021) - engine and exhaust sound (YouTube HydyGJGAOrw)\" by LSX632 Performance, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Ford_Mustang_Mach_1_(2021)_-_engine_and_exhaust_sound_(YouTube_HydyGJGAOrw).opus); Shelby GT500 (2012): \"Shelby GT500 (2012) - engine and exhaust sound (YouTube Zc3gxBIXnXU)\" by LUNI Classic Cars, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Shelby_GT500_(2012)_-_engine_and_exhaust_sound_(YouTube_Zc3gxBIXnXU).opus)"
+  },
+  "v8_hotrod": {
+   "credit": "V8 hot rod: \"V-8HotRodApproachRevUpsDrivePast-cut-DR087.wav\" by Ears68, CC0, via Freesound (https://freesound.org/s/213977/); Hot-rod Chevy 350: \"Chev 350 rev and idle.wav\" by lonemonk, CC BY 4.0, via Freesound (https://freesound.org/s/123685/)",
+   "gain": 0.55
+  },
+  "v8_promod": {
+   "credit": "2,000 hp drag car: \"V-8dragRacer-2000HP-Idle-sloDrivePastDR086.wav\" by Ears68, CC0, via Freesound (https://freesound.org/s/213975/)"
+  },
+  "vw_bug": {
+   "credit": "VW Beetle (1974): \"auto, '74 vw bug, ext, contact mic on hood, idle, revs, accelerate, drive on tarmac road, various speeds.wav\" by be_a_hero_not_a_patriot, CC0, via Freesound (https://freesound.org/s/331707/)",
+   "gain": 0.45
   }
  },
  "by_layout": {},
  "by_engine": {
   "i3_10": "i3_pool",
-  "f4_16": "boxer_sti",
+  "f4_16": "vw_bug",
   "i4_15": "i4_ctr",
   "i4_16": "i4_mx5",
   "i4_18": "i4_ctr",
@@ -82,7 +93,7 @@
   "hemi_70": "v8_classic",
   "bb_74": "v8_classic",
   "bb_94": "v8_classic",
-  "v8_86b": "v8_classic",
+  "v8_86b": "v8_promod",
   "v10_84": "v8_modern",
   "d_67": "d_pool",
   "v12_65": "i6_pool"
@@ -90,6 +101,40 @@
  "opts": {
   "v12_65": {
    "dbl": 1
+  }
+ },
+ "by_build": {
+  "v8_305": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "v8_50": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "v8_283": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "sbc350": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "v8_57tbi": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "hemi_70": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "bb_74": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
+  },
+  "bb_94": {
+   "built": "v8_hotrod",
+   "race": "v8_promod"
   }
  }
 }
