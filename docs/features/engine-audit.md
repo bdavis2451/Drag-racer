@@ -1,6 +1,6 @@
 # Engine audit (Dec 8)
 
-Status: **audit done; owner's answers in (Dec 8); researching for the plan. No code.** Like the transmission audit
+Status: **plan drafted (section 7), waiting on its questions. No code.** Like the transmission audit
 (`trans-system.md`): what the game has, car by car against the real
 factory engines, the engine list, what a fix would touch, and questions.
 The plan comes after the owner's answers.
@@ -261,6 +261,86 @@ that way); the changes would be the Bel Air (down ~20), the Chevelle (down
   rebuild's dyno sheet): **403.**
 - Dodge Garage, "Manifold Mystery Tour" (a stock-spec 426 Street Hemi on
   the dyno with factory manifolds): **redirects to dodge.com's news index.**
+
+## 7. The plan (draft for approval, Dec 8)
+
+### Phase 1: every car on its real engine, at real crank hp (the first build)
+**New engine records** (realistic crank hp, the real torque peak, redline;
+price and shop level set like their neighbours):
+| Engine | For | hp / lb-ft / redline | Notes |
+|---|---|---|---|
+| Mazda B6ZE(RS) 1.6 DOHC | MX-5 Miata | 116 @ 6,500 / 100 @ 5,500 / 7,200 | the 4A-GE stays a swap; bellhousing Mazda B (replaces the stand-in) |
+| Mazda BP-ZE 1.8 DOHC | swap (OEM+ for the Miata) | 133 @ 6,500 / 114 @ 5,500 / 7,000 | the '94-97 Miata's |
+| Nissan SR20DET (S14) | Silvia S14 | 217 @ 6,000 / 202 @ 4,800 / 7,500 | Garrett T28 |
+| VW EA113 2.0 TFSI | Golf GTI Mk5 | 197 @ 5,100-6,000 / 207 @ 1,800-5,000 / 6,500 | BorgWarner K03; bellhousing VW 02Q |
+| GM LNF 2.0 turbo, direct injection | Cobalt SS | 260 @ 5,300 / 260 @ 2,000-5,250 / 6,300 | BorgWarner K04 twin-scroll; bellhousing GM F35 |
+| Ford 5.4 SOHC supercharged | F-150 Lightning | 380 @ 4,750 / 450 @ 3,250 / ~5,000 | Eaton M112, the '01-04 truck |
+| GM L99 6.2 | Camaro SS with the automatic | 400 @ 5,900 / 410 @ 4,300 / 6,000 | cylinder deactivation, cam phasing (question 1) |
+| Chrysler 440 Magnum | Charger R/T | ~310 / ~410 (estimates from the 1971-72 net ratings) / 5,200 | owner: the 440, the Hemi a swap |
+The generic "2.0L I4 Turbo" leaves the dealer (stays for rivals and old
+saves that have it).
+
+**Ratings corrected to real crank numbers:**
+- **Gross-era engines at their realistic crank figure** (owner): the Hemi
+  350 / 390, the 1970 LS6 ~350 (named LS6, its Holley 800), the Nova's L48
+  240, the '57 283 two-barrel ~160, the 440 ~310. The ad figure shows
+  beside them: "advertised 450 hp".
+- **Torques high today:** Supra 315 (was 343), Cobra 390 (427), Hellcat 650
+  (693), Fox 5.0 300 (315), RX-7 217 (230), Monte Carlo SS (to check).
+- **One model year where the car spans several:** GT-R 2013-16: 545 hp /
+  463 lb-ft (was 565, the 2017-on figure); 911 Turbo 997.2 ('10-12, the
+  game's 3.8 direct-injection engine): 493 hp / 479 lb-ft, 516 on overboost
+  (was the Turbo S's 530 / 579); Aventador SVJ 759 hp (770 PS).
+- **Names:** the Neon's 2.0 is a SOHC; the STI's turbo an IHI VF43
+  ('06-07); the Viper's, Aventador's and 911's engines get their codes.
+
+**The Camaro Z28 vs the Corvette (the owner's "make our engine do that"):**
+one LS1 (345, the Corvette's), and the Camaro's car carries the F-body's
+factory parts that cost it the 40 hp: **F-body exhaust (single cat, merged
+pipe)**, **F-body airbox**, and its **cam** for the '01-02 cars. Rated 305
+in the Camaro, 345 in the Corvette, same engine. Upgrading the Camaro's
+exhaust or intake replaces those parts, as on the real car.
+
+**Displays:** crank hp in the shop, garage, dealer and spec lines; wheel hp
+only on the dyno (already so on the dyno sheet; every screen checked).
+
+**Integration:** physics, classes' ratings, sound (each new engine mapped
+to a recording), bellhousings and gearbox families, engine-bound parts,
+the Guide's swap page, saves and rivals (questions 2-3), the rivals
+snapshot (changes only where the plan says).
+
+### Phase 2: OEM+ parts (planned now, built after Phase 1 is played)
+Factory parts from a higher-spec sibling, sold for the engines they fit
+(like the Lima's factory 2.3 Turbo pistons already are). Candidates found
+so far, with the real gain where a source gives one:
+- **GM LS:** LS6 intake manifold (factory on every 2001+ LS1); LS6 / Z06
+  cam; SS ram-air hood (the Camaro SS's +15 hp); Corvette true dual
+  exhaust; 243 / LS6 heads.
+- **GM LNF:** the **GM Performance Turbo Upgrade Kit** (dealer-sold: 290 hp
+  / 340 lb-ft, Wikipedia: GM Ecotec).
+- **VW EA113:** the Edition 30 / Audi S3 **K04 turbo** (the classic OEM+
+  swap).
+- **Mazda B6 / BP:** the BP 1.8 swap; the later VVT BP.
+- **Nissan SR20DET:** the S15's ball-bearing T28.
+- **BMW S54:** the M3 CSL airbox.
+- **Chevy small block:** Vortec (L31) heads; the '70 LT1 / Z28 cam.
+- **Ford 5.0:** GT-40 heads and intake ('93 Cobra / Lightning).
+- **Mopar 440:** the Six Pack (three two-barrels).
+- **Buick 3.8:** the GNX's turbo and intercooler on a GN; the L67
+  supercharger on the L36 (the classic 3800 swap).
+- **Subaru EJ257 / Mitsubishi 4G63 / Honda:** STI and Evo turbos, Type R
+  intake and cams.
+Each family gets its own research (gains, prices, what it fits) when it's
+picked.
+
+### Questions for the plan
+1. **Camaro SS '12:** the automatic car on the L99 (real), or make its
+   factory box the manual so it keeps the LS3?
+2. **Rivals:** follow the engine changes (their ETs move a little) or keep
+   theirs behind the scenes (like the gearboxes)?
+3. **Old saves:** move factory-engine cars to their new engine, or keep
+   what they have?
+4. **OEM+ families to research first** (Phase 2).
 
 ## Sources
 - Wikipedia (Dec 8): Ford Mustang (third generation); Chevrolet Camaro
