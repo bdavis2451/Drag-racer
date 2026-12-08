@@ -2,7 +2,7 @@
 // Setup choice (5 / 7 / 10 / 14 / 18 psi), so the boosted Monte runs a clean 7 psi; creep comes from how small the
 // turbo is for the engine and grows at a low target (a ported gate halves it, an external one has none); an
 // intercooler can't go on a draw-through (refused, sent to the shelf when the kit goes on, and an old save with
-// both gets it on the shelf); rivals unchanged.
+// both gets it on the shelf); rivals unchanged. (Dec 8) An external gate on a factory turbo takes a spring; a diesel's doesn't.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
 const DR_IDX10 = 2;   // 10 psi in DR.WG_SPRINGS (5, 7, 10, 14, 18)
@@ -54,6 +54,14 @@ const DR_IDX10 = 2;   // 10 psi in DR.WG_SPRINGS (5, 7, 10, 14, 18)
   const row = await p.evaluate(() => { const r = [...document.querySelectorAll('.tune-row')].find(x => /Wastegate Spring/.test(x.innerText)); return r ? r.innerText.replace(/\s+/g, ' ') : null; });
   console.log('ROW', row);
   if (!row || !/7 psi/.test(row)) bad.push('the spring row ' + row);
+  // (owner's bug, Dec 8) an external gate on a factory turbo (the Evo's) takes
+  // a spring too; a diesel's boost ignores the spring, so it isn't offered
+  const fac = await p.evaluate(() => {
+    const G = DR.Game, one = (car, parts, ws) => { localStorage.clear(); G.newGame(car); const inst = G.car(); Object.assign(inst.parts, parts); inst.tune = inst.tune || {}; if (ws != null) inst.tune.wgSpring = ws; const S = G.spec(inst); return { ext: !!S.wgExt, min: S.boostMin || 0, max: S.maxBoost }; };
+    return { evo: one('evo', { wastegate: 'wg1' }), evo14: one('evo', { wastegate: 'wg1' }, 3), evoStock: one('evo', {}), ram: one('diesel', { wastegate: 'wg1' }) };
+  });
+  console.log('FACTORY TURBO', JSON.stringify(fac));
+  if (!fac.evo.ext || fac.evo.min !== 10 || fac.evo14.min !== 14 || fac.evoStock.ext || fac.ram.ext) bad.push('factory turbo gate ' + JSON.stringify(fac));
   console.log('bad:', bad.join(' | ') || 'none');
   console.log(errs.length ? errs.join('\n') : 'no errors');
   if (bad.length || errs.length) process.exitCode = 2;

@@ -640,12 +640,18 @@
         var fSpring = oem && e.fi ? Math.round(e.fi.boost * 0.7 * 2) / 2 : 0;
         // (an external gate's spring is the player's pick: Setup, Wastegate Spring)
         var wsI = gate.ext && inst.tune && inst.tune.wgSpring != null ? clamp(Math.round(inst.tune.wgSpring), 0, DR.WG_SPRINGS.length - 1) : null;
-        S.wgExt = !!gate.ext && !oem;
+        // (owner's bug, Dec 8) any external gate takes a spring, on a factory
+        // turbo too (an Evo's stock turbo with an aftermarket gate); not on a
+        // diesel, whose boost doesn't come from the spring (below)
+        S.wgExt = !!gate.ext && !e.diesel;
         // (owner's bug, Dec 7) a spring stiffer than the system can take (the
         // turbo's limit, a carb's: a draw-through's 10 psi) would hold the
         // gate shut past it and leave no boost range: the springs stop at
         // the stiffest that fits, and a stiffer one picked runs as that one
         if (S.wgExt) {
+          // no spring picked yet: the 10 psi one Setup shows (an aftermarket
+          // turbo ran that before; a factory turbo's gate now does too)
+          if (wsI == null) wsI = Math.max(0, DR.WG_SPRINGS.indexOf(10));
           var capB = comp, okC0;
           if (cb && fiU.type !== 'none') { okC0 = (fiU.type === 'turbo' || fiU.type === 'cent') ? !!cOpt.blow : !!cOpt.blower; capB = Math.min(capB, okC0 ? cOpt.boost || 0 : S.drawThru ? DR.DT_PSI : 0); S.wgCapWhy = okC0 ? S.carb.name : S.drawThru ? 'the draw-through' : ''; }
           else S.wgCapWhy = 'the turbo';

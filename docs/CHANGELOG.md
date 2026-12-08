@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## Fix: wastegate spring on a factory turbo
+
+- An **External Wastegate** (or the Dual Gates) on a **factory turbo** (the
+  Evo's, the WRX's, the GN's...) now takes a spring like on an aftermarket
+  turbo: **Setup > Engine > Wastegate Spring** (5 / 7 / 10 / 14 / 18 psi).
+  Before, the game didn't count the gate as external on a factory turbo
+  and said "Requires an external wastegate".
+- Its spring starts at 10 psi (what Setup shows), so the Evo's boost range
+  with the gate goes from 13.5-20 to 10-20 psi until you pick a spring.
+- A diesel with an external gate no longer shows a spring setting (a
+  diesel's boost never used it).
+- **Try:** the Evo with the External Wastegate: Setup, Wastegate Spring 14
+  psi, the boost range follows (14-20).
+
 ## Engine sound: built V8s sound built
 
 - **A built classic V8 now plays a hot-rod recording**: a 305, 283, 302,
