@@ -2,6 +2,23 @@
 
 Short notes for testing, newest first.
 
+## Engine sound quality pass (the 305 up top)
+
+- **The built 305's top end is clean now.** The first hot-rod build carried
+  the recordings' wind and road roar above ~4,800 rpm (that "electric and
+  bassy" sound) and a boom around 290 Hz that stayed put while the note
+  climbed. The roar is filtered out of the recordings, the top is made from
+  the clean revs below, and the boom is cut: more bark, less mud, up to the
+  limiter.
+- **The Pro Mod (and 1,000+ hp builds)** play the clean hot rod for now: the
+  drag car's recording turned out to be mostly roar above 2,000 rpm. A real
+  drag recording is on the list.
+- **The Beetle** lost most of its rumble up top too.
+- **Try:** your blown 305: a dyno pull, then a pass, listening from 4,000 to
+  the limiter. **Look out for:** anything still boomy or buzzy up top, the
+  idle (should still be deep and lumpy). Clips (first build vs now):
+  https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm
+
 ## Fix: wastegate spring on a factory turbo
 
 - An **External Wastegate** (or the Dual Gates) on a **factory turbo** (the

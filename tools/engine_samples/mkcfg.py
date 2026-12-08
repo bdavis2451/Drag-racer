@@ -11,7 +11,7 @@ PREF = {
  'i6_30': I6, 'i6_32': I6, 'i6_26tt': ['i6_r34'] + I6, 'i6_30tt': I6,
  'v6_35': V6, 'v6_38t': V6, 'v6_38gnx': V6, 'v6_38tt': V6, 'f6_38tt': ['flat6_pool', 'flat6_996'],
  'v8_46sc': V8M, 'v8_50d': V8M, 'v8_57': V8M, 'v8_62': V8M, 'v8_70': V8M, 'v8_62sc': V8M,
- 'v8_305': V8C, 'v8_50': V8C, 'v8_283': V8C, 'sbc350': V8C, 'v8_57tbi': V8C, 'hemi_70': V8C, 'bb_74': V8C, 'bb_94': V8C, 'v8_86b': ['v8_promod'] + V8C,
+ 'v8_305': V8C, 'v8_50': V8C, 'v8_283': V8C, 'sbc350': V8C, 'v8_57tbi': V8C, 'hemi_70': V8C, 'bb_74': V8C, 'bb_94': V8C, 'v8_86b': ['v8_promod', 'v8_hotrod'] + V8C,
  'v10_84': ['v10_viper', 'v8_modern'], 'd_67': ['d_pool', 'd_defender'],
  # a V12 is two inline sixes firing in between each other: the six's
  # recordings, doubled half a firing apart
@@ -21,9 +21,12 @@ OPTS = {'v12_65': {'dbl': 1}}
 # (Dec 8, docs/features/engine-sound-2.md) a classic V8 built up (Stage 2+
 # cams or straight / open pipes) plays the hot-rod bank, 1,000+ hp the drag
 # car's (audio.js A.buildOf: built / big; engsamples.js DR.engineBank)
-BUILT = {e: {'built': 'v8_hotrod', 'race': 'v8_promod'} for e in ['v8_305', 'v8_50', 'v8_283', 'sbc350', 'v8_57tbi', 'hemi_70', 'bb_74', 'bb_94']}
+# (the drag-car bank is out until a good recording: big power plays the hot rod)
+BUILT = {e: {'built': 'v8_hotrod'} for e in ['v8_305', 'v8_50', 'v8_283', 'sbc350', 'v8_57tbi', 'hemi_70', 'bb_74', 'bb_94']}
 # loudness matched by renders against the old voices and the LS (snd305.js)
-GAIN = {'v8_hotrod': 0.55, 'vw_bug': 0.45}
+GAIN = {'v8_hotrod': 0.9, 'vw_bug': 0.45}
+# (Dec 8, quality pass) each bank's tone in the player (engsamples.js attach)
+TONE = {'v8_hotrod': {'low': -2, 'hp': 2.0, 'pres': 6, 'presF': 850, 'presQ': 0.7, 'peq': [[290, -10, 1.2], [170, -3, 1]]}, 'vw_bug': {'low': -2, 'hp': 1.7, 'pres': 4, 'presF': 700, 'presQ': 0.7}}
 # Freesound recordings (fs_sel.json: id -> wav name, title, author, licence)
 FSEL = json.load(open('fs_sel.json')) if os.path.exists('fs_sel.json') else {}
 
@@ -57,6 +60,7 @@ for b in sorted(set(by_engine.values())):
         parts.append('%s: "%s" by %s, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/%s)' % (car, title, info['artist'].replace(' (YouTube)', '').replace('<', '').replace('>', ''), info['title'].replace(' ', '_')))
     banks[b] = {'credit': '; '.join(parts)}
     if b in GAIN: banks[b]['gain'] = GAIN[b]
+    if b in TONE: banks[b]['tone'] = TONE[b]
 # the pop bank's recordings
 pops = None
 if os.path.exists(f'{LB}/pops.json'):
@@ -77,6 +81,7 @@ for e, bb in BUILT.items():
                 if fsid: nm, title, who, lic = FSEL[fsid[0]]; ps.append('%s: "%s" by %s, %s, via Freesound (https://freesound.org/s/%s/)' % (car.replace('FS ', ''), title, who, lic, fsid[0]))
             banks[v] = {'credit': '; '.join(ps)}
             if v in GAIN: banks[v]['gain'] = GAIN[v]
+            if v in TONE: banks[v]['tone'] = TONE[v]
 by_build = {e: {k: v for k, v in bb.items() if v in banks} for e, bb in BUILT.items()}
 json.dump({'pops': pops, 'banks': banks, 'by_layout': {}, 'by_engine': by_engine, 'opts': {e: o for e, o in OPTS.items() if e in by_engine}, 'by_build': by_build}, open('banks.json', 'w'), indent=1)
 print('banks', len(banks), sorted(banks), 'engines voiced', len(by_engine), 'of', len(PREF))

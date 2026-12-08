@@ -47,14 +47,37 @@
   },
   "v8_hotrod": {
    "credit": "V8 hot rod: \"V-8HotRodApproachRevUpsDrivePast-cut-DR087.wav\" by Ears68, CC0, via Freesound (https://freesound.org/s/213977/); Hot-rod Chevy 350: \"Chev 350 rev and idle.wav\" by lonemonk, CC BY 4.0, via Freesound (https://freesound.org/s/123685/)",
-   "gain": 0.55
-  },
-  "v8_promod": {
-   "credit": "2,000 hp drag car: \"V-8dragRacer-2000HP-Idle-sloDrivePastDR086.wav\" by Ears68, CC0, via Freesound (https://freesound.org/s/213975/)"
+   "gain": 0.9,
+   "tone": {
+    "low": -2,
+    "hp": 2.0,
+    "pres": 6,
+    "presF": 850,
+    "presQ": 0.7,
+    "peq": [
+     [
+      290,
+      -10,
+      1.2
+     ],
+     [
+      170,
+      -3,
+      1
+     ]
+    ]
+   }
   },
   "vw_bug": {
    "credit": "VW Beetle (1974): \"auto, '74 vw bug, ext, contact mic on hood, idle, revs, accelerate, drive on tarmac road, various speeds.wav\" by be_a_hero_not_a_patriot, CC0, via Freesound (https://freesound.org/s/331707/)",
-   "gain": 0.45
+   "gain": 0.45,
+   "tone": {
+    "low": -2,
+    "hp": 1.7,
+    "pres": 4,
+    "presF": 700,
+    "presQ": 0.7
+   }
   }
  },
  "by_layout": {},
@@ -93,7 +116,7 @@
   "hemi_70": "v8_classic",
   "bb_74": "v8_classic",
   "bb_94": "v8_classic",
-  "v8_86b": "v8_promod",
+  "v8_86b": "v8_hotrod",
   "v10_84": "v8_modern",
   "d_67": "d_pool",
   "v12_65": "i6_pool"
@@ -105,36 +128,28 @@
  },
  "by_build": {
   "v8_305": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "v8_50": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "v8_283": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "sbc350": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "v8_57tbi": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "hemi_70": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "bb_74": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   },
   "bb_94": {
-   "built": "v8_hotrod",
-   "race": "v8_promod"
+   "built": "v8_hotrod"
   }
  }
 }

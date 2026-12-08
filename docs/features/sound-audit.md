@@ -17,8 +17,8 @@ Dec 8 build is `docs/features/engine-sound-2.md`; the pipeline's how-to is
   limiter, 2-step and lifts on a free-flowing exhaust.
 - **What parts change** (Dec 8): the exhaust stage sets the recording's tone
   and level and the limiter style; **a classic V8 built up** (Stage 2+ cams
-  or straight / open pipes) **switches to the hot-rod recording**, one making
-  **1,000+ hp to the drag-car recording**; **cams lope** at idle (the revs
+  or straight / open pipes) **switches to the hot-rod recording** (1,000+
+  hp too, until a good drag-car recording); **cams lope** at idle (the revs
   and level surge and stumble, by cam stage); a blower adds its whine, a
   turbo its spool and blow-off. Heads, intake and headers don't change the
   recording yet.
@@ -27,8 +27,8 @@ Dec 8 build is `docs/features/engine-sound-2.md`; the pipeline's how-to is
 | Engine | Recording | Notes |
 | --- | --- | --- |
 | 305, 350, 283, 302 HO, TBI 350, 426 Hemi, 454, 572: stock | classic pool (11 stock show cars, Wikimedia) | mellow; the pool changes car every few hundred rpm (thin, "digital"); pulls to 5,820 rpm |
-| the same, built (Stage 2+ cam or open pipes) | **hot rod** (Ears68's V8 hot rod + lonemonk's 350, Freesound) | real loops to 7,043 rpm; level even within 1 dB |
-| the same at 1,000+ hp, and the 8.6L billet Pro Mod | **drag car** (Ears68's 2,000 hp drag car, Freesound) | sparse recording: 6 real loops from 1,393 rpm, the rest made from them |
+| the same, built (Stage 2+ cam or open pipes) | **hot rod** (Ears68's V8 hot rod + lonemonk's 350, Freesound) | clean real loops to 3,300 rpm, made above (the recordings' top was roar); its own EQ (a 290 Hz boom cut, a lift at 850 Hz, a rumble cut that follows the revs) |
+| the same at 1,000+ hp, and the 8.6L billet Pro Mod | **hot rod** for now | the drag-car recording (Ears68's 2,000 hp car) was mostly roar above ~2,000 rpm: parked until a better drag recording |
 | LS1 / LS3 / LS7, Coyote, Terminator, 6.2 Hemi SC | modern V8 (led by a Corvette Z06) | the reference: "dang, that's an LS" |
 | Viper 8.4 V10 | modern V8 (LS) | wrong: needs a V10 recording |
 | 6.5 V12 | inline-six pool played doubled | needs a V12 (the Lambo clips found are idle-only) |
@@ -100,6 +100,9 @@ the game's Guide and the README); **never NC** (non-commercial) and never
   a real V12, (later) more diesels (Duramax, Power Stroke: `docs/features/diesel.md`).
 - **The stock classic V8 pool:** one strong recording instead of eleven
   show cars (the same fix that made the hot rod smooth).
+- **A Pro Mod / drag voice:** the free 2,000 hp drag car was roar up top;
+  needs a clean big-power recording (YouTube CC BY via Commons, a creator's
+  OK, or our own at the strip).
 - **Drag launches:** a real staging / 2-step / launch / pass for the drag
   start (from CC BY drag videos via Commons, or our own).
 - **Parts change the sound more** (from BACKLOG, Nov): headers bark, an
@@ -117,6 +120,10 @@ the game's Guide and the README); **never NC** (non-commercial) and never
   real exhaust pops; limiter bounce; Simple setting for iPhones (since made
   Full by default).
 - Dec 4: 3D races get engine sound (rivals, shifts, turbo, Doppler).
+- Dec 8 (later): quality pass after the owner's "the 305 gets really weird
+  up top around 5k, electric and bassy": the hot rod's top loops were 75-80%
+  wind / road roar; a rumble gate in the builder, per-bank tone in the
+  player; the drag car parked.
 - Dec 8: the 305 complaint; audit; built voices (hot rod, drag car), the
   Beetle's own recording, cam lope on recordings, coasting above a bank's
   coasting range no longer sped up; this doc.

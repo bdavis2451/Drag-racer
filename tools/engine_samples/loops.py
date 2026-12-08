@@ -452,6 +452,28 @@ for layer in ('on', 'off'):
     if len(bank[layer]) - len(rough) >= 4 and not os.environ.get('NODROP'):
         for k_ in rough: del bank[layer][k_]
     if VERB: print(layer, 'dropped unsteady', rough, sorted((k_, round(lp['wob'], 2)) for k_, lp in bank[layer].items()))
+# (Dec 8) Rumble: free recordings made at a distance, in wind or on a
+# contact mic carry low roar below the engine's 2nd order (1.6x the crank
+# rate: a V8's burble is the 2nd, its firing the 4th), and at high rpm the
+# engine can be all but lost in it (built into loops: "bassy and electric").
+# A loop with more than RUMBLE of its energy down there is dropped (remade
+# from a cleaner neighbour); what's left of it in the others is filtered out,
+# around the loop (an FFT over the whole loop, so the seam stays seamless).
+def rumble(y, rpm):
+    S = np.abs(np.fft.rfft(y)) ** 2; f = np.fft.rfftfreq(len(y), 1 / SR)
+    return float(S[f < 1.6 * rpm / 60].sum() / (S.sum() + 1e-18))
+def derumble(y, rpm):
+    if not E('DERUMBLE', 1): return y
+    Y = np.fft.rfft(y); f = np.fft.rfftfreq(len(y), 1 / SR); c0, c1 = 0.9 * rpm / 60, 1.4 * rpm / 60
+    g = np.clip((f - c0) / (c1 - c0), 0, 1); g = 0.5 - 0.5 * np.cos(np.pi * g)
+    return np.fft.irfft(Y * g, len(y)).astype(np.float32)
+for layer in ('on', 'off'):
+    rm = {k_: rumble(lp['y'], lp['rpm']) for k_, lp in bank[layer].items()}
+    noisy = [k_ for k_ in rm if rm[k_] > E('RUMBLE', 0.3)]
+    if len(bank[layer]) - len(noisy) >= 4 and not os.environ.get('NODROP'):
+        for k_ in noisy: del bank[layer][k_]
+    for k_, lp in bank[layer].items(): lp['y'] = derumble(lp['y'], lp['rpm'])
+    if VERB: print(layer, 'dropped rumbly', noisy, sorted((k_, round(v, 2)) for k_, v in rm.items()))
 # fill gaps and the top from the nearest real loop below (or above): the
 # closest, longest and steadiest
 for layer in ('on', 'off'):
@@ -464,7 +486,7 @@ for layer in ('on', 'off'):
         near = min(real, key=lambda q: abs(np.log(q / P)) * 3 - min(0.9, len(bank[layer][q]['y']) / SR) * 0.6 + 0.5 * bank[layer][q]['wob'])
         if abs(np.log(near / P)) > np.log(E('MAXEXT', 2.2)): continue
         lp = bank[layer][near]
-        bank[layer][Pr] = dict(y=extend(lp['y'], lp['rpm'], P), rpm=P, real=False, used=['from %d' % near], per=0)
+        bank[layer][Pr] = dict(y=derumble(extend(lp['y'], lp['rpm'], P), P), rpm=P, real=False, used=['from %d' % near], per=0)
 # a short loop repeats its few cycles several times a second (a flutter):
 # lengthen it by stringing its own engine cycles together in a shuffled
 # order. Every cycle is the same length and in the same phase, so each joins

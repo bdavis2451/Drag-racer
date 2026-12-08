@@ -114,18 +114,33 @@ See `docs/features/engine-sound-2.md` and `docs/features/sound-audit.md`.
   "wav/FS_Name.wav"` (the name from `fs_sel.json`, non-alphanumerics as `_`).
 - **One main car per bank.** A bank pooled from several cars changes voice
   every few hundred rpm (what made the old classic V8 pool sound thin and
-  "digital"). `v8_hotrod` is built from Ears68's hot rod plus lonemonk's 350;
-  `v8_promod` from Ears68's 2,000 hp drag car alone (sparse: 6 real loops,
-  the rest made from them).
+  "digital"). `v8_hotrod` is built from Ears68's hot rod plus lonemonk's 350.
+  (Ears68's 2,000 hp drag car, `v8_promod`, is parked: mostly roar above
+  ~2,000 rpm.)
 - **`relevel.py BANKDIR ID [OUTID]`** after `loops.py` for free recordings:
   it sets every loop onto a smooth trend of its broadband level (60 Hz up)
   against log rpm (loops.py levels by the energy above 300 Hz, so close and
   far recordings jump 10+ dB in the bass).
 - **Built voices:** `banks.json` `by_build` (engine -> {built, race}) becomes
   `DR.ENG_BANK_BUILT`; `DR.engineBank(eng, build)` picks it (`A.buildOf`:
-  built = Stage 2+ cams or straight / open pipes; race = 1,000+ hp). Bank
-  `gain` (hot rod 0.55, Beetle 0.45) was set by rendering against the old
-  voices and the LS.
+  built = Stage 2+ cams or straight / open pipes; race = 1,000+ hp, unused
+  while the drag-car bank is parked). Bank `gain` (hot rod 0.9, Beetle
+  0.45) was set by rendering against the old voices and the LS.
+- **Rumble gate (`loops.py`, quality pass Dec 8):** a loop with more than
+  `RUMBLE` (0.3) of its energy below 1.6x the crank rate (under the engine's
+  2nd order: wind, road roar, a contact mic's body shake) is dropped and
+  remade from a cleaner neighbour; the rest are filtered below ~1.4x the
+  crank rate around the loop (FFT, seamless). `DERUMBLE=0` turns the filter
+  off. (The first hot-rod build's loops above 4,800 rpm were 75-80% roar:
+  "electric and bassy" in the game.)
+- **Bank tone (`banks.json` `tone`, the player's EQ for that bank):** `low`
+  (the warmth shelf's dB, default +4), `pres` / `presF` / `presQ` (a lift),
+  `peq` ([[Hz, dB, Q], ...]: a resonance the recording carries at every
+  rpm), `hp` (a rumble cut at that many times the crank rate, fading in
+  from 2,500 rpm). The hot rod: 290 Hz -10 dB (a boom that didn't climb with
+  the revs), 170 Hz -3, +6 dB at 850 Hz, cut at 2x crank; the Beetle: +4 dB
+  at 700 Hz, cut at 1.7x. Set by renders (`snd305.js` style) measuring the
+  band balance at the top of a pull against the LS and the old voices.
 - **Rebuilding `engbanks.js` without the old recordings:** the banks can be
   unpacked from `www/js/engbanks.js` back into `lbanks/` (each bank's base64
   Ogg and its loop table), then `ENGOUT=... build_engbanks.py lbanks
@@ -135,4 +150,5 @@ See `docs/features/engine-sound-2.md` and `docs/features/sound-audit.md`.
   Mach 1, i8, Santa Fe); their credits live in `banks.json`, so `mkcfg.py`
   can't regenerate it from scratch: edit `banks.json` directly.
 - Tried and not used (too little steady rpm): the 5.9 Cummins (#610771, real
-  loops only to ~1,500 rpm) and the Lamborghini V12 (#112075, #564373).
+  loops only to ~1,500 rpm), the Lamborghini V12 (#112075, #564373), and
+  (mostly roar up top) the 2,000 hp drag car (#213975).

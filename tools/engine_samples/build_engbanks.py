@@ -16,8 +16,13 @@ for n, i in enumerate(ids):
     data = base64.b64encode(open(os.path.join(bdir, i + '.ogg'), 'rb').read()).decode()
     b = cfg['banks'][i]
     out.append('    // %s' % b['credit'])
-    out.append('    %s: { k: %s, sr: %d, gain: %s, credit: %s,\n      loops: %s,\n      data: %s }%s' % (
-        i, meta['k'], meta['sr'], b.get('gain', 1), json.dumps(b['credit']), json.dumps(meta['loops'], separators=(',', ':')), json.dumps(data), ',' if n < len(ids) - 1 else ''))
+    # (Dec 8) tone: a bank's own EQ in the player (engsamples.js attach):
+    # low = the warmth shelf's dB (default +4), pres = a presence shelf's dB
+    # above ~700 Hz, hp = a rumble cut at that many times the crank rate,
+    # fading in above 2,500 rpm
+    tone = (', tone: %s' % json.dumps(b['tone'], separators=(',', ':'))) if b.get('tone') else ''
+    out.append('    %s: { k: %s, sr: %d, gain: %s%s, credit: %s,\n      loops: %s,\n      data: %s }%s' % (
+        i, meta['k'], meta['sr'], b.get('gain', 1), tone, json.dumps(b['credit']), json.dumps(meta['loops'], separators=(',', ':')), json.dumps(data), ',' if n < len(ids) - 1 else ''))
 out.append('  };')
 # real exhaust pops shared by every engine
 pc = cfg.get('pops')

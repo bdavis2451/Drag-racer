@@ -382,9 +382,23 @@
     sm.out = c.createGain(); sm.out.gain.value = 0;
     // the recordings come from camera mics: thin lows and a harsh top, so warm
     // them up (a low shelf for body, a gentle high shelf off the fizz)
-    sm.low = c.createBiquadFilter(); sm.low.type = 'lowshelf'; sm.low.frequency.value = 110; sm.low.gain.value = 4;
+    // (Dec 8) a bank can bring its own tone (banks.json "tone"): less warmth
+    // for a recording that's already bassy, a presence lift for a dark one,
+    // and a rumble cut that follows the revs (wind and road roar below the
+    // engine's 2nd order, cut only above 2,500 rpm so the idle burble stays)
+    var tn = bank.tone || {};
+    sm.low = c.createBiquadFilter(); sm.low.type = 'lowshelf'; sm.low.frequency.value = 110; sm.low.gain.value = tn.low != null ? tn.low : 4;
     sm.high = c.createBiquadFilter(); sm.high.type = 'highshelf'; sm.high.frequency.value = 7000; sm.high.gain.value = -2.5;
-    sm.node.connect(sm.low); sm.low.connect(sm.high); sm.high.connect(sm.tone); sm.tone.connect(sm.out); sm.out.connect(v.bus);
+    var head = sm.low;
+    if (tn.hp) { sm.hp = c.createBiquadFilter(); sm.hp.type = 'highpass'; sm.hp.Q.value = 0.7; sm.hp.frequency.value = 10; sm.hpK = tn.hp; sm.hp.connect(sm.low); head = sm.hp; }
+    // (presF / presQ: a peaking lift at presF instead of a shelf above 700 Hz)
+    // peq: [[Hz, dB, Q], ...] fixed bands (a resonance the recording carries
+    // at every rpm, a boom that doesn't climb with the revs)
+    var tail = sm.high;
+    if (tn.pres) { sm.pres = c.createBiquadFilter(); sm.pres.type = tn.presQ ? 'peaking' : 'highshelf'; sm.pres.frequency.value = tn.presF || 700; if (tn.presQ) sm.pres.Q.value = tn.presQ; sm.pres.gain.value = tn.pres; tail.connect(sm.pres); tail = sm.pres; }
+    (tn.peq || []).forEach(function (q) { var pf = c.createBiquadFilter(); pf.type = 'peaking'; pf.frequency.value = q[0]; pf.gain.value = q[1]; pf.Q.value = q[2] || 1; tail.connect(pf); tail = pf; });
+    tail.connect(sm.tone);
+    sm.node.connect(head); sm.low.connect(sm.high); sm.tone.connect(sm.out); sm.out.connect(v.bus);
     sm.lvl = TONE.lvl[ex] * (build.turbo ? 0.85 : 1) * (bank.gain || 1);
     // how the limiter cuts: a race exhaust / ECU or a 2-step cuts the
     // ignition (fast, popping); a stock car cuts fuel (slow, deep bounce)
@@ -443,6 +457,7 @@
     sm.np.get('crk').setValueAtTime(sm.crk, t);
     sm.np.get('load').setTargetAtTime(on, t, 0.03);
     sm.np.get('dop').setTargetAtTime(st.doppler || 1, t, 0.05);
+    if (sm.hp) sm.hp.frequency.setTargetAtTime(Math.max(10, sm.hpK * r / 60 * Math.min(1, Math.max(0, (r - 2500) / 1500))), t, 0.03);
     // off throttle the exhaust note loses its top end (as racing-game sound
     // designers EQ it); level grows with load and rpm
     sm.tone.frequency.setTargetAtTime(sm.cut * (0.5 + 0.5 * on), t, 0.05);

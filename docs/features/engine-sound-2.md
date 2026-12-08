@@ -177,6 +177,34 @@ recordings, the rev ceiling), approval, build.
 - **Listening page** with before / after renders:
   https://claude.ai/artifact/XXjUwWB7zHPKCoMz9sqvUm
 
+## Quality pass (Dec 8, owner: "the 305 gets really weird up top around 5k,
+## like electric and bassy... give the sounds we just did a quick quality
+## check/pass")
+- **Found:** the hot rod's loops from ~4,800 rpm up were 75-80% energy below
+  the engine's 2nd order (wind / road roar from the recordings) with ~1% of
+  the firing harmonics: built into loops (and EQ'd to the ladder's trend),
+  "electric and bassy". The Pro Mod's were 40-90% from 2,700 up; the
+  Beetle's 33-76% from 3,000 (a contact mic's body shake). Measured per loop
+  (`rumble()`), against the LS (1-2%) and the Evo (<27%).
+- **Builder (`loops.py`):** a rumble gate (drop loops >30% under 1.6x crank,
+  remade from a clean neighbour) + an FFT de-rumble around each loop.
+  Rebuilt: the hot rod (clean real loops to 3,285, made above; rumble at
+  the top 17-40%, engine harmonics 8-22%), the Beetle (clean to the top).
+  **The drag car parked:** gated it keeps only 1,393-1,855 rpm; loosened its
+  top is still roar: the Pro Mod and 1,000+ hp play the hot rod for now.
+- **Player tone per bank** (`banks.json` `tone`; engsamples.js `attach`):
+  the hot rod carried a fixed ~290 Hz resonance (a boom that stays while the
+  note climbs; the LS's energy sits at 750-800 Hz up top): 290 Hz -10 dB,
+  170 Hz -3 dB, +6 dB at 850 Hz, the warmth shelf -2 (was +4 for all), a
+  rumble cut at 2x crank fading in from 2,500 rpm (idle burble kept); gain
+  0.9. The Beetle: shelf -2, +4 dB at 700 Hz, cut at 1.7x crank.
+- **Result at the top of the owner's 305's pull** (bands <150 / 150-400 /
+  400-1k / 1-3k Hz): first build 18 / 62 / 13 / 6 %, now 9 / 40 / 34 / 15 %
+  (the LS 1 / 8 / 66 / 22, the old pool 1 / 50 / 40 / 8); level -21 dB (the
+  LS -20). Beetle top: 52% bass (the old Subaru) -> 25%.
+- **Test:** `polish/voices.js` now checks the top of a rendered pull is
+  under 20% below 150 Hz (12.6% now).
+
 ## Questions (for the owner)
 1. Where recordings come from: free (CC0 / CC BY) first, paid libraries, or
    both?
