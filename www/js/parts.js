@@ -1238,6 +1238,10 @@
     return list;
   }
 
+  // (Dec 8, engine audit) a pre-1972 engine's advertised (gross) rating,
+  // shown beside its real crank power where you buy it
+  DR.advLabel = function (e) { return e && e.adv ? ' (advertised ' + e.adv + ')' : ''; };
+
   function listOptions(cat, inst) {
     var car = DR.CARS[inst.carId], i, list = [];
     if (cat === 'engine') {
@@ -1248,7 +1252,7 @@
         if (e.retired && ids[i] !== car.engine && ids[i] !== inst.engine) continue;
         var fit = DR.swapFit(inst, ids[i]);
         list.push({ id: ids[i], name: e.name, price: ids[i] === car.engine ? 0 : e.price, lvl: ids[i] === car.engine ? 0 : e.lvl, install: fit.install, fit: fit,
-          desc: e.hp + ' hp at ' + e.pk + ' rpm. ' + DR.engineLayout(e) + '. Weighs ' + e.w + ' kg (' + Math.round(e.w * 2.2046) + ' lb) dressed.' +
+          desc: e.hp + ' hp at ' + e.pk + ' rpm' + DR.advLabel(e) + '. ' + DR.engineLayout(e) + '. Weighs ' + e.w + ' kg (' + Math.round(e.w * 2.2046) + ' lb) dressed.' +
             (fit.block ? ' ' + fit.block + '.' : fit.install ? ' Install in this car: $' + fit.install.toLocaleString('en-US') + '.' : '') });
       }
       return list;
