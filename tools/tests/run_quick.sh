@@ -20,7 +20,7 @@ run() { local n=$(echo "$1" | tr '/' '_'); timeout 900 node $1.js > $O/$n.txt 2>
 # lane A: the circuit career (not the 3D Hot Lap), the street start, the refinement tests
 laneA() {
   for t in circuit/c1a circuit/c2a circuit/c3a circuit/c3ui circuit/c4a circuit/c4ui start/ss1 start/ss2 start/ss3 \
-           refine/r1a refine/r1b refine/r2 refine/r3 refine/ideas refine/fixes refine/carb refine/spares refine/ladder refine/drawthru refine/boost refine/classes refine/trans; do run $t; done > $O/laneA.txt
+           refine/r1a refine/r1b refine/r2 refine/r3 refine/ideas refine/fixes refine/carb refine/spares refine/ladder refine/drawthru refine/boost refine/classes refine/trans refine/engines; do run $t; done > $O/laneA.txt
 }
 # lane B: the controller, the tire shop, the wheel sets, the drag side (one pass variant)
 laneB() {
