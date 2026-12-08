@@ -14,12 +14,16 @@
   // Normalised NA torque: a rounded rise to the torque peak, easing off so
   // power peaks at pkRpm; past the power peak POWER (not torque) falls away
   // gently, like a real engine running out of breath towards the limiter.
+  // (Dec 8, engine audit) a real engine's torque often stays near its peak
+  // well past the torque peak: an engine with a real peak torque (e.tqx)
+  // holds its peak flat to S.x2 (in torque-peak units), then eases off so
+  // power still peaks at pkRpm. Without one, x2 = 1: the plain curve.
   function shape(S, rpm) {
-    var x = rpm / S.tqRpm, s;
+    var x = rpm / S.tqRpm, s, x2 = S.x2 || 1;
     if (x < 1) s = 1 - S.lowK * (1 - x) * (1 - x);
-    else if (rpm <= S.pkRpm) s = 1 - S.highK * (x - 1) * (x - 1);
+    else if (rpm <= S.pkRpm) s = x <= x2 ? 1 : 1 - S.highK * (x - x2) * (x - x2);
     else {
-      var xp = S.pkRpm / S.tqRpm, sp = 1 - S.highK * (xp - 1) * (xp - 1), d = (rpm - S.pkRpm) / S.pkRpm;
+      var xp = S.pkRpm / S.tqRpm, sp = 1 - S.highK * Math.max(0, xp - x2) * Math.max(0, xp - x2), d = (rpm - S.pkRpm) / S.pkRpm;
       s = sp * S.pkRpm * (1 - 1.8 * d * d) / rpm;
     }
     return Math.max(0.05, s);
@@ -197,6 +201,43 @@
     return tpkCache[engId];
   }
 
+  // (Dec 8, engine audit) the plateau that makes a stock engine hit its real
+  // peak torque (e.tqx, lb-ft at the crank) at its rated hp: a bisection on
+  // the share of the torque-to-power-peak span held flat. More plateau,
+  // less peak torque for the same power. An engine whose plain curve already
+  // makes less than its real torque keeps the plain curve.
+  var pfCache = {}, pfForce = null;
+  function stockPeakTq(e) {
+    var S = engineCore(e, {}, 1);
+    S.flowW = 0; S.fuelW = 1e12;
+    var bestP = 0, bestT = 0;
+    for (var rpm = 1000; rpm <= S.red; rpm += 50) {
+      var T = boostedTorque(S, rpm, steadyBoost(S, rpm)), p = T * rpm * RPM2W;
+      if (p > bestP) bestP = p;
+      if (T > bestT) bestT = T;
+    }
+    return e.hp * DR.HP / bestP * bestT * 0.7376;
+  }
+  function plateauOf(e) {
+    if (!e || !e.tqx) return 0;
+    var key = e.id || e.name;
+    if (pfCache[key] != null) return pfCache[key];
+    var lo = 0, hi = 0.95;
+    try {
+      pfForce = 0;
+      if (stockPeakTq(e) <= e.tqx) { pfCache[key] = 0; return 0; }
+      for (var i = 0; i < 24; i++) {
+        var mid = (lo + hi) / 2; pfForce = mid;
+        if (stockPeakTq(e) > e.tqx) lo = mid; else hi = mid;
+      }
+    } finally { pfForce = null; }
+    pfCache[key] = (lo + hi) / 2;
+    return pfCache[key];
+  }
+  DR.plateauOf = plateauOf;
+  // (tests) forget the per-engine calibrations after changing an engine's numbers
+  DR.resetEngineCal = function () { pfCache = {}; tpkCache = {}; };
+
   // Engine fundamentals shared by the spec builder and the stock calibration.
   function engineCore(e, mods, Tpk) {
     var S = {};
@@ -209,7 +250,11 @@
     S.bk = e.bk || 1;
     S.lowK = 0.45 + (mods.low || 0);
     var xp = Math.max(1.05, S.pkRpm / S.tqRpm);
-    S.highK = 1 / ((xp - 1) * (xp - 1) + 2 * xp * (xp - 1));
+    // the plateau: a share of the way from the torque peak to the power peak
+    // (calibrated per engine from its real peak torque, plateauOf)
+    var pf = e.diesel ? 0 : pfForce != null ? pfForce : plateauOf(e);
+    S.x2 = 1 + pf * (xp - 1);
+    S.highK = 1 / ((xp - S.x2) * (xp - S.x2) + 2 * xp * (xp - S.x2));
     // a diesel's torque stays flatter to its power peak (370 hp at 2,800 on
     // 800 lb-ft at 1,600)
     if (e.diesel) S.highK = 0.133 / ((xp - 1) * (xp - 1));
