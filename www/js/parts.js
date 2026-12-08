@@ -1244,6 +1244,8 @@
       var ids = Object.keys(DR.ENGINES).sort(function (a, b) { return DR.ENGINES[a].hp - DR.ENGINES[b].hp; });
       for (i = 0; i < ids.length; i++) {
         var e = DR.ENGINES[ids[i]];
+        // (Dec 8) a retired stand-in engine (the generic 2.0 turbo) stays only on the cars that have it
+        if (e.retired && ids[i] !== car.engine && ids[i] !== inst.engine) continue;
         var fit = DR.swapFit(inst, ids[i]);
         list.push({ id: ids[i], name: e.name, price: ids[i] === car.engine ? 0 : e.price, lvl: ids[i] === car.engine ? 0 : e.lvl, install: fit.install, fit: fit,
           desc: e.hp + ' hp at ' + e.pk + ' rpm. ' + DR.engineLayout(e) + '. Weighs ' + e.w + ' kg (' + Math.round(e.w * 2.2046) + ' lb) dressed.' +
