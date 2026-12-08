@@ -244,6 +244,15 @@ that way); the changes would be the Bel Air (down ~20), the Chevelle (down
   the OEM+ parts (SS ram-air hood, Corvette true duals, LS6 intake, LS6 /
   Z06 cam) are upgrades that take it to the Corvette's numbers and past.
 
+### Owner's answers (Dec 8, second round)
+- **Crank hp:** "If the factory simply over promised with its engines and
+  the real crank HP is truly 350 horse instead of the advertised 450, go
+  with the 350. Do this for all like this." So every gross-era engine runs
+  on its realistic net-equivalent crank figure; the advertised number is
+  only a label.
+- **Blocked sources:** skip them; the factory dual ratings and Severson's
+  study are the basis.
+
 ### Blocked sources (owner asked)
 - Hagerty, "Muscle Car Horsepower: How Exaggerated Was It?" (period
   chassis-dyno numbers; the LS6 ~285 rwhp in Super Chevy): **403 to scripts
