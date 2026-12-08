@@ -998,6 +998,9 @@
       var fwdCarNow = DR.CARS[inst.carId].drive === 'FWD' && DR.driveOf(inst) !== 'RWD';
       list = list.filter(function (o) { return o.id === curO || ((o.onFwd == null || o.onFwd === fwdNow) && (!o.fwdCar || fwdCarNow)); });
     }
+    // (Dec 8) a car's own factory part stands in for "Stock" while it runs its factory engine
+    var cf = DR.CAR_FACTORY && DR.CAR_FACTORY[inst.carId];
+    if (cf && cf[cat] && list[0] && list[0].id === 'stock' && (inst.engine || DR.CARS[inst.carId].engine) === DR.CARS[inst.carId].engine) list[0] = Object.assign({}, list[0], cf[cat], { factory: true });
     // the Beetle's stock distributor rotor cuts the spark at its redline
     if (cat === 'revlim' && list[0] && list[0].id === 'stock' && DR.ENGINES[inst.engine || DR.CARS[inst.carId].engine].revRotor) list[0] = Object.assign({}, list[0], { name: 'Factory Rev-Limiting Rotor', desc: 'The distributor rotor cuts the spark at the factory redline. A rev limiter box lets you set your own.' });
     // a hitch: the car's or the truck's kind

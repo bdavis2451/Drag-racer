@@ -740,6 +740,29 @@ DR.BELL = {
 };
 // (Dec 8: the Miata, GTI and Cobalt now have their real engines, with their own families)
 DR.CAR_BELL = {};
+// (Dec 8, engine audit; owner: "Say the Corvette gets a more aggressive cam
+// and that's how it achieves its extra power, let's make sure our engine
+// does that as well") a car's own factory parts on a shared engine: they
+// stand in for "Stock" in their category while the car runs its factory
+// engine, and an upgrade there replaces them. fpw: power factor, fpk / ftq:
+// power / torque peak shift (rpm), vt: valve float (rpm), red: the factory
+// rev limiter.
+DR.CAR_FACTORY = {
+  // the '98-02 Camaro Z28's LS1 (305 hp @ 5,200) is the Corvette's (345 @
+  // 5,600) breathing through the F-body's exhaust and airbox
+  camaro: {
+    exhaust: { name: 'Factory F-Body Exhaust', desc: 'One catalytic converter into a single pipe and muffler (the Corvette runs true duals): the main reason the Camaro\'s LS1 is rated 40 hp under the Corvette\'s.', fpw: 0.945, fpk: -200 },
+    airfilter: { name: 'Factory F-Body Airbox', desc: 'A long, tight intake path from the airbox behind the headlight. The SS\'s ram-air hood was worth 15 hp.', fpw: 0.945, fpk: -200 }
+  },
+  // the automatic 2010-15 Camaro SS's L99: the LS3 with cylinder
+  // deactivation and cam phasing (400 hp @ 5,900, 410 lb-ft, 6,000 rpm)
+  camss: {
+    cams: { name: 'L99 Cam (AFM Lifters, Cam Phaser)', desc: 'A milder cam than the LS3\'s (the cylinder-deactivation lifters can\'t take its lobes), with a cam phaser. Shuts four cylinders off at a cruise.', fpw: 0.95, ftq: -500 },
+    pistons: { name: 'L99 Pistons (10.4:1)', desc: 'Valve-relief pistons for the cam phaser: 10.4:1 compression, the LS3 runs 10.7:1.', fpw: 0.99 },
+    valvetrain: { name: 'L99 Valves (Heavier Intakes)', desc: 'Solid-stem intake valves, heavier than the LS3\'s hollow ones: the valves float about 600 rpm sooner.', vt: -600 },
+    red: 6000
+  }
+};
 // cars whose gearbox sits at the back with the engine (or a rear transaxle):
 // their own box only
 DR.OWN_BOX_ONLY = { beetle: 1, p911: 1, lambo: 1, gtr: 1 };

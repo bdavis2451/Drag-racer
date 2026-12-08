@@ -555,9 +555,13 @@
     var camK = 1;
     if (!tuned && cams.tune) { camK = cams.tune === 'soft' ? 0.5 : 0; untuned.push(cams.tune === 'soft' ? ['cams', 'Stage 1 cams on the stock tune: about half the gain, rough idle'] : ['cams', 'The stock tune can\'t run these cams: it surges and loses power']); }
     var B = clamp([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK, 0, 1);
+    // (Dec 8) the car's own factory parts on a shared engine (DR.CAR_FACTORY):
+    // their power factor and power-peak shift
+    var facParts = [air, intake, tb, exh, hdr, heads, cams, pist, vtrain].filter(function (p) { return p && p.factory; });
+    var facK = facParts.reduce(function (a, p) { return a * (p.fpw || 1); }, 1), facPk = facParts.reduce(function (a, p) { return a + (p.fpk || 0); }, 0), facTq = facParts.reduce(function (a, p) { return a + (p.ftq || 0); }, 0);
     var bg = e.bg || 1.3, bp = e.bp || e.pk + 1000;
-    var pkB = e.pk + (bp - e.pk) * B;
-    var tqB = Math.min(e.tq + (Math.max(e.tq, bp * 0.76) - e.tq) * B, pkB - 400);
+    var pkB = e.pk + facPk + (bp - e.pk) * B;
+    var tqB = Math.min(e.tq + facTq + (Math.max(e.tq, bp * 0.76) - e.tq) * B, pkB - 400);
     // compression: high-comp pistons (+1 point) make more power but knock
     // sooner; low-comp ones (-1.5 points) the other way round
     var crMul = pist.cr > 0 ? 1.04 : pist.cr < 0 ? 0.98 : 1, crD = pist.cr > 0 ? 1 : pist.cr < 0 ? -1.5 : 0;
@@ -572,7 +576,7 @@
     var untunedK = 1;
     if (!tuned && cams.tune === 'hard') untunedK *= 0.94;
     if (!tuned && inj.tune) { untunedK *= 0.88; untuned.push(['injectors', 'Bigger injectors on the stock tune: it runs pig-rich']); }
-    S.Tpk = naStock * (1 + (bg - 1) * B) * (e.diesel ? 1 : fuel.fmul * crMul) * (1 + (oil.pw || 0)) * (pul.pk || 1) * untunedK * (cOpt && cOpt.pw || 1) / shapePeak(S);
+    S.Tpk = naStock * facK * (1 + (bg - 1) * B) * (e.diesel ? 1 : fuel.fmul * crMul) * (1 + (oil.pw || 0)) * (pul.pk || 1) * untunedK * (cOpt && cOpt.pw || 1) / shapePeak(S);
     S.breathing = B;
     S.carId = inst.carId; S.car = car; S.engId = engId; S.eng = e;
     S.name = car.name;
@@ -604,6 +608,9 @@
       S.red = tsrc.revLimit != null ? clamp(tsrc.revLimit, revMin(S), revMax(S)) : safeRed;
     } else if (ecu.ecu === 1) S.red = Math.min(safeRed, e.red + 800);
     else S.red = S.noLimiter ? Math.max(e.red, S.mech) : e.red;
+    // (Dec 8) a car's own factory limiter on a shared engine (the L99's 6,000)
+    var cfR = DR.CAR_FACTORY && DR.CAR_FACTORY[inst.carId];
+    if (cfR && cfR.red && engId === car.engine && !(ecu.ecu >= 1)) S.red = Math.min(S.red, cfR.red);
     S.red = Math.round(S.red / 50) * 50;
     S.limit = S.red;
     // the bottom end is as strong as its weakest part
