@@ -2,6 +2,30 @@
 
 Short notes for testing, newest first.
 
+## Engine sound refine: the 305 at 5k, blower whines, every engine checked
+
+- **The built 305 above ~3,500 rpm is a real engine now.** The "a little
+  electronic" top was loops the game made from one short rev: a single
+  note plus hiss. It now plays a real recording from there to 5,800 rpm: a
+  lumpy-cam, tunnel-ram Chevy 350 in a '53 Studebaker revved slowly to
+  6,000. It's blended in over a few hundred rpm, so the voice grows raspier
+  with the revs rather than switching.
+- **The idle and low end are exactly as before** (you liked them).
+- **Blower whines aren't test tones anymore.** Centrifugal (the street kit,
+  the race centrifugals), Roots and screw blowers now whine with a little
+  pitch wander and air through them instead of a pure electronic note.
+  Same loudness as before.
+- **Every other engine got a check-up** with what we learned: roar taken out
+  of the 911 Turbo's top end (it was mostly wind), and the Civic, V6 cars,
+  RX-7 and the stock V8s; buzzy in-between revs fixed on the S2000, Supra /
+  M3 / Lambo six pool, Skyline, Evo, Civic, RX-7, Beetle, Metro and the
+  diesel. Their voices and loudness should sound the same, just cleaner.
+- **Try:** your blown 305 (dyno pull and a pass, 3,000 to the limiter), a
+  centrifugal blower on anything, the 911 Turbo and the S2000 at full
+  revs. **Look out for:** a jump in voice or level around 3,500 rpm on the
+  built 305, anything that still sounds synthetic, the idle (should be
+  unchanged).
+
 ## Engine sound quality pass (the 305 up top)
 
 - **The built 305's top end is clean now.** The first hot-rod build carried

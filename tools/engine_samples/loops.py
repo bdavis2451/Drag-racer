@@ -497,12 +497,25 @@ def lengthen(y, P, target=E('LMIN', 0.45), seed=0, force=False):
     if (len(y) >= target * SR and not force) or m < 3: return y
     N = len(y) / m; X = max(8, int(N / 4))
     rng = np.random.default_rng(seed + int(P)); M = int(np.ceil(target * SR / N))
-    order, last = [], -1
-    while len(order) < M:
+    B = int(E('LBLOCK', 0))
+    if B and m >= 2 * B:
+        # (Dec 8) runs of B cycles in a shuffled order, each run starting at
+        # its own cycle: neighbouring cycles stay neighbours (a cycle-by-cycle
+        # shuffle scrambles a recording that drifts a little, a buzz at the
+        # cycle rate), and loops made from the same real one still differ
+        order = []
+        while len(order) < M:
+            st = int(rng.integers(m)); order += [(st + j) % m for j in range(B)]
+        order = order[:M]
+        if M >= m and len(y) >= target * SR - N:
+            st = int(rng.integers(1, m)); order = [(st + j) % m for j in range(M)]   # long enough: just rotate
+    else:
+      order, last = [], -1
+      while len(order) < M:
         p = list(rng.permutation(m))
         if p[0] == last: p = p[1:] + p[:1]
         order += p; last = order[-1]
-    order = order[:M]
+      order = order[:M]
     if order[-1] == order[0] and M > 2: order[-1], order[-2] = order[-2], order[-1]
     yy = np.concatenate([y, y])
     L = int(round(M * N)); out = np.zeros(L + X + 2, np.float64)

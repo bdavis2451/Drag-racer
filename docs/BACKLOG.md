@@ -88,8 +88,12 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Engine audit** (owner, Dec 7): next after the transmissions; parked in
-  `docs/features/engine-audit.md`.
+- **Engine audit** (owner, Dec 8: "do an engine audit similar to the trans
+  audit, addressing the Miata having the 4AGE, etc."): in progress; audit and questions
+  in `docs/features/engine-audit.md`; no code until the owner answers.
+- **PixelLab** (owner, Dec 8: subscription? 3D models?): `docs/features/pixellab.md`
+  (no 3D models; our 3D cars come from the 2D art; worth it for the art
+  overhaul: Tier 2, a free test first). Questions there.
 
 Owner's note (Nov 15): playing and sending bugs; open questions go here
 to answer later.
@@ -251,6 +255,11 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Engine sound refine** (Dec 8, `docs/features/engine-sound-2.md`): the
+  built 305's top from a real recording (lonemonk's tunnel-ram Studebaker
+  350, spliced above 3,500 rpm, idle kept); blower whines no longer pure
+  tones; every bank checked (`tools/engine_samples/audit.py`, `polish.py`):
+  roar filtered in 5, buzzy made loops remade in 10.
 - **Engine sound, round 2** (Dec 8, `docs/features/engine-sound-2.md`): built
   classic V8s play a hot-rod recording, 1,000+ hp and the Pro Mod a drag
   car's, the Beetle its own; cam lope on recordings; no sped-up coasting

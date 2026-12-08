@@ -26,8 +26,8 @@ Dec 8 build is `docs/features/engine-sound-2.md`; the pipeline's how-to is
 ## Every engine's voice (after Dec 8)
 | Engine | Recording | Notes |
 | --- | --- | --- |
-| 305, 350, 283, 302 HO, TBI 350, 426 Hemi, 454, 572: stock | classic pool (11 stock show cars, Wikimedia) | mellow; the pool changes car every few hundred rpm (thin, "digital"); pulls to 5,820 rpm |
-| the same, built (Stage 2+ cam or open pipes) | **hot rod** (Ears68's V8 hot rod + lonemonk's 350, Freesound) | clean real loops to 3,300 rpm, made above (the recordings' top was roar); its own EQ (a 290 Hz boom cut, a lift at 850 Hz, a rumble cut that follows the revs) |
+| 305, 350, 283, 302 HO, TBI 350, 426 Hemi, 454, 572: stock | classic pool (11 stock show cars, Wikimedia) | mellow; the pool changes car every few hundred rpm (thin, "digital"); pulls to 5,820 rpm; roar at 2,500-2,700 filtered (Dec 8) |
+| the same, built (Stage 2+ cam or open pipes) | **hot rod** (Ears68's V8 hot rod + lonemonk's 350 to 3,500 rpm, lonemonk's tunnel-ram Studebaker 350 above, Freesound) | real loops to 5,820 rpm (Dec 8 refine; the made top was "electronic"); its own EQ (a 290 Hz boom cut, a lift at 850 Hz, a rumble cut that follows the revs) |
 | the same at 1,000+ hp, and the 8.6L billet Pro Mod | **hot rod** for now | the drag-car recording (Ears68's 2,000 hp car) was mostly roar above ~2,000 rpm: parked until a better drag recording |
 | LS1 / LS3 / LS7, Coyote, Terminator, 6.2 Hemi SC | modern V8 (led by a Corvette Z06) | the reference: "dang, that's an LS" |
 | Viper 8.4 V10 | modern V8 (LS) | wrong: needs a V10 recording |
@@ -42,6 +42,24 @@ Dec 8 build is `docs/features/engine-sound-2.md`; the pipeline's how-to is
 | B18C, D15, K20, F20C, 4A-GE, 3S-GTE, 4G63, Lima | Civic Type R / S2000 / MX-5 / Evo pools | |
 | 3.8 flat-6 TT | Porsche 996 / GT2 pool | |
 | Geo 1.0 I3 | up! GTI pool | |
+
+## Checking a voice (learned Dec 8)
+What makes a recording-built engine sound wrong, and how we measure it now
+(`tools/engine_samples/audit.py`, renders in the style of `polish/voices.js`):
+- **Roar** (wind, road, a mic's body shake) under the engine's lowest real
+  order: "bassy", and built into loops "electric". Share of a loop's energy
+  below 1.6x the crank rate (1.2x for a three-cylinder); over 30% is roar.
+- **A note plus hiss** ("electronic", "digital"): a loop whose upper
+  harmonics aren't there, only the firing note and noise. Correlation of a
+  loop with itself one engine cycle later, per band: a clean recording 0.5-0.9,
+  a broken one near 0. Loops made from a weak source, or with their cycles
+  shuffled, do this.
+- **Pure tones from the model** (blower whines): a line in a spectrogram that
+  stands far above everything around it. Real whines wander and spread.
+- **A fixed resonance** (a boom that doesn't climb with the revs): a peak at
+  the same frequency in every loop; cut it in the bank's `tone`.
+- **Level and voice jumps:** one main recording per bank; where two meet,
+  match level on loops both have and blend the voice over a few rungs.
 
 ## Where recordings can come from (researched Dec 8)
 **Licence rule:** CC0 and CC BY are fine for a game we sell (credit CC BY in
@@ -112,10 +130,20 @@ the game's Guide and the README); **never NC** (non-commercial) and never
   place of the previews.
 - **Engine Simulator audio** (BACKLOG, Nov): simulated recordings for when
   the game is sold; open question how to get the tool's output.
+- **A centrifugal's bypass valve** on a lift (the "pssh"), like the turbo's
+  blow-off: not in yet.
+- **The Geo three-cylinder** (an up! GTI pool) is 88% below 150 Hz at the top:
+  mostly its firing note (1.5x crank), which is right for a three, but worth
+  a listen.
 - **Sound check line in Settings** shows "undefined" without an audio device
   (BACKLOG loose end): remove once sound is settled.
 
 ## History
+- Dec 8 (refine): the 305's "a little electronic around 5k": its made top
+  loops were a note plus hiss; real loops from lonemonk's tunnel-ram
+  Studebaker 350 above 3,500 rpm (idle kept exactly); blower whines no longer
+  pure tones (jitter, a band of noise, air); every bank checked: roar filtered
+  in 5, broken made loops remade in 10 (12 banks changed, plus the hot rod).
 - Nov: recordings replace the modelled engine (Wikimedia + Archive);
   real exhaust pops; limiter bounce; Simple setting for iPhones (since made
   Full by default).

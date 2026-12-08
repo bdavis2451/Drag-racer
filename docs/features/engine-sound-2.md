@@ -205,6 +205,45 @@ recordings, the rev ceiling), approval, build.
 - **Test:** `polish/voices.js` now checks the top of a rendered pull is
   under 20% below 150 Hz (12.6% now).
 
+## Refine pass (Dec 8, later; owner: "sounds a lot better, a little electronic
+## though. the idle sounds sick... one more refine pass, around 5k. Then go over
+## all of our sounds... and the centrifugal blowers sound a little electronic")
+- **Cause (the 305 at 5k):** above 3,285 rpm the hot rod's pulling loops were
+  made from one short rev-up loop whose upper bands are noise: per-band cycle
+  periodicity 0.0-0.2 (the LS 0.5-0.9). In a spectrogram: the firing note as
+  one line plus hiss, no harmonics: a synth sound. The cycle-by-cycle
+  shuffle that made loops got made it worse (a buzz at the cycle rate).
+- **Fix:** the **Studebaker 350 tunnel ram** recording (lonemonk, CC BY 4.0;
+  "very bumpy cam, tunnel ram, 2x4 carbs", idle to 6,000: the closest thing
+  to the owner's build) was in the candidates but never used: the tracker had
+  read its lumpy cam's half-orders as the firing note. A guided track
+  (`stude_track.py`) gives it real loops 3,614-5,820 rpm (periodicity
+  0.65-0.96). Spliced onto the shipped bank (`splice.py`): **everything below
+  3,500 pulling / 1,950 coasting kept exactly** (the idle), the Studebaker
+  above, EQ'd part way onto the old voice over three rungs (it's far
+  brighter) and matched in loudness. Render of the owner's 305: idle the
+  same (-29 dB, same bands); the top now shows a real engine's harmonics; top
+  below 150 Hz 6.5% (was 12.6%).
+- **Blowers (`enginesim.js`):** the whine was a pure sine (centrifugal: sine
+  + a little 2nd; Roots/screw: three harmonics), drawn in a spectrogram as a
+  razor-thin line: a test tone. Now a jittered note (~0.3% wander) plus a
+  narrow band of noise around it and its 2nd (resonators, Q 14 Roots / 22
+  centrifugal / 26 screw) plus air rush with the flow (most for a
+  centrifugal), at the old loudness. The centrifugal's note stood 19 dB
+  above its surroundings, now level with the engine's own harmonics; the
+  Roots' 17-26 dB -> 13-17 (still a whine, not a line). Test: held at 90% of
+  the redline, the share of the whine's energy right on its note (+-0.5%):
+  old 0.9, new 0.3 (`polish/voices.js` wants < 0.6).
+- **Every bank (`polish.py`, `audit.py`):** roar filtered where a loop had
+  over 30% of its energy under the engine's lowest real order (the 911's top
+  92% -> 12% below 150 Hz; the Civic, V6, stock V8 pool, RX-7 coasting);
+  made loops that had lost the engine's structure remade from their real
+  neighbour (S2000, Skyline / inline-six pool, Evo, Civic, RX-7, Beetle,
+  diesel, Geo, V8 pool). Renders of 12 cars old vs new: same voices and
+  levels (0.25 s level traces within ~1 dB), no clipping.
+- **Not changed:** the LS, Miata and STI banks (nothing to fix); the player's
+  hot-rod tone; the drag-car bank (still parked).
+
 ## Questions (for the owner)
 1. Where recordings come from: free (CC0 / CC BY) first, paid libraries, or
    both?

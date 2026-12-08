@@ -418,7 +418,7 @@
     { id: 'sounds', g: 'more', t: 'Engine sounds', see: [], credits: true, p: [
       "Every engine is voiced by recordings of real cars, played the way Need for Speed Underground 2 and most racing games do it: a ladder of seamless loops, one every 10% of rpm, each holding the engine steady at one rpm, with separate pulling and coasting sounds.",
       "The two loops either side of your rpm play together, tuned to the exact rpm. Your exhaust parts change its tone; turbos, blowers, the rev limiter and backfires are added on top.",
-      "Recordings from Wikimedia Commons (CC BY 3.0) and the Internet Archive (CC BY 4.0):"
+      "Recordings from Wikimedia Commons (CC BY 3.0), the Internet Archive (CC BY 4.0) and Freesound (CC BY 4.0 and CC0):"
     ] }
   ];
 })();

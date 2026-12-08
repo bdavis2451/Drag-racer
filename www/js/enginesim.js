@@ -118,6 +118,13 @@
         this.kick = { v: 0, b: 0 };
         this.inHp = 0; this.bayHp = 0;
         this.accPh = 0; this.bPh = 0; this.inFlow = 0;
+        // (Dec 8) the blower's whine: a pure tone sweeping up reads as a
+        // synth. A real one wanders a little in pitch (belt, load) and is a
+        // narrow band of noise around its note as much as a note; air rushes
+        // through it. Two resonators on the note and its 2nd, one wide band
+        // for the air, and a slow pitch wander.
+        this.bw1 = new SVF(1000, 24, sr); this.bw2 = new SVF(2000, 30, sr); this.bAir = new SVF(2000, 0.7, sr);
+        this.bJit = 0; this.bAm = 0;
         this.bk = { t: new Float32Array(8).fill(-1), a: new Float32Array(8), f: new Float32Array(8), big: new Uint8Array(8), bank: new Uint8Array(8), next: 0 };
         this.pend = []; this.bnPrev = 0;
         this.bangLp = [new OnePole(c.bangHz, sr), new OnePole(c.bangHz, sr)];
@@ -208,6 +215,23 @@
         var accHz = rpm / 60 * 2.7 * 12, accAmp = Math.min(1, rpm / 3000);
         var bHz = rpm / 60 * c.blowerRatio * c.blowerLobes;
         var bAmp = c.blowerLvl ? c.blowerLvl * (0.3 + 0.7 * load) * (c.blowerType === 'cent' ? Math.pow(Math.min(1, rpm / c.red), 2) * 1.6 : Math.min(1, rpm / 2500)) : 0;
+        if (c.blowerLvl) {
+          // per type: how much is a clean note, how much a band of noise (Q:
+          // how narrow), the 2nd's share, the air; a Roots is gritty and
+          // growly, a screw sharper, a centrifugal a whistle over rushing air
+          var bt = c.blowerType, bQ = bt === 'cent' ? 22 : bt === 'screw' ? 26 : 14;
+          this.bw1.set(bHz, bQ, sr); this.bw2.set(bHz * 2, bQ * 1.2, sr);
+          this.bAir.set(Math.min(sr * 0.4, bt === 'cent' ? 900 + bHz * 0.6 : 700 + bHz * 0.8), 0.7, sr);
+          // white noise (variance 1/3) through a resonator comes out at about
+          // sqrt(q*pi*f/(3*sr)): scale it to a note of amplitude 1
+          var nb = function (f, q) { return 0.707 / Math.sqrt(Math.max(1e-6, q * Math.PI * Math.min(f, sr * 0.45) / (3 * sr))); };
+          var bN1 = nb(bHz, bQ), bN2 = nb(bHz * 2, bQ * 1.2), bNa = nb(bt === 'cent' ? 900 + bHz * 0.6 : 700 + bHz * 0.8, 0.7);
+          var bTone = bt === 'cent' ? 0.45 : bt === 'screw' ? 0.6 : 0.55, bBand = bt === 'cent' ? 0.8 : bt === 'screw' ? 0.6 : 0.7;
+          var b2 = bt === 'cent' ? 0.3 : 0.5, b3 = bt === 'roots' ? 0.3 : bt === 'screw' ? 0.18 : 0;
+          var bG = bt === 'roots' ? 1.35 : bt === 'cent' ? 1.2 : 1;   // as loud as the old pure note
+          // air: with flow (throttle and rpm); a centrifugal's rush is most of what you hear off the note
+          var bAirL = (bt === 'cent' ? 0.55 : 0.3) * load * Math.min(1, rpm / c.red);
+        }
         var x = c.xpipe, turbo = c.turbo ? Math.min(1, 0.45 + P.boost[0] * 0.02) : 0;
         for (var s = 0; s < L.length; s++) {
           var prev = this.phase;
@@ -296,11 +320,15 @@
           this.accPh += accHz / sr; if (this.accPh > 1) this.accPh -= 1;
           bay += Math.sin(2 * Math.PI * this.accPh) * c.accLvl * accAmp * mech;       // alternator / belts
           if (c.blowerLvl) {
-            this.bPh += bHz / sr; if (this.bPh > 1) this.bPh -= 1;
-            var ph = 2 * Math.PI * this.bPh, w;
-            if (c.blowerType === 'cent') w = Math.sin(ph) + 0.25 * Math.sin(2 * ph);
-            else w = Math.sin(ph) + 0.55 * Math.sin(2 * ph) + (c.blowerType === 'roots' ? 0.32 : 0.18) * Math.sin(3 * ph);
-            bay += w * (1 + this.nz * c.blowerGrit) * bAmp;
+            // pitch wander: ~0.3% around the note, a few times a second
+            this.bJit += ((rnd() * 2 - 1) - this.bJit) * 0.0008;
+            this.bAm += ((rnd() * 2 - 1) - this.bAm) * 0.0004;
+            this.bPh += bHz * (1 + this.bJit * 0.25) / sr; if (this.bPh > 1) this.bPh -= 1;
+            var ph = 2 * Math.PI * this.bPh, wn = rnd() * 2 - 1;
+            var w = bTone * (Math.sin(ph) + 0.4 * b2 * Math.sin(2 * ph) + b3 * Math.sin(3 * ph))
+              + bBand * (this.bw1.bp(wn) * bN1 + b2 * this.bw2.bp(wn) * bN2);
+            w *= (1 + this.nz * c.blowerGrit * 0.5) * (1 + this.bAm * 3);
+            bay += (w * bG + this.bAir.bp(rnd() * 2 - 1) * bNa * bAirL) * bAmp;
           }
           this.bayHp += (bay - this.bayHp) * 0.004;
           bay -= this.bayHp;

@@ -152,3 +152,44 @@ See `docs/features/engine-sound-2.md` and `docs/features/sound-audit.md`.
 - Tried and not used (too little steady rpm): the 5.9 Cummins (#610771, real
   loops only to ~1,500 rpm), the Lamborghini V12 (#112075, #564373), and
   (mostly roar up top) the 2,000 hp drag car (#213975).
+
+## Refine pass (Dec 8, later): the 305's "electronic" top, every bank checked
+
+- **What "electronic" was:** loops *made* from a lower one (above a bank's
+  last real loop) keep the source's character, and the hot rod's source (a
+  short rev-up blip) has a firing note and little else: its upper bands are
+  noise. Measured with `audit.py` / `sndlib.per()`: each loop's correlation
+  with itself one engine cycle later, per band (150-400, 400-1k, 1-2.5k,
+  2.5-6k Hz). A clean recording reads 0.5-0.9 (the LS); the hot rod's made
+  top read 0.0-0.2: one note plus hiss, which sounds like a synth.
+- **`loops.py LBLOCK=4`:** made loops were lengthened by shuffling their
+  engine cycles one by one (so neighbours made from one real loop don't
+  flange). On a recording that drifts a little that scrambles every cycle
+  into the next: a buzz at the cycle rate. Now runs of 4 cycles, or a plain
+  rotation when the loop is long enough (made top loops: 0.1 -> 0.7).
+- **`stude_track.py`:** the Studebaker 350 tunnel ram (lonemonk #238847, CC
+  BY 4.0) revs slowly from idle to ~5,700 rpm with a rich harmonic comb; the
+  tracker locked onto its lumpy cam's half-orders. This follows the comb's
+  spacing (the engine-cycle rate) from an anchor (31 s = 46.4 Hz, ~5,570
+  rpm) and writes `tr/FS_Studebaker_350_tunnel_ram_4.npz` (1,935-5,660 rpm).
+- **The hot rod, Dec 8 (later):** built from the rev ups, the Chev 350 and the
+  Studebaker (`MINDUR=0.15 PMIN=0.3 LPMIN=0.25 WOBMAX=1.8 LBLOCK=4`), then
+  `relevel.py`, then **`splice.py lbanks v8_hotrod lb_new B 3500 1950 OUT ID`**
+  (env `BLEND0=0.25 BMAX=0.5`): the shipped bank's loops below 3,500 rpm
+  pulling / 1,950 coasting kept as they were (the idle the owner liked: at a
+  closed throttle the player plays the lowest coasting loop at about half
+  speed), the new build's above, levelled on the loops both have, EQ'd part
+  way onto the old loops' shape over three rungs (above 250 Hz only; the
+  Studebaker is far brighter) and loudness-matched at the join.
+- **`polish.py SRC OUT ID...`** (every other bank, in place, from the unpacked
+  banks): a loop with over 30% of its energy below the engine's lowest real
+  order (1.6x crank; 1.2x for a three-cylinder, whose firing note is 1.5x)
+  is filtered there, around the loop; a made loop 0.25+ less periodic than
+  its nearest real loop is remade from it (runs, not a shuffle), EQ'd and
+  levelled onto the old one, aligned, and kept only if clearly better
+  (+0.15). Dec 8: the 911's top went from 92% roar to the engine; 12 banks
+  changed (plus the hot rod); the LS, Miata and STI had nothing to do.
+- **`audit.py [ID...]`** (env `DIR`): per bank and layer, the real and made
+  loops' periodicity, the worst rumble, and made loops that lost the
+  structure.
+

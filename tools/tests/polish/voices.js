@@ -5,7 +5,8 @@
 // own; an LS stays the LS. (Quality pass, Dec 8) the top of the pull isn't
 // bassy: under a fifth of it below 150 Hz. A live voice plays the
 // bank it should, the cam lope runs, and a short offline render (idle, a
-// pull) has sound in it, no clipping and no dropouts.
+// pull) has sound in it, no clipping and no dropouts. (Refine, Dec 8) the hot
+// rod's top is real recording; a centrifugal's whine isn't a pure tone.
 const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8131;
 (async () => {
@@ -74,6 +75,33 @@ const PORT = process.env.PORT || 8131;
   });
   console.log('  render: ' + JSON.stringify(rend));
   if (rend.bank !== 'v8_hotrod' || rend.nan || rend.clip > 20 || !(rend.topBass < 20) || !(rend.pull > -40) || !(rend.pullMin > rend.pull - 12) || !(rend.idle > -60)) bad.push('render ' + JSON.stringify(rend));
+  // ---- (refine, Dec 8) the hot rod's top is real recording, not loops made
+  // from a lower one (they were a note plus hiss: "electronic" at 5k)
+  const top = await p.evaluate(() => DR.ENG_BANKS.v8_hotrod.loops.filter(l => l[3] === 1 && l[2] > 3500 && l[2] < 5900).map(l => [Math.round(l[2]), l[4]]));
+  console.log('  hot rod pulling 3,500-5,900: ' + top.map(x => x[0] + (x[1] ? '' : '*')).join(' '));
+  if (top.length < 5 || top.some(x => !x[1])) bad.push('hot rod top ' + JSON.stringify(top));
+  // ---- (refine, Dec 8) a centrifugal blower's whine isn't a pure tone: held
+  // at a steady rpm, the energy right on its note (+-0.5%) against the band
+  // around it (+-6%); a pure sine had nearly all of it on the note
+  const wh = await p.evaluate(async () => {
+    const G = DR.Game, A = DR.Audio; G.newGame('monte'); const inst = G.car(); Object.assign(inst.parts, { heads: 'hd2', cams: 'c2', exhaust: 'e3', fi: 'sc_street' });
+    const S = G.spec(inst), bld = A.buildOf(S), sr = 32000, dur = 2.2, rpm = Math.round(S.red * 0.9);
+    const real = A.ctx, off = new OfflineAudioContext(2, sr * dur, sr);
+    A.ctx = off; A.buildMaster(off); A.wk = await A.loadWorklet(off); A.noSamples = true;     // the model alone: the whine without the recording
+    const v = A.engine(S.eng, 1, bld); A.noSamples = false;
+    for (let t = 0; t < dur - 0.05; t += 0.02) off.suspend(+t.toFixed(3)).then(() => { A.update(v, rpm, 1, 0, 0, S.fiType, {}); off.resume(); });
+    const d = (await off.startRendering()).getChannelData(0); A.ctx = real;
+    // a radix-2 FFT of 32768 samples (1 Hz bins) from the steady part
+    const N = 32768, re = new Float64Array(N), im = new Float64Array(N), o = sr * 1.1;
+    for (let i = 0; i < N; i++) re[i] = d[o + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; } }
+    for (let len = 2; len <= N; len <<= 1) { const a = -2 * Math.PI / len; for (let i = 0; i < N; i += len) for (let k = 0; k < len / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), xr = re[i + k + len / 2] * c - im[i + k + len / 2] * s, xi = re[i + k + len / 2] * s + im[i + k + len / 2] * c; re[i + k + len / 2] = re[i + k] - xr; im[i + k + len / 2] = im[i + k] - xi; re[i + k] += xr; im[i + k] += xi; } }
+    const f0 = rpm / 60 * 3.4 * 11, hz = sr / N; let on = 0, band = 0;
+    for (let k = Math.floor(f0 * 0.94 / hz); k <= Math.ceil(f0 * 1.06 / hz); k++) { const e = re[k] * re[k] + im[k] * im[k], f = k * hz; band += e; if (Math.abs(f / f0 - 1) <= 0.005) on += e; }
+    return { rpm, f0: Math.round(f0), onNote: +(on / (band + 1e-30)).toFixed(2), type: S.fiType };
+  });
+  console.log('  centrifugal whine: ' + JSON.stringify(wh));
+  if (wh.type !== 'cent' || !(wh.onNote < 0.6)) bad.push('whine ' + JSON.stringify(wh));
   console.log('bad:', bad.join(' | ') || 'none');
   console.log(errs.length ? 'errors: ' + errs.slice(0, 5).join(' | ') : 'no errors');
   await b.close();

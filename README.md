@@ -220,4 +220,5 @@ Engine recordings from Wikimedia Commons, used under [CC BY 3.0](https://creativ
 - Toyota Supra (A80) (exhaust pops): "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4)" by Fabio Rojas Pichardo, CC BY 3.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus)
 - V8 hot rod: "V-8HotRodApproachRevUpsDrivePast-cut-DR087.wav" by Ears68, CC0, via Freesound (https://freesound.org/s/213977/)
 - Hot-rod Chevy 350: "Chev 350 rev and idle.wav" by lonemonk, CC BY 4.0, via Freesound (https://freesound.org/s/123685/)
+- Studebaker with a tunnel-ram Chevy 350 (the hot rod above 3,500 rpm): "1953 Studebaker Idle up to 6000rpm" by lonemonk, CC BY 4.0, via Freesound (https://freesound.org/s/238847/)
 - VW Beetle (1974): "auto, '74 vw bug, ext, contact mic on hood, idle, revs, accelerate, drive on tarmac road, various speeds.wav" by be_a_hero_not_a_patriot, CC0, via Freesound (https://freesound.org/s/331707/)
