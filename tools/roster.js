@@ -12,6 +12,8 @@
 //                                   ROSTER_CACHE=dir keeps each regular as
 //                                   it's done, so a stopped run resumes)
 //   node tools/roster.js --class 2  one class, printed as JSON (internal)
+//   node tools/roster.js --engines  (Dec 8) map the regulars' stand-in engines
+//                                   to the real ones and time them again
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const W = path.join(__dirname, '..', 'www', 'js');
 
@@ -201,7 +203,25 @@ function header() {
 }
 
 // ---------------------------------------------------------------- all
-if (process.argv[2] === '--rename') {
+if (process.argv[2] === '--engines') {
+  // (Dec 8, engine audit) regulars on a stand-in engine get the real one
+  // (DR.ENG_MIGRATE) and every regular is timed again (engine ratings
+  // changed under some); every build stays
+  const DR = boot(), G = DR.Game; global.DR = DR;
+  require(path.join(W, 'roster.js'));
+  function ET(o) { const e = G.estimate(G.oppInst(o), DR.QUARTER).et; return e > 90 ? 99 : e; }
+  const log = [];
+  DR.ROSTER.forEach(function (regs, ci) {
+    regs.forEach(function (R) {
+      const before = R.et.slice(), rb0 = R.rung ? R.rung.et : null;
+      R.b.forEach(function (b, s) { b.engine = DR.engMap(R.carId, b.engine); R.et[s] = +ET({ carId: R.carId, engine: b.engine, parts: b.parts, tune: b.tune }).toFixed(2); });
+      if (R.rung) { R.rung.engine = DR.engMap(R.carId, R.rung.engine); R.rung.et = +ET({ carId: R.carId, engine: R.rung.engine, parts: R.rung.parts, tune: R.rung.tune }).toFixed(2); }
+      if (before.join() !== R.et.join() || (R.rung && rb0 !== R.rung.et)) log.push('class ' + (ci + 1) + ' ' + R.name + ' (' + R.carId + '): ' + before.join(' ') + ' -> ' + R.et.join(' ') + (R.rung ? ' | rung ' + rb0 + ' -> ' + R.rung.et : ''));
+    });
+  });
+  fs.writeFileSync(path.join(W, 'roster.js'), header() + 'DR.ROSTER = ' + JSON.stringify(DR.ROSTER) + ';\n');
+  console.log(log.join('\n'));
+} else if (process.argv[2] === '--rename') {
   // names again, on the roster as it is (no rebuilding)
   const DR = boot(); global.DR = DR;
   require(path.join(W, 'roster.js'));

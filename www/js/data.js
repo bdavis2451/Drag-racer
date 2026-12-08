@@ -740,6 +740,11 @@ DR.BELL = {
 };
 // (Dec 8: the Miata, GTI and Cobalt now have their real engines, with their own families)
 DR.CAR_BELL = {};
+// (Dec 8, engine audit) cars that ran a stand-in engine: an old save's car,
+// a rival's build or a won car on the stand-in gets the real one (owner:
+// saves and rivals follow). DR.engMap(carId, engine) -> the engine to use.
+DR.ENG_MIGRATE = { mira: { i4_16: 'b6ze' }, silvia: { i4_20t: 'sr20det' }, volta: { i4_20t: 'ea113' }, cobaltss: { i4_20t: 'lnf' }, lightning: { v8_46sc: 'v8_54sc' }, charger: { hemi_70: 'rb440' } };
+DR.engMap = function (carId, eng) { var m = DR.ENG_MIGRATE[carId]; return (m && eng && m[eng]) || eng; };
 // (Dec 8, engine audit; owner: "Say the Corvette gets a more aggressive cam
 // and that's how it achieves its extra power, let's make sure our engine
 // does that as well") a car's own factory parts on a shared engine: they
