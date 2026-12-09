@@ -48,7 +48,8 @@ function boot() {
 // ---------------------------------------------------------------- one class
 function buildClass(ci) {
   const DR = boot(), G = DR.Game;
-  function ET(o) { const e = G.estimate(G.oppInst(o), DR.QUARTER).et; return e > 90 ? 99 : e; }
+  // (Dec 9) the part-by-part builder lives in tools/lib/upto.js (shared with tools/rivals.js)
+  const BLD = require('./lib/upto')(DR), ET = BLD.ET, upTo = BLD.upTo;
   // every hand-tuned rival build in the game: the templates
   const seen = {}, pool = [];
   function add(o, cls) { const k = JSON.stringify([o.carId, o.engine, o.parts, o.tune]); if (seen[k]) return; seen[k] = 1; pool.push({ carId: o.carId, engine: o.engine, parts: o.parts || {}, tune: o.tune || {}, skill: o.skill, cls: cls, et: ET(o) }); }
@@ -76,63 +77,6 @@ function buildClass(ci) {
     list.sort(function (a, b) { return (used[a.carId] || 0) - (used[b.carId] || 0) || Math.abs(a.cls - ci) - Math.abs(b.cls - ci) || (late - a.et) - (late - b.et); });
     const p = list[0]; used[p.carId] = (used[p.carId] || 0) + 1;
     return p;
-  }
-  function price(o, cat, id) { const opt = DR.getOption(cat, G.oppInst(o), id); return opt && opt.price || 100; }
-  // the options of a category in order (stock first) for this car as it is
-  function optIds(o, cat) { const l = DR.partOptions ? DR.partOptions(cat, G.oppInst(o)) : null; return l ? l.map(function (x) { return x.id; }) : null; }
-  // build up from the bare car toward the template: the engine swap (if
-  // the template has one), then part by part (a category's options one
-  // size at a time: a smaller turbo or shot before the big one) and the
-  // boost a psi at a time; each step the change landing nearest the target
-  // (short of it counts a bit worse than past it), else (a part that only
-  // pays off with another) the cheapest one left. Past the target with
-  // boost to spare: back the boost off toward it.
-  function upTo(cur, tpl, target) {
-    let e = ET(cur), best = { o: cur, e: e };
-    for (let n = 0; n < 80 && e > target; n++) {
-      const cands = [];
-      if (cur.engine !== tpl.engine) {
-        const c = JSON.parse(JSON.stringify(cur)); c.engine = tpl.engine;
-        // parts that don't exist for the new engine go back to stock
-        Object.keys(c.parts).forEach(function (cat) { const o = DR.getOption(cat, G.oppInst(c), c.parts[cat]); if (!o || o.id !== c.parts[cat]) delete c.parts[cat]; });
-        cands.push({ o: c, cost: (DR.ENGINES[tpl.engine] || {}).price || 8000 });
-      }
-      Object.keys(tpl.parts).forEach(function (cat) {
-        if (cur.parts[cat] === tpl.parts[cat]) return;
-        const want = DR.getOption(cat, G.oppInst(cur), tpl.parts[cat]);
-        if (!want || want.id !== tpl.parts[cat]) return;          // not with this engine (yet)
-        const ids = optIds(cur, cat), at = ids ? ids.indexOf(cur.parts[cat] || ids[0]) : -1, to = ids ? ids.indexOf(tpl.parts[cat]) : -1;
-        const steps = [tpl.parts[cat]];
-        if (ids && at >= 0 && to > at + 1) steps.unshift(ids[at + 1]);
-        steps.forEach(function (id) {
-          const c = JSON.parse(JSON.stringify(cur)); c.parts[cat] = id;
-          if (cat === 'fi' && tpl.tune.boost && !cur.parts.fi) c.tune.boost = Math.min(tpl.tune.boost, 5);
-          cands.push({ o: c, cost: price(c, cat, id) });
-        });
-      });
-      if (cur.parts.fi && tpl.tune.boost && (cur.tune.boost || 0) < tpl.tune.boost) { const c = JSON.parse(JSON.stringify(cur)); c.tune.boost = Math.min(tpl.tune.boost, (cur.tune.boost || 5) + 1); cands.push({ o: c, cost: 80 }); }
-      if (!cands.length) break;
-      cands.forEach(function (c) { c.e = ET(c.o); });
-      const better = cands.filter(function (c) { return c.e < e - 0.003 && c.e < 90; });
-      const miss = function (c) { return c.e <= target ? target - c.e : (c.e - target) * 1.5; };
-      better.sort(function (a, b) { return miss(a) - miss(b) || a.cost - b.cost; });
-      // nothing better alone: the engine swap if it's still to come (its
-      // parts wait on it), else the cheapest part left (one that pays off
-      // with another)
-      const swap = cands.filter(function (c) { return c.o.engine !== cur.engine; })[0];
-      const pick = better[0] || swap || cands.slice().sort(function (a, b) { return a.cost - b.cost; })[0];
-      cur = pick.o; e = pick.e > 90 ? ET(cur) : pick.e;
-      if (e < best.e) best = { o: cur, e: e };
-    }
-    // never slower than the best on the way there (a part that only hurt)
-    if (e > best.e + 0.005) { cur = best.o; e = best.e; }
-    // well past it on boost: back off toward the target (staying under it)
-    while (cur.parts.fi && cur.tune.boost > 5 && e < target * 0.985) {
-      const c = JSON.parse(JSON.stringify(cur)); c.tune.boost -= 1; const e2 = ET(c);
-      if (e2 > target || e2 >= 90) break;
-      cur = c; e = e2;
-    }
-    return { o: cur, e: e };
   }
   // a cache of the regulars done so far (ROSTER_CACHE=dir): a run that's
   // stopped picks up where it was

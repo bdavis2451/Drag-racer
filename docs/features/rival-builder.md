@@ -63,3 +63,23 @@ on purpose.
 2. **Level cap: yes**, a rebuilt rival only uses parts the player could have
    unlocked by that race.
 (Same round: delete the old PixelDrag.apk from the Android release: this session may not change releases (GitHub 403), so the owner does it: Releases, "Build Season APK", Edit, remove the file.)
+
+## Build notes (Dec 9, in progress)
+- **Finding while building:** in today's game almost every drag rival you
+  race is a roster regular (`roster.js`: the ladder fields, the King rungs,
+  the street crews and Midnight Madness, all through `DR.regOpp`); of the
+  hand-made `RIVAL_SET` builds only the six class bosses (`si.boss`) are
+  still raced; the other 58 and `DR.RIVALS` are only the roster tool's
+  templates. The roster already stores each regular's times (`et[s]`, the
+  rung's `et`), so "keep their times" uses those; the bosses get an `et`.
+- **Level cap:** a race in class c, section s can use the part levels the
+  career has handed out before it (every earlier class's section packs and
+  King unlock, this class's packs of earlier sections; drag levels per part
+  group, base 1). Today **188 of the 600 regular section builds** use a part
+  above that (e.g. class 1 regulars on a turbo before power parts open).
+  Bringing them under the cap is a question for the owner (it changes their
+  builds and maybe times), with numbers from the tool first.
+- **Shared builder** `tools/lib/upto.js`: the roster's part-by-part builder
+  moved out, with an optional allow-filter for the cap (no filter = exactly
+  the roster's old behaviour; checked by running the roster tool before and
+  after on two classes).

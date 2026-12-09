@@ -1,0 +1,235 @@
+// The rival builder (owner, Dec 9: docs/features/rival-builder.md). Builds a
+// rival's car to a time, and keeps every rival on the time it's meant to run
+// after a balance change (the owner's rule: rivals keep their times; a
+// rebuilt rival only uses parts the player could have unlocked by that race).
+//
+// Who it looks after: the drag regulars (www/js/roster.js: every ladder
+// field, King rung, street crew and Midnight Madness car), each with its
+// five section times and its King-ladder time; the six class bosses (the
+// hand-made builds in www/js/rivals.js still raced); and the circuit stock
+// ideal-lap tables (tracks.js / tracks2.js) the circuit fields' pace comes from.
+//
+//   node tools/rivals.js build <car> <et> [--level C.S] [--style turbo|blower|nitrous|na]
+//        a build for that car that runs that 1/4 ET (prepped strip), to paste in;
+//        --level: only parts unlocked by class C (1-6), section S (1-5)
+//   node tools/rivals.js check
+//        every rival against its time, the parts over the player's level, the lap tables
+//   node tools/rivals.js fix [--cap] [--all]
+//        rebuild the rivals that drifted (their own car, their own build as the
+//        template) to their times and write roster.js / rivals.js; --cap also
+//        rebuilds the ones over the player's level; --all rebuilds everyone
+//   node tools/rivals.js set <name> <1-5|rung|boss> <et>
+//        give one rival a new time and rebuild them to it
+//   node tools/rivals.js init
+//        store the bosses' current times as their targets (once)
+//   node tools/rivals.js laps [--write]
+//        the circuit stock-lap tables against the game (--write: rewrite them)
+const path = require('path'), fs = require('fs');
+const W = path.join(__dirname, '..', 'www', 'js');
+const TOL = 0.02;   // a time off by more than this (s) has drifted
+
+function boot() {
+  global.window = global;
+  ['data.js', 'parts.js', 'physics.js', 'game.js', 'rivals.js', 'career.js', 'season.js', 'roster.js', 'ladder.js'].forEach(function (f) { require(path.join(W, f)); });
+  const DR = globalThis.DR; DR.Game.state = DR.Game.defaults();
+  return DR;
+}
+
+// ---------------------------------------------------------------- the player's level
+// The part levels (per part group, drag side) the career has handed out by
+// class ci, section s: every earlier class's section packs and King unlock,
+// and this class's packs of the sections before s (s = 5: the whole class,
+// for the King ladder and the boss).
+function perfAt(DR, ci, s) {
+  const perf = { engine: 1, power: 1, drive: 1, susp: 1, tires: 1, body: 1 };
+  function apply(list) { (list || []).forEach(function (u) { const p = String(u).split(':'); if (p[0] !== 'perf') return; const lv = +p[2]; (p[1] === 'all' ? Object.keys(perf) : [p[1]]).forEach(function (g) { perf[g] = Math.max(perf[g] || 1, lv); }); }); }
+  for (let si = 0; si < ci; si++) { (DR.STAGES[si].packs || []).forEach(function (pk) { pk.forEach(apply); }); apply(DR.STAGES[si].boss.unlocks); }
+  (DR.STAGES[ci].packs || []).slice(0, s).forEach(function (pk) { pk.forEach(apply); });
+  return perf;
+}
+function levelOf(DR, o, cat, id) {
+  const G = DR.Game;
+  if (cat === 'engine') { const e = DR.ENGINES[id]; return id === DR.CARS[o.carId].engine || !e ? 0 : e.lvl || 1; }
+  const opt = DR.getOption(cat, G.oppInst(o), id);
+  if (!opt || !opt.price) return 0;
+  return opt.lvl || DR.partLevel(opt.price);
+}
+function allowAt(DR, ci, s) {
+  const perf = perfAt(DR, ci, s);
+  return function (o, cat, id) {
+    // (circuit-only parts don't touch a drag time: not the drag career's to gate)
+    if (cat !== 'engine' && DR.partDisc && DR.partDisc(cat, id) === 'circuit') return true;
+    return levelOf(DR, o, cat, id) <= (perf[DR.groupOf(cat)] || 1);
+  };
+}
+// the parts of a build over the player's level there
+function overLevel(DR, o, ci, s) {
+  const ok = allowAt(DR, ci, s), out = [];
+  if (o.engine !== DR.CARS[o.carId].engine && !ok(o, 'engine', o.engine)) out.push('engine ' + o.engine);
+  Object.keys(o.parts || {}).forEach(function (cat) { if (!ok(o, cat, o.parts[cat])) out.push(cat + ' ' + o.parts[cat]); });
+  return out;
+}
+
+// ---------------------------------------------------------------- everyone, with their times
+// [{ kind, key, name, ci, s, o: the build, et: its time, set(o, et) }]
+function rivals(DR) {
+  const out = [];
+  DR.ROSTER.forEach(function (cls, ci) {
+    cls.forEach(function (R, r) {
+      R.b.forEach(function (b, s) {
+        out.push({ kind: 'reg', key: (ci + 1) + '.' + (r + 1) + '.' + (s + 1), name: R.name, R: R, ci: ci, s: s, o: { carId: R.carId, engine: b.engine, parts: b.parts, tune: b.tune }, et: R.et[s],
+          put: function (o, et) { R.b[s] = { engine: o.engine, parts: o.parts, tune: o.tune }; R.et[s] = +et.toFixed(2); } });
+      });
+      if (R.rung) out.push({ kind: 'rung', key: (ci + 1) + '.' + (r + 1) + '.rung', name: R.name, R: R, ci: ci, s: 5, o: { carId: R.carId, engine: R.rung.engine, parts: R.rung.parts, tune: R.rung.tune }, et: R.rung.et,
+        put: function (o, et) { R.rung = { engine: o.engine, parts: o.parts, tune: o.tune, et: +et.toFixed(2) }; } });
+    });
+  });
+  Object.keys(DR.RIVAL_SET).filter(function (k) { return /\.boss$/.test(k); }).forEach(function (k) {
+    const ci = +k.split('.')[0], ev = DR.STAGES[ci].boss;
+    DR.RIVAL_SET[k].forEach(function (g, i) {
+      out.push({ kind: 'boss', key: k + '.' + i, name: (ev.opps[i] || {}).name || k, ci: ci, s: 5, o: { carId: g.carId, engine: g.engine, parts: g.parts, tune: g.tune }, et: g.et, g: g,
+        put: function (o, et) { g.engine = o.engine; g.parts = o.parts; g.tune = o.tune; g.et = +et.toFixed(2); } });
+    });
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------- rebuild one, keeping its car
+// From the bare car (its own engine, its tune settings without boost) toward
+// its own build, to its time; a regular's sections are built in order (each
+// section from the one before, as the season goes).
+function rebuild(DR, B, x, target, cap) {
+  const tpl = JSON.parse(JSON.stringify(x.o)), tune0 = JSON.parse(JSON.stringify(tpl.tune || {})); delete tune0.boost;
+  const start = { carId: tpl.carId, engine: DR.CARS[tpl.carId].engine, parts: {}, tune: tune0 };
+  const b = cap ? require('./lib/upto')(DR, { allow: allowAt(DR, x.ci, x.s) }) : B;
+  return b.upTo(start, tpl, target);
+}
+
+// ---------------------------------------------------------------- writing the files
+function writeRoster(DR) {
+  const src = fs.readFileSync(path.join(W, 'roster.js'), 'utf8'), head = src.slice(0, src.indexOf('DR.ROSTER = '));
+  fs.writeFileSync(path.join(W, 'roster.js'), head + 'DR.ROSTER = ' + JSON.stringify(DR.ROSTER) + ';\n');
+}
+function writeRivals(DR) {
+  const src = fs.readFileSync(path.join(W, 'rivals.js'), 'utf8'), head = src.slice(0, src.indexOf('DR.RIVAL_SET = '));
+  fs.writeFileSync(path.join(W, 'rivals.js'), head + 'DR.RIVAL_SET = ' + JSON.stringify(DR.RIVAL_SET) + ';\n');
+}
+
+// ---------------------------------------------------------------- the circuit lap tables
+// Computed in the game itself (headless Chromium on a little local server):
+// each car's stock ideal lap on every track that has a table.
+async function laps(write) {
+  const http = require('http'), { chromium } = require('playwright');
+  const root = path.join(__dirname, '..', 'www');
+  const srv = http.createServer(function (req, res) {
+    const f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    if (f.indexOf(root) !== 0 || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    const ext = path.extname(f), type = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' }[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(function (r) { srv.listen(0, r); });
+  const b = await chromium.launch(); const p = await b.newPage();
+  await p.goto('http://localhost:' + srv.address().port + '/index.html?noframe=1'); await p.waitForTimeout(2500);
+  const got = await p.evaluate(function () {
+    const out = {};
+    Object.keys(DR.TRACKS).forEach(function (tid) {
+      const t = DR.TRACKS[tid]; if (!t.stock) return; out[tid] = { now: t.stock, calc: {} };
+      Object.keys(t.stock).forEach(function (c) { if (DR.CARS[c]) out[tid].calc[c] = +DR.Team.idealLap({ carId: c, engine: DR.CARS[c].engine, parts: {}, tune: {} }, tid).toFixed(2); });
+    });
+    return out;
+  });
+  await b.close(); srv.close();
+  const moved = [];
+  Object.keys(got).forEach(function (tid) { Object.keys(got[tid].calc).forEach(function (c) { const d = got[tid].calc[c] - got[tid].now[c]; if (Math.abs(d) >= 0.01) moved.push({ tid: tid, c: c, from: got[tid].now[c], to: got[tid].calc[c], d: d }); }); });
+  if (write && moved.length) {
+    [['tracks.js', function (tid) { return tid === 'pixel' ? 't.stock = ' : null; }], ['tracks2.js', function (tid) { return 'DR.TRACKS.' + tid + '.stock = '; }]].forEach(function (fw) {
+      const f = path.join(W, fw[0]); let s = fs.readFileSync(f, 'utf8');
+      Object.keys(got).forEach(function (tid) {
+        const pre = fw[1](tid); if (!pre) return;
+        const at = s.indexOf(pre); if (at < 0) return;
+        const st = at + pre.length, en = s.indexOf('}', st) + 1, old = JSON.parse(s.slice(st, en)), upd = {};
+        Object.keys(old).forEach(function (k) { upd[k] = got[tid].calc[k] != null ? got[tid].calc[k] : old[k]; });
+        s = s.slice(0, st) + JSON.stringify(upd) + s.slice(en);
+      });
+      fs.writeFileSync(f, s);
+    });
+  }
+  return moved;
+}
+
+// ---------------------------------------------------------------- commands
+async function main() {
+  const a = process.argv.slice(2), cmd = a[0], flag = function (f) { return a.indexOf(f) >= 0; }, arg = function (f) { const i = a.indexOf(f); return i >= 0 ? a[i + 1] : null; };
+  if (cmd === 'laps') {
+    const moved = await laps(flag('--write'));
+    moved.sort(function (x, y) { return Math.abs(y.d) - Math.abs(x.d); });
+    console.log(moved.length + ' stock laps differ from the game' + (flag('--write') && moved.length ? ' (rewritten)' : '') + (moved.length ? ':' : '.'));
+    moved.slice(0, 30).forEach(function (m) { console.log('  ' + m.tid.padEnd(9) + m.c.padEnd(10) + m.from.toFixed(2) + ' -> ' + m.to.toFixed(2) + ' (' + (m.d > 0 ? '+' : '') + m.d.toFixed(2) + ')'); });
+    return;
+  }
+  const DR = boot(), G = DR.Game, B = require('./lib/upto')(DR);
+  if (cmd === 'build') {
+    const car = a[1], et = +a[2], lv = arg('--level'), style = arg('--style');
+    if (!DR.CARS[car] || !(et > 0)) { console.log('usage: build <car> <et> [--level C.S] [--style turbo|blower|nitrous|na]'); return; }
+    const ci = lv ? +lv.split('.')[0] - 1 : null, s = lv ? +lv.split('.')[1] - 1 : null;
+    const b = lv ? require('./lib/upto')(DR, { allow: allowAt(DR, ci, s) }) : B;
+    // templates: every hand-made build and the shop's packages for this car
+    const tpls = [], seen = {};
+    function add(o) { if (!o || o.carId !== car) return; const k = JSON.stringify([o.engine, o.parts, o.tune]); if (seen[k]) return; seen[k] = 1; tpls.push({ carId: car, engine: o.engine, parts: o.parts || {}, tune: o.tune || {} }); }
+    Object.keys(DR.RIVAL_SET).forEach(function (k) { DR.RIVAL_SET[k].forEach(add); });
+    DR.RIVALS.forEach(function (band) { band.forEach(add); });
+    DR.ROSTER.forEach(function (cls) { cls.forEach(function (R) { if (R.carId === car) { R.b.forEach(function (x) { add(Object.assign({ carId: car }, x)); }); if (R.rung) add(Object.assign({ carId: car }, R.rung)); } }); });
+    for (let t = 0; t < 4; t++) { const pl = DR.packagePlan(G.oppInst({ carId: car, engine: DR.CARS[car].engine, parts: {}, tune: {} }), DR.PKG_ORDER, t, true); add({ carId: car, engine: pl.after.engine, parts: pl.after.parts, tune: pl.after.tune }); }
+    const styleOf = function (o) { const fi = o.parts.fi ? (DR.FI[o.parts.fi] || {}).type : 'none'; return fi === 'turbo' ? 'turbo' : fi && fi !== 'none' ? 'blower' : o.parts.nitrous ? 'nitrous' : 'na'; };
+    const pool = tpls.filter(function (o) { return !style || styleOf(o) === style; });
+    if (!pool.length) { console.log('no ' + (style || '') + ' builds known for the ' + DR.CARS[car].name + ' to start from'); return; }
+    let best = null;
+    pool.forEach(function (tpl) {
+      const tune0 = JSON.parse(JSON.stringify(tpl.tune)); delete tune0.boost;
+      const d = b.upTo({ carId: car, engine: DR.CARS[car].engine, parts: {}, tune: tune0 }, tpl, et);
+      const miss = d.e <= et ? et - d.e : (d.e - et) * 1.5;
+      if (!best || miss < best.miss) best = { d: d, miss: miss };
+    });
+    const o = best.d.o, S = DR.buildSpec(G.oppInst(o));
+    console.log(DR.CARS[car].name + ': ' + best.d.e.toFixed(2) + ' (asked ' + et.toFixed(2) + '), ' + Math.round(S.peakHp + (S.nosHp || 0)) + ' hp' + (lv ? ', parts up to class ' + lv : ''));
+    console.log(JSON.stringify({ carId: car, engine: o.engine, parts: o.parts, tune: o.tune }));
+    return;
+  }
+  if (cmd === 'init') {
+    let n = 0;
+    rivals(DR).filter(function (x) { return x.kind === 'boss'; }).forEach(function (x) { x.g.et = +B.ET(x.o).toFixed(2); n++; });
+    writeRivals(DR);
+    console.log('stored ' + n + ' bosses\' times in rivals.js');
+    return;
+  }
+  const all = rivals(DR);
+  all.forEach(function (x) { x.now = B.ET(x.o); x.over = overLevel(DR, x.o, x.ci, x.s); });
+  if (cmd === 'check') {
+    const drift = all.filter(function (x) { return x.et == null || Math.abs(x.now - x.et) > TOL; }), over = all.filter(function (x) { return x.over.length; });
+    console.log(all.length + ' rival builds: ' + drift.length + ' off their time, ' + over.length + ' with parts over the player\'s level.');
+    drift.slice(0, 40).forEach(function (x) { console.log('  ' + x.kind.padEnd(5) + x.key.padEnd(11) + (x.name || '').padEnd(22) + (x.et == null ? 'no time stored' : x.et.toFixed(2) + ' now ' + x.now.toFixed(2) + ' (' + (x.now > x.et ? '+' : '') + (x.now - x.et).toFixed(2) + ')')); });
+    if (flag('--over')) over.forEach(function (x) { console.log('  over ' + x.key.padEnd(11) + (x.name || '').padEnd(22) + x.o.carId.padEnd(10) + x.over.join(', ')); });
+    return;
+  }
+  if (cmd === 'fix' || cmd === 'set') {
+    let todo;
+    if (cmd === 'set') {
+      const who = a[1], which = a[2], et = +a[3];
+      todo = all.filter(function (x) { return (x.name === who || x.key.indexOf(who + '.') === 0) && (which === 'rung' ? x.kind === 'rung' : which === 'boss' ? x.kind === 'boss' : x.kind === 'reg' && x.s === +which - 1); });
+      if (todo.length !== 1 || !(et > 0)) { console.log('usage: set <name> <1-5|rung|boss> <et>  (' + todo.length + ' matched)'); return; }
+      todo[0].et = et;
+    } else todo = all.filter(function (x) { return flag('--all') || (x.et != null && Math.abs(x.now - x.et) > TOL) || (flag('--cap') && x.over.length); });
+    const cap = flag('--cap') || cmd === 'set', log = [];
+    todo.forEach(function (x) {
+      const d = rebuild(DR, B, x, x.et, cap);
+      log.push(x.kind.padEnd(5) + x.key.padEnd(11) + (x.name || '').padEnd(22) + x.o.carId.padEnd(10) + 'wanted ' + x.et.toFixed(2) + ', was ' + x.now.toFixed(2) + ', now ' + d.e.toFixed(2) + (Math.abs(d.e - x.et) > 0.05 ? '   MISSED' : ''));
+      x.put(d.o, d.e);
+    });
+    if (todo.some(function (x) { return x.kind !== 'boss'; })) writeRoster(DR);
+    if (todo.some(function (x) { return x.kind === 'boss'; })) writeRivals(DR);
+    console.log('rebuilt ' + todo.length + (cap ? ' (parts up to the player\'s level)' : '') + ':'); log.forEach(function (l) { console.log('  ' + l); });
+    return;
+  }
+  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 27).join('\n'));
+}
+main().catch(function (e) { console.error(e); process.exit(1); });
