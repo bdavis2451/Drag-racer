@@ -149,6 +149,23 @@ PixelLab's help agent, Dec 9:
   mostly paint and glass. The front and rear views carry most of the "that's
   a Charger".
 
+## 8. Colours that make the art easy to bring into the game (Dec 9)
+The keys from the art plan (`art-overhaul.md`, Nov 30) carry over:
+- **Body paint: one solid green (#22AA44).** The game turns that green into
+  the player's paint, shade for shade. It works the same on the 3D cars'
+  textures. Green, because nothing else on a car is green (lights are red and
+  amber, glass blue, trim black, grey and chrome).
+- **Tires: flat cyan discs (#00FFFF).** They mark the exact wheel centres and
+  sizes; the game cuts them out and draws its own wheels (fixes the wheel
+  glitches). On 3D cars the wheels are separate pieces anyway.
+- **Background: flat magenta (#FF00FF)** for Gemini pictures (Gemini can't do
+  transparency). PixelLab can (`no_background`), so it doesn't need one.
+- **Glass: light blue with the interior visible** (window tint darkens it).
+- **New with PixelLab:** pass a fixed `palette` with the green paint ramp
+  reserved (4 or 5 greens, plus greys, black, chrome, glass blues, light
+  colours). Every paint pixel is then one of a known set, so repainting is
+  exact, and all 60 cars share one look.
+
 ## Sources
 - PixelLab help agent and tool references (`search_help`: rotate_image,
   create_8_direction_object, the prompting and controls table), Dec 9.
