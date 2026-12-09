@@ -14,11 +14,12 @@
 //        --level: only parts unlocked by class C (1-6), section S (1-5)
 //   node tools/rivals.js check
 //        every rival against its time, the parts over the player's level, the lap tables
-//   node tools/rivals.js fix [--cap] [--all]
+//   node tools/rivals.js fix [--over] [--all] [--nocap]
 //        rebuild the rivals that drifted (their own car, their own build as the
-//        template) to their times and write roster.js / rivals.js; --cap also
-//        rebuilds the ones over the player's level; --all rebuilds everyone
-//   node tools/rivals.js set <name> <1-5|rung|boss> <et>
+//        template) to their times and write roster.js / rivals.js, with parts
+//        up to the player's level there (the owner's rule; --nocap: any part);
+//        --over also rebuilds the ones over the player's level; --all everyone
+//   node tools/rivals.js set <name|C.R> <1-5|rung|boss> <et>
 //        give one rival a new time and rebuild them to it
 //   node tools/rivals.js init
 //        store the bosses' current times as their targets (once)
@@ -96,13 +97,56 @@ function rivals(DR) {
 
 // ---------------------------------------------------------------- rebuild one, keeping its car
 // From the bare car (its own engine, its tune settings without boost) toward
-// its own build, to its time; a regular's sections are built in order (each
-// section from the one before, as the season goes).
+// its own build, to its time; then trimmed back onto the time (the last part
+// in can overshoot it by a couple of tenths).
 function rebuild(DR, B, x, target, cap) {
   const tpl = JSON.parse(JSON.stringify(x.o)), tune0 = JSON.parse(JSON.stringify(tpl.tune || {})); delete tune0.boost;
   const start = { carId: tpl.carId, engine: DR.CARS[tpl.carId].engine, parts: {}, tune: tune0 };
-  const b = cap ? require('./lib/upto')(DR, { allow: allowAt(DR, x.ci, x.s) }) : B;
-  return b.upTo(start, tpl, target);
+  const allow = cap ? allowAt(DR, x.ci, x.s) : null, b = cap ? require('./lib/upto')(DR, { allow: allow }) : B;
+  const d = b.upTo(start, tpl, target);
+  let best = trim(DR, b, d.o, d.e, target);
+  if (!cap || best.e <= target + TOL) return best;
+  // (Dec 9, owner: "what else can we do for these Beetles and Metros?") short
+  // of its time with the parts open there: the same car on nitrous instead of
+  // its boost, then (still short) on an engine swap it may fit by then, with
+  // nitrous; the nearest to its time wins, its own engine on a tie
+  const G = DR.Game, boostOnly = { fi: 1, ic: 1, wastegate: 1, bov: 1, tmanifold: 1, downpipe: 1, theat: 1, headstud: 1 };
+  const parts0 = {}; Object.keys(tpl.parts).forEach(function (cat) { if (!boostOnly[cat]) parts0[cat] = tpl.parts[cat]; });
+  parts0.nitrous = 'n650';   // the biggest shot it may run here (the builder steps toward it)
+  function tryT(t) {
+    const r = b.upTo(start, Object.assign({ carId: tpl.carId, tune: tune0 }, t), target), tr = trim(DR, b, r.o, r.e, target);
+    const ok = function (q) { return q.e <= target + TOL; }, miss = function (q) { return Math.abs(q.e - target); };
+    if ((ok(tr) && !ok(best)) || (ok(tr) === ok(best) && miss(tr) < miss(best) - 0.01)) best = tr;
+  }
+  tryT({ engine: DR.CARS[tpl.carId].engine, parts: parts0 });
+  if (best.e <= target + TOL) return best;
+  const inst0 = G.oppInst({ carId: tpl.carId, engine: DR.CARS[tpl.carId].engine, parts: {}, tune: {} });
+  DR.partOptions('engine', inst0).filter(function (o) { return o.price && !(o.fit && o.fit.block) && allow(inst0, 'engine', o.id); })
+    .sort(function (a, c) { return (DR.ENGINES[c.id].hp || 0) - (DR.ENGINES[a.id].hp || 0); }).slice(0, 5)
+    .forEach(function (o) { tryT({ engine: o.id, parts: parts0 }); });
+  return best;
+}
+// Quicker than its time by more than TOL: one part a size down (or off), or a
+// psi less boost, at a time, whichever lands nearest the time (never more
+// than TOL slower than it).
+function trim(DR, b, o, e, target) {
+  const G = DR.Game;
+  for (let n = 0; n < 30 && e < target - TOL; n++) {
+    const cands = [];
+    Object.keys(o.parts).forEach(function (cat) {
+      const ids = b.optIds(o, cat); if (!ids) return;
+      const at = ids.indexOf(o.parts[cat]); if (at <= 0) return;
+      const c = JSON.parse(JSON.stringify(o)), down = ids[at - 1];
+      if (down === DR.stockPart(cat, G.oppInst(c))) delete c.parts[cat]; else c.parts[cat] = down;
+      cands.push(c);
+    });
+    if (o.parts.fi && (o.tune.boost || 0) > 5) { const c = JSON.parse(JSON.stringify(o)); c.tune.boost -= 1; cands.push(c); }
+    let best = null;
+    cands.forEach(function (c) { const e2 = b.ET(c); if (e2 > e && e2 <= target + TOL && e2 < 90 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
+    if (!best) break;
+    o = best.o; e = best.e;
+  }
+  return { o: o, e: e };
 }
 
 // ---------------------------------------------------------------- writing the files
@@ -218,8 +262,8 @@ async function main() {
       todo = all.filter(function (x) { return (x.name === who || x.key.indexOf(who + '.') === 0) && (which === 'rung' ? x.kind === 'rung' : which === 'boss' ? x.kind === 'boss' : x.kind === 'reg' && x.s === +which - 1); });
       if (todo.length !== 1 || !(et > 0)) { console.log('usage: set <name> <1-5|rung|boss> <et>  (' + todo.length + ' matched)'); return; }
       todo[0].et = et;
-    } else todo = all.filter(function (x) { return flag('--all') || (x.et != null && Math.abs(x.now - x.et) > TOL) || (flag('--cap') && x.over.length); });
-    const cap = flag('--cap') || cmd === 'set', log = [];
+    } else todo = all.filter(function (x) { return flag('--all') || (x.et != null && Math.abs(x.now - x.et) > TOL) || (flag('--over') && x.over.length); });
+    const cap = !flag('--nocap'), log = [];
     todo.forEach(function (x, i) {
       const d = rebuild(DR, B, x, x.et, cap);
       log.push(x.kind.padEnd(5) + x.key.padEnd(11) + (x.name || '').padEnd(22) + x.o.carId.padEnd(10) + 'wanted ' + x.et.toFixed(2) + ', was ' + x.now.toFixed(2) + ', now ' + d.e.toFixed(2) + (Math.abs(d.e - x.et) > 0.05 ? '   MISSED' : ''));
@@ -233,4 +277,6 @@ async function main() {
   }
   console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 27).join('\n'));
 }
-main().catch(function (e) { console.error(e); process.exit(1); });
+if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
+// (for other tools and probes)
+module.exports = { boot: boot, perfAt: perfAt, allowAt: allowAt, overLevel: overLevel, rivals: rivals, rebuild: rebuild, trim: trim };

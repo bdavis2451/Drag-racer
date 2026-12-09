@@ -23,6 +23,12 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 ## Next up
 
 - **Owner's to-do (Dec 9 morning; research, talk and plan each before code):**
+  - **Hosting, on the back burner** (owner, Dec 9: make the GitHub project
+    private, but keep a link for the tester): on the free plan GitHub Pages
+    only runs from a public project. Options given: GitHub Pro (~$4/month:
+    private, same link), a second public project with only the built game
+    (free, new link, a token to set up), or Cloudflare Pages / Netlify (free,
+    new link, an account). The owner flips the visibility themselves.
   - **A rival-builder tool** (owner, Dec 9: "a rival builder that builds a
     car to a specific time easily that you could just import"): build any
     rival (King rivals, street crews, rental fields, circuit fields) to a

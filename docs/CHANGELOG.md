@@ -2,6 +2,20 @@
 
 Short notes for testing, newest first.
 
+## The LS1 answers parts like the real thing
+
+- **Camaro Z28 and Corvette C5 (LS1):** engine parts now give about what
+  they give a real LS1: headers, cat-back, cold air and a tune about +13%,
+  a Stage 1 cam +9%, Ported & Polished heads +11.5% (now ahead of the
+  factory Z06 heads), a typical street build (long tubes, cat-back, cold
+  air, ported heads, Stage 2 cam) +43%; a full NA race build tops out about
+  570 hp. Past about 430 hp it needs bigger injectors and a pump, like the
+  real car. Other engines unchanged.
+- **Rivals keep their times:** the two regulars on LS1s (Chrome Carla's C5,
+  Flint's Z28) were rebuilt to run what they ran before.
+- **Try:** a C5 or Z28 on the dyno with headers, a cam and heads.
+  **Look out for:** an LS1 car that now feels too quick for its class.
+
 ## The game is now called Build Season
 
 - **New name:** Build Season (the title screen, the name under the app

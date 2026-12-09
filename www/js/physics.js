@@ -554,7 +554,10 @@
     var tuned = ai || !!ecu.tune || (!!cb && efi !== 'mpfi'), untuned = [];
     var camK = 1;
     if (!tuned && cams.tune) { camK = cams.tune === 'soft' ? 0.5 : 0; untuned.push(cams.tune === 'soft' ? ['cams', 'Stage 1 cams on the stock tune: about half the gain, rough idle'] : ['cams', 'The stock tune can\'t run these cams: it surges and loses power']); }
-    var B = clamp([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK, 0, 1);
+    // (owner, Dec 9: the LS1 check) e.rk: how strongly an engine answers the
+    // breathing parts (the LS1's mild factory cam: big gains from the first
+    // parts, the same ceiling); 1 for every other engine
+    var B = clamp(([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK) * (e.rk || 1), 0, 1);
     // (Dec 8) the car's own factory parts on a shared engine (DR.CAR_FACTORY):
     // their power factor and power-peak shift
     // (Dec 9) and bought OEM+ parts (a higher model's factory part) the same

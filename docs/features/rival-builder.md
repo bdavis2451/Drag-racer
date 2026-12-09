@@ -119,3 +119,26 @@ about the real gains, the full-build ceiling stays 535. B matches the real
 LS1 better. Either way LS1 builds get quicker: rivals on LS1s (Camaro Z28,
 C5 regulars, Dale "The Mullet" Rhodes) are rebuilt to their times with the
 rival builder.
+
+### The LS1 check: owner picked B (Dec 9: "chase realism"), built
+- `v8_57`: `rk: 1.75` (new: how strongly an engine answers the breathing
+  parts; physics multiplies the parts' breathing share by it before the
+  clamp; every other engine 1, identical) and `bg` 1.55 -> 1.68 (a full NA
+  build ~572 hp: real max-effort NA LS1s 550-600; told the owner).
+- **Measured (C5, tuned, injectors + pump):** cold air +2.3%, long tubes
+  +8.0%, cat-back +2.3%, P&P heads +11.5%, Stage 1 cam +9.2%, Stage 2 +18.4%;
+  street combo +43% (351 -> 509 with the old tune base 357); full NA race
+  build 572 (was 512). The stock fuel system caps it at ~431 (real LS1 stock
+  injectors: about the same).
+- **Rivals:** `rivals.js check`: 10 builds moved (Chrome Carla's C5, class 3;
+  Flint's Z28, class 4); `fix` rebuilt them with the cap and a new trim step
+  (one part a size down at a time onto the time): all within 0.02 s except
+  Carla's section 1 (0.06 s quick: no smaller step). The rivals snapshot
+  re-baselined for those 10 lines plus 2 unraced template builds (RIVAL_SET
+  4.0 and 1.s0, Camaros: quicker). Tests engines / oem / classes pass.
+- **Trial of the cap on the existing roster** (scratch copy, not applied):
+  of the 195 builds over the player's level, rebuilt with unlocked parts
+  only: 27 on time, 7 quicker, 161 slower (median +0.30 s; class 1 Beetles
+  and Metros up to +3.5 s: they need a turbo to run their times). So
+  capping today's roster means re-picking cars, not just parts: a question
+  for the owner.
