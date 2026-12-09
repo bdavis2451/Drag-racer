@@ -127,6 +127,28 @@ the era) and runs easily on a phone (10 cars at ~3,000 triangles is light).
 
 Then decide: A for everyone, B for the hero cars, or both.
 
+## 7. Top view, realism and proportions (owner's questions, Dec 9)
+PixelLab's help agent, Dec 9:
+- **No true straight-down view.** The views are side, low top-down and high
+  top-down, and high top-down is still angled. Words like "bird's-eye" don't
+  lock the camera.
+- **The way to get one: give it the shape.** Draw a plain top silhouette at
+  the car's real length and width (our 44 px per metre: a 4.8 x 1.9 m car is
+  211 x 84 px), or render it from the Blender model. Then let
+  `create_image_pixflux` paint over it with a high `init_image_strength` so
+  it keeps our outline.
+- **Best pipeline:** Blender gives the true shape from any angle (top, front,
+  3/4); PixelLab only makes it pixel art, so proportions are never left to
+  the AI.
+- **"Realistic proportions" and numbers in the prompt** can nudge, but they
+  aren't controls. Proportions come from the canvas and the picture we start
+  from (our side sprites are already drawn to real size). A word like
+  "realistic" or "stock" is fine as a style hint, next to the car's plain
+  features.
+- **How much a top view matters:** on a low-poly car the roof and hood are
+  mostly paint and glass. The front and rear views carry most of the "that's
+  a Charger".
+
 ## Sources
 - PixelLab help agent and tool references (`search_help`: rotate_image,
   create_8_direction_object, the prompting and controls table), Dec 9.
