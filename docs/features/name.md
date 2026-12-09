@@ -1,7 +1,19 @@
 # A new name (Dec 9)
 
 ## Status
-Research done, questions asked (Dec 9). No code until the owner picks.
+Owner picked (Dec 9): building the rename.
+
+## Owner's answers (Dec 9)
+- **Name: Build Season** (under the icon and on the title screen); store
+  subtitle along the lines of "Drag, circuit & street racing" (store text
+  when we release).
+- **Pixel Dragway stays** (a place in the game's world).
+- **Tagline: BUILD • TUNE • RACE.**
+- App id `com.pixeldrag.game` and the save key stay (the plan's default; the
+  id changes at the store release).
+- Same round, on the OEM+ heads: fuelie heads to $800 now (Vortec stays
+  $600); then plan a rival-builder tool (build any rival to a target time);
+  then an LS1 check of its generic part gains with it.
 
 ## The owner's words
 "Thinking of a name change... Build Season Drag & Drive, or something like
