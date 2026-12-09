@@ -6,6 +6,8 @@ models, but im wondering if I should just get a subscription and we could
 do 3d models if thats realistic"). The earlier research (Nov 30) and the
 parked art plan are in `art-overhaul.md`; this file is the up-to-date view.
 
+**Dec 9:** prompting notes, the 8 views and 3D, Blender: `pixellab-prompting.md`.
+
 ## Links
 - **MCP docs (owner's link): https://api.pixellab.ai/mcp/docs** (the full
   tool guide, 1,500+ lines; read Dec 8)
