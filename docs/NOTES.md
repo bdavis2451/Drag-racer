@@ -7,6 +7,49 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 9 (latest, 22) — READ THIS FIRST after a compaction.**
+  - **SHIPPED today (all pushed, CI green):** engines phase 1 (76935af);
+    OEM+ factory upgrades (5df9b27); the name **Build Season** (1ad8d69; the
+    title tagline is **BUILD • TUNE • RACE**: the "Drag & Drive" message was
+    an old one the owner said to ignore and reverse, 581c165); fuelie heads
+    $800; **LS1 realism** (847db1a: `v8_57` rk 1.75 + bg 1.68; Chrome Carla
+    and Flint rebuilt to their times; snapshot re-baselined). Chat copy v205
+    (847db1a). Tester link https://bdavis2451.github.io/Drag-racer/ (sent).
+  - **In ws, committed, NOT pushed:** 10857f7 the **25 Shot Dry Kit** (`n25`,
+    $450, level 1, dry; street start + Guide say "the 25- and 50-shot kits");
+    rival tool: a boss may run parts **one level above** its class (owner's
+    pick). Also (this commit) `tools/tests/refine/smallshot.js` (passes; in
+    run_all.sh + run_quick.sh) and the CHANGELOG note "A 25 shot, and rivals
+    on parts you can buy".
+  - **RUNNING at 14:35 UTC:** `node tools/rivals.js fix --over` in
+    `/home/user/dr-ws` (background; it WRITES www/js/roster.js + rivals.js
+    when done). Log: scratchpad `capfix_real.err` (a line per rival), result
+    `capfix_real.out`. It rebuilds the 191 rivals over the player's level with
+    unlocked parts only (owner's rule), to their own times (fallbacks: nitrous,
+    then allowed swaps; then trim). If the container restarted mid-run the
+    files are untouched: run it again. **After it:** count on time / quicker /
+    slower (last trial, before the 25 shot: 139 on time, 4 slower <=0.3 s, 50
+    quicker, mostly class 1 Beetles/Metros the 50 shot overshoots; the 25
+    shot should fix those); `node tools/rivals.js check` (0 off); snap_ai
+    diff (only rebuilt rivals move), re-baseline; quick run; commit; push;
+    CI; chat copy; tell the owner, listing rivals that still miss.
+  - **Owner decisions today:** rivals KEEP their times after balance
+    changes; rebuilt rivals use only parts unlocked by that race (circuit-only
+    parts don't count); bosses one level above; a fixed 25 shot (not jets);
+    LS1 option B ("chase realism"); fuelie $800; **hosting / private repo on
+    the back burner** (free GitHub Pages needs a public repo; options given:
+    GitHub Pro ~$4/mo, a public build-only repo, Cloudflare/Netlify; the owner
+    flips visibility; this session can't change releases: 403). The old
+    `PixelDrag.apk` is still on the APK release: the owner deletes it.
+  - **Told the owner** about the old sound download script (fixed to a
+    generic identity; old copy in public history).
+  - **Owner's to-do still open (BACKLOG Next up):** circuit rival skill grows
+    with the career; an early big-build taste (9-second drag car, B-class
+    circuit car) with the street start; maybe the same realism check for the
+    LS3/L99 (not asked yet).
+  - **Rival tool:** Working setup below + `docs/features/rival-builder.md`
+    (build/check/fix/set/init/laps; `fix` caps by default, `--over`, `--all`,
+    `--nocap`; module exports for probes).
 - **Dec 9 (latest, 21):** tagline REVERTED to BUILD • TUNE • RACE (the Drag & Drive message was old; pushed 581c165). Hosting/private repo: on the back burner (options in BACKLOG). **LS1 check built (option B, owner: "chase realism")**: v8_57 rk 1.75 (new physics factor on the breathing share) + bg 1.68 (~572 hp full NA); Carla/Flint rebuilt to their times with the tool (trim step added), snapshot re-baselined (12 lines), tests engines/oem/classes pass; quick run going (port 8232). Owner asked what Beetles/Metros can do under the level cap: **the 50 shot (level 1) gets them there** (Hoss, Kenta tested); swaps open in class 1 section 3. Tool `rebuild` now falls back to nitrous, then allowed swaps; second trial on all 195 over-level builds running in scratch `dry2/` (fix --over).
 - **Dec 9 (latest, 20): owner: tagline DRAG & DRIVE on the title screen** (done; name stays Build Season "for now"). Owner asked about the email in the sound script: explained (not a virus; written by Claude Nov 12 for Wikimedia downloads; only the request header; repo is PUBLIC so the old version is in public history; options given). Rival builder: trial capped rebuild running in scratch `dry/` (results -> the cap question).
 - **Dec 9 (latest, 19): BUILD SEASON rename SHIPPED 1ad8d69** (+ bundler title 9183190; CI green web/Android/iOS; chat copy v203 titled Build Season). Fuelie heads $800. **Rival builder approved** (`docs/features/rival-builder.md`): rivals KEEP their times after balance changes (rebuilt to hit them), rebuilt rivals use only parts unlocked by that race. Building `tools/rivals.js` next (reuse roster.js's `upTo`), then the LS1 check with it. Old PixelDrag.apk still on the APK release: this session can't change releases (403): the owner deletes it.

@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+## A 25 shot, and rivals on parts you can buy
+
+- **New: 25 Shot Dry Kit** ($450, in the nitrous section, open from the
+  start like the 50 shot): a gentle first shot for a small engine, about
+  half what the 50 shot gives. Real kits like ZEX's Safe Shot come this small.
+- **Rivals run parts you could have by then:** a rival in a race only uses
+  parts the career has opened by that race (a class boss one level more),
+  and still runs the time it ran before. The slow class 1 cars (Beetles,
+  Metros) now run nitrous instead of turbos they couldn't have yet.
+- **Try:** a Beetle or Metro with the 25 shot; the class 1 street and ladder
+  races. **Look out for:** a rival field that feels quicker or slower than
+  before, a rival with a part that looks wrong for that point.
+
 ## The LS1 answers parts like the real thing
 
 - **Camaro Z28 and Corvette C5 (LS1):** engine parts now give about what
