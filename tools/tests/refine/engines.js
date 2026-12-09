@@ -41,9 +41,11 @@ const PORT = process.env.PORT || 8200;
     const key = Object.keys(localStorage).filter(k => KEYS0.indexOf(k) < 0)[0] || Object.keys(localStorage)[0];
     const s = JSON.parse(localStorage.getItem(key)); delete s.engV1;
     const mk = (uid, carId, engine, tune) => Object.assign(JSON.parse(JSON.stringify(s.cars[0])), { uid, carId, engine, tune: tune || {} });
-    s.cars = [mk(901, 'mira', 'i4_16', { boost: 9, shiftRpm: 7400 }), mk(902, 'silvia', 'i4_20t'), mk(903, 'charger', 'hemi_70'), mk(904, 'hachi', 'i4_16'), mk(905, 'mira', 'i4_20k'), mk(906, 'lightning', 'v8_46sc')];
+    s.cars = [mk(901, 'mira', 'i4_16', { boost: 9, shiftRpm: 7400 }), mk(902, 'silvia', 'i4_20t'), mk(903, 'charger', 'hemi_70'), mk(904, 'hachi', 'i4_16'), mk(905, 'mira', 'i4_20k'), mk(906, 'lightning', 'v8_46sc'), mk(907, 'volta', 'i4_20t')];
+    s.cars[6].parts = Object.assign({}, s.cars[6].parts, { trans: 'fs5w' }); s.inv = [];   // a Nissan box bought for the stand-in 2.0T: no fit on the EA113
     localStorage.setItem(key, JSON.stringify(s)); G.load();
     o.save = G.state.cars.map(c => c.carId + ':' + c.engine + (c.tune && (c.tune.boost != null || c.tune.shiftRpm != null) ? ' (tune kept)' : ''));
+    o.shelf = G.state.inv.filter(x => x.cat === 'trans').map(x => x.id).join() + ' / volta box ' + (G.state.cars[6].parts.trans || 'factory');
     // ---- gearbox families and sounds for the new engines
     o.bells = ['mira', 'silvia', 'volta', 'cobaltss', 'lightning', 'charger'].map(c => { localStorage.clear(); G.state = G.defaults(); G.newGame(c); const i = G.car(); return c + ':' + DR.bellOf(i) + ':' + DR.transFits(i, DR.stockPart('trans', i)); });
     o.banks = ['b6ze', 'bpze', 'sr20det', 'ea113', 'lnf', 'v8_54sc', 'rb440'].map(e => e + ':' + DR.engineBank(DR.ENGINES[e], {}));
@@ -60,7 +62,8 @@ const PORT = process.env.PORT || 8200;
   if (!/advertised 425/.test(o.shopHemi) || o.shop20t || !o.shop20tOwn) bad.push('shop');
   console.log('  rivals: ' + o.rival.join(' ')); if (o.rival.join() !== 'rb440,b6ze,i4_16,sr20det,i4_20t') bad.push('rivals');
   console.log('  old save: ' + o.save.join(', '));
-  if (o.save.join() !== 'mira:b6ze,silvia:sr20det,charger:rb440,hachi:i4_16,mira:i4_20k,lightning:v8_54sc') bad.push('save');
+  if (o.save.join() !== 'mira:b6ze,silvia:sr20det,charger:rb440,hachi:i4_16,mira:i4_20k,lightning:v8_54sc,volta:ea113') bad.push('save');
+  console.log('  old save, a box that no longer fits: ' + o.shelf); if (o.shelf !== 'fs5w / volta box factory') bad.push('box to the shelf');
   console.log('  bells: ' + o.bells.join(' ')); if (o.bells.join() !== 'mira:mazdab:true,silvia:sr20:true,volta:vw20:true,cobaltss:gm20:true,lightning:fordmod:true,charger:moparb:true') bad.push('bells');
   console.log('  sounds: ' + o.banks.join(' ')); if (o.banks.some(x => /null|undefined/.test(x))) bad.push('banks');
   console.log('bad:', bad.join(' | ') || 'none');

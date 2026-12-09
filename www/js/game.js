@@ -154,13 +154,10 @@
     });
     if (typeof s.money !== 'number' || !isFinite(s.money)) s.money = 0;
   }
-  // (owner, Dec 7: docs/features/trans-system.md) the gearboxes became real
-  // boxes with stages: what a car has keeps going, as its real box at the
-  // lowest stage that holds at least as much (nothing breaks that didn't);
-  // a box with no such stage stays as it was. The dealer's other box maps
-  // to the car's new one. A box broken in the old save: burnt clutches.
   // (Dec 8, engine audit) a car on its old stand-in factory engine gets its
-  // real one (DR.ENG_MIGRATE); its engine settings start over, as after a swap
+  // real one (DR.ENG_MIGRATE); its engine settings start over, as after a swap,
+  // and a gearbox bought for the old engine's bellhousing that doesn't go on
+  // the real one comes off to the shelf (the car's factory box goes back in)
   function engV1(s) {
     if (s.engV1) return;
     (s.cars || []).forEach(function (c) {
@@ -169,9 +166,24 @@
       if (n === c.engine) return;
       c.engine = n;
       if (c.tune) { delete c.tune.boost; delete c.tune.launchRpm; delete c.tune.shiftRpm; delete c.tune.revLimit; }
+      var p = c.parts || {}, t = p.trans;
+      if (t && DR.TRANS && DR.TRANS[t] && !DR.transFits(c, t)) {
+        var opt = DR.getOption('trans', c, t) || {}, w = c.wear && c.wear.trans;
+        var item = { uid: s.uid++, cat: 'trans', id: t, price: opt.price || 0, eng: G.isEngineBound('trans') ? c.engine : undefined, car: G.isCarBound('trans') ? c.carId : undefined, from: c.uid };
+        if (w && w.w > 0.005) { item.wear = Math.round(w.w * 1000) / 1000; item.passes = w.n; }
+        if (c.wear) delete c.wear.trans;
+        s.inv = s.inv || []; s.inv.push(item);
+        c.spent = Math.max(0, (c.spent || 0) - (opt.price || 0));
+        delete p.trans; if (c.tune) delete c.tune.gears;
+      }
     });
     s.engV1 = true;
   }
+  // (owner, Dec 7: docs/features/trans-system.md) the gearboxes became real
+  // boxes with stages: what a car has keeps going, as its real box at the
+  // lowest stage that holds at least as much (nothing breaks that didn't);
+  // a box with no such stage stays as it was. The dealer's other box maps
+  // to the car's new one. A box broken in the old save: burnt clutches.
   function transV1(s) {
     if (s.transV1) return;
     (s.cars || []).forEach(function (c) {
