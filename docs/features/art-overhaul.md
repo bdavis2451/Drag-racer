@@ -26,6 +26,24 @@ back up is below.
   sprite, 1 generation each; Gemini kept as the fallback; about 11-12
   generations with the 8 views).
 
+## Kits rethink (owner, Dec 9: "a new image for each kit sounds like a lot of waste; I've had it make a sheet of aftermarket parts we may be able to swap; our current visual mods look rough, except the wheels")
+Proposal (waiting on the owner):
+- **Universal bolt-on parts, made once, used on every car:**
+  - in side view almost every mod sits on the car rather than replacing it:
+    spoilers and wings, hood scoops and cowl bulges, front lips and
+    splitters, side skirts (stretched to the wheelbase), fender flares
+    (sized to the arch), wheelie bars, parachutes;
+  - each part drawn by PixelLab at its exact game size (44 px/m),
+    transparent, with the car's own colours as the palette (1 generation
+    each), rather than a big sheet shrunk down;
+  - each car gets anchor points (trunk lid, hood, bumper bottom, rocker,
+    arches), so any part fits any car: mix and match, Pixel Car Racer style.
+- **Car-specific parts only where needed** (bumpers): Inpaint on the stock
+  sprite, 5 generations a crop, later and for the popular cars first.
+- **First test (~14 generations):** the stock Monte (3), then 3 spoilers,
+  3 hood scoops, 2 lips, 2 skirts and a wheelie bar (11), placed on the
+  Monte in a mock-up.
+
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all
 of our older art models so they don't have wheels, that way there isn't any
