@@ -133,11 +133,14 @@ function rebuild(DR, B, x, target, cap) {
     .forEach(function (o) { tryT({ engine: o.id, parts: parts0 }); });
   return best;
 }
-// Quicker than its time by more than TOL: one part a size down (or off), or a
-// psi less boost, at a time, whichever lands nearest the time.
 function trim(DR, b, o, e, target) {
   const G = DR.Game;
-  for (let n = 0; n < 30 && e < target - TOL; n++) {
+  // (Dec 9) both ways: one part a size down (or off), a psi less boost, or
+  // (when the time sits between two part sizes, a Beetle between the 25 and
+  // the 50 shot) one small part a size up that it may fit; whichever lands
+  // nearest the time, while that gets nearer
+  const UP = ['airfilter', 'intake', 'exhaust', 'headers', 'throttle', 'rtires', 'weight', 'nitrous', 'pulleys', 'ignition'];
+  for (let n = 0; n < 30 && Math.abs(e - target) > TOL; n++) {
     const cands = [];
     Object.keys(o.parts).forEach(function (cat) {
       const ids = b.optIds(o, cat); if (!ids) return;
@@ -147,10 +150,15 @@ function trim(DR, b, o, e, target) {
       cands.push(c);
     });
     if (o.parts.fi && (o.tune.boost || 0) > 5) { const c = JSON.parse(JSON.stringify(o)); c.tune.boost -= 1; cands.push(c); }
+    if (e > target + TOL) UP.forEach(function (cat) {
+      if (!DR.partApplies(cat, G.oppInst(o))) return;
+      const ids = b.optIds(o, cat); if (!ids) return;
+      const at = Math.max(0, ids.indexOf(o.parts[cat] || DR.stockPart(cat, G.oppInst(o)))), up = ids[at + 1];
+      if (!up || (b.allow && !b.allow(o, cat, up))) return;
+      const c = JSON.parse(JSON.stringify(o)); c.parts[cat] = up; cands.push(c);
+    });
     let best = null;
-    // (Dec 9) any step that lands nearer the time counts, a little slow included
-    // (a 25 shot 0.2 s slow beats a 50 shot a second quick)
-    cands.forEach(function (c) { const e2 = b.ET(c); if (e2 > e && e2 < 90 && Math.abs(e2 - target) < Math.abs(e - target) - 0.005 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
+    cands.forEach(function (c) { const e2 = b.ET(c); if (e2 < 90 && Math.abs(e2 - target) < Math.abs(e - target) - 0.005 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
     if (!best) break;
     o = best.o; e = best.e;
   }

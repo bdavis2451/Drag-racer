@@ -79,5 +79,5 @@ module.exports = function (DR, opts) {
     }
     return { o: cur, e: e };
   }
-  return { ET: ET, upTo: upTo, price: price, optIds: optIds };
+  return { ET: ET, upTo: upTo, price: price, optIds: optIds, allow: allow };
 };
