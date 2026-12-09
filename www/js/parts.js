@@ -412,6 +412,9 @@
     // where the extra fuel comes from: a dry kit adds it through your
     // injectors (and pump); a wet kit sprays its own but draws on your pump;
     // the big foggers come with their own pump and lines
+    // (owner, Dec 9: docs/features/rival-builder.md) a gentle first shot for a
+    // small engine, like ZEX's Safe Shot (a dry kit sold for 15-35 hp)
+    opt('n25', '25 Shot Dry Kit', 450, { nos: 25, nosFuel: 'inj' }, 'Adds 25 hp when sprayed: a gentle first shot for a small engine, easy on stock parts and tires. Dry: the extra fuel comes through your injectors (on a carburetor it sprays its own through a plate).'),
     opt('n50', '50 Shot Dry Kit', 500, { nos: 50, nosFuel: 'inj' }, 'Adds 50 hp when sprayed. The cheapest horsepower there is. Dry: the extra fuel comes through your injectors, so they and the pump must feed the engine plus the shot.'),
     opt('n75', '75 Shot Wet Kit', 800, { nos: 75, nosFuel: 'pump' }, 'Adds 75 hp when sprayed. Wet: sprays its own fuel, drawn from your fuel pump.'),
     opt('n150', '150 Shot Wet Kit', 1500, { nos: 150, nosFuel: 'pump' }, 'Wet: sprays its own fuel, drawn from your fuel pump.'),

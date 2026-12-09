@@ -34,10 +34,10 @@
   SS.count = function () { return ['SS.D1', 'SS.D2', 'SS.C1', 'SS.C2'].filter(SS.won).length; };
   // a group of parts' first level: open (always, without the street start)
   SS.groupOpen = function (g) { var s = S(); return !s || !s.on || !!(s.open && s.open[g]); };
-  SS.SHORT = { engine: 'engine bolt-ons', power: 'a 50-shot nitrous kit', drive: 'drivetrain basics', tires: 'street wheels and tires', susp: 'suspension basics', body: 'weight basics' };
+  SS.SHORT = { engine: 'engine bolt-ons', power: 'the 25- and 50-shot nitrous kits', drive: 'drivetrain basics', tires: 'street wheels and tires', susp: 'suspension basics', body: 'weight basics' };
   SS.GROUP_TEXT = {
     engine: 'Engine bolt-ons: filters, intake, headers, exhaust, the ECU chip and flash, fuel and ignition basics, a data logger',
-    power: 'A 50-shot nitrous kit',
+    power: 'Nitrous: the 25- and 50-shot kits',
     drive: 'Drivetrain basics: a Stage 1 clutch, a short shifter, a flywheel, gears',
     tires: 'Wheels and tires: street wheels, sport tires and budget drag radials, brake pads',
     susp: 'Suspension basics: lowering springs, sport shocks and bars, traction bars',

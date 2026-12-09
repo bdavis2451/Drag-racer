@@ -55,8 +55,11 @@ function levelOf(DR, o, cat, id) {
   if (!opt || !opt.price) return 0;
   return opt.lvl || DR.partLevel(opt.price);
 }
-function allowAt(DR, ci, s) {
+// plus: levels above the player's (owner, Dec 9: a class boss may run parts
+// one level beyond what the class has opened)
+function allowAt(DR, ci, s, plus) {
   const perf = perfAt(DR, ci, s);
+  if (plus) Object.keys(perf).forEach(function (g) { perf[g] = Math.min(5, perf[g] + plus); });
   return function (o, cat, id) {
     // (circuit-only parts don't touch a drag time: not the drag career's to gate)
     if (cat !== 'engine' && DR.partDisc && DR.partDisc(cat, id) === 'circuit') return true;
@@ -64,8 +67,8 @@ function allowAt(DR, ci, s) {
   };
 }
 // the parts of a build over the player's level there
-function overLevel(DR, o, ci, s) {
-  const ok = allowAt(DR, ci, s), out = [];
+function overLevel(DR, o, ci, s, plus) {
+  const ok = allowAt(DR, ci, s, plus), out = [];
   if (o.engine !== DR.CARS[o.carId].engine && !ok(o, 'engine', o.engine)) out.push('engine ' + o.engine);
   Object.keys(o.parts || {}).forEach(function (cat) { if (!ok(o, cat, o.parts[cat])) out.push(cat + ' ' + o.parts[cat]); });
   return out;
@@ -88,7 +91,7 @@ function rivals(DR) {
   Object.keys(DR.RIVAL_SET).filter(function (k) { return /\.boss$/.test(k); }).forEach(function (k) {
     const ci = +k.split('.')[0], ev = DR.STAGES[ci].boss;
     DR.RIVAL_SET[k].forEach(function (g, i) {
-      out.push({ kind: 'boss', key: k + '.' + i, name: (ev.opps[i] || {}).name || k, ci: ci, s: 5, o: { carId: g.carId, engine: g.engine, parts: g.parts, tune: g.tune }, et: g.et, g: g,
+      out.push({ kind: 'boss', key: k + '.' + i, name: (ev.opps[i] || {}).name || k, ci: ci, s: 5, plus: 1, o: { carId: g.carId, engine: g.engine, parts: g.parts, tune: g.tune }, et: g.et, g: g,
         put: function (o, et) { g.engine = o.engine; g.parts = o.parts; g.tune = o.tune; g.et = +et.toFixed(2); } });
     });
   });
@@ -102,7 +105,7 @@ function rivals(DR) {
 function rebuild(DR, B, x, target, cap) {
   const tpl = JSON.parse(JSON.stringify(x.o)), tune0 = JSON.parse(JSON.stringify(tpl.tune || {})); delete tune0.boost;
   const start = { carId: tpl.carId, engine: DR.CARS[tpl.carId].engine, parts: {}, tune: tune0 };
-  const allow = cap ? allowAt(DR, x.ci, x.s) : null, b = cap ? require('./lib/upto')(DR, { allow: allow }) : B;
+  const allow = cap ? allowAt(DR, x.ci, x.s, x.plus) : null, b = cap ? require('./lib/upto')(DR, { allow: allow }) : B;
   const d = b.upTo(start, tpl, target);
   let best = trim(DR, b, d.o, d.e, target);
   if (!cap || best.e <= target + TOL) return best;
@@ -247,7 +250,7 @@ async function main() {
     return;
   }
   const all = rivals(DR);
-  all.forEach(function (x) { x.now = B.ET(x.o); x.over = overLevel(DR, x.o, x.ci, x.s); });
+  all.forEach(function (x) { x.now = B.ET(x.o); x.over = overLevel(DR, x.o, x.ci, x.s, x.plus); });
   if (cmd === 'check') {
     const drift = all.filter(function (x) { return x.et == null || Math.abs(x.now - x.et) > TOL; }), over = all.filter(function (x) { return x.over.length; });
     console.log(all.length + ' rival builds: ' + drift.length + ' off their time, ' + over.length + ' with parts over the player\'s level.');

@@ -183,3 +183,7 @@ that doesn't change anything, because each class's races already reach the
 level its boss unlocks (Lexi: level 4); what Lexi runs over is a level-5
 part (the lightest weight package). Big Lou and Dale make their times under
 the cap anyway; only Lexi would be 0.19 s slower.
+**Owner's answers (Dec 9):** a **fixed 25 shot** (no jets in Setup):
+"25 Shot Dry Kit", $450, level 1. **Bosses: one level above the class** (a
+boss may run parts one level beyond what its class has opened). Then the cap
+goes on the over-level rivals with the tool.
