@@ -78,3 +78,5 @@ headers, the APK file and release name (`android.yml`: BuildSeason.apk),
 README and CLAUDE.md titles. Kept: Pixel Dragway, `pixeldrag_save_v1`,
 `com.pixeldrag.game`. Checked: the title screen at 844x390 and 667x375 (the
 logo fits: 504 px wide on the small phone), rivals identical, no errors.
+
+- **Dec 9 update (owner):** "Build Season for now with the tag line drag & drive on the in game screen": the title-screen tagline is now DRAG & DRIVE (was BUILD • TUNE • RACE). Checked at 667x375.
