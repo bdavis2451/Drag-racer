@@ -1,6 +1,6 @@
 # Engine audit (Dec 8)
 
-Status: **plan answered (section 7, Dec 8); phase 1 next.** Like the transmission audit
+Status: **phase 1 built (Dec 8, branch `eng`); phase 2 (OEM+ parts) to research.** Like the transmission audit
 (`trans-system.md`): what the game has, car by car against the real
 factory engines, the engine list, what a fix would touch, and questions.
 The plan comes after the owner's answers.
@@ -381,3 +381,293 @@ picked.
 - Also (Dec 8): Aaron Severson, "Understanding Gross Versus Net Horsepower Ratings", Ate Up With Motor; Wikipedia: Chevrolet small-block (1954-2003), Chevrolet big-block, Chrysler B engine, Chrysler Hemi engine, GM LS-based small-block, Horsepower; LS1Tech and CorvetteForum threads on the F-body vs Corvette LS1.
 - To check before the plan: the Monte Carlo SS's torque, the 1970 LS6's
   net estimate, the Lima 2.3's torque, each fix's price and shop level.
+
+## Build notes (phase 1, Dec 8)
+- **Torque plateau** (`physics.js`): an engine can carry its real peak
+  torque (`tqx`, lb-ft at the crank). `plateauOf(e)` bisects the share of
+  the torque-to-power-peak span the curve holds flat (`S.x2`) so the stock
+  engine makes its rated hp *and* that torque; `highK` follows from `x2`
+  so power still peaks at `pk`. Engines without `tqx` keep the old curve
+  exactly (rivals snapshot identical before any engine used it).
+  `DR.resetEngineCal()` clears the calibrations (tests).
+- **New engines** (`data.js`): `b6ze`, `bpze` (swap), `sr20det`, `ea113`,
+  `lnf`, `v8_54sc`, `rb440`; fits, `DR.BELL` families (the `CAR_BELL`
+  stand-ins are gone), sounds (`banks.json` `by_engine`; the 440 gets the
+  hot-rod voice when built). The generic 2.0 turbo is `retired` (hidden in
+  the shop unless the car has it).
+- **Ratings:** `tqx` on 2JZ-GTE 315, Terminator 390, Hellcat 650, 302 HO
+  300, 13B 217, LS1 350, LS7 470, LS3 426 / 420, VR38 545 / 463 (pk 6,400),
+  997.2 Turbo 493 / 479 (pk 6,000), L539 759 / 531 (its curve reaches 517);
+  gross-era engines at their realistic crank figure with `adv` (the
+  advertised rating): Hemi 350 (adv 425), LS6 350 (adv 450, Holley 800),
+  L48 350 240 (adv 295), 283 160 (adv 185), 440 310 (adv 375).
+  `DR.advLabel(e)` on the dealer, first-car pick and engine shop. Names:
+  the Neon's SOHC, the STI's VF43, codes for the V10, V12 and 997.
+- **Car factory parts** (`DR.CAR_FACTORY`, `parts.js` `partOptions`,
+  `physics.js`): a car's own part stands in for "Stock" while it runs its
+  factory engine; `fpw` power factor, `fpk` / `ftq` peak shifts, `vt`
+  valve float, `red` limiter (stock ECU only). Camaro Z28: F-body exhaust
+  and airbox (0.945 each, -200 rpm each): 308 hp @ 5,200 / 332 lb-ft on the
+  345 LS1. Camaro SS: L99 cam (0.95, torque peak -500), pistons (0.99),
+  valves (-600 rpm float), limiter 6,000: 401 / 410. A cat-back on the Z28:
+  330 hp; a swap drops the factory parts.
+- **Rivals, won cars, saves** (`DR.ENG_MIGRATE`, `DR.engMap`): `G.oppInst`,
+  `G.awardCar` and the save migration `engV1` (engine settings reset as
+  after a swap). Hand-made rival builds in `rivals.js` mapped (7). Roster:
+  `node tools/roster.js --engines` maps and re-times every regular on the
+  current game (61 changed; biggest: Bel Air +0.76 s, Lightning +0.67,
+  Charger +0.66, GTI +0.62, Camaro SS +0.39, Cobalt -0.36; some were
+  already stale from the gearbox build). Snapshot re-baselined: 21 stock
+  cars, 292 regular builds, 45 rival builds changed, every one traced to a
+  changed engine or car.
+- **Circuits:** the stock ideal-lap tables (`tracks.js`, `tracks2.js`,
+  used to pick AI cars by pace and scale paces between tracks) regenerated
+  from the current game.
+- **Test:** `tools/tests/refine/engines.js` (both suites): every car's
+  engine and numbers, the Camaros' factory parts, an upgrade and a swap,
+  the advertised label, the shop, rivals, an old save, gearbox families,
+  sounds.
+
+- **Dec 9 recheck:** `engV1` (old saves) now also handles a gearbox bought
+  for the old stand-in engine's bellhousing: if it doesn't fit the real
+  engine (a Nissan box on a GTI that ran the generic 2.0T), it goes to the
+  shelf at its price with its wear and the factory box goes back in, as
+  after a swap. A box that still fits with an adapter (a Toyota T50 on a
+  Miata that ran the 4A-GE) stays, no adapter charged (it went in when it
+  needed none). In `refine/engines.js`. The classes test's plated C5 now
+  rates D 400 (was D 399, the LS1's real torque): the check takes D 39x/400.
+
+- **Dec 9 ship checks:** full run clean (74 lines, ALLDONE, rivals identical),
+  then the circuits' stock ideal-lap tables rewritten for every car
+  (`tracks.js` t.stock, the 4 tables in `tracks2.js`; they set circuit
+  rivals' pace and the street start's rival pick): 131 entries moved by
+  0.05 s or more, biggest Charger +4.1 s (Highway), Cobalt -2.9, GTI +3.0;
+  Pro Mod, dragster and Willys moves were already stale from the gearbox
+  build. Recomputed afterwards: 0 mismatches. Quick run clean (50 lines).
+
+## Phase 2 research: OEM+ parts (started Dec 8)
+Owner: research all four families (import NA, import turbo, Ford and Mopar,
+GM V8s and Buick). Notes as found; gains from forum dynos are marked so.
+
+### Import NA (first pass)
+- **BMW S54: the M3 CSL airbox.** The CSL's carbon airbox (with the CSL's
+  intake tune) is the classic OEM+ on the E46 M3. Isolated gain not
+  documented cleanly: vendors say "up to 20-25 hp" with a tune; a tuner's
+  guide calls the stock airbox already good and says a tune alone gives
+  20+ whp; forum dyno sheets mix it with other parts. Needs an Alpha-N /
+  CSL tune to run (Turner, Karbonius listings; Right Foot Down "A Tuner's
+  Guide to the E46 M3"; nam3forum S54 dyno database). To firm up.
+- **Mazda B6 -> BP 1.8.** Flyin' Miata sells the 1.6-to-1.8 kit for the
+  '90-93 cars; the NA 1.8 makes ~128-133 hp (vs 116), runs on the 1.6's
+  harness and ECU with the NA cam angle sensor and alternator; the NB's
+  head (1999-2000) is the better 1.8 (owners); a well-built NA 1.8 with
+  ITBs, cams and an NB head ~170-180 whp (forum estimate). (The BP is in
+  the game as a swap already.)
+- **Honda B18: Type R parts on a GSR.** The ITR intake cam on a stock GSR
+  with bolt-ons: 197.8 whp / 138 lb-ft on a Mustang dyno (Honda-Tech
+  build thread); the ITR's single-port intake manifold doesn't bolt to a
+  B18C1 without changes (forum). Our Integra is already the Type R; this
+  fits a GSR-engined swap or a Civic with a B18.
+
+### Import turbo (first pass)
+- **VW EA113: the K04 turbo.** Factory on the Golf GTI Edition 30, Audi S3
+  (8P), TTS and Golf R (Mk6) (bar-tek listings); needs its software and a
+  higher-flow fuel pump (Integrated Engineering kit notes). Shop claims of
+  270+ hp stock-K04 cars and 350-420 hp "Stage 2" are marketing; one Mk5
+  owner measured 184 hp stock, 225 Stage 1 (mk5golfgti.co.uk). To firm up
+  with dyno sheets.
+- **GM LNF: GM's Turbo Upgrade Kit** (Chevrolet Performance 19369111): 290
+  hp / 340 lb-ft (from 260 / 260), launched at $650 MSRP (2008), ~$930 now
+  (JEGS); a dealer flashes the calibration, two new MAP sensors, premium
+  fuel; GM's description keeps the factory warranty (dealers have
+  disagreed). Sources: JEGS listing, Autoblog / Motor Authority (Dec 2008),
+  Wikipedia (GM Ecotec). **The cleanest OEM+ part found so far.**
+- **Nissan SR20DET: the S15's ball-bearing T28.** A bolt-on for an S14
+  (reroute the intake pipe); good for ~280-310 hp at ~1.3 bar (vendor and
+  tuning-guide estimates); the S14 kouki already had a ball-bearing T28 in
+  Japan per some owners: the gain over an S14 T28 is small. Low priority.
+
+### Already in the game (OEM+ parts that exist)
+- Lima 2.3: Factory 2.3 Turbo Pistons (forged) `p_lima`.
+- 283: Dual Carter WCFB 4-barrels (1957) `c2x4`; Rochester Ramjet fuel
+  injection (1957) `ramjet`. So the Bel Air's period options are mostly in;
+  only the Duntov solid-lifter cam ("097") is missing.
+- The engine swaps already cover several "OEM+ engines": the BP 1.8 for the
+  Miata, the L67 3800 (`v6_38sc`) and the GN 3.8 Turbo (`v6_38t`) for the
+  Camaro V6. A part version of those would duplicate the swap.
+
+### Import NA (second pass, Dec 9)
+- **S54 CSL-style plenum, measured** (MotoIQ, Project E46 M3 part 11, Castro
+  Motorsport plenum, back-to-back on MKC's dyno): **+8 to 12.5 whp at
+  7,500-8,200 rpm**, nothing lower (it got back the midrange a no-plenum
+  setup lost); baseline already had an EAS intake kit (+3-5 whp up top
+  itself). Needs a MAP or Alpha-N tune (the factory air meter goes). So:
+  about +4% at the top only, with a tune. Real CSL carbon box: "four to five
+  grand"; replicas cheaper. (Fetched plainly with curl; the web tool got a
+  bot check.)
+
+### Ford and Mopar (first pass, Dec 9)
+- **5.0 HO (Fox): the '93 Cobra package.** The Cobra (235 hp) vs the '93
+  GT (205 hp): GT-40 iron heads (1.84/1.54 valves, 62.5 cc), the GT-40
+  two-piece aluminum intake, 1.7 roller rockers (GT 1.6 stamped), a
+  different cam, 24 lb injectors (GT 19), 65 mm throttle body, 70 mm MAF.
+  Ford re-rated the 5.0 from 225 to 205 in 1993 without hardware changes,
+  so the package is worth about +30 hp on the same test (Wikipedia: Ford
+  Mustang SVT Cobra; mustangspecs.com; forum threads). In the game the Fox
+  is the 225 rating: the package = +30 hp, split heads / intake / rockers.
+- **Coyote (2018 GT): the Bullitt 87 mm throttle body** (Ford Performance
+  M-9926-M50B, adapter M-9474-M5087, needs a calibration). The 2018 GT's
+  own intake is already as good as the GT350/Bullitt intakes on the dyno
+  (VMP test via FordMuscle: the stock 2018 manifold narrowly beat them).
+  The Bullitt makes 480 vs the GT's 460 with that throttle body + the
+  GT350 intake + tune. Throttle-body-only gain not isolated anywhere found.
+  Probably not worth a part (no real choice). **Drop unless a test turns
+  up.**
+- **440 Magnum -> 440 Six Pack** (Charger): 390 vs 375 gross (490 vs 480
+  lb-ft). Differences: the Six Pack aluminum intake with three Holley
+  2-barrels (the main part), a slightly hotter hydraulic cam, Hemi valve
+  springs, heavier rods, chrome-stem valves, a Hemi high-volume oil pump
+  (Jalopnik, SlashGear, For A-Bodies Only 1969 comparison). In net terms
+  about +4% (15/375). Part: the Six Pack induction (intake + three 2bbls)
+  in the carb section, like the 283's dual quads.
+- **Hellcat: Direct Connection Stage 1** (a 3.17 in supercharger pulley + a
+  calibration; dealer-installed keeps the warranty): 717 -> 747 hp
+  (2015-20) / 757 (2021-23), 696 lb-ft. Stage 2 (885 hp) is Redeye only.
+  Price: Pre-Stage kit $895 + Stage 1 (Redeye Stage 1 listed at $395)
+  (Dodge Garage, Mopar Insiders, The Drive). Factory-backed, so OEM+ in
+  spirit. In the game: our Hellcat is 707: +5.6% = ~747.
+- To do: Terminator and the 5.4 Lightning (Ford Racing pulley/calibration
+  kits, factory-brand), 454 LS6 (top of the line, likely nothing).
+
+### GM V8s and Buick (first pass, Dec 9)
+- **LS1: LS6 intake manifold** on a '98-00 LS1 (factory on 2001+): forums
+  agree ~5-10 whp on a stock car, 12-17 with headers/cam (Corvetteforum,
+  ls1tech threads; no magazine test found yet). Cheap (used ~$100-200).
+- **LS1: LS6 cam** (the '02-04 Z06 cam): gains mostly with LS6 (243) heads;
+  on 241 heads "not worth the squeeze" (forum). Owners report ~15-20 rwhp
+  with supporting mods. Needs better springs. To firm up.
+- **Camaro SS (WS6) ram-air hood + SS exhaust:** 320 vs 305 rated ('98-00);
+  owners: the hood is the main difference, the exhaust is 2.5 vs 2.25 in
+  tailpipes (1-2 hp); real gain 3-5 hp "inside dyno repeatability"
+  (camaroz28.com, ls1tech). **Drop** (no real gain).
+- **L99 -> LS3 cam (AFM delete):** vendor: AFM delete ~12-15 hp by itself;
+  the LS3 conversion (heads off: the AFM lifters sit under the deck)
+  ~$4,500 with a tune (Camaro5 threads). In the game this is "put the LS3
+  cam back": the L99 cam's -5% goes; the L99 valves and pistons stay.
+- **SBC 350: Vortec (L31) heads:** +30-50 hp over smog-era heads (forum
+  estimates); MotorTrend Engine Masters: +50 hp on a ZZ4 with stock Vortec
+  heads (via Jalopnik); they need a Vortec intake. Also raise compression
+  (64 cc). Cheap, iconic. Our Nova's 350 is a '68 L48 (not smog heads): the
+  gain over 1968 heads is smaller; to firm up.
+- **C1500 TBI: the 454's TBI throttle body** (50 mm bores, 80 lb injectors):
+  alone on a stock 350 TBI it adds little; it wants a bored intake, the
+  injectors and a chip (gmsquarebody, gmt400 forums). **Drop** (or a small
+  part with a tune).
+- **Buick GN: the GNX parts** (the swap engine `v6_38t`, 245): GNX = bigger
+  Garrett turbo (ceramic wheel), bigger intercooler + piping, a less
+  restrictive exhaust, a recalibrated ECU (and freer-flowing heads per some
+  sources). Rated 276, believed ~300 (Carscoops, Classic Industries).
+  Parts only matter for the GN swap engine: low priority.
+- **L36 + L67 supercharger:** forums disagree (the L67's lower compression
+  and different heads/pushrods; L36 pistons "soft"); ZZP's kit bolts an M90
+  onto a FWD Series II but "will not work on RWD Firebirds or Camaros".
+  **Drop** (the L67 swap engine already covers it).
+
+### Second pass (Dec 9): anchors and prices
+- **Factory boost is already adjustable in the game** (`DR.FI.fi_oem_sc`
+  maxBoost 16, `fi_oem_s` 20; Setup's boost with an ECU tune). So the
+  Hellcat's Direct Connection Stage 1 (pulley + calibration) and GM's LNF
+  kit (calibration) add nothing a player can't already do: **drop both as
+  parts** (a Guide line can name them).
+- **LS6 parts on an LS1, anchored on GM's ratings:** the 2002-04 LS6 (405)
+  vs the 2001 C5 LS1 (350): heads (243: bigger ports, 64 cc chambers ->
+  10.5:1), cam, intake (also on '01+ LS1s), a better MAF. Forum gains:
+  intake 5-10 whp; 243 heads on a stock LS1 ~20 whp (15-30); the '02 LS6
+  cam ~15-20 whp with the heads (less on 241 heads). Sum ~+15%, matching
+  the rating gap.
+- **'70 LT-1 parts for a '68 L48 350** (Wikipedia: Chevrolet LT-1;
+  Corvette Forum C3 threads): LT-1 370 gross vs L48 300 (295 in '68): the
+  solid-lifter cam, 11:1 pistons, 2.02/1.60 "fuelie" heads with screw-in
+  studs and guide plates, a high-rise aluminum intake + Holley 780,
+  2.5 in exhaust, transistor ignition. +25% gross for the whole package
+  (compression and exhaust are already parts in the game: p2 +4%, cat-back).
+- **283: the Duntov "097" solid cam** (NCRS threads: 228/230 @ .050, .395/
+  .400 lift): 1957 dual quads 245 (hydraulic) vs 270 (Duntov) = +10%;
+  fuelie 250 vs 283 = +13%. Repros sold (Sealed Power/Speed Pro "097"
+  clones; Elgin ~$250).
+- **440 Six Pack prices:** Edelbrock 2475 Six Pack intake $588-650 (JEGS,
+  Summit); three Holley 2-barrels ~$1,300 (older article); a complete
+  Mancini kit $5,395 (new, all parts). In-game the 283's dual quads cost
+  $1,800: same ballpark (~$1,900).
+- **'93 Cobra GT-40 intake:** Holdener's dyno test (EngineLabs, search
+  snippet only: site blocked, owner said skip): "nearly 20 hp over the
+  stock 5.0 H.O. intake" on a modified engine, a little low-speed torque
+  lost; owners: intake alone 10-15 hp on a stock 5.0. BangShift's head test
+  (E7TE vs GT40P vs AFR) is blocked (403).
+- **VW EA113 K04: the Golf GTI Edition 30 / Audi S3 turbo.** Edition 30:
+  230 PS / 300 Nm vs GTI 200 PS / 280 Nm, boost 1.2 bar (vs 0.9), a
+  bigger intercooler, uprated rods, pins (21 vs 19 mm) and rings (Autobild,
+  australiancar.reviews, mk5golfgti.co.uk). BorgWarner: the K04 flows
+  ~330 hp max. The swap needs software + a fuel pump.
+- **SR20DET S15 turbo:** the S15 Spec-R 250 PS (6-speed) vs S14 kouki 220
+  PS: the ball-bearing T28R plus management (Wikipedia SR20DET; DSport
+  Test & Tune). A bolt-on for an S14 (intake pipe reroute).
+- **S54 CSL plenum:** measured +8-12.5 whp at 7,500-8,200 (above).
+
+## 8. The OEM+ plan (phase 2, draft Dec 9, for approval)
+Factory parts from a higher model, sold for the engines they fit. Each one
+gives its **real gain** (a fixed percentage, like the Camaros' factory
+parts already do, not the headroom-scaled gain of the generic bolt-ons)
+and costs about what it costs **used or as a reproduction**, so it's the
+cheaper, smaller step before the aftermarket parts. Shown only on the
+engines they fit, with a small FACTORY tag and the car they come from.
+
+| # | Part (where it lives) | Fits | Gain | Price |
+|---|---|---|---|---|
+| 1 | LS6 Intake Manifold (2001+) - Bolt-Ons > Intake | LS1 (Camaro Z28, C5) | +2.5% | $250 |
+| 2 | Z06 Camshaft + LS6 Springs - Top End > Cams | LS1 | +4% | $450 |
+| 3 | Z06 Heads (243 castings) - Top End > Heads | LS1 | +6% | $700 |
+| 4 | Fuelie Heads (2.02 "double hump") - Top End > Heads | 350 (Nova, Willys) | +5% | $1,000 |
+| 5 | '70 LT-1 Solid Lifter Cam - Top End > Cams | 350 | +8%, peak +400 rpm, lopey idle | $500 |
+| 6 | LT-1 Aluminum High-Rise Intake - Bolt-Ons > Intake | 350 | +3% | $450 |
+| 7 | Vortec Heads (L31) + Vortec intake - Top End > Heads | 350, C1500's TBI 350 | +4% (350) / +8% (TBI) | $600 |
+| 8 | Duntov "097" Solid Cam (1957) - Top End > Cams | 283 (Bel Air) | +10%, peak +400 rpm | $400 |
+| 9 | GT-40 Intake ('93 Cobra) - Bolt-Ons > Intake | 5.0 HO (Fox) | +4%, a little low end lost | $350 |
+| 10 | GT-40 Iron Heads - Top End > Heads | 5.0 HO | +6% | $600 |
+| 11 | 1.7 Roller Rockers ('93 Cobra) - Top End > Valvetrain | 5.0 HO | +2% | $300 |
+| 12 | 440 Six Pack (three Holley 2-barrels) - Fuel > Carburetor | 440 (Charger) | +4% | $1,900 |
+| 13 | M3 CSL Carbon Airbox - Bolt-Ons > Intake | S54 (M3) | +4% up top only; needs an ECU tune | $4,000 |
+| 14 | K04 Turbo (Audi S3 / GTI Edition 30) - Forced Induction | EA113 (GTI) | 17 psi: ~227 hp (230 PS, vs 197); needs a tune | $900 |
+| 15 | S15 Ball-Bearing T28 - Forced Induction | SR20DET (Silvia) | quicker spool, ~+10% at S15 boost | $700 |
+
+Checks against the factory: 1-3 on a C5 = +13% (345 -> ~390, the 2001
+Z06 made 385); 4-6 + the high-comp pistons = +21% (the LT-1 was +25%
+gross over the L48 with its exhaust); 9-11 = +12% (the '93 Cobra +15% over
+the GT with its injectors and throttle body); 8 = the 1957 245 -> 270;
+12 = 375 -> 390; 13 = MotoIQ's dyno; 14 = 200 -> 230 PS; 15 = 220 -> 250 PS.
+
+**Left out (no real choice or no real gain):** Hellcat Direct Connection
+Stage 1 and GM's LNF kit (Setup's boost already does it); the Camaro SS
+ram-air hood (3-5 hp, inside dyno noise); the Coyote's Bullitt throttle
+body (the 2018 intake already tests best); the 454 TBI throttle body on the
+C1500 (little alone); the L67 blower on the L36 (the L67 swap engine covers
+it; the bolt-on kit is FWD only); GNX parts (the GN is only a swap
+engine); GT-R NISMO turbos (same power, response only); the top-spec
+engines (2JZ, RB26, 13B, 4G63, EJ257, VR38, 997 Turbo, LS7, Hemi, Viper,
+V12); the Miata BP (already a swap); Type R parts (our Integra is the Type
+R); the Metro's Sprint Turbo parts (the turbo kits cover it).
+
+**What it touches:** parts data (`only:` engines, fixed prices: not the
+engine price scale); physics: the factory-part gain (`fpw`, `fpk`, `ftq`)
+read from bought parts too, two factory turbo records, one carb record;
+the shop (FACTORY tag + "from the 2002 Corvette Z06"); the dyno and
+classes follow by themselves; engine swaps send them to the shelf like any
+engine part; the Guide (one line in the parts topic). **Saves:** nothing
+changes (new options only). **Rivals:** unchanged, snapshot identical.
+
+**Questions with it:** (a) which parts go in (by family); (b) on the auto
+Camaro SS's L99, should any cam swap also cost the AFM delete (lifters +
+valley cover, heads off: about $500-700 in parts, an estimate), since the L99
+cam can't be swapped without it?; (c) the CSL airbox: the real carbon
+part at $4,000, or a replica at ~$2,000?; (d) the LT-1 solid cam: give it
+the built (lopey) engine voice?

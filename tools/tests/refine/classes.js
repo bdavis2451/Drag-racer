@@ -97,7 +97,7 @@ const SH = process.env.SH || require('path').resolve(__dirname, '../shots') + '/
   console.log('WINDOW', opened, JSON.stringify(win.slice(0, 260)));
   await p.screenshot({ path: SH + 'cls_partwindow.png' });
   if (!opened || !/Circuit \| ?[ABCDRS] \d+( → [ABCDRS] \d+)?/i.test(win) || !/Drag \| ?[ABCDRS] \d+/i.test(win)) bad.push('part window ratings ' + opened + ' ' + win.slice(0, 300));
-  if (opened && (!/Circuit \| ?D 399 → C 40\d/i.test(win) || !/Takes you out of Club/.test(win))) bad.push('takes you out of Club ' + win.slice(0, 300));
+  if (opened && (!/Circuit \| ?D (39\d|400) → C 40\d/i.test(win) || !/Takes you out of Club/.test(win))) bad.push('takes you out of Club ' + win.slice(0, 300));
   // back to the Monte
   await p.evaluate(() => { const G = DR.Game; document.querySelectorAll('.modal').forEach(x => x.remove()); G.state.cars = G.state.cars.filter(c => c.carId !== 'vette5'); G.state.active = window.__monte; G.save(); });
   await p.evaluate(() => document.querySelectorAll('.modal').forEach(x => x.remove()));

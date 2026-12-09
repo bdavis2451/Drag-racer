@@ -119,7 +119,14 @@
   "v8_86b": "v8_hotrod",
   "v10_84": "v8_modern",
   "d_67": "d_pool",
-  "v12_65": "i6_pool"
+  "v12_65": "i6_pool",
+  "b6ze": "i4_mx5",
+  "bpze": "i4_mx5",
+  "sr20det": "i4_evo",
+  "ea113": "i4_evo",
+  "lnf": "i4_evo",
+  "v8_54sc": "v8_modern",
+  "rb440": "v8_classic"
  },
  "opts": {
   "v12_65": {
@@ -149,6 +156,9 @@
    "built": "v8_hotrod"
   },
   "bb_94": {
+   "built": "v8_hotrod"
+  },
+  "rb440": {
    "built": "v8_hotrod"
   }
  }

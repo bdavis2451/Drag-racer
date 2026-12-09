@@ -2,6 +2,40 @@
 
 Short notes for testing, newest first.
 
+## Engines: every car on its real engine, at real crank horsepower
+
+- **Wrong engines fixed:** the Miata now has Mazda's 1.6 (B6), not Toyota's
+  4A-GE (the 1.8 BP is in the shop as a swap); the Silvia an SR20DET, the
+  GTI VW's 2.0 TFSI (197 hp), the Cobalt SS GM's LNF (260 hp), the
+  Lightning its supercharged 5.4 (380 hp, 450 lb-ft), the Charger R/T the
+  440 Magnum (the Hemi is a swap now).
+- **Real crank horsepower everywhere:** old muscle cars were advertised
+  with "gross" numbers (a bare engine on a stand); the game uses what they
+  really made in the car: the Hemi 350 hp, the LS6 Chevelle 350, the '57
+  Bel Air 160. The dealer and the engine shop show the old ad figure too
+  ("350 hp (advertised 425)"). The dyno still shows wheel horsepower.
+- **Real torque:** the torque curves now match the real peak torque
+  (Supra 315 lb-ft, Cobra 390, Hellcat 650, Fox 5.0 300...). Some cars are
+  a touch quicker (a flatter curve), some slower.
+- **The Camaros:** the Z28 has the Corvette's LS1 breathing through its own
+  F-body exhaust and airbox: 308 hp to the Corvette's 345. A cat-back takes
+  it to 330. The automatic Camaro SS runs the L99 (the LS3 with a milder
+  cam, cylinder deactivation and a 6,000 rpm limit): 401 hp. The parts
+  list names those factory parts.
+- **Model years:** the GT-R is the 2013-16 car (545 hp), the 911 Turbo the
+  2010-12 car (493 hp).
+- **Your cars:** cars on their old factory engine move to the real one
+  (their boost, launch and shift settings start over, as after a swap).
+  A gearbox you bought that won't bolt to the real engine goes to your
+  shelf, and the car gets its factory box back.
+- **Rivals** drive the real engines too, on the strip and the circuits:
+  some fields are a little slower or quicker (a Charger rival is 2-4 s a
+  lap slower on the circuits, a Cobalt 1-3 s quicker).
+- **Try:** the Miata, Charger, Lightning, GTI and Cobalt at the dealer
+  (look at the engine and power); a Camaro Z28 on the dyno, then with a
+  cat-back; a race where the rivals drive these cars. **Look out for:**
+  any number that looks wrong to you, a rival field that feels off.
+
 ## Engine sound refine: the 305 at 5k, blower whines, every engine checked
 
 - **The built 305 above ~3,500 rpm is a real engine now.** The "a little

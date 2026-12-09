@@ -109,7 +109,7 @@
   // there's no bay for it: home.js); one lost goes with the winner.
   G.awardCar = function (o) {
     var c = C(), inst = G.newInst(o.carId);
-    inst.engine = o.engine || DR.CARS[o.carId].engine;
+    inst.engine = DR.engMap(o.carId, o.engine || DR.CARS[o.carId].engine);
     inst.parts = DR.fitTrans({ carId: o.carId, parts: Object.assign({}, o.parts || {}) }).parts;
     inst.tune = JSON.parse(JSON.stringify(o.tune || {}));
     inst.vis = Object.assign({}, o.vis || {}); inst.color = o.color || DR.CARS[o.carId].col; inst.stripe = o.stripe || ''; inst.rim = o.rim || '#c8c8c8';

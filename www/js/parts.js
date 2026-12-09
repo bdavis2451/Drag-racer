@@ -998,6 +998,9 @@
       var fwdCarNow = DR.CARS[inst.carId].drive === 'FWD' && DR.driveOf(inst) !== 'RWD';
       list = list.filter(function (o) { return o.id === curO || ((o.onFwd == null || o.onFwd === fwdNow) && (!o.fwdCar || fwdCarNow)); });
     }
+    // (Dec 8) a car's own factory part stands in for "Stock" while it runs its factory engine
+    var cf = DR.CAR_FACTORY && DR.CAR_FACTORY[inst.carId];
+    if (cf && cf[cat] && list[0] && list[0].id === 'stock' && (inst.engine || DR.CARS[inst.carId].engine) === DR.CARS[inst.carId].engine) list[0] = Object.assign({}, list[0], cf[cat], { factory: true });
     // the Beetle's stock distributor rotor cuts the spark at its redline
     if (cat === 'revlim' && list[0] && list[0].id === 'stock' && DR.ENGINES[inst.engine || DR.CARS[inst.carId].engine].revRotor) list[0] = Object.assign({}, list[0], { name: 'Factory Rev-Limiting Rotor', desc: 'The distributor rotor cuts the spark at the factory redline. A rev limiter box lets you set your own.' });
     // a hitch: the car's or the truck's kind
@@ -1238,15 +1241,21 @@
     return list;
   }
 
+  // (Dec 8, engine audit) a pre-1972 engine's advertised (gross) rating,
+  // shown beside its real crank power where you buy it
+  DR.advLabel = function (e) { return e && e.adv ? ' (advertised ' + e.adv + ')' : ''; };
+
   function listOptions(cat, inst) {
     var car = DR.CARS[inst.carId], i, list = [];
     if (cat === 'engine') {
       var ids = Object.keys(DR.ENGINES).sort(function (a, b) { return DR.ENGINES[a].hp - DR.ENGINES[b].hp; });
       for (i = 0; i < ids.length; i++) {
         var e = DR.ENGINES[ids[i]];
+        // (Dec 8) a retired stand-in engine (the generic 2.0 turbo) stays only on the cars that have it
+        if (e.retired && ids[i] !== car.engine && ids[i] !== inst.engine) continue;
         var fit = DR.swapFit(inst, ids[i]);
         list.push({ id: ids[i], name: e.name, price: ids[i] === car.engine ? 0 : e.price, lvl: ids[i] === car.engine ? 0 : e.lvl, install: fit.install, fit: fit,
-          desc: e.hp + ' hp at ' + e.pk + ' rpm. ' + DR.engineLayout(e) + '. Weighs ' + e.w + ' kg (' + Math.round(e.w * 2.2046) + ' lb) dressed.' +
+          desc: e.hp + ' hp at ' + e.pk + ' rpm' + DR.advLabel(e) + '. ' + DR.engineLayout(e) + '. Weighs ' + e.w + ' kg (' + Math.round(e.w * 2.2046) + ' lb) dressed.' +
             (fit.block ? ' ' + fit.block + '.' : fit.install ? ' Install in this car: $' + fit.install.toLocaleString('en-US') + '.' : '') });
       }
       return list;
