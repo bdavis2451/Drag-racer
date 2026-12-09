@@ -157,6 +157,20 @@ function trim(DR, b, o, e, target) {
       if (!up || (b.allow && !b.allow(o, cat, up))) return;
       const c = JSON.parse(JSON.stringify(o)); c.parts[cat] = up; cands.push(c);
     });
+    // a smaller shot with one small part a size up (between two shot sizes:
+    // the smaller one alone is too slow, the bigger too quick)
+    if (o.parts.nitrous && e < target - TOL) {
+      const nids = b.optIds(o, 'nitrous'), nat = nids ? nids.indexOf(o.parts.nitrous) : -1;
+      if (nat > 0) UP.forEach(function (cat) {
+        if (cat === 'nitrous' || !DR.partApplies(cat, G.oppInst(o))) return;
+        const c = JSON.parse(JSON.stringify(o)), down = nids[nat - 1];
+        if (down === DR.stockPart('nitrous', G.oppInst(c))) delete c.parts.nitrous; else c.parts.nitrous = down;
+        const ids = b.optIds(c, cat); if (!ids) return;
+        const at = Math.max(0, ids.indexOf(c.parts[cat] || DR.stockPart(cat, G.oppInst(c)))), up = ids[at + 1];
+        if (!up || (b.allow && !b.allow(c, cat, up))) return;
+        c.parts[cat] = up; cands.push(c);
+      });
+    }
     let best = null;
     cands.forEach(function (c) { const e2 = b.ET(c); if (e2 < 90 && Math.abs(e2 - target) < Math.abs(e - target) - 0.005 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
     if (!best) break;
