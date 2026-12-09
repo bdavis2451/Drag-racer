@@ -220,9 +220,10 @@ async function main() {
       todo[0].et = et;
     } else todo = all.filter(function (x) { return flag('--all') || (x.et != null && Math.abs(x.now - x.et) > TOL) || (flag('--cap') && x.over.length); });
     const cap = flag('--cap') || cmd === 'set', log = [];
-    todo.forEach(function (x) {
+    todo.forEach(function (x, i) {
       const d = rebuild(DR, B, x, x.et, cap);
       log.push(x.kind.padEnd(5) + x.key.padEnd(11) + (x.name || '').padEnd(22) + x.o.carId.padEnd(10) + 'wanted ' + x.et.toFixed(2) + ', was ' + x.now.toFixed(2) + ', now ' + d.e.toFixed(2) + (Math.abs(d.e - x.et) > 0.05 ? '   MISSED' : ''));
+      process.stderr.write('(' + (i + 1) + '/' + todo.length + ') ' + log[log.length - 1] + '\n');   // progress as it goes
       x.put(d.o, d.e);
     });
     if (todo.some(function (x) { return x.kind !== 'boss'; })) writeRoster(DR);
