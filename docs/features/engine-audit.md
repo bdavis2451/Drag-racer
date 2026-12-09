@@ -690,3 +690,48 @@ the built (lopey) engine voice?
     gain (MotoIQ) is from a replica plenum, and replicas are what tuners
     bought. Price from a current listing.
   - **The LT-1 solid cam gets the built (lopey) voice**, like a Stage 2 cam.
+
+## Build notes (phase 2, OEM+ parts, Dec 9)
+Built in `/home/user/dr-oem` (branch `oem`).
+- **Data (`parts.js`):** 13 options with `oem: true`, `only: [engines]`,
+  `fpw` (power factor; `fpwBy` per engine: the Vortec heads +4% on the 350,
+  +8% on the C1500's TBI 350), `fpk` (power-peak rpm), `from` (the donor car,
+  added to the text as "A factory part, from ..."): intake i_ls6 / i_lt1 /
+  i_gt40 (low +0.02) / i_csl (tune 'hard', fpk +200, low +0.03); heads
+  hd_243 / hd_fuelie / hd_vortec / hd_gt40; cams c_z06 (fpk +200) / c_lt1
+  (fpk +400, low .05) / c_097 (fpk +400, low .03), all stress 0; valvetrain
+  vt_cobra (vt 0); carb c6pk (cfm 1000, vacuum outboards, pw 1.04).
+  Prices are fixed (`o.oem` skips the engine price scale); levels come from
+  the price as for any part (most Street; fuelie Sport; Six Pack and CSL Pro).
+- **Turbos:** `DR.FI.fi_oem_k04` (ea113: comp 46 / turb 50, max 22, donor
+  boost 17, $900) and `fi_oem_t28bb` (sr20det: ball bearing, comp 47, max
+  20, donor boost 9, $700). `swap: true` and no `price` (so the physics
+  treats them as a factory turbo: factory intercooler, ECU boost control,
+  no extra weight), the shop price is `cost`. `DR.turboSpec` returns their
+  own hardware; the FI list shows them first under "Factory upgrades" for
+  their engine only. Physics: `fb` = the donor boost once tuned (untuned the
+  ECU holds the engine's old boost); `tuneDefaults` starts at the donor
+  boost; the Setup note names it.
+- **Physics:** bought `oem` parts join the car factory parts in `facParts`
+  (fixed power factor and peak shift); a `tune: 'hard'` one (the CSL airbox)
+  gains nothing without a tune and adds an untuned note.
+- **Shop:** "Factory" after the level on the card and in the window.
+- **Sound:** `DR.camSound(id)` (the option's `snd`): the LT-1 cam sounds like
+  a Stage 2 (lope + the built voice), the Z06 and 097 cams a Stage 1.
+- **Guide:** one line in the swaps topic.
+- **Measured** (`refine/oem.js`): every gain on target (LS6 intake +2.5%,
+  Z06 cam +4% / +200 rpm, 243 heads +6%, fuelie +5%, LT-1 cam +8% / +400,
+  LT-1 intake +3%, Vortec +4% / +8% TBI, 097 +10% / +400, GT-40 intake +4%,
+  heads +6%, rockers +2%, Six Pack +4%, CSL 0 untuned / +4% tuned, peak
+  +200). K04: untuned 13 psi, tuned 17 psi ~228 hp (a K03 tuned to its 18
+  psi tops out at 233 with injectors and pump); E85 269 vs the K03's 255,
+  race gas 255 vs 242. S15 T28: spool lag 0.132 vs 0.156, E85 280 vs 266.
+  Nothing listed on an engine it doesn't fit (every car checked). A swap
+  sends a fitted part to the shelf at its price; it doesn't fit the new
+  engine. Rivals identical.
+- **For the owner (value against the aftermarket parts):** on the LS1 the
+  Z06 heads (+6%, $700) beat Ported & Polished heads (+5.5%, ~$1,650); on
+  the '68 350 the fuelie heads (+5%, $1,000) and the Vortec heads (+4%,
+  $600) are well behind Ported & Polished (+14%, ~$1,300). Those are the
+  real gains; the 350's generic head gains are generous. A question, not
+  a change.

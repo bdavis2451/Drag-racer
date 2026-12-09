@@ -129,6 +129,9 @@
   var HEADERS = { sharp: [1, 0.92, 0.8, 0.7], bright: [1, 1.03, 1.08, 1.15], grit: [0, 0.05, 0.15, 0.3] };
   var CAM_LOPE = [0, 0.1, 0.22, 0.38, 0.5];
   function stage(id, list) { var i = list.indexOf(id); return i < 0 ? 0 : i; }
+  // (Dec 9) a factory OEM+ cam sounds like the stage it's closest to (its `snd`:
+  // the '70 LT-1 solid cam lopes like a Stage 2 and gets the built voice)
+  function camStage(id) { var st = stage(id, ['stock', 'c1', 'c2', 'c3', 'c4']); if (st || !id || !DR.camSound) return st; return DR.camSound(id); }
 
   // Sound settings for a built car (from its physics spec).
   A.buildOf = function (S) {
@@ -140,7 +143,7 @@
       blowerType: fi === 'roots' || fi === 'screw' || fi === 'cent' ? fi : '',
       oemSc: S.fiId === 'fi_oem_sc',
       headers: stage(parts.headers, ['stock', 'h1', 'h2', 'h3']),
-      cam: stage(parts.cams, ['stock', 'c1', 'c2', 'c3', 'c4']),
+      cam: camStage(parts.cams),
       turbo: fi === 'turbo',
       blower: fi === 'roots' || fi === 'screw' || fi === 'cent',
       antilag: S.twostep === 2,
@@ -148,7 +151,7 @@
       red: S.red,
       // (owner, Dec 8) which recording a classic V8 plays: built up (Stage 2+
       // cams, or straight / open pipes) or big power (1,000+ hp)
-      built: stage(parts.cams, ['stock', 'c1', 'c2', 'c3', 'c4']) >= 2 || stage(parts.exhaust, ['stock', 'e1', 'e2', 'e3']) >= 2,
+      built: camStage(parts.cams) >= 2 || stage(parts.exhaust, ['stock', 'e1', 'e2', 'e3']) >= 2,
       big: (S.peakHp || 0) >= 1000
     };
   };

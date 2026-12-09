@@ -2,6 +2,30 @@
 
 Short notes for testing, newest first.
 
+## Factory upgrades: a higher model's parts for your engine
+
+- **15 new parts, marked Factory in the shop:** they show up only for the
+  engines they fit, cost about what a used one does, and give the gain they
+  gave the real car (smaller and cheaper steps than the aftermarket parts):
+  - **LS1 (Camaro Z28, Corvette C5):** LS6 intake +2.5% ($250), Z06 cam
+    +4% ($450), Z06 243 heads +6% ($700). All three on a C5: about 390 hp.
+  - **350 (Nova, Willys):** fuelie heads +5%, '70 LT-1 solid cam +8% (with
+    a lopey idle and the built engine sound), LT-1 aluminum intake +3%,
+    Vortec heads +4% (+8% on the C1500's truck 350).
+  - **283 (Bel Air):** the Duntov "097" cam +10%.
+  - **5.0 (Fox):** the '93 Cobra's GT-40 intake +4%, GT-40 heads +6%, 1.7
+    roller rockers +2%.
+  - **440 (Charger):** the Six Pack, three Holley 2-barrels, +4%.
+  - **M3:** a CSL-style carbon airbox, +4% at the top of the revs; needs a
+    tune (no gain without one).
+  - **GTI:** the K04 turbo from the Audi S3 / Edition 30: with a tune it
+    runs 17 psi (about 230 hp) and pulls ahead of the stock turbo on race
+    gas or E85. **Silvia:** the S15's ball-bearing turbo: spools sooner.
+- **Try:** a Corvette C5 with all three LS6 parts on the dyno; the Nova with
+  the LT-1 cam (listen to the idle); the GTI with the K04, a tune and E85.
+  **Look out for:** a Factory part showing on an engine it doesn't belong
+  to, a price that looks off.
+
 ## Engines: every car on its real engine, at real crank horsepower
 
 - **Wrong engines fixed:** the Miata now has Mazda's 1.6 (B6), not Toyota's

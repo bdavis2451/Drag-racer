@@ -104,7 +104,7 @@
       });
       // turbos and blowers the shop only lists for engines they suit, and
       // every gearbox and tire there is
-      Object.keys(DR.FI || {}).forEach(function (f) { if (!DR.FI[f].alias) (catalogAll.fi = catalogAll.fi || {})[f] = catalogAll.fi[f] || { price: DR.FI[f].price || 0 }; });
+      Object.keys(DR.FI || {}).forEach(function (f) { if (!DR.FI[f].alias) (catalogAll.fi = catalogAll.fi || {})[f] = catalogAll.fi[f] || { price: DR.FI[f].price || DR.FI[f].cost || 0 }; });
       Object.keys(DR.TRANS || {}).forEach(function (t) { (catalogAll.trans = catalogAll.trans || {})[t] = catalogAll.trans[t] || { price: DR.TRANS[t].price || 0 }; });
       Object.keys(DR.TIRES || {}).forEach(function (t) { (catalogAll.rtires = catalogAll.rtires || {})[t] = catalogAll.rtires[t] || { price: DR.TIRES[t].price || 0 }; });
       Object.keys(DR.TIRES || {}).forEach(function (t) { (catalogAll.ftires = catalogAll.ftires || {})[t] = catalogAll.ftires[t] || { price: DR.TIRES[t].price || 0 }; });
