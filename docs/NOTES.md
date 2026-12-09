@@ -7,6 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 9 (latest, 24):** rebuild passes on the off-time rivals: 45 -> 40 -> 26 off (all class 1, all QUICK by 0.2-1.2 s: Beetles/Metros between shot sizes). Trim now searches both ways plus 'smaller shot + one small part up'; missed rivals keep `want` (no more restoring needed). Running: `fix` on the 26 (scratchpad `fix26.err`). After: check, snapshot re-baseline, quick run, commit roster.js/rivals.js, push all, CI, chat copy, tell the owner (list what's still off).
 - **Dec 9 (latest, 23):** the capped rebuild finished (191: 146 on time, 3
   slower <=0.29, 42 quicker): roster.js/rivals.js written (uncommitted). The
   trim only accepted moves not slower than the time, so a 25 shot 0.2 s slow
