@@ -1,7 +1,7 @@
 # Rival builder (Dec 9)
 
 ## Status
-Plan written, questions asked (Dec 9). No code until the owner OKs it.
+Approved Dec 9 (answers below): building.
 
 ## The owner's words
 "Is there a tool we could build to help us more easily adjust rival times or
@@ -56,3 +56,10 @@ on purpose.
    them), or let their times move with their parts?
 2. The level cap: should a rebuilt rival only use parts the player could have
    unlocked by that race?
+
+## Owner's answers (Dec 9)
+1. **Rivals keep their times** after a balance change: the tool rebuilds
+   their parts to hit the time they ran before; a time moves only on purpose.
+2. **Level cap: yes**, a rebuilt rival only uses parts the player could have
+   unlocked by that race.
+(Same round: delete the old PixelDrag.apk from the Android release: this session may not change releases (GitHub 403), so the owner does it: Releases, "Build Season APK", Edit, remove the file.)
