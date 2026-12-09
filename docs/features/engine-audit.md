@@ -735,3 +735,5 @@ Built in `/home/user/dr-oem` (branch `oem`).
   $600) are well behind Ported & Polished (+14%, ~$1,300). Those are the
   real gains; the 350's generic head gains are generous. A question, not
   a change.
+
+- **Dec 9, after the ship:** owner: fuelie heads to $800 (from $1,000); the Vortec heads stay $600. Then a rival-builder tool, then an LS1 check of its generic gains (BACKLOG).

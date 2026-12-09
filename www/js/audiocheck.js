@@ -255,7 +255,7 @@
   }
   function report() {
     var i = R.info || {}, p = R.prep || {}, lines = [];
-    lines.push('PIXEL DRAG AUDIO CHECK ' + new Date().toISOString().slice(0, 16));
+    lines.push('BUILD SEASON AUDIO CHECK ' + new Date().toISOString().slice(0, 16));
     lines.push('device ' + i.device + ' | cores ' + i.cores + ' | mem ' + i.mem);
     lines.push('ua ' + i.ua);
     lines.push('ctx ' + i.ctx + ' @ ' + i.rate + ' Hz | latency base ' + f(i.baseLat) + ' out ' + f(i.outLat) + ' | session ' + i.session);

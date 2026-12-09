@@ -23,14 +23,15 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 ## Next up
 
 - **Owner's to-do (Dec 9 morning; research, talk and plan each before code):**
-  - **A new name** (owner: "thinking Build Season Drag & Drive, or something
-    like that: a good mobile car game for true car people to play mostly
-    when it's build season, winter, when the cars are parked and the people
-    are bored"). My take is in the Dec 9 chat: "Build Season" as the name
-    (fits under an app icon, and car people know it), "Drag & Drive" or
-    similar as the store subtitle; a quick search found no app called Build
-    Season (not a trademark check). Fits with the store-release renaming
-    list above.
+  - **A rival-builder tool** (owner, Dec 9: "a rival builder that builds a
+    car to a specific time easily that you could just import"): build any
+    rival (King rivals, street crews, rental fields, circuit fields) to a
+    target ET or lap, output to paste into the game; the drag regulars
+    already work this way (`tools/roster.js`). Plan it first.
+  - **LS1 check, after the tool** (owner, Dec 9): its generic part gains
+    (Ported & Polished +5.5% now, and the rest) against real dyno gains;
+    the LS1's low headroom figure makes them all weak. Moves LS1 builds and
+    rivals: re-time with the tool.
   - **Circuit rivals' skill grows with the career:** keep Easy / Normal /
     Hard, but start every level a bit lower than now and climb to today's
     level as the career moves up (`docs/features/difficulty.md` is the
@@ -271,6 +272,7 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **The name: Build Season** (Dec 9, `docs/features/name.md`): title screen, app name, share slip, dyno sheet, banner, APK (BuildSeason.apk); tagline BUILD • TUNE • RACE; Pixel Dragway, the save key and the app id kept (the id changes at the store release). Fuelie heads $800.
 - **Engines phase 2: OEM+ factory upgrades** (Dec 9, `docs/features/engine-audit.md` section 8 + build notes): 15 factory parts for the engines they fit (LS6/Z06 for the LS1, LT-1/fuelie/Vortec for the 350, Duntov 097 for the 283, '93 Cobra GT-40 set for the 5.0, 440 Six Pack, M3 CSL-style airbox, GTI K04, S15 T28) at their real gains and used prices, marked Factory.
 - **Engines phase 1** (Dec 8, `docs/features/engine-audit.md`): real factory
   engines (Miata B6, Silvia SR20DET, GTI EA113, Cobalt LNF, Lightning 5.4

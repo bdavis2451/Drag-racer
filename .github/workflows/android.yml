@@ -49,22 +49,22 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../PixelDrag.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../BuildSeason.apk
 
       - name: Upload APK (Actions artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: PixelDrag-apk
-          path: PixelDrag.apk
+          name: BuildSeason-apk
+          path: BuildSeason.apk
 
       - name: Publish APK as a downloadable release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.ref_name }}
-          name: Pixel Drag APK (${{ github.ref_name }})
+          name: Build Season APK (${{ github.ref_name }})
           body: |
-            Latest Android build of Pixel Drag from branch `${{ github.ref_name }}` (commit ${{ github.sha }}).
-            Download **PixelDrag.apk** on your Android phone and open it to install.
+            Latest Android build of Build Season from branch `${{ github.ref_name }}` (commit ${{ github.sha }}).
+            Download **BuildSeason.apk** on your Android phone and open it to install.
           prerelease: true
-          files: PixelDrag.apk
+          files: BuildSeason.apk
           overwrite_files: true

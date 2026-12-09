@@ -339,7 +339,7 @@
         c.fillStyle = '#d9dade'; c.fillRect(0, 14, w, 20);
         c.fillStyle = '#ffffff'; c.fillRect(0, 14, w, 2);
         c.fillStyle = '#a8aab0'; c.fillRect(0, 32, w, 2);
-        var ads = [['NITRO', '#d23a3a', '#fff'], ['BOOST', '#1c3f9a', '#fff'], ['SLICKS', '#f0a020', '#111'], ['PIXEL DRAG', '#151515', '#ffd700'], ['TORQUE', '#2e7d4f', '#fff'], ['RACE GAS', '#ffffff', '#d23a3a']];
+        var ads = [['NITRO', '#d23a3a', '#fff'], ['BOOST', '#1c3f9a', '#fff'], ['SLICKS', '#f0a020', '#111'], ['BUILD SEASON', '#151515', '#ffd700'], ['TORQUE', '#2e7d4f', '#fff'], ['RACE GAS', '#ffffff', '#d23a3a']];
         for (var i = 0; i < 6; i++) {
           var bx = i * 160 + 10, ad = ads[i];
           c.fillStyle = ad[1]; c.fillRect(bx, 17, 140, 13);

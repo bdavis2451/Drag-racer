@@ -1,6 +1,6 @@
 {
   "appId": "com.pixeldrag.game",
-  "appName": "Pixel Drag",
+  "appName": "Build Season",
   "webDir": "www",
   "android": {
     "backgroundColor": "#16171c"

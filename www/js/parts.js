@@ -175,7 +175,7 @@
     opt('hd2', 'CNC Ported Heads', 3000, { bw: 0.20 }, 'Big airflow gains; the peak moves up.'),
     opt('hd3', 'Billet Race Heads', 8000, { lvl: 4, bw: 0.30 }, 'Race-port heads. The biggest single gain.'),
     opt('hd_243', 'Z06 Heads (243 Castings)', 700, { oem: true, fpw: 1.06, only: ['v8_57'], from: 'the 2002 Corvette Z06' }, 'The LS6\'s heads: bigger ports and smaller chambers (more compression). About +6% power.'),
-    opt('hd_fuelie', 'Fuelie Heads (2.02 "Double Hump")', 1000, { oem: true, fpw: 1.05, only: ['sbc350'], from: 'the 1960s fuel-injected Corvettes' }, 'Chevy\'s classic high-performance small-block heads with 2.02 in intake valves: the period-correct pick. About +5% power.'),
+    opt('hd_fuelie', 'Fuelie Heads (2.02 "Double Hump")', 800, { oem: true, fpw: 1.05, only: ['sbc350'], from: 'the 1960s fuel-injected Corvettes' }, 'Chevy\'s classic high-performance small-block heads with 2.02 in intake valves: the period-correct pick. About +5% power.'),
     opt('hd_vortec', 'Vortec Heads + Intake (L31)', 600, { oem: true, fpw: 1.04, fpwBy: { v8_57tbi: 1.08 }, only: ['sbc350', 'v8_57tbi'], from: 'the 1996-2002 Chevy trucks' }, 'The late Vortec truck heads with their own intake: better ports and chambers than the older heads, a cheap favorite.'),
     opt('hd_gt40', 'GT-40 Iron Heads (\'93 Cobra)', 600, { oem: true, fpw: 1.06, only: ['v8_50'], from: 'the 1993 Mustang Cobra' }, 'Ford\'s GT-40 iron heads with bigger valves. About +6% power.')
   ]};

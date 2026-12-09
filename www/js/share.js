@@ -52,7 +52,7 @@
       yy += LH + 2;
     });
     yy += 4; c.fillStyle = '#b8b09a'; c.fillRect(12, yy, W - 24, 1); yy += 8;
-    var foot = 'PIXEL DRAG';
+    var foot = 'BUILD SEASON';
     DR.pixText(c, foot, Math.round((W - DR.pixTextW(foot, S)) / 2), yy, dim, S);
     if (stamp) {
       var st = txt(stamp.innerText.trim()), win = /WIN/.test(st), sw = DR.pixTextW(st, S * 2) + 12;
@@ -71,7 +71,7 @@
     DR.pixText(c, txt(DR.CARS[inst.carId].name), 8, 6, '#ffcc00', S);
     if (dy) DR.pixText(c, txt(Math.round(dy.peakHp) + (dy.nosHp ? '+' + Math.round(dy.nosHp) : '') + ' WHP AT ' + dy.peakHpRpm + ' RPM - ' + Math.round(dy.peakTq) + ' LB-FT'), 8, 20, '#d8d8d8', S);
     c.drawImage(graph, 0, top);
-    DR.pixText(c, 'PIXEL DRAG DYNO', W - DR.pixTextW('PIXEL DRAG DYNO', S) - 8, H - 14, '#666', S);
+    DR.pixText(c, 'BUILD SEASON DYNO', W - DR.pixTextW('BUILD SEASON DYNO', S) - 8, H - 14, '#666', S);
     return cv;
   };
   SH.dyno = function (graph, inst, dy) { SH.canvas(SH.dynoCanvas(graph, inst, dy), 'dyno.png', 'My dyno sheet'); };

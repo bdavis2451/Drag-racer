@@ -592,7 +592,7 @@
   UI.bugReport = function () {
     var w = window, sc = w.screen || {}, now = new Date(), app = false, frame = false;
     try { app = !!(w.Capacitor && w.Capacitor.isNativePlatform && w.Capacitor.isNativePlatform()); frame = w.top !== w; } catch (e) { frame = true; }
-    return ['PIXEL DRAG BUG REPORT',
+    return ['BUILD SEASON BUG REPORT',
       'Build: ' + UI.buildText(),
       'When: ' + now.toString(),
       'Device: ' + navigator.userAgent,

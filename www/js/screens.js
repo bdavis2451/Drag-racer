@@ -22,8 +22,8 @@
     var cv = DR.roomCanvas(demo, { theme: 'garage', zoom: 2.6, sign: false });
     return h('div', { class: 'screen title2' }, cv, h('div', { class: 'titlemus' }, UI.musicBtn()),
       h('div', { class: 'tpanel' },
-        h('div', { class: 'logo' }, 'PIXEL DRAG'),
-        h('div', { class: 'tag2' }, 'BUILD • TUNE • LAUNCH'),
+        h('div', { class: 'logo' }, 'BUILD SEASON'),
+        h('div', { class: 'tag2' }, 'BUILD • TUNE • RACE'),
         h('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap' } },
           s.started ? btn('Continue', function () { UI.show(UI.Garage); }, 'primary') : null,
           btn(s.started ? 'New Game' : 'Start Career', function () {

@@ -2,6 +2,16 @@
 
 Short notes for testing, newest first.
 
+## The game is now called Build Season
+
+- **New name:** Build Season (the title screen, the name under the app
+  icon, the browser tab, the share slip and dyno sheet). Tagline: BUILD •
+  TUNE • RACE. Pixel Dragway keeps its name. Your save carries over.
+- **Fuelie heads** for the 350 now cost $800 (was $1,000).
+- **Try:** the title screen; add the game to your home screen again if the
+  old name sticks under the icon. **Look out for:** "Pixel Drag" anywhere
+  it shouldn't be (the strip, Pixel Dragway, keeps its name on purpose).
+
 ## Factory upgrades: a higher model's parts for your engine
 
 - **15 new parts, marked Factory in the shop:** they show up only for the

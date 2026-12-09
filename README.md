@@ -1,4 +1,4 @@
-# Pixel Drag
+# Build Season (was Pixel Drag)
 
 A single-player, side-scrolling **pixel-art drag racing game for Android**. It's inspired by
 Drag Racer V3, Pixel Car Racer and No Limit Drag Racing: build, tune and race your way up
@@ -108,7 +108,7 @@ from a 110 hp hatchback to a 3000 hp Pro Mod.
 Every time code is pushed to GitHub, a robot (GitHub Actions) builds the Android app for you.
 
 1. On GitHub, open this repository and click **Releases**, on the right side of the page.
-2. Open the newest **Pixel Drag APK** release and tap **PixelDrag.apk** to download it on your phone.
+2. Open the newest **Build Season APK** release and tap **BuildSeason.apk** to download it on your phone.
 3. Open the downloaded file. Android will ask you to allow installing apps from your
    browser ("unknown sources"). Allow it and tap **Install**.
 

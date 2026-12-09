@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Pixel Drag",
-  "short_name": "Pixel Drag",
+  "name": "Build Season",
+  "short_name": "Build Season",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",

@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 8200;
     const fresh = (cid) => { localStorage.clear(); G.state = G.defaults(); G.newGame(cid); return G.car(); };
     // ---- [car, slot, part, price, power gain %, peak shift rpm]
     const T = [['vette5', 'intake', 'i_ls6', 250, 2.5, 0], ['camaro', 'cams', 'c_z06', 450, 4, 200], ['vette5', 'heads', 'hd_243', 700, 6, 0],
-      ['nova', 'heads', 'hd_fuelie', 1000, 5, 0], ['nova', 'cams', 'c_lt1', 500, 8, 400], ['willys', 'intake', 'i_lt1', 450, 3, 0],
+      ['nova', 'heads', 'hd_fuelie', 800, 5, 0], ['nova', 'cams', 'c_lt1', 500, 8, 400], ['willys', 'intake', 'i_lt1', 450, 3, 0],
       ['nova', 'heads', 'hd_vortec', 600, 4, 0], ['hauler', 'heads', 'hd_vortec', 600, 8, 0], ['belair', 'cams', 'c_097', 400, 10, 400],
       ['fox', 'intake', 'i_gt40', 350, 4, 0], ['fox', 'heads', 'hd_gt40', 600, 6, 0], ['fox', 'valvetrain', 'vt_cobra', 300, 2, 0],
       ['charger', 'carb', 'c6pk', 1900, 4, 0]];

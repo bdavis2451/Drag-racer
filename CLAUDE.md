@@ -1,4 +1,4 @@
-# Working on Pixel Drag
+# Working on Build Season (was Pixel Drag)
 
 A drag racing game (ES5, one global `DR`, `DR.Game` = `G`) shipped to GitHub
 Pages from branch `claude/android-drag-racing-game-q2vro7`. A tester plays the

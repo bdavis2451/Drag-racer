@@ -1,5 +1,5 @@
 // ===========================================================================
-// PIXEL DRAG — core game data: engines, transmissions, tires and vehicles.
+// BUILD SEASON (was Pixel Drag) — core game data: engines, transmissions, tires and vehicles.
 // All physics values are SI (kg, m, N, Nm) unless named otherwise.
 // Horsepower figures are crank hp at stock tune.
 // ===========================================================================

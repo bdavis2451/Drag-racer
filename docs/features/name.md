@@ -67,3 +67,14 @@ and the people are bored."
 2. Pixel Dragway: keep or rename.
 3. The title-screen tagline.
 4. The phone app id: keep until the store release (recommended).
+
+## Build notes (Dec 9)
+Renamed: `www/index.html` + `www/phone.html` (titles), `manifest.webmanifest`,
+`capacitor.config.json` appName, iOS `Info.plist` CFBundleDisplayName,
+Android `strings.xml`, the title screen logo + tagline (`screens.js`), the
+share slip + dyno sheet footers (`share.js`), the trackside banner
+(`render.js`: 94 px of its 140 px box), the bug report + audio check
+headers, the APK file and release name (`android.yml`: BuildSeason.apk),
+README and CLAUDE.md titles. Kept: Pixel Dragway, `pixeldrag_save_v1`,
+`com.pixeldrag.game`. Checked: the title screen at 844x390 and 667x375 (the
+logo fits: 504 px wide on the small phone), rivals identical, no errors.
