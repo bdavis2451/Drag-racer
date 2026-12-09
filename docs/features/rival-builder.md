@@ -83,3 +83,17 @@ on purpose.
   moved out, with an optional allow-filter for the cap (no filter = exactly
   the roster's old behaviour; checked by running the roster tool before and
   after on two classes).
+- **The tool, `tools/rivals.js`** (help: run it with no command):
+  - `build <car> <et> [--level C.S] [--style turbo|blower|nitrous|na]`: tries
+    every known build of that car (hand-made, roster, shop packages) as the
+    template and keeps the closest; e.g. Charger 11.60 asked -> 11.60, 479 hp
+    (with `--level 3.2`: 11.60 on parts unlocked by class 3 section 2).
+  - `check [--over]`: 636 builds (600 regular sections, 30 King rungs, 6
+    bosses): all regulars on their times; bosses had no time until `init`.
+  - `init`: stored the bosses' times (Big Lou 14.06, Dale 12.79, Lexi 10.22,
+    Nate 8.92, Tina 7.24, THE KING 6.71); rivals snapshot identical.
+  - `fix [--cap] [--all]`, `set <name|C.R> <1-5|rung|boss> <et>` (set always
+    uses the cap), `laps [--write]` (0 differences after the engine ship).
+  - The level cap leaves circuit-only parts alone (brakes, springs...: they
+    don't change a drag time). Over the cap today: 195 builds (188 sections,
+    4 rungs, 3 bosses).

@@ -321,6 +321,13 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   Old worktrees pile up (20+ by Dec 2): remove merged ones now and then.
   Dec 3: `dr-ws` (branch ws) is the main work copy; `dr-ideas` and
   `dr-fixes` were for the idea picks and the fixes batch.
+- **Rivals after a balance change (owner, Dec 9: rivals keep their times;
+  rebuilt rivals only use parts unlocked by that race):** `node
+  tools/rivals.js check` (who drifted), `fix` (rebuild them to their times;
+  `--cap` also the over-level ones), `laps --write` (circuit stock-lap
+  tables), `build <car> <et> [--level C.S]` for a new rival, `set` to move a
+  time on purpose. Then re-baseline the rivals snapshot only for the
+  changes meant (`docs/features/rival-builder.md`).
 - Tests: `tools/tests/` (see its README): `bash tools/tests/run_all.sh`
   is the regression run (~20 min). The session's scratchpad and any local
   servers vanish on a restart; keep anything worth keeping in the repo.
