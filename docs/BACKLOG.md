@@ -18,6 +18,12 @@ made-up names and reworded descriptions:
   Tech, NISMO, SFI). All in `data.js` (the GEARBOXES block: `DR.TFAM`, the
   `n`, `d` and stage texts) and the Guide's gearbox page.
 - Logos, music and art we don't own: none so far (keep it that way).
+- **Shapes, AI tools, a lawyer (Dec 9, `docs/features/legal-real-cars.md`):**
+  car shapes "inspired by, not copies" (keep proportions and era, change the
+  grille, lights and badge areas; more on famous or recent designs, which
+  may hold EU design rights that now cover virtual copies); AI 3D models only
+  from paid plans and our own pictures, with dated copies of the terms; one
+  games/IP lawyer review before release.
 The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 ## Next up
