@@ -22,6 +22,25 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 ## Next up
 
+- **Owner's to-do (Dec 9 morning; research, talk and plan each before code):**
+  - **A new name** (owner: "thinking Build Season Drag & Drive, or something
+    like that: a good mobile car game for true car people to play mostly
+    when it's build season, winter, when the cars are parked and the people
+    are bored"). My take is in the Dec 9 chat: "Build Season" as the name
+    (fits under an app icon, and car people know it), "Drag & Drive" or
+    similar as the store subtitle; a quick search found no app called Build
+    Season (not a trademark check). Fits with the store-release renaming
+    list above.
+  - **Circuit rivals' skill grows with the career:** keep Easy / Normal /
+    Hard, but start every level a bit lower than now and climb to today's
+    level as the career moves up (`docs/features/difficulty.md` is the
+    current system).
+  - **A taste of a big build at the start:** throw the player into a crazy
+    build or two early (not top tier: about a 9-second drag car and a B-class
+    circuit car), and weigh it against the first street races that unlock
+    the drag and circuit careers, or combine the two well
+    (`docs/features/career-rework.md` has the street start).
+
 
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new
   cars, with the new art once the PixelLab subscription starts), play it
