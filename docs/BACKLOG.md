@@ -107,11 +107,6 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 Nothing (Dec 7).
 
 ## Waiting on a yes or no
-- **Engine audit phase 2: OEM+ parts** (owner, Dec 8: research all four
-  families: import NA, import turbo, Ford and Mopar, GM V8s and Buick):
-  researched; **plan drafted Dec 9** (`docs/features/engine-audit.md`
-  section 8: 15 factory parts with their real gains and used/repro prices,
-  what's left out and why, questions a-d). Waiting on the owner's picks.
 - **PixelLab** (owner, Dec 8: subscription? 3D models?): `docs/features/pixellab.md`
   (no 3D models; our 3D cars come from the 2D art; worth it for the art
   overhaul: Tier 2, a free test first). Questions there.
@@ -276,6 +271,7 @@ to answer later.
   may surprise players. Revisit with the carb redo.
 
 ## Shipped (moved here Dec 3; newest first)
+- **Engines phase 2: OEM+ factory upgrades** (Dec 9, `docs/features/engine-audit.md` section 8 + build notes): 15 factory parts for the engines they fit (LS6/Z06 for the LS1, LT-1/fuelie/Vortec for the 350, Duntov 097 for the 283, '93 Cobra GT-40 set for the 5.0, 440 Six Pack, M3 CSL-style airbox, GTI K04, S15 T28) at their real gains and used prices, marked Factory.
 - **Engines phase 1** (Dec 8, `docs/features/engine-audit.md`): real factory
   engines (Miata B6, Silvia SR20DET, GTI EA113, Cobalt LNF, Lightning 5.4
   SC, Charger 440), real crank hp (gross-era at realistic crank, advertised
