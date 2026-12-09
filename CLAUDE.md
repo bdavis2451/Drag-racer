@@ -62,6 +62,10 @@ live Pages build on an iPhone: every push reaches him (he is our tester).
   carbs, rotary, nitrous, old saves, rivals), look at the screens, and
   re-read the diff. The game is complex now: avoiding bugs and future
   issues is worth any amount of time and tokens.
+- **Quality over usage, always (owner, Dec 9).** "Never favor usage over
+  quality. Don't go crazy on usage either, but do good, detailed work so we
+  can get this game to market." Being careful with usage means no wasted
+  steps, never thinner research, testing or checking.
 
 ## Notes between sessions
 

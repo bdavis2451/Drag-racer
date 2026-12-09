@@ -7,6 +7,7 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 9 (latest, 32):** owner wants Underground 2-style real part swaps (bumpers, skirts, wide bodies, mirrors, a variety of wings), well detailed, the same in 3D, recognizable; "chase perfection from the beginning"; Blender modelling OK. Researched NFSU2 (modding docs: per-car KIT00-KITnn bumpers/skirts, KITW wide bodies, STYLE hoods/lights, shared spoilers/scoops on mount points, LODs), Carbon Autosculpt, MC3, TXR 2025, Pixel Car Racer, Dead Cells (3D rendered to pixel art). **Plan: `docs/features/car-art-plan.md`** (the living "what we're looking for" list; recommended route B: 3D first in Blender, 2D sprites rendered from it per slot; pilot the Monte). Fandom wikis blocked (bot check): asked the owner paste/skip. Owner rule added to CLAUDE.md: quality over usage.
 - **Dec 9 (latest, 31):** owner questioned a new image per kit ("waste"; has had PixelLab make a parts sheet; current visual mods look rough, wheels good). Proposed: universal bolt-on parts at exact size with anchor points per car, bumpers per car later; first test ~14 gens (`art-overhaul.md` "Kits rethink"). Waiting on the owner.
 - **Dec 9 (latest, 30):** owner: art at **44 px/m**; Monte prompt sheet written (`docs/art/monte_prompts.md`: Gemini stock + 4 kits, then PixelLab image_to_pixelart 232x72 faithful, 1 gen each; rotate_image 8 views 3 gens (8 = same price as 4); top view via pixflux init; ~11-12 gens total, fits the free 15). **Then (owner): PixelLab only**, Gemini as the fallback: sheet reworked (pixflux 232x72 text, 3 tries; kits as pixflux img2img on the stock at strength 300, 1 gen each, my tool cuts the kit areas; ~11-12 gens).
 - **Dec 9 (latest, 29):** ideas docs written (no code, on hold): `money-and-boxes.md` (rewarded ads for cash, looks-only mystery boxes earned not sold) and `pixellab-prompting.md` (prompting rules; the 8 views help as textures, not shapes; low-poly PS2-era cars with pixel textures; Blender runs headless here via `bpy` from PyPI, or live on the owner's PC with the Blender MCP add-on; a test run proposed: Charger or Beetle, ~3 free PixelLab generations). PixelLab: 15 free generations today.
@@ -336,6 +337,10 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   (waiting on the PixelLab subscription).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
+- **Quality over usage (owner, Dec 9; also in CLAUDE.md):** never trade
+  quality for usage. Avoid waste, but research, build and check thoroughly:
+  the goal is a game good enough for market. (The earlier "hold big work, save
+  usage for bugs" still decides WHAT we take on; this decides HOW WELL.)
 - **Gotcha (Dec 6): read the drag lines too.** `out/all.txt`'s `drag: <test> exit N` lines carry exit codes; my check grep skipped every `drag: ` line, so ltest ("Finish" -> "Clear"), web6 and web8 (the career cards: tap the Heads-Up card before Enter) had been failing unseen since the ladder cards and the wording fixes. Check with `grep -v 'exit 0 errs: 0\|identical\|ALLDONE\|drag: DONE' out/all.txt | grep -v 'exit 0$'`.
 - **Testing, tiered (owner, Dec 6):** small fixes (a text, a message, one
   screen): the change's own test + the rivals snapshot + a syntax check of

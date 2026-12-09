@@ -1,5 +1,9 @@
 # Art overhaul: realistic pixel-art cars, per-car body kits, game-drawn wheels
 
+**Dec 9: superseded by `car-art-plan.md`** (real part swaps like Underground 2,
+3D first in Blender with the 2D sprites rendered from it). This file keeps
+the history, the colour keys and the prompts.
+
 Status: **parked Dec 1** (owner: "let's hold off for now ... I will get us
 the subscription at some point"). No code. Everything needed to pick it
 back up is below.

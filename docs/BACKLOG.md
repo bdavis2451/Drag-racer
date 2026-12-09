@@ -36,6 +36,11 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     Kit and the level cap on the roster.
   - **Maybe (not asked yet):** the same realism check for the LS3 / L99 and
     other engines whose generic part gains look low.
+  - **Car art and customization (research done, waiting on the owner):**
+    Underground 2-style part swaps (per-car bumpers, skirts, hoods, wide
+    bodies; shared wings and scoops on mount points), 3D first in Blender
+    with the pixel sprites rendered from it, pilot the Monte
+    (`docs/features/car-art-plan.md`).
   - **Money and mystery boxes (parked; ideas only):** rewarded ads for game
     cash (player's choice, capped, scaled by class), mystery boxes that give
     looks only (aura, tire smoke color, purge color...), earned by playing,
