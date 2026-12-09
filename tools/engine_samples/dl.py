@@ -1,6 +1,6 @@
 import json, urllib.request, time, os, re, sys
 sel = json.load(open('sel.json'))
-UA = 'PixelDragGame/1.0 (https://github.com/bdavis2451/drag-racer; bdavis2451@gmail.com) python-urllib'
+UA = 'game-research/1.0 python-urllib'
 def tu(u):
     u = u.split('?')[0]; base, name = u.rsplit('/', 1)
     return base.replace('/commons/', '/commons/transcoded/') + '/' + name + '/' + name + '.mp3'
