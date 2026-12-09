@@ -134,11 +134,11 @@ spoiler and mirror, plus roof, tips, vinyl and Wide Fenders.
 
 | Slot | Per car or shared | First pass (per car) | Notes |
 | --- | --- | --- | --- |
-| Front bumper | per car | stock + 3 | street, sport, race styles; muscle and truck versions differ |
-| Rear bumper | per car | stock + 3 | with diffuser / valance styles |
-| Side skirts | per car | stock + 3 | |
-| Hood | per car | stock + 3 | vented, cowl, carbon (scoop hoods for muscle) |
-| Wide body | per car | 1 (2 later) | whole body sides; takes its own bumpers or fits the stock ones; wider tires |
+| Front bumper | per car | stock + 5 | street, sport, race styles; muscle and truck versions differ |
+| Rear bumper | per car | stock + 5 | with diffuser / valance styles |
+| Side skirts | per car | stock + 5 | |
+| Hood | per car | stock + 5 | vented, cowl, carbon (scoop hoods for muscle) |
+| Wide body | per car | 2 (overfender, smooth) | whole body sides; takes its own bumpers or fits the stock ones; wider tires |
 | Wide Fenders | per car (fitted) | 1 | bolt-on flares, the existing part |
 | Spoiler / wing | shared, mount point | library of ~12 | ducktail, lip, wicker bill, mid, GT, drag, truck bed |
 | Roof scoop | shared, mount point | library of ~4 | |
@@ -229,6 +229,70 @@ any view exactly.
 starting shell from pictures, which I then cut into slots and clean up. Not
 tested on cars yet; reviewers say cleanup is most of the cost.
 
+### Option C in depth: an AI 3D base, finished in Blender (owner asked, Dec 9)
+**How it works:**
+1. We give an AI service pictures of the car: one, or better 2 to 4 views
+   (front, side, back, 3/4).
+2. In about a minute it returns a full 3D model with its colours painted on
+   (a texture).
+3. I bring it into Blender: make it perfectly symmetrical (keep the better
+   half, mirror it), cut off its wheels (ours replace them), cut the body
+   into our slots along the panel lines, set our materials (green paint
+   key, glass, trim, carbon), shrink it to a phone-sized mesh, and add the
+   mount points.
+4. From there it's route B: kits, wide bodies, 2D renders, 3D export.
+
+**The services** (prices from their own docs where readable, Dec 9):
+
+| | Meshy | Tripo | Rodin (Hyper3D) | Hunyuan3D 2.1 |
+| --- | --- | --- | --- | --- |
+| One model from pictures | 20 credits (mesh), 30 with texture; ~1 min; up to 4 views on paid plans | ~40-50 credits (API $1 per 100) | ~$0.40 a model through API resellers; up to 5 pictures | free, open weights |
+| Game-ready mesh | low-poly version with a normal map (+10); "Smart Topology" 100-30,000 faces, **comes split into parts**; Remesh free in the web app (Meshy's advice: under ~10,000 faces for mobile) | | quad meshes 4k-50k faces | |
+| Splitting into parts | Auto Split: up to 10 named parts, 10 credits | | | |
+| Plans | Free 100 credits a month (models CC BY 4.0: credit them); Pro ~$20 a month for 1,000 credits; Premium ~$40 for 3,000; Ultra ~$100 for 8,000; paid plans own the models outright | Pro ~$16-20 a month for ~3,000 credits; the free plan's commercial terms are unclear (its own pages disagree) | pay per model | needs a big graphics card (10 GB for the shape, ~29 GB with textures); none here; a custom Tencent licence |
+| Read | docs read directly | docs need a browser (search summaries only) | reseller pages | GitHub / Hugging Face |
+
+**Does it speed things up? Yes, for the hardest part:**
+- The car's own body (the smooth curves, the roofline, the fenders) is the
+  slowest and least certain part for me to build by script. An AI shell
+  gets it in a minute, and the curves come from the pictures.
+- **What it doesn't do:**
+  - it doesn't make our kits: each car's 5 bumpers, skirts and hoods still
+    have to fit that body exactly;
+  - it doesn't cut the car into slots cleanly along real panel lines;
+  - it doesn't guarantee symmetry, round wheel arches or a believable
+    underside (Meshy's own car checklist says to check exactly those).
+  Reviewers agree the cleanup is most of the work with any of these tools.
+  So it saves time on the shell, and the slot work stays.
+- **Kits from AI too?** Possible: a picture of the car wearing a kit becomes a
+  second model, and I take its bumper and skirt pieces. But each kit would
+  be a whole new car model (30-40 credits) that has to line up exactly with
+  the stock one. Kits are simpler shapes than a whole body, so I'd model
+  those myself to fit; the AI is worth it for the body.
+
+**What it would cost:**
+- **The body only, all 60 cars:** about 40-80 credits a car with a retry
+  (multi-view + texture + low-poly), so ~2,400-4,800 credits: roughly 1-2
+  months of Meshy Premium (~$40-80).
+- **Kits from AI as well:** ~7 more models a car, ~20,000 credits in all
+  (a few months of Ultra).
+
+**The pictures we feed it:** our own, never real photos. Gemini makes the
+car in our green paint from the front, side, back and 3/4 (free), or
+PixelLab. Clean, realistic pictures on a plain background give the best
+models.
+
+**Accounts:** a Meshy (or Tripo) account would be yours (I don't make
+accounts). Use the web app and send me the downloaded file, or save an API
+key for me through the session's secure key form (Meshy's API needs Pro).
+
+**Suggested test (the Monte):**
+- Run the stock Monte through Meshy on the free plan (100 credits covers 2
+  or 3 tries; CC BY is fine for a test).
+- In parallel, I build the Monte's body by script.
+- Compare both in renders (2D sprite and 3D, beside photos at the same
+  angles), then pick: AI shell + my kits, or all mine.
+
 ### Who models, and honestly how good it will be
 - **I'd model in Blender here in the cloud** (headless, by script; checked:
   Blender's Python module installs here and blender.org is reachable). I
@@ -274,6 +338,16 @@ is a big piece of work. Phasing keeps it playable all the way.
   choices).
 - **Wide body and Wide Fenders** keep their tire-width rules.
 
+## Owner's answers (Dec 9)
+- **Kits per car, first pass: stock + 5 per slot** (front bumper, rear
+  bumper, skirts, hood).
+- **Wide bodies: two styles per car:** a bolt-on overfender style and a
+  smooth full widebody.
+- **The blocked wikis: skip them.**
+- **The route:** the owner asked for more on the AI 3D base + Blender route
+  ("this sounds like it may speed things up a bit"): researched (Option C in
+  depth); suggested a side-by-side test on the Monte.
+
 ## Open questions (for the owner)
 1. **The route:** B (3D first, 2D rendered from it)? Or another?
 2. **The pilot:** the Monte with the scope above?
@@ -294,6 +368,21 @@ is a big piece of work. Phasing keeps it playable all the way.
   already give the structure)?
 
 ## Sources
+- Meshy docs (pricing, licensing, Image to 3D, Smart Topology, Auto Split,
+  Remesh): https://docs.meshy.ai/en/webapp/pricing ,
+  https://docs.meshy.ai/en/api/pricing ,
+  https://docs.meshy.ai/en/webapp/image-to-3d ,
+  https://docs.meshy.ai/en/webapp/guides/3d-model/auto-split ,
+  https://docs.meshy.ai/en/webapp/guides/3d-model/remesh ; plan prices
+  (secondary): https://stacksheriff.com/ai-tools/meshy-ai-pricing/
+- Tripo pricing and licence (Tripo's blog; docs need a browser):
+  https://www.tripo3d.ai/blog/commercial-use-ai-3d-models ,
+  https://www.tripo3d.ai/product-doc/getting-started/pricing-credits
+- Rodin through resellers: https://fal.ai/models/fal-ai/hyper3d/rodin/v2/api
+- Hunyuan3D 2.1 (requirements, licence):
+  https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/main/README.md ,
+  https://huggingface.co/tencent/Hunyuan3D-2.1
+- Meshy's car checklist (symmetry, arches): https://www.meshy.ai/tutorials/how-to-make-and-print-a-car-3d-model
 - NFSU2 car part list (CarToolkit `Parts_Racer.txt`), NFS Modder's Corner:
   https://nfsmodderscorner.blogspot.com/p/need-for-speed-underground-2.html
 - NFS:U2 Geometry Compiler usage (mount points, KITW copies):
