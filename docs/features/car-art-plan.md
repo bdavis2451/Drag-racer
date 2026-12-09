@@ -407,6 +407,13 @@ is a big piece of work. Phasing keeps it playable all the way.
   every service (the comparison above); suggested a fal.ai bake-off when
   the owner is ready.
 
+- **Tripo test (owner, Dec 9):** made a model from one front/side picture;
+  "the rear end is a little wrong, but I don't mind it ... a good trial base";
+  Tripo has a Christmas sale and the owner likes it. Asked for: GLB (plus
+  the picture used and the settings); a model we ship should be generated on
+  a paid plan (Tripo's own FAQ says free-plan models aren't for commercial
+  use).
+
 ## Open questions (for the owner)
 1. **The route:** B (3D first, 2D rendered from it)? Or another?
 2. **The pilot:** the Monte with the scope above?
