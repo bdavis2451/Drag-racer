@@ -21,9 +21,10 @@ back up is below.
 - Waiting on the owner if PixelLab is dropped: the SRT-4 kit prompts
   (Gemini edits per car, the earlier plan) are ready in the same file.
 - **Decided (owner, Dec 9): 44 px per metre.** First car through the
-  pipeline: the '87 Monte Carlo SS (`docs/art/monte_prompts.md`: Gemini
-  pictures, then PixelLab `image_to_pixelart` at exact size, 1 generation
-  each; about 11-12 generations with the 8 views).
+  pipeline: the '87 Monte Carlo SS (`docs/art/monte_prompts.md`: **PixelLab only**
+  (owner, Dec 9), drawn at game size, kits as img2img edits of the stock
+  sprite, 1 generation each; Gemini kept as the fallback; about 11-12
+  generations with the 8 views).
 
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all

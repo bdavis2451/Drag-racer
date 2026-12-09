@@ -5,20 +5,58 @@ the prompts for the 87 Monte"). Game size: **44 pixels per metre**. The car
 is 5.1 m long, so the sprite is **224 px long** (232 px with a small margin)
 and about 61 px tall (72 with margin).
 
-**How it goes:**
-- **Gemini makes the realistic pictures (free):** the stock car and its kits.
-- **PixelLab turns each one into pixel art at exactly our size**, about
-  1 generation each.
-- **PixelLab also draws the 8 views** for the 3D car.
-
-You can run the PixelLab steps on the website with the settings below, or
-send me the Gemini pictures and I'll run them through our PixelLab
-connection: I crop to the exact size and keep the settings and seed the same
-for every picture.
+**How it goes (owner, Dec 9: PixelLab only):** PixelLab draws the car
+straight at game size, and the kits too. Gemini stays as the fallback
+(below) if PixelLab can't get the car right.
 
 ---
 
-## Step 1: Gemini (free)
+## Step 1: the stock car, "Create image" (`create_image_pixflux`), 1 generation each
+
+Settings:
+- size **232 x 72**
+- view **side**, direction **east** (facing right)
+- no background **on**
+- shading **highly detailed shading**, detail **highly detailed**,
+  outline **selective outline**
+- text guidance 8
+
+Description:
+```
+realistic 1987 Chevrolet Monte Carlo SS coupe, bright green paint, flat cyan discs for wheels
+```
+
+Make **3** (different seeds) and keep the best.
+- **The green:** the game repaints it to any colour, so the shades of green
+  just need to be clean. If it adds stripes or badges, say so and I'll
+  clean them up.
+- **The wheels:** if it draws real wheels instead of cyan discs, that's fine.
+  My tool finds them and swaps in the game's own wheels.
+- **If the shape is off** (too short, wrong roof): I make a plain silhouette
+  at the real size (green body, cyan discs where the wheels go), and you run
+  the same settings with that as the init image, strength **200**. It keeps
+  the proportions and adds the detail. 1 generation.
+
+## Step 2: the kits, same tool with the stock sprite as the init image, 1 generation each
+
+Settings: init image = the stock sprite you kept, init image strength
+**300** (keeps the car), the same size and settings as Step 1.
+
+Descriptions:
+- **Street:** `same car with a front chin spoiler, a taller rear spoiler and a 2-inch cowl hood`
+- **Sport:** `same car with a deep front air dam, black rocker panels, a wicker-bill rear spoiler and a 4-inch cowl hood`
+- **Race:** `same car with a fiberglass front end, a tall wicker-bill rear spoiler and a tall hood scoop`
+- **Wide Fenders:** `same car with smooth wide fender flares on all four wheel arches`
+
+Small changes elsewhere don't matter: my tool cuts only the kit's areas
+(nose, hood, rear, arches) and lays them on the stock car.
+- **If a kit comes out wrong:** redo just that part with Inpaint (Pro
+  Flash), a mask over the part. 9 generations on the whole car, 5 on a crop
+  of 96 px or less.
+
+---
+
+## Fallback: Gemini (free), only if PixelLab can't get the car right
 
 Open a **new chat** in Gemini and paste the Stock prompt. If it asks for a
 shape, pick **wide 16:9**. Download at **full size** and save as
@@ -66,13 +104,13 @@ Using the attached stock car picture, change only these parts: smooth wide fende
 
 ---
 
-## Step 2: PixelLab
+## With the Gemini fallback: converting its pictures
 
 **Before converting:** crop each Gemini picture around the car to a
 **232 x 72** shape (about 3.2 to 1), with the car filling it end to end.
 Crop all five the same way. (If I run it, I do this part.)
 
-**2a. Each picture to pixel art: "Image to pixel art" (`image_to_pixelart`), 1 generation each**
+**Each Gemini picture to pixel art: "Image to pixel art" (`image_to_pixelart`), 1 generation each**
 
 Settings:
 - output **232 x 72**
@@ -85,7 +123,9 @@ Settings:
 For the stock picture, try three strengths (**150, 200, 250**) and keep the
 best; then use that strength on the four kits.
 
-**2b. The 8 views for the 3D car: "Rotate" (`rotate_image`), 3 generations**
+## Step 3: the 8 views for the 3D car (either way)
+
+**The 8 views for the 3D car: "Rotate" (`rotate_image`), 3 generations**
 
 Settings:
 - the stock pixel sprite, background removed
@@ -98,7 +138,7 @@ so 8 costs the same as 4. Take all 8:
 - the front and rear views become the 3D car's nose and tail textures;
 - the 3/4 views are the check that the 3D car reads right.
 
-**2c. The top view (later, with the 3D test): "Create image" (`create_image_pixflux`), 1 generation**
+**The top view (later, with the 3D test): "Create image" (`create_image_pixflux`), 1 generation**
 
 Settings:
 - init image: a plain top outline of the car at 224 x 80 px (its real
@@ -108,7 +148,7 @@ Settings:
 - no background on
 - description: `green 1987 coupe seen from directly above, roof, hood, trunk, windshield`
 
-**2d. Only if a part comes out wrong: "Inpaint" (Pro Flash), 5 generations each**
+**Fixing a part: "Inpaint" (Pro Flash), 5 generations each**
 
 Settings:
 - a crop around the part, 96 px or smaller (the full car costs 9)
@@ -118,16 +158,16 @@ Settings:
 
 ---
 
-## How many generations
+## How many generations (PixelLab only)
 
 | Step | Generations |
 | --- | --- |
-| Stock to pixel art, 3 strengths | 3 |
-| Four kits to pixel art | 4 |
+| Stock car, 3 tries | 3 |
+| Four kits | 4 |
 | 8 views (3D) | 3 |
 | Top view (3D test) | 1-2 |
 | **Total** | **about 11-12** |
-| A part redone by inpainting, if needed | +5 each |
+| A part redone by inpainting, if needed | +5 (crop) or +9 (whole car) |
 
 That fits today's free trial generations (15; they refill 5 a night, up to
 20). No subscription is needed for this test.
