@@ -142,3 +142,20 @@ rival builder.
   and Metros up to +3.5 s: they need a turbo to run their times). So
   capping today's roster means re-picking cars, not just parts: a question
   for the owner.
+
+### Beetles and Metros under the cap (owner, Dec 9: "can they be swapped at that stage? nitrous?")
+- Class 1 hands out: section 1 level 1 only (incl. the **50-shot nitrous**,
+  bolt-on intake/exhaust/headers, drag radials); section 2 + tires/body 2;
+  section 3 + susp/engine 2 (**engine swaps** at level 2: D15, B6/BP, the
+  supercharged 4A-GZE 165 hp, the 2.3 Turbo Lima 205 hp; the Metro can't
+  take the Lima, B6/BP or V8s). Turbos and the 75 shot only after class 1.
+- Probe: Hoss (Beetle) and Kenta (Metro) hit their class 1 times on the 50
+  shot alone (one section 0.43 s quick: no smaller shot).
+- `rebuild` now falls back (cap only) to the same car on nitrous instead of
+  boost, then the 5 strongest allowed swaps with nitrous; nearest wins, own
+  engine on a tie.
+- **Second trial (all 193 over-level, scratch copy, not applied):** 139 on
+  time (+-0.05 s), 4 slower (Hoss +0.29/+0.06, Shay's Nova +0.08, the class 3
+  boss Lexi +0.19), **50 quicker** (median 0.23 s, worst 1.54: Pizza Pete's
+  Metro 17.84 -> 16.30): class 1's slowest cars, where the smallest kit
+  doubles a 50-55 hp engine. 34 of the 50 in class 1.
