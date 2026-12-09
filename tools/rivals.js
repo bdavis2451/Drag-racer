@@ -28,6 +28,10 @@
 const path = require('path'), fs = require('fs');
 const W = path.join(__dirname, '..', 'www', 'js');
 const TOL = 0.02;   // a time off by more than this (s) has drifted
+// a rebuild that misses its time by more than MISS keeps the time it was
+// meant to run as `want` (the game reads `et`, what it really runs), so a
+// later check / fix still knows it (Dec 9: a miss used to overwrite it)
+const MISS = 0.05;
 
 function boot() {
   global.window = global;
@@ -81,18 +85,18 @@ function rivals(DR) {
   DR.ROSTER.forEach(function (cls, ci) {
     cls.forEach(function (R, r) {
       R.b.forEach(function (b, s) {
-        out.push({ kind: 'reg', key: (ci + 1) + '.' + (r + 1) + '.' + (s + 1), name: R.name, R: R, ci: ci, s: s, o: { carId: R.carId, engine: b.engine, parts: b.parts, tune: b.tune }, et: R.et[s],
-          put: function (o, et) { R.b[s] = { engine: o.engine, parts: o.parts, tune: o.tune }; R.et[s] = +et.toFixed(2); } });
+        out.push({ kind: 'reg', key: (ci + 1) + '.' + (r + 1) + '.' + (s + 1), name: R.name, R: R, ci: ci, s: s, o: { carId: R.carId, engine: b.engine, parts: b.parts, tune: b.tune }, et: R.want && R.want[s] != null ? R.want[s] : R.et[s],
+          put: function (o, et, want) { R.b[s] = { engine: o.engine, parts: o.parts, tune: o.tune }; R.et[s] = +et.toFixed(2); R.want = R.want || {}; if (Math.abs(et - want) > MISS) R.want[s] = want; else delete R.want[s]; if (!Object.keys(R.want).length) delete R.want; } });
       });
-      if (R.rung) out.push({ kind: 'rung', key: (ci + 1) + '.' + (r + 1) + '.rung', name: R.name, R: R, ci: ci, s: 5, o: { carId: R.carId, engine: R.rung.engine, parts: R.rung.parts, tune: R.rung.tune }, et: R.rung.et,
-        put: function (o, et) { R.rung = { engine: o.engine, parts: o.parts, tune: o.tune, et: +et.toFixed(2) }; } });
+      if (R.rung) out.push({ kind: 'rung', key: (ci + 1) + '.' + (r + 1) + '.rung', name: R.name, R: R, ci: ci, s: 5, o: { carId: R.carId, engine: R.rung.engine, parts: R.rung.parts, tune: R.rung.tune }, et: R.rung.want != null ? R.rung.want : R.rung.et,
+        put: function (o, et, want) { R.rung = { engine: o.engine, parts: o.parts, tune: o.tune, et: +et.toFixed(2) }; if (Math.abs(et - want) > MISS) R.rung.want = want; } });
     });
   });
   Object.keys(DR.RIVAL_SET).filter(function (k) { return /\.boss$/.test(k); }).forEach(function (k) {
     const ci = +k.split('.')[0], ev = DR.STAGES[ci].boss;
     DR.RIVAL_SET[k].forEach(function (g, i) {
-      out.push({ kind: 'boss', key: k + '.' + i, name: (ev.opps[i] || {}).name || k, ci: ci, s: 5, plus: 1, o: { carId: g.carId, engine: g.engine, parts: g.parts, tune: g.tune }, et: g.et, g: g,
-        put: function (o, et) { g.engine = o.engine; g.parts = o.parts; g.tune = o.tune; g.et = +et.toFixed(2); } });
+      out.push({ kind: 'boss', key: k + '.' + i, name: (ev.opps[i] || {}).name || k, ci: ci, s: 5, plus: 1, o: { carId: g.carId, engine: g.engine, parts: g.parts, tune: g.tune }, et: g.want != null ? g.want : g.et, g: g,
+        put: function (o, et, want) { g.engine = o.engine; g.parts = o.parts; g.tune = o.tune; g.et = +et.toFixed(2); if (Math.abs(et - want) > MISS) g.want = want; else delete g.want; } });
     });
   });
   return out;
@@ -130,8 +134,7 @@ function rebuild(DR, B, x, target, cap) {
   return best;
 }
 // Quicker than its time by more than TOL: one part a size down (or off), or a
-// psi less boost, at a time, whichever lands nearest the time (never more
-// than TOL slower than it).
+// psi less boost, at a time, whichever lands nearest the time.
 function trim(DR, b, o, e, target) {
   const G = DR.Game;
   for (let n = 0; n < 30 && e < target - TOL; n++) {
@@ -145,7 +148,9 @@ function trim(DR, b, o, e, target) {
     });
     if (o.parts.fi && (o.tune.boost || 0) > 5) { const c = JSON.parse(JSON.stringify(o)); c.tune.boost -= 1; cands.push(c); }
     let best = null;
-    cands.forEach(function (c) { const e2 = b.ET(c); if (e2 > e && e2 <= target + TOL && e2 < 90 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
+    // (Dec 9) any step that lands nearer the time counts, a little slow included
+    // (a 25 shot 0.2 s slow beats a 50 shot a second quick)
+    cands.forEach(function (c) { const e2 = b.ET(c); if (e2 > e && e2 < 90 && Math.abs(e2 - target) < Math.abs(e - target) - 0.005 && (!best || Math.abs(e2 - target) < Math.abs(best.e - target))) best = { o: c, e: e2 }; });
     if (!best) break;
     o = best.o; e = best.e;
   }
@@ -271,7 +276,7 @@ async function main() {
       const d = rebuild(DR, B, x, x.et, cap);
       log.push(x.kind.padEnd(5) + x.key.padEnd(11) + (x.name || '').padEnd(22) + x.o.carId.padEnd(10) + 'wanted ' + x.et.toFixed(2) + ', was ' + x.now.toFixed(2) + ', now ' + d.e.toFixed(2) + (Math.abs(d.e - x.et) > 0.05 ? '   MISSED' : ''));
       process.stderr.write('(' + (i + 1) + '/' + todo.length + ') ' + log[log.length - 1] + '\n');   // progress as it goes
-      x.put(d.o, d.e);
+      x.put(d.o, d.e, x.et);
     });
     if (todo.some(function (x) { return x.kind !== 'boss'; })) writeRoster(DR);
     if (todo.some(function (x) { return x.kind === 'boss'; })) writeRivals(DR);

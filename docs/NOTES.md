@@ -7,6 +7,17 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 9 (latest, 23):** the capped rebuild finished (191: 146 on time, 3
+  slower <=0.29, 42 quicker): roster.js/rivals.js written (uncommitted). The
+  trim only accepted moves not slower than the time, so a 25 shot 0.2 s slow
+  lost to a 50 shot 1 s quick: **trim now takes the nearest time**; and a miss
+  had overwritten the rival's time: the 45 off ones got their original times
+  back from HEAD (scratchpad `restore_et.js` + `capfix_real.err`), and the
+  tool now keeps a missed rival's intended time as `want` (game reads `et`).
+  **Running:** `node tools/rivals.js fix` on those 45 (log scratchpad
+  `fix45.err`; this run is on the old put, so restore again from its log if
+  any miss). Then check, snapshot diff + re-baseline, quick run, commit,
+  push (incl. 10857f7 the 25 shot + 7a1a0e2), CI, chat copy, tell the owner.
 - **Dec 9 (latest, 22) — READ THIS FIRST after a compaction.**
   - **SHIPPED today (all pushed, CI green):** engines phase 1 (76935af);
     OEM+ factory upgrades (5df9b27); the name **Build Season** (1ad8d69; the
