@@ -43,9 +43,12 @@ module.exports = function (DR, opts) {
         let steps = [tpl.parts[cat]];
         if (ids && at >= 0 && to > at + 1) steps.unshift(ids[at + 1]);
         if (allow) {
-          steps = steps.filter(function (id) { return allow(cur, cat, id); });
+          // (same kind of part as the template's: the lists are grouped by
+          // type, so the one before a drag radial can be a road-race slick)
+          const kind = function (id) { return String(id).replace(/^([a-z]+).*$/, '$1'); };
+          steps = steps.filter(function (id) { return (id === tpl.parts[cat] || kind(id) === kind(tpl.parts[cat])) && allow(cur, cat, id); });
           // the template's part is out of reach: the biggest allowed step toward it
-          if (!steps.length && ids && at >= 0 && to > at) for (let k = to - 1; k > at; k--) if (allow(cur, cat, ids[k])) { steps = [ids[k]]; break; }
+          if (!steps.length && ids && at >= 0 && to > at) for (let k = to - 1; k > at; k--) if (kind(ids[k]) === kind(tpl.parts[cat]) && allow(cur, cat, ids[k])) { steps = [ids[k]]; break; }
         }
         steps.forEach(function (id) {
           const c = JSON.parse(JSON.stringify(cur)); c.parts[cat] = id;

@@ -65,8 +65,9 @@ function allowAt(DR, ci, s, plus) {
   const perf = perfAt(DR, ci, s);
   if (plus) Object.keys(perf).forEach(function (g) { perf[g] = Math.min(5, perf[g] + plus); });
   return function (o, cat, id) {
-    // (circuit-only parts don't touch a drag time: not the drag career's to gate)
-    if (cat !== 'engine' && DR.partDisc && DR.partDisc(cat, id) === 'circuit') return true;
+    // (circuit-only parts don't touch a drag time: not the drag career's to
+    // gate; tires do, whatever they're sold for)
+    if (cat !== 'engine' && cat !== 'rtires' && cat !== 'ftires' && DR.partDisc && DR.partDisc(cat, id) === 'circuit') return true;
     return levelOf(DR, o, cat, id) <= (perf[DR.groupOf(cat)] || 1);
   };
 }
@@ -112,9 +113,12 @@ function rebuild(DR, B, x, target, cap) {
   const allow = cap ? allowAt(DR, x.ci, x.s, x.plus) : null, b = cap ? require('./lib/upto')(DR, { allow: allow }) : B;
   const d = b.upTo(start, tpl, target);
   let best = trim(DR, b, d.o, d.e, target);
-  if (!cap || best.e <= target + TOL) return best;
-  // (Dec 9, owner: "what else can we do for these Beetles and Metros?") short
-  // of its time with the parts open there: the same car on nitrous instead of
+  // how far off a build is: a slow one counts half again (a rival a bit too
+  // quick is better than one too slow), the nearest wins
+  const miss = function (q) { return q.e <= target ? target - q.e : (q.e - target) * 1.5; };
+  if (!cap || miss(best) <= MISS) return best;
+  // (Dec 9, owner: "what else can we do for these Beetles and Metros?") off
+  // its time with the parts open there: the same car on nitrous instead of
   // its boost, then (still short) on an engine swap it may fit by then, with
   // nitrous; the nearest to its time wins, its own engine on a tie
   const G = DR.Game, boostOnly = { fi: 1, ic: 1, wastegate: 1, bov: 1, tmanifold: 1, downpipe: 1, theat: 1, headstud: 1 };
@@ -122,16 +126,51 @@ function rebuild(DR, B, x, target, cap) {
   parts0.nitrous = 'n650';   // the biggest shot it may run here (the builder steps toward it)
   function tryT(t) {
     const r = b.upTo(start, Object.assign({ carId: tpl.carId, tune: tune0 }, t), target), tr = trim(DR, b, r.o, r.e, target);
-    const ok = function (q) { return q.e <= target + TOL; }, miss = function (q) { return Math.abs(q.e - target); };
-    if ((ok(tr) && !ok(best)) || (ok(tr) === ok(best) && miss(tr) < miss(best) - 0.01)) best = tr;
+    if (miss(tr) < miss(best) - 0.01) best = tr;
   }
   tryT({ engine: DR.CARS[tpl.carId].engine, parts: parts0 });
-  if (best.e <= target + TOL) return best;
+  if (miss(best) <= MISS) return best;
   const inst0 = G.oppInst({ carId: tpl.carId, engine: DR.CARS[tpl.carId].engine, parts: {}, tune: {} });
   DR.partOptions('engine', inst0).filter(function (o) { return o.price && !(o.fit && o.fit.block) && allow(inst0, 'engine', o.id); })
     .sort(function (a, c) { return (DR.ENGINES[c.id].hp || 0) - (DR.ENGINES[a.id].hp || 0); }).slice(0, 5)
     .forEach(function (o) { tryT({ engine: o.id, parts: parts0 }); });
+  // (Dec 9) still off: every other known build of this car as the template
+  // (a Beetle between the 25 and the 50 shot may make its time on the 25 with
+  // heads and a cam, a build another rival already runs)
+  if (miss(best) > MISS) templates(DR, tpl.carId).forEach(function (t) { tryT({ engine: t.engine, parts: t.parts }); });
   return best;
+}
+// every build of the car the game knows: the hand-made ones, the roster's and
+// the shop's packages
+function templates(DR, car) {
+  const G = DR.Game, tpls = [], seen = {};
+  function add(o) { if (!o || o.carId !== car) return; const k = JSON.stringify([o.engine, o.parts, o.tune]); if (seen[k]) return; seen[k] = 1; tpls.push({ carId: car, engine: o.engine, parts: o.parts || {}, tune: o.tune || {} }); }
+  Object.keys(DR.RIVAL_SET).forEach(function (k) { DR.RIVAL_SET[k].forEach(add); });
+  DR.RIVALS.forEach(function (band) { band.forEach(add); });
+  DR.ROSTER.forEach(function (cls) { cls.forEach(function (R) { if (R.carId === car) { R.b.forEach(function (x) { add(Object.assign({ carId: car }, x)); }); if (R.rung) add(Object.assign({ carId: car }, R.rung)); } }); });
+  for (let t = 0; t < 4; t++) { const pl = DR.packagePlan(G.oppInst({ carId: car, engine: DR.CARS[car].engine, parts: {}, tune: {} }), DR.PKG_ORDER, t, true); add({ carId: car, engine: pl.after.engine, parts: pl.after.parts, tune: pl.after.tune }); }
+  return tpls;
+}
+// a size up or down within the same kind of part (a drag radial to the next
+// drag radial, not a road-race slick: the shop's lists are grouped by type,
+// not sorted by size), never a circuit-only part in a drag build; null if none
+function kindOf(id) { return String(id).replace(/^([a-z]+).*$/, '$1'); }
+function stepPart(DR, b, o, cat, dir) {
+  const G = DR.Game, ids = b.optIds(o, cat); if (!ids) return null;
+  const stock = DR.stockPart(cat, G.oppInst(o)), cur = o.parts[cat] || stock, at = ids.indexOf(cur);
+  if (at < 0) return null;
+  const p0 = cur === stock ? 0 : b.price(o, cat, cur), k0 = kindOf(cur);
+  for (let k = at + dir; k >= 0 && k < ids.length; k += dir) {
+    const id = ids[k];
+    if (id === stock) { if (dir < 0) return id; continue; }
+    if (cur !== stock && kindOf(id) !== k0) continue;
+    if (DR.partDisc && DR.partDisc(cat, id) === 'circuit') continue;
+    const p = b.price(o, cat, id);
+    if (dir < 0 ? p >= p0 : p <= p0) continue;
+    if (b.allow && !b.allow(o, cat, id)) continue;
+    return id;
+  }
+  return dir < 0 && cur !== stock ? stock : null;
 }
 function trim(DR, b, o, e, target) {
   const G = DR.Game;
@@ -143,31 +182,26 @@ function trim(DR, b, o, e, target) {
   for (let n = 0; n < 30 && Math.abs(e - target) > TOL; n++) {
     const cands = [];
     Object.keys(o.parts).forEach(function (cat) {
-      const ids = b.optIds(o, cat); if (!ids) return;
-      const at = ids.indexOf(o.parts[cat]); if (at <= 0) return;
-      const c = JSON.parse(JSON.stringify(o)), down = ids[at - 1];
+      const down = stepPart(DR, b, o, cat, -1); if (!down) return;
+      const c = JSON.parse(JSON.stringify(o));
       if (down === DR.stockPart(cat, G.oppInst(c))) delete c.parts[cat]; else c.parts[cat] = down;
       cands.push(c);
     });
     if (o.parts.fi && (o.tune.boost || 0) > 5) { const c = JSON.parse(JSON.stringify(o)); c.tune.boost -= 1; cands.push(c); }
     if (e > target + TOL) UP.forEach(function (cat) {
       if (!DR.partApplies(cat, G.oppInst(o))) return;
-      const ids = b.optIds(o, cat); if (!ids) return;
-      const at = Math.max(0, ids.indexOf(o.parts[cat] || DR.stockPart(cat, G.oppInst(o)))), up = ids[at + 1];
-      if (!up || (b.allow && !b.allow(o, cat, up))) return;
+      const up = stepPart(DR, b, o, cat, 1); if (!up) return;
       const c = JSON.parse(JSON.stringify(o)); c.parts[cat] = up; cands.push(c);
     });
     // a smaller shot with one small part a size up (between two shot sizes:
     // the smaller one alone is too slow, the bigger too quick)
     if (o.parts.nitrous && e < target - TOL) {
-      const nids = b.optIds(o, 'nitrous'), nat = nids ? nids.indexOf(o.parts.nitrous) : -1;
-      if (nat > 0) UP.forEach(function (cat) {
+      const down = stepPart(DR, b, o, 'nitrous', -1);
+      if (down) UP.forEach(function (cat) {
         if (cat === 'nitrous' || !DR.partApplies(cat, G.oppInst(o))) return;
-        const c = JSON.parse(JSON.stringify(o)), down = nids[nat - 1];
+        const c = JSON.parse(JSON.stringify(o));
         if (down === DR.stockPart('nitrous', G.oppInst(c))) delete c.parts.nitrous; else c.parts.nitrous = down;
-        const ids = b.optIds(c, cat); if (!ids) return;
-        const at = Math.max(0, ids.indexOf(c.parts[cat] || DR.stockPart(cat, G.oppInst(c)))), up = ids[at + 1];
-        if (!up || (b.allow && !b.allow(c, cat, up))) return;
+        const up = stepPart(DR, b, c, cat, 1); if (!up) return;
         c.parts[cat] = up; cands.push(c);
       });
     }
@@ -248,12 +282,7 @@ async function main() {
     const ci = lv ? +lv.split('.')[0] - 1 : null, s = lv ? +lv.split('.')[1] - 1 : null;
     const b = lv ? require('./lib/upto')(DR, { allow: allowAt(DR, ci, s) }) : B;
     // templates: every hand-made build and the shop's packages for this car
-    const tpls = [], seen = {};
-    function add(o) { if (!o || o.carId !== car) return; const k = JSON.stringify([o.engine, o.parts, o.tune]); if (seen[k]) return; seen[k] = 1; tpls.push({ carId: car, engine: o.engine, parts: o.parts || {}, tune: o.tune || {} }); }
-    Object.keys(DR.RIVAL_SET).forEach(function (k) { DR.RIVAL_SET[k].forEach(add); });
-    DR.RIVALS.forEach(function (band) { band.forEach(add); });
-    DR.ROSTER.forEach(function (cls) { cls.forEach(function (R) { if (R.carId === car) { R.b.forEach(function (x) { add(Object.assign({ carId: car }, x)); }); if (R.rung) add(Object.assign({ carId: car }, R.rung)); } }); });
-    for (let t = 0; t < 4; t++) { const pl = DR.packagePlan(G.oppInst({ carId: car, engine: DR.CARS[car].engine, parts: {}, tune: {} }), DR.PKG_ORDER, t, true); add({ carId: car, engine: pl.after.engine, parts: pl.after.parts, tune: pl.after.tune }); }
+    const tpls = templates(DR, car);
     const styleOf = function (o) { const fi = o.parts.fi ? (DR.FI[o.parts.fi] || {}).type : 'none'; return fi === 'turbo' ? 'turbo' : fi && fi !== 'none' ? 'blower' : o.parts.nitrous ? 'nitrous' : 'na'; };
     const pool = tpls.filter(function (o) { return !style || styleOf(o) === style; });
     if (!pool.length) { console.log('no ' + (style || '') + ' builds known for the ' + DR.CARS[car].name + ' to start from'); return; }
@@ -309,4 +338,4 @@ async function main() {
 }
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
 // (for other tools and probes)
-module.exports = { boot: boot, perfAt: perfAt, allowAt: allowAt, overLevel: overLevel, rivals: rivals, rebuild: rebuild, trim: trim };
+module.exports = { boot: boot, perfAt: perfAt, allowAt: allowAt, overLevel: overLevel, rivals: rivals, rebuild: rebuild, trim: trim, templates: templates, writeRoster: writeRoster, writeRivals: writeRivals };

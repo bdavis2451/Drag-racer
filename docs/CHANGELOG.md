@@ -9,8 +9,9 @@ Short notes for testing, newest first.
   half what the 50 shot gives. Real kits like ZEX's Safe Shot come this small.
 - **Rivals run parts you could have by then:** a rival in a race only uses
   parts the career has opened by that race (a class boss one level more),
-  and still runs the time it ran before. The slow class 1 cars (Beetles,
-  Metros) now run nitrous instead of turbos they couldn't have yet.
+  and still runs the time it ran before (all within a few hundredths). About
+  190 rivals got new builds; the slow class 1 cars (Beetles, Metros) now run
+  nitrous instead of turbos they couldn't have yet.
 - **Try:** a Beetle or Metro with the 25 shot; the class 1 street and ladder
   races. **Look out for:** a rival field that feels quicker or slower than
   before, a rival with a part that looks wrong for that point.

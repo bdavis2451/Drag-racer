@@ -92,7 +92,8 @@ on purpose.
     bosses): all regulars on their times; bosses had no time until `init`.
   - `init`: stored the bosses' times (Big Lou 14.06, Dale 12.79, Lexi 10.22,
     Nate 8.92, Tina 7.24, THE KING 6.71); rivals snapshot identical.
-  - `fix [--cap] [--all]`, `set <name|C.R> <1-5|rung|boss> <et>` (set always
+  - `fix [--over] [--all] [--nocap]` (the level cap is on by default; `--over`
+    also rebuilds the ones over the player's level), `set <name|C.R> <1-5|rung|boss> <et>` (set always
     uses the cap), `laps [--write]` (0 differences after the engine ship).
   - The level cap leaves circuit-only parts alone (brakes, springs...: they
     don't change a drag time). Over the cap today: 195 builds (188 sections,
@@ -187,3 +188,32 @@ the cap anyway; only Lexi would be 0.19 s slower.
 "25 Shot Dry Kit", $450, level 1. **Bosses: one level above the class** (a
 boss may run parts one level beyond what its class has opened). Then the cap
 goes on the over-level rivals with the tool.
+
+### The cap applied (Dec 9)
+- 25 Shot Dry Kit built (`n25`, $450, level 1; test `refine/smallshot.js`);
+  the tool lets a boss use parts one level above its class.
+- `fix --over` on the 191 builds over the player's level, then fix passes on
+  the misses (45 -> 40 -> 26 -> 25 off, 0 over the level). Tool changes on the
+  way: trim takes the nearest time and searches both ways (a small part a
+  size up; a smaller shot plus one small part up); a rival that can't make
+  its time keeps the time it should run as `want` (the game races `et`).
+- Last fallback (for those still off): every known build of the car as the
+  template (`templates()`, shared with `build`). Hoss's Beetle (class 1
+  section 3) found 15.89 for 15.78 this way (50 shot with heads, cam and
+  small parts; was 14.58).
+- **Result (Dec 9):** all 636 rival builds on their times (within 0.05 s;
+  the snapshot: 191 changed, 167 within 0.02 s, none more than 0.043 s off
+  what they ran before), 0 with parts over the player's level. Snapshot
+  re-baselined (190 regulars + class 2's boss Dale).
+- **Tool fixes on the way:** `rebuild` had returned as soon as a rival came out
+  quick, so the fallbacks never ran for the quick misses: it now stops only
+  within 0.05 s and keeps the nearest time (slow counts 1.5x, as `build`).
+  The shop's part lists are grouped by type, not sorted, so "the next size"
+  by list order went wrong (a TH400 "down" to a 10-speed auto, a drag radial
+  to a road-race slick, a street 305 "up" to a track tire): `stepPart()` now
+  stays within the same kind of part, really cheaper or dearer, never a
+  circuit-only part; the capped builder's steps stay the same kind as the
+  template's part. Tires now count for the level cap (a circuit-sold tire
+  still changes a drag time; brakes and springs still pass). Eight rivals
+  that had picked up odd parts were put back and rebuilt. Left as it was:
+  Ximena's Lamborghini on track tires (4.5.5 and the rung; from before).

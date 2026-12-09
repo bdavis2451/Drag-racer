@@ -29,15 +29,13 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     private, same link), a second public project with only the built game
     (free, new link, a token to set up), or Cloudflare Pages / Netlify (free,
     new link, an account). The owner flips the visibility themselves.
-  - **A rival-builder tool** (owner, Dec 9: "a rival builder that builds a
-    car to a specific time easily that you could just import"): build any
-    rival (King rivals, street crews, rental fields, circuit fields) to a
-    target ET or lap, output to paste into the game; the drag regulars
-    already work this way (`tools/roster.js`). Plan it first.
-  - **LS1 check, after the tool** (owner, Dec 9): its generic part gains
-    (Ported & Polished +5.5% now, and the rest) against real dyno gains;
-    the LS1's low headroom figure makes them all weak. Moves LS1 builds and
-    rivals: re-time with the tool.
+  - **Done Dec 9:** the rival-builder tool (`tools/rivals.js`, notes in
+    `docs/features/rival-builder.md`: rivals keep their times, rebuilt
+    rivals use only parts the player could have by that race, bosses one
+    level more); the LS1 check (option B, shipped 847db1a); the 25 Shot Dry
+    Kit and the level cap on the roster.
+  - **Maybe (not asked yet):** the same realism check for the LS3 / L99 and
+    other engines whose generic part gains look low.
   - **Circuit rivals' skill grows with the career:** keep Easy / Normal /
     Hard, but start every level a bit lower than now and climb to today's
     level as the career moves up (`docs/features/difficulty.md` is the

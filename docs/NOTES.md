@@ -7,6 +7,8 @@ feature files (`docs/features/`) stay the record of each feature; the
 backlog (`docs/BACKLOG.md`) the queue; this file points at them.
 
 ## Where we are (update at every ship)
+- **Dec 9 (latest, 26):** rival tool fixes, all 636 rivals now on their times (0 off): (1) `rebuild` returned early whenever a rival came out quick, so the fallbacks never ran for quick misses; now it stops only within 0.05 s, and picks the nearest time (slow counts 1.5x, as `build`); (2) last fallback: every known build of the car as the template (`templates()`). Then found odd parts from list-order steps (the shop lists are grouped by type, not sorted): trim's "a size down" took a TH400 to a 10-speed auto and a drag radial to a road-race slick; the builder's in-between step took a street 305 to a track tire. Fixed: `stepPart()` (same kind of part, really cheaper/dearer, never a circuit-only part, allowed), the capped builder's steps the same kind as the template's part; **tires now count for the level cap** (circuit-sold tires do change a drag time; brakes/springs still pass). Running: scratchpad `redo8.js` puts 8 rivals back to their HEAD builds and rebuilds them (Coach Phil 1.15.2 front sl_36, Tyler 2.18.2 rr_slk, Darla 1.5.2 / Kendra 2.10.2 tr_205, Nadia 2.5.2 / Big Bertha 3.1.1 tr_255, Sal 4.2.1 / Tank 4.14.1 a10). Ximena's Lambo tr_255 (4.5.5/6) was there before: left alone. Next: check (0 off, 0 over), oddparts/circtires probes, snapshot diff + re-baseline, quick run, commit, push, CI, chat copy, tell the owner.
+- **Dec 9 (latest, 25, after a compaction):** the `fix` pass on the 26 ended: 636 builds, 25 off their time (all quick except Coach Phil 1.15.1 +0.16), 0 over the player's level. Hoss (Beetle) 1.7.3 was 1.2 s quick: hand-set from `build beetle 15.78 --level 1.3` (15.89, 111 hp, 50 shot + small parts; want 15.78). Still off (quick): Grandma Edna 1.20.2 -0.47, Pizza Pete 1.19.3/1.19.1 -0.44/-0.42, Kenta 1.6.1 -0.43, Cody 1.12.1 -0.35, Skip 1.11.2 -0.32, Lyle 1.8.2 -0.27, Cousin Ray 1.17.2/4 -0.24/-0.20, Darla/Old Earl/Tex/Rosa -0.15 to -0.19. Next: check, snapshot diff + re-baseline, quick run, commit roster.js/rivals.js, push all (10857f7 onward), CI, chat copy, tell the owner the list.
 - **Dec 9 (latest, 24):** rebuild passes on the off-time rivals: 45 -> 40 -> 26 off (all class 1, all QUICK by 0.2-1.2 s: Beetles/Metros between shot sizes). Trim now searches both ways plus 'smaller shot + one small part up'; missed rivals keep `want` (no more restoring needed). Running: `fix` on the 26 (scratchpad `fix26.err`). After: check, snapshot re-baseline, quick run, commit roster.js/rivals.js, push all, CI, chat copy, tell the owner (list what's still off).
 - **Dec 9 (latest, 23):** the capped rebuild finished (191: 146 on time, 3
   slower <=0.29, 42 quicker): roster.js/rivals.js written (uncommitted). The
@@ -380,8 +382,9 @@ backlog (`docs/BACKLOG.md`) the queue; this file points at them.
   `dr-fixes` were for the idea picks and the fixes batch.
 - **Rivals after a balance change (owner, Dec 9: rivals keep their times;
   rebuilt rivals only use parts unlocked by that race):** `node
-  tools/rivals.js check` (who drifted), `fix` (rebuild them to their times;
-  `--cap` also the over-level ones), `laps --write` (circuit stock-lap
+  tools/rivals.js check` (who drifted; `--over` lists parts over the
+  player's level), `fix` (rebuild them to their times, level cap on;
+  `--over` also the over-level ones, `--nocap` without the cap), `laps --write` (circuit stock-lap
   tables), `build <car> <et> [--level C.S]` for a new rival, `set` to move a
   time on purpose. Then re-baseline the rivals snapshot only for the
   changes meant (`docs/features/rival-builder.md`).
