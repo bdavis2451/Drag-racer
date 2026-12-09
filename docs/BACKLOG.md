@@ -42,7 +42,7 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     Kit and the level cap on the roster.
   - **Maybe (not asked yet):** the same realism check for the LS3 / L99 and
     other engines whose generic part gains look low.
-  - **Car art and customization (research done, waiting on the owner):**
+  - **Car art and customization (PARKED Dec 9 until more usage / a Tripo plan; research done):**
     Underground 2-style part swaps (per-car bumpers, skirts, hoods, wide
     bodies; shared wings and scoops on mount points), 3D first in Blender
     with the pixel sprites rendered from it, pilot the Monte
