@@ -97,3 +97,25 @@ on purpose.
   - The level cap leaves circuit-only parts alone (brakes, springs...: they
     don't change a drag time). Over the cap today: 195 builds (188 sections,
     4 rungs, 3 bosses).
+
+## The LS1 check (research, Dec 9; no code)
+**Game (C5, with a Street Tune Flash, 351 hp):** cold air +1.1%, long tubes
++3.8%, cat-back +1.1%, ported intake +1.6%, Ported & Polished heads +5.4%,
+Stage 1 cam +4.3%, Stage 2 +8.7%; a street combo (long tubes, cat-back, cold
+air, P&P heads, Stage 2 cam) **+20%** (351 -> 421). The '68 350 gets +30% for
+the same parts (its carb caps it), the 5.0 +21%, the Coyote +11%.
+**Real LS1 (forum dyno reports: LS1Tech, CorvetteForum, Rennlist; no clean
+magazine back-to-back found):** stock ~300 rwhp; intake + headers + exhaust +
+tune +35-45 rwhp (+12-15%); a cam alone +20-30 rwhp (+7-10%); heads + cam +
+bolt-ons 400-450 rwhp (+33-50%).
+**Why:** every generic part's gain is a share (its `bw`) of the engine's
+headroom (`bg`: 1.55 on the LS1 = a 535 hp full NA build; 2.46 on the 350).
+The LS1's real character is big gains from the first parts (a mild factory
+cam), so a low bg halves every street part.
+**Two ways to fix it (for the owner):** (A) raise the LS1's bg to ~1.9 (every
+part gains more, and the full NA build tops out higher, ~655 hp); (B) a
+per-engine "responds to parts" factor (~1.8 on the LS1): street parts give
+about the real gains, the full-build ceiling stays 535. B matches the real
+LS1 better. Either way LS1 builds get quicker: rivals on LS1s (Camaro Z28,
+C5 regulars, Dale "The Mullet" Rhodes) are rebuilt to their times with the
+rival builder.
