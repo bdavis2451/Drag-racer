@@ -159,3 +159,27 @@ rival builder.
   boss Lexi +0.19), **50 quicker** (median 0.23 s, worst 1.54: Pizza Pete's
   Metro 17.84 -> 16.30): class 1's slowest cars, where the smallest kit
   doubles a 50-55 hp engine. 34 of the 50 in class 1.
+
+## Plan: a small nitrous kit (Dec 9; owner picked "add a 25-35 shot kit")
+**Research:** ZEX Safe Shot (82357): a dry, push-button kit sold for 15 to 35
+hp, about $455-475 (CJ Pony Parts, New Level Motorsports, FR Sport
+listings); budget wet kits ship with 35/50/75 jets (LCE Performance, $627);
+NOS and Nitrous Express single-nozzle kits jet from 35 up. Measured: a
+Metro on bolt-ons runs ~18.9 with no shot, 16.89 on 35, 16.30 on 50; Pizza
+Pete's 17.84 sits between none and 25, so a 15-35 range is what the
+slowest class 1 rivals need. (On a carb engine the game already runs a dry
+kit as a plate that sprays its own fuel.)
+**The part:** "Small Shot Dry Kit (15-35)", Power Adders > Nitrous, $450,
+level 1 (open from the first race), beside the 50/75/150... kits. Its jets
+are set in Setup (15, 25 or 35 hp; free to change, like swapping real
+jets); the other kits stay fixed. Fuel as the 50 dry kit (through the
+injectors; a plate on a carb).
+**Rivals:** the rival builder may fit it and pick the jet that lands each
+rival on its time; then the level cap goes on the 193 over-level builds
+(the trial again, then applied). **Saves:** nothing changes. **Guide:** the
+nitrous line names it. **Left out:** jets for the bigger kits.
+**Bosses (owner: "allow a boss parts that beating them unlocks"):** checked:
+that doesn't change anything, because each class's races already reach the
+level its boss unlocks (Lexi: level 4); what Lexi runs over is a level-5
+part (the lightest weight package). Big Lou and Dale make their times under
+the cap anyway; only Lexi would be 0.19 s slower.
