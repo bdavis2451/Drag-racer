@@ -1,0 +1,58 @@
+# Rival builder (Dec 9)
+
+## Status
+Plan written, questions asked (Dec 9). No code until the owner OKs it.
+
+## The owner's words
+"Is there a tool we could build to help us more easily adjust rival times or
+something like that? Maybe a rival builder that builds a car to a specific
+time easily that you could just import?" Order (Dec 9): fuelie $800 (done),
+then this tool, then an LS1 check of its generic part gains using it.
+
+## How rivals get their cars and times today
+- **Drag regulars and King-ladder rungs** (`www/js/roster.js`): built by
+  `tools/roster.js` to target ETs per class section (TARGETS at its top),
+  part by part from a template build (`upTo`). Re-run after a balance change:
+  they land on their targets again. This is the builder the owner means;
+  it just only serves the roster.
+- **Hand-made career rivals** (`www/js/rivals.js`, DR.RIVAL_SET: each
+  career event's opponents): fixed part lists. Their times drift whenever
+  physics or parts change; nothing stores the time each one was meant to
+  run. `tools/career.js` only prints their ETs.
+- **Circuit rivals:** no builds; their pace comes from each class's target
+  lap and the stock ideal-lap tables (`tracks.js`, `tracks2.js`), which a
+  scratch script recomputed at the last engine ship.
+- **The safety net:** `tools/tests/snap_ai.js` snapshots every rival's time;
+  any drift shows as "RIVALS SNAPSHOT CHANGED".
+
+## The plan (a developer tool: nothing changes in the game itself)
+One command, `node tools/rivals.js`, with four jobs:
+1. **Build one rival to a time:** `--car charger --et 11.80` (quarter mile,
+   prepped strip; `--eighth` for street) prints a build (engine, parts, tune,
+   its ET and hp) ready to paste in. Optional `--style turbo|nitrous|blower|na`
+   and a level cap so it stays within the shop the player has at that point.
+   It reuses the roster's part-by-part builder (moved into a shared module).
+2. **Give every hand-made rival a target:** each RIVAL_SET entry gets its
+   time stored (`et`), set once from today's game (the snapshot's numbers).
+3. **Check and fix after any change:** `--check` lists every rival whose time
+   moved off its target (and by how much); `--fix` rebuilds those to their
+   targets and rewrites `rivals.js`, then re-runs the roster and the stock
+   lap tables. Afterwards the snapshot is re-baselined only for rivals whose
+   time really changed on purpose.
+4. **Set a time on purpose:** `--set 2.3:1 11.6` (event 2.3, opponent 1)
+   changes that rival's target and rebuilds it: "make the Stage 2 Charger an
+   11.6" becomes one line.
+
+**What it means for the game:** after a balance change (like the LS1 check)
+the career's fields stay as hard as they were tuned, unless we move a target
+on purpose.
+
+## Left out
+- An in-game screen for it (this is for building the game, not playing it).
+- Circuit rival builds (they have none; their pace is a number per class).
+
+## Questions
+1. After a balance change, should rivals keep their times (rebuilt to hit
+   them), or let their times move with their parts?
+2. The level cap: should a rebuilt rival only use parts the player could have
+   unlocked by that race?
