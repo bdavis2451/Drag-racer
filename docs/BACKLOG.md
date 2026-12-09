@@ -36,6 +36,10 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     Kit and the level cap on the roster.
   - **Maybe (not asked yet):** the same realism check for the LS3 / L99 and
     other engines whose generic part gains look low.
+  - **Money and mystery boxes (parked; ideas only):** rewarded ads for game
+    cash (player's choice, capped, scaled by class), mystery boxes that give
+    looks only (aura, tire smoke color, purge color...), earned by playing,
+    not sold at random (`docs/features/money-and-boxes.md`).
   - **Circuit rivals' skill grows with the career:** keep Easy / Normal /
     Hard, but start every level a bit lower than now and climb to today's
     level as the career moves up (`docs/features/difficulty.md` is the
