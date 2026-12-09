@@ -20,8 +20,10 @@ back up is below.
    45 old ones.
 - Waiting on the owner if PixelLab is dropped: the SRT-4 kit prompts
   (Gemini edits per car, the earlier plan) are ready in the same file.
-- Open: 88 vs 44 px per metre (PixelLab's sizes favor 44, today's grid);
-  the owner hadn't answered.
+- **Decided (owner, Dec 9): 44 px per metre.** First car through the
+  pipeline: the '87 Monte Carlo SS (`docs/art/monte_prompts.md`: Gemini
+  pictures, then PixelLab `image_to_pixelart` at exact size, 1 generation
+  each; about 11-12 generations with the 8 views).
 
 ## Owner (Nov 30)
 "Let's go with Gemini. I'd like to refine our art in general ... update all
