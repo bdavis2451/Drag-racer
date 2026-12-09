@@ -671,3 +671,22 @@ valley cover, heads off: about $500-700 in parts, an estimate), since the L99
 cam can't be swapped without it?; (c) the CSL airbox: the real carbon
 part at $4,000, or a replica at ~$2,000?; (d) the LT-1 solid cam: give it
 the built (lopey) engine voice?
+
+### Owner's answers on the OEM+ plan (Dec 9)
+- **All 15 parts go in** (GM: LS6 intake, Z06 cam + springs, Z06 243 heads,
+  Duntov 097 cam; 350: fuelie heads, '70 LT-1 solid cam, LT-1 aluminum
+  intake, Vortec heads; Ford/Mopar/imports: the '93 Cobra GT-40 set (intake,
+  heads, 1.7 rockers), the 440 Six Pack, the K04 and S15 turbos, the M3 CSL
+  airbox).
+- **Side rules:** "Go with what you think is best for each of these 3,
+  keeping in mind we're looking for realism without overwhelming the player
+  and maintaining the early-mid 2000s PS2 racer vibe." Decided:
+  - **No AFM-delete charge on L99 cam swaps.** Rechecked: cams are sold that
+    keep the AFM lifters (Camaro5 vendor posts: "gains up to approx. 80hp by
+    just sliding in the camshaft kit while keeping AFM lifters"; the delete
+    adds ~12-15 hp for bigger lobes). So my question's premise was wrong;
+    a hidden extra charge would only confuse.
+  - **CSL airbox: the replica**, not the $4-5k carbon original: the measured
+    gain (MotoIQ) is from a replica plenum, and replicas are what tuners
+    bought. Price from a current listing.
+  - **The LT-1 solid cam gets the built (lopey) voice**, like a Stage 2 cam.
