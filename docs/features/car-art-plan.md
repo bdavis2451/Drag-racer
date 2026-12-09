@@ -293,6 +293,62 @@ key for me through the session's secure key form (Meshy's API needs Pro).
 - Compare both in renders (2D sprite and 3D, beside photos at the same
   angles), then pick: AI shell + my kits, or all mine.
 
+### Every image-to-3D service compared (owner: "look into other similar services", Dec 9)
+Prices and licences from each service's own pages where they could be
+read (marked "own"), otherwise from reseller or review pages (marked
+"secondary"). None of these has a published test on cars; the only fair
+test is the same Monte pictures through each.
+
+| Service | How we'd use it | Price | Several views? | Useful extras | Licence for a game we sell | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Meshy** | web app or API (Pro) | free 100 credits a month; Pro ~$20 for 1,000; a model 20-30 credits (own) | up to 4 (paid) | Smart Topology (game mesh, **split into parts**), Auto Split, free Remesh, low-poly + normal map | paid: you own it; free: CC BY (credit them) (own) | the most complete toolset for games |
+| **Tripo** | web app, API | API ~$0.20-0.40 a model, quad option (fal, own); Pro ~$16-20 a month (secondary) | yes | quad meshes with a face limit | paid: commercial; free plan unclear (its pages disagree) | praised for clean, light topology |
+| **Rodin (Hyper3D)** | web app; API on Business | Free (previews; $1.50 a credit); **Creator $30 a month, about 60 models**; Business $120, about 416 + API (own); $0.40 a model on fal (own) | up to 5 | quad meshes (High-Poly Quad on Business), very high detail | paid plans: broader export and usage rights (own) | usually ranked best for realism |
+| **Hunyuan3D 3.x (Tencent)** | Tencent's web app (20 free a day, up to 4 views: Tencent's launch post, secondary), fal API $0.375 + $0.15 multi-view (own); open 2.x weights need a 10-29 GB graphics card | low | yes | PBR materials, set face count | **the open model's licence excludes the EU, UK and South Korea** and requires a licence above 1 million monthly users (own, the 2.0 licence); a game sold worldwide shouldn't ship its models unless the hosted terms say otherwise | strong quality, licence risk |
+| **TRELLIS.2 (Microsoft)** | fal API $0.25-0.35 (own); open weights need a 24 GB card (own) | low | one picture | | MIT licence (own); one rendering library it uses is NVIDIA non-commercial (secondary) | best open-source option per reviews |
+| **Seed3D (ByteDance)** | resellers only (WaveSpeed $0.35-0.80, secondary) | low | | | unclear | newer, little coverage |
+| **Hitem3D** | web app, fal multi-view (own) | ~$0.73 a model (secondary) | yes | split-for-print tools | free: commercial with credit (its FAQ, secondary) | aimed at 3D printing |
+| **Sloyd** | web app | Guest free (personal use only); **Plus $15 a month, unlimited (fair use), commercial**; Pro $50 adds multi-image (own blog, citing its pricing page) | Pro only | template generators, game-ready focus | Plus and Pro: commercial | flat price wins above ~40-50 models a month |
+| **Kaedim** | service with human artists | Trial $50 for 5; **Indie $400 a month** for 20 geometries or 1 finished asset; Pro $1,200 (own) | | artists fix the models | commercial | far too expensive for 60 cars and kits |
+| **CSM (Cube)** | web app, API on mid tiers | credit-based, prices not published (secondary) | | splits into components (uses Meta's segmenter) | unclear | parts splitting is interesting; pricing opaque |
+| **Stable Fast 3D / SPAR3D (Stability)** | open weights | free under $1M revenue (Stability Community Licence, secondary) | one picture | fast, simple | free under $1M revenue a year | older, lower detail |
+| **SAM 3D Objects (Meta)** | open weights (gated download) | free | one picture | | SAM Licence: commercial allowed (secondary) | for reconstructing real objects from photos |
+| **N4D (Neural4D), Triverse** | web apps | Triverse paid from ~$4.99 (secondary) | Triverse up to 4-6 | | unclear | newer names in the leaderboards; not researched further |
+| ~~Luma Genie~~ | | | | | | **shut down 1 Jan 2026** (Luma's own App Store notice, secondary) |
+
+**Quality rankings:**
+- **3D Arena:** a public Hugging Face leaderboard where people vote between
+  two anonymous results; 123,243 votes across 19 models by June 2025 (its
+  paper). Its live order changes; check it before choosing.
+- **Another arena, quoted by Sloyd (Aug 2026):** the cheapest well-ranked
+  models are ~$0.26-0.40 each (N4D-2.5, Triverse 3.0, Rodin Gen 2.5, Tripo
+  3.1, Meshy 6).
+
+**The cheapest way to find out which works on our cars: a bake-off on fal.ai**
+(own pages):
+- **One pay-as-you-go account runs most of these:**
+  - Rodin 2.5: $0.40
+  - Hunyuan 3.1 Pro: $0.375, +$0.15 multi-view
+  - TRELLIS.2: $0.25-0.35
+  - Tripo 2.5: $0.20-0.40, quad +$0.05
+  - Meshy 6: $0.80
+  - Hitem3D: multi-view
+- **The same 4 Monte pictures through each, twice, is about $5-8.** With an
+  API key saved through the session's secure key form, I run all of them
+  myself, render every result side by side (2D sprite, 3D views, beside
+  photos) and score symmetry, arches, panel lines and how cleanly it cuts
+  into slots.
+- **The winner then decides the plan:** its own subscription if we go with
+  it (Rodin Creator ~60 models a month, Meshy, Tripo or Sloyd Plus flat), or
+  no AI at all if my scripted body beats them.
+
+**Ruled out:**
+- **Kaedim:** cost.
+- **Luma:** shut down.
+- **Hunyuan's open weights:** territory licence.
+- **Self-hosting anything:** needs a 10-29 GB graphics card we don't have.
+  Renting one is possible but adds setup and cost.
+
 ### Who models, and honestly how good it will be
 - **I'd model in Blender here in the cloud** (headless, by script; checked:
   Blender's Python module installs here and blender.org is reachable). I
@@ -346,7 +402,10 @@ is a big piece of work. Phasing keeps it playable all the way.
 - **The blocked wikis: skip them.**
 - **The route:** the owner asked for more on the AI 3D base + Blender route
   ("this sounds like it may speed things up a bit"): researched (Option C in
-  depth); suggested a side-by-side test on the Monte.
+  depth); suggested a side-by-side test on the Monte. Then: "can we look into
+  any other similar services?" and "hold off for now" on Meshy: researched
+  every service (the comparison above); suggested a fal.ai bake-off when
+  the owner is ready.
 
 ## Open questions (for the owner)
 1. **The route:** B (3D first, 2D rendered from it)? Or another?
@@ -368,6 +427,24 @@ is a big piece of work. Phasing keeps it playable all the way.
   already give the structure)?
 
 ## Sources
+- Service survey: Rodin pricing https://hyper3d.ai/pricing ; Sloyd pricing
+  https://www.sloyd.ai/blog/ai-3d-model-generator-pricing ; Kaedim plans
+  https://kaedim3d.com/plans ; Hunyuan3D 2.0 licence
+  https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE ; Tencent Hunyuan
+  3D launch https://www.tencent.com/en-us/articles/2202235.html ; TRELLIS.2
+  https://huggingface.co/microsoft/TRELLIS.2-4B ; Stability licence
+  https://stability.ai/license ; SAM 3D https://huggingface.co/facebook/sam-3d-objects ;
+  Hitem3D FAQ https://www.hitem3d.ai/ai-faq/what-is-hitem3ds-pricing-model ;
+  Seed3D https://wavespeed.ai/models/bytedance/seed3d-2.0/image-to-3d ; CSM
+  https://www.csm.ai/ ; Luma Genie sunset (review)
+  https://www.fast.io/resources/luma-ai-review-2026.md ; Neural4D
+  https://neural4d.com/ ; 3D Arena paper https://arxiv.org/abs/2506.18787 ;
+  fal.ai model pages: https://fal.ai/models/fal-ai/hyper3d/rodin/v2.5 ,
+  https://fal.ai/models/fal-ai/hunyuan-3d/v3.1/pro/image-to-3d ,
+  https://fal.ai/models/fal-ai/trellis-2 ,
+  https://fal.ai/models/tripo3d/tripo/v2.5/image-to-3d ,
+  https://fal.ai/models/fal-ai/meshy/v6-preview/image-to-3d ,
+  https://fal.ai/models/hitem3d/hi3d/multi-view-to-3d
 - Meshy docs (pricing, licensing, Image to 3D, Smart Topology, Auto Split,
   Remesh): https://docs.meshy.ai/en/webapp/pricing ,
   https://docs.meshy.ai/en/api/pricing ,
