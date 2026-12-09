@@ -57,11 +57,20 @@
     sc_cent:     { name: 'Centrifugal Supercharger',  type: 'cent',  maxBoost: 30, flow: 1350, paras: 0.07, w: 25, price: 8000, lvl: 5,  desc: 'Boost climbs with RPM. Gentle on tires off the line.' },
     sc_screw2:   { name: 'Twin-Screw 4.5L',           type: 'screw', maxBoost: 30, flow: 1800, paras: 0.11, w: 45, price: 14000, desc: 'Big-displacement screw blower. Huge torque everywhere.' },
     sc_cent2:    { name: 'Race Centrifugal F-Series', type: 'cent',  maxBoost: 40, flow: 2100, paras: 0.08, w: 30, price: 15000, desc: 'Gear-driven race blower. Builds boost hard up top.' },
-    sc_1471:     { name: '14-71 Screw Blower',        type: 'roots', maxBoost: 40, flow: 3200, paras: 0.17, w: 60, price: 38000, desc: 'Pro Mod blower. Brutal, instant torque.' }
+    sc_1471:     { name: '14-71 Screw Blower',        type: 'roots', maxBoost: 40, flow: 3200, paras: 0.17, w: 60, price: 38000, desc: 'Pro Mod blower. Brutal, instant torque.' },
+    // (owner, Dec 9: engine-audit.md section 8) OEM+ turbos: a higher model's
+    // factory turbo on the factory manifold, intercooler and gate (so it
+    // works like the factory turbo: the ECU sets boost), sold for one engine.
+    // swap: no `price` (that marks an aftermarket kit), its shop price is
+    // `cost`; boost: the donor car's factory boost, run once it's tuned
+    fi_oem_k04:  { name: 'BorgWarner K04 (Audi S3 / GTI Edition 30)', type: 'turbo', swap: true, cost: 900, boost: 17, comp: 46, cex: 60, turb: 50, ar: 0.6, maxBoost: 22, flow: 400, w: 15, only: ['ea113'], from: 'the Audi S3 and the Golf GTI Edition 30',
+      desc: 'The bigger factory turbo VW and Audi put on their hottest 2.0s: bolts on where the K03 was. With a tune it runs their 17 psi (about 230 hp, what a tuned K03 tops out at); it pulls ahead on race gas or E85, where the K03 runs out of air. On the stock tune it runs the old boost.' },
+    fi_oem_t28bb: { name: 'Garrett T28 Ball-Bearing (S15)', type: 'turbo', swap: true, cost: 700, boost: 9, comp: 47, cex: 60, turb: 53, ar: 0.64, bb: true, maxBoost: 20, flow: 400, w: 14, only: ['sr20det'], from: 'the S15 Silvia Spec-R',
+      desc: 'The S15 Spec-R\'s ball-bearing turbo: spools sooner and answers quicker. Bolts on with the intake pipe rerouted. With a tune it runs the S15\'s boost; on the stock tune the old boost.' }
   };
   // compressor efficiency at its sweet spot: cheap and small units and
   // roots blowers heat the air the most
-  var ETA = { d_vgt63: 0.74, d_s366: 0.76, d_s480: 0.77, d_cmp: 0.74, d_tri: 0.75, fi_oem_s: 0.68, fi_oem_tt: 0.7, fi_oem_sc: 0.62, fi_oem_vgt: 0.72, t_budget: 0.62, t_gt28: 0.72, t_small: 0.74, t_twin_sm: 0.72,
+  var ETA = { d_vgt63: 0.74, d_s366: 0.76, d_s480: 0.77, d_cmp: 0.74, d_tri: 0.75, fi_oem_s: 0.68, fi_oem_k04: 0.7, fi_oem_t28bb: 0.71, fi_oem_tt: 0.7, fi_oem_sc: 0.62, fi_oem_vgt: 0.72, t_budget: 0.62, t_gt28: 0.72, t_small: 0.74, t_twin_sm: 0.72,
     t_med: 0.75, t_67: 0.76, t_large: 0.77, t_twin: 0.75, t_twin76: 0.77, t_huge: 0.77, t_9498: 0.78, t_102: 0.78, t_twin88: 0.77, t_promod: 0.78,
     sc_m90: 0.55, sc_street: 0.68, sc_roots: 0.52, sc_screw: 0.66, sc_cent: 0.72, sc_screw2: 0.68, sc_cent2: 0.74, sc_1471: 0.6 };
   Object.keys(ETA).forEach(function (id) { if (DR.FI[id]) DR.FI[id].eta = ETA[id]; });
@@ -73,6 +82,7 @@
   DR.turboSpec = function (fiId, e) {
     var u = DR.FI[fiId];
     if (!u || u.type !== 'turbo') return null;
+    if (u.swap) return Object.assign({ factory: true }, u);
     if (!u.price && e && e.fi && e.fi.tb) return Object.assign({ factory: true }, e.fi.tb);
     return u.comp ? u : { comp: 46, cex: 60, turb: 52, ar: 0.63 };
   };
@@ -108,6 +118,13 @@
     opt('i1', 'Port-Matched Stock Manifold', 500, { bw: 0.03 }, 'Gasket-matched and cleaned up.'),
     opt('i2', 'Performance Manifold', 1100, { bw: 0.05, low: 0.01 }, 'Bigger plenum and runners. Moves the torque up a little.'),
     opt('i3', 'Race Sheet-Metal Manifold', 2200, { bw: 0.07, low: 0.04 }, 'Short runners for high rpm. Gives up some low-end.'),
+    // (owner, Dec 9: engine-audit.md section 8) OEM+ parts: a higher model's
+    // factory part, for the engines it fits (only), at its real gain (fpw:
+    // power, fpk: power-peak rpm) and its used / repro price (not scaled)
+    opt('i_ls6', 'LS6 Intake Manifold (2001+)', 250, { oem: true, fpw: 1.025, only: ['v8_57'], from: 'the 2001 Corvette' }, 'GM\'s better-flowing intake that went on every LS1 from 2001: a bolt-on for the early engine. About +2.5% power.'),
+    opt('i_lt1', 'LT-1 Aluminum High-Rise Intake (1970)', 450, { oem: true, fpw: 1.03, only: ['sbc350'], from: 'the 1970 Corvette LT-1' }, 'The LT-1\'s aluminum dual-plane intake: lighter and freer than the iron one. About +3% power.'),
+    opt('i_gt40', 'GT-40 Intake (\'93 Cobra)', 350, { oem: true, fpw: 1.04, low: 0.02, only: ['v8_50'], from: 'the 1993 Mustang Cobra' }, 'Ford\'s GT-40 two-piece intake with longer, wider runners: about +4% power up top, a touch softer down low.'),
+    opt('i_csl', 'CSL-Style Carbon Airbox', 2350, { oem: true, fpw: 1.04, fpk: 200, low: 0.03, tune: 'hard', only: ['i6_32'], from: 'the 2004 M3 CSL' }, 'A copy of the M3 CSL\'s carbon intake plenum, with its big snorkel and roar. About +4% power, all of it at the top of the revs. The air meter comes out, so it won\'t run right without a tune.'),
     // a carbureted engine converted to port fuel injection: the manifold
     // takes an injector at every port; the injectors, a throttle body and a
     // standalone ECU are bought in their own sections (it won't run without)
@@ -156,21 +173,29 @@
     opt('stock', 'Stock Heads', 0, { bw: 0 }),
     opt('hd1', 'Ported & Polished Heads', 1200, { bw: 0.10 }, 'Cleaned-up ports flow more air.'),
     opt('hd2', 'CNC Ported Heads', 3000, { bw: 0.20 }, 'Big airflow gains; the peak moves up.'),
-    opt('hd3', 'Billet Race Heads', 8000, { lvl: 4, bw: 0.30 }, 'Race-port heads. The biggest single gain.')
+    opt('hd3', 'Billet Race Heads', 8000, { lvl: 4, bw: 0.30 }, 'Race-port heads. The biggest single gain.'),
+    opt('hd_243', 'Z06 Heads (243 Castings)', 700, { oem: true, fpw: 1.06, only: ['v8_57'], from: 'the 2002 Corvette Z06' }, 'The LS6\'s heads: bigger ports and smaller chambers (more compression). About +6% power.'),
+    opt('hd_fuelie', 'Fuelie Heads (2.02 "Double Hump")', 1000, { oem: true, fpw: 1.05, only: ['sbc350'], from: 'the 1960s fuel-injected Corvettes' }, 'Chevy\'s classic high-performance small-block heads with 2.02 in intake valves: the period-correct pick. About +5% power.'),
+    opt('hd_vortec', 'Vortec Heads + Intake (L31)', 600, { oem: true, fpw: 1.04, fpwBy: { v8_57tbi: 1.08 }, only: ['sbc350', 'v8_57tbi'], from: 'the 1996-2002 Chevy trucks' }, 'The late Vortec truck heads with their own intake: better ports and chambers than the older heads, a cheap favorite.'),
+    opt('hd_gt40', 'GT-40 Iron Heads (\'93 Cobra)', 600, { oem: true, fpw: 1.06, only: ['v8_50'], from: 'the 1993 Mustang Cobra' }, 'Ford\'s GT-40 iron heads with bigger valves. About +6% power.')
   ]};
   C.cams = { name: 'Camshafts', engineScaled: true, options: [
     opt('stock', 'Stock Cams', 0, { bw: 0, stress: 0 }),
     opt('c1', 'Stage 1 Cams', 800, { bw: 0.08, low: 0.05, stress: 0, tune: 'soft' }, 'Mild cams. Fine on stock valve springs.'),
     opt('c2', 'Stage 2 Cams', 1400, { bw: 0.16, low: 0.12, stress: 300, tune: 'hard' }, 'Moves the power peak up. More lift: floats stock springs 300 rpm sooner.'),
     opt('c3', 'Stage 3 Race Cams', 2600, { bw: 0.25, low: 0.22, stress: 600, tune: 'hard' }, 'Big power up top, lumpy idle. Needs real valve springs.'),
-    opt('c4', 'Solid Roller Race Cams', 5000, { bw: 0.33, low: 0.30, stress: 900, tune: 'hard' }, 'All top end. Needs a race valvetrain to live.')
+    opt('c4', 'Solid Roller Race Cams', 5000, { bw: 0.33, low: 0.30, stress: 900, tune: 'hard' }, 'All top end. Needs a race valvetrain to live.'),
+    opt('c_z06', 'Z06 Cam + LS6 Springs', 450, { oem: true, fpw: 1.04, fpk: 200, stress: 0, only: ['v8_57'], from: 'the 2002 Corvette Z06', snd: 1 }, 'The 2002 Z06\'s cam with the LS6 valve springs: a little more lift and a higher peak. About +4% power.'),
+    opt('c_lt1', '\'70 LT-1 Solid Lifter Cam', 500, { oem: true, fpw: 1.08, fpk: 400, low: 0.05, stress: 0, only: ['sbc350'], from: 'the 1970 Corvette LT-1', snd: 2 }, 'The LT-1\'s mechanical-lifter cam: pulls harder up top and idles with a lope. About +8% power, the peak 400 rpm higher.'),
+    opt('c_097', 'Duntov "097" Solid Cam (1957)', 400, { oem: true, fpw: 1.10, fpk: 400, low: 0.03, stress: 0, only: ['v8_283'], from: 'the 1957 Corvette', snd: 1 }, 'Zora Arkus-Duntov\'s solid-lifter cam, the one that took the 1957 dual-quad 283 from 245 to 270 hp. About +10% power, the peak 400 rpm higher.')
   ]};
   C.valvetrain = { name: 'Valvetrain', engineScaled: true, options: [
     opt('stock', 'Stock Valve Springs', 0, { vt: 0 }),
     opt('vt1', 'Beehive Valve Springs', 450, { vt: 500 }, 'Valves float 500 rpm later.'),
     opt('vt2', 'Dual Springs + Ti Retainers', 1200, { vt: 1000 }, 'Valves float 1000 rpm later.'),
     opt('vt3', 'Race Valvetrain (Shaft Rockers, Ti Valves)', 3500, { vt: 1600 }, 'Valves float 1600 rpm later.'),
-    opt('vt4', 'Pro Mod Valvetrain', 8000, { lvl: 5, vt: 2300 }, 'Valves float 2300 rpm later.')
+    opt('vt4', 'Pro Mod Valvetrain', 8000, { lvl: 5, vt: 2300 }, 'Valves float 2300 rpm later.'),
+    opt('vt_cobra', '1.7 Roller Rockers (\'93 Cobra)', 300, { oem: true, fpw: 1.02, vt: 0, only: ['v8_50'], from: 'the 1993 Mustang Cobra' }, 'The Cobra\'s aluminum roller rockers: a 1.7 ratio opens the valves further on the same cam. About +2% power (stock valve springs).')
   ]};
 
   // Bottom end: the weakest link sets what the engine survives. Each part
@@ -240,6 +265,7 @@
     opt('cbt', 'Blow-Through 950 + Boost Regulator', 1600, { lvl: 3, cfm: 950, sec: 'dp', boost: 22, blow: true, jet0: 1 }, 'A sealed carb a turbo or centrifugal blower can blow through, with a boost-referenced fuel regulator. Good to about 22 psi.'),
     opt('cblow', 'Dual 750 Blower Carbs', 2400, { lvl: 3, cfm: 1500, sec: 'dp', dual: true, boost: 22, blower: true, jet0: 1 }, 'Two carbs set up to sit on top of a Roots or screw blower: the gasser look.'),
     opt('c2x4', 'Dual Carter WCFB 4-Barrels (1957)', 1800, { cfm: 1000, sec: 'air', dual: true, jet0: 0, only: ['v8_283'] }, 'The 1957 dual-quad option (245-270 hp in period) on its factory manifold.'),
+    opt('c6pk', '440 Six Pack (Three Holley 2-Barrels)', 1900, { oem: true, cfm: 1000, sec: 'vs', jet0: 0, pw: 1.04, only: ['rb440'], from: 'the 1969-71 Six Pack Mopars' }, 'Mopar\'s three-carb setup on its aluminum intake: cruises on the center carb, the outer two open when you floor it. 390 hp advertised to the Magnum\'s 375.'),
     opt('ramjet', 'Rochester Ramjet Fuel Injection (1957)', 4000, { lvl: 3, cfm: 650, efi: 'mech', pw: 1.03, jet0: 0, only: ['v8_283'] }, 'GM\'s mechanical fuel injection, the "Fuelie" that made 283 hp from 283 cubic inches in 1957. Metered by a nozzle-and-pill setup you size like jets.'),
     opt('hilborn', 'Hilborn 8-Stack Mechanical Injection', 4500, { lvl: 4, cfm: 1800, efi: 'mech', pw: 1.015, low: 0.08, alc: true, boost: 40, blower: true, jet0: 0 }, 'A stack per cylinder and a constant-flow pump: a little more power than dual quads, a lot of top end, made for alcohol. Sits on a blower too. Sized by its pill, set like jets. Built for alcohol, and its constant-flow fuel needs a belt-driven pump.'),
     opt('tbi', 'Holley Sniper 2 Throttle-Body EFI', 1800, { lvl: 3, cfm: 1000, efi: 'tbi', fuel: 650, boost: 15, blow: true, blower: true, pw: 1.01 }, 'Bolts on where the carb was and tunes itself: no jets. Good for 650 hp (575 boosted). Needs an EFI fuel pump (Fuel Pump & Lines).'),
@@ -1302,6 +1328,12 @@
       list.push({ id: st, name: st === 'none' ? 'None (Naturally Aspirated)' : DR.FI[st].name + ' (Factory)', price: 0, desc: st === 'none' ? '' : 'Max ' + DR.FI[st].maxBoost + ' psi, feeds ~' + DR.FI[st].flow + ' hp.' });
       var fEng = inst.engine || car.engine, fCur = DR.partId('fi', inst), fCb = DR.carbOf ? DR.carbOf(inst) : null, onCarb = !!fCb && fCb.efi !== 'mpfi';
       if (st !== 'none' && DR.FI[st].type === 'turbo') { var tbf = DR.turboSpec(st, DR.ENGINES[fEng]); if (tbf && tbf.name) list[0].name = tbf.name + ' (Factory)'; }
+      // (Dec 9) a factory turbo upgrade for this engine (OEM+), first
+      Object.keys(DR.FI).forEach(function (f) {
+        var u = DR.FI[f];
+        if (!u.swap || !u.only || u.only.indexOf(fEng) < 0 || st !== (DR.ENGINES[fEng].fi || {}).part) return;
+        list.push({ id: f, name: u.name, price: u.cost, oem: true, tune: 'hard', from: u.from, group: 'Factory upgrades', desc: u.desc + ' A factory part, from ' + u.from + '.' });
+      });
       DR.FI_SHOP.forEach(function (f) {
         var u = DR.FI[f], dE = !!DR.ENGINES[fEng].diesel;
         // only the turbos that suit this engine, built (the one fitted always
@@ -1351,6 +1383,7 @@
           desc: 'What it came with: about ' + Math.round((fc.cfm || 0) * DR.CARB_HP) + ' hp of airflow.' });
         var x = Object.assign({}, o, { lvl: lvlOf(o) });
         if (o.cfm && !o.efi) x.desc += ' Flows about ' + Math.round(o.cfm * DR.CARB_HP) + ' hp.';
+        if (o.from) x.desc += ' A factory part, from ' + o.from + '.';
         return x;
       });
     }
@@ -1377,7 +1410,10 @@
         if (cat === 'fuelpump' && (fedCarb ? o.efiPump : o.carbPump)) return null;
       }
       if (rot) { var r = rot.options[i]; o = Object.assign({}, o, { name: r[0], desc: r[1] }, r[2] || {}); }
-      var x = Object.assign({}, o, { price: Math.round(o.price * mul / 50) * 50, lvl: lvlOf(o) });
+      // (Dec 9) an OEM+ part costs what it costs, whatever the engine; its gain can be per engine
+      var x = Object.assign({}, o, { price: o.oem ? o.price : Math.round(o.price * mul / 50) * 50, lvl: lvlOf(o) });
+      if (o.fpwBy && o.fpwBy[engId]) x.fpw = o.fpwBy[engId];
+      if (o.from) x.desc = (x.desc ? x.desc + ' ' : '') + 'A factory part, from ' + o.from + '.';
       if (o.hold) x.desc = (o.desc ? o.desc + ' ' : '') + 'About ' + Math.round(eng.safe * o.hold / 10) * 10 + ' hp on this engine.';
       if (cat === 'fuelpump' && o.id === 'stock' && cbE) { x.name = 'Stock Mechanical Pump'; x.desc = 'The engine-driven pump it came with.'; }
       if (o.tune === 'hard' || (o.tune === true && cat !== 'ecu')) x.desc = (x.desc ? x.desc + ' ' : '') + 'Needs an ECU tune (flash or standalone).';
@@ -1385,6 +1421,9 @@
       return x;
     }).filter(Boolean).sort(function (a, b) { return (a.price ? 1 : 0) - (b.price ? 1 : 0) || (b.only ? 1 : 0) - (a.only ? 1 : 0); });
   }
+
+  // (Dec 9) the stage a factory OEM+ cam sounds like (its `snd`), for the engine voice
+  DR.camSound = function (id) { var o = C.cams.options.filter(function (x) { return x.id === id; })[0]; return (o && o.snd) || 0; };
 
   // Whether a category applies to this car right now (e.g. clutch vs converter).
   // ---------------------------------------------------------------- engine kinds

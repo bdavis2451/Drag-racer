@@ -748,7 +748,7 @@
       var lvl = lvlOf(o), installed = o.id === curId, owned = G.ownedCount(cat, o.id), tubeOn = cat === 'weight' && DR.getOption('chassis', inst).tube, locked = tubeOn || !G.partUnlocked(cat, lvl, o.id);
       grid.appendChild(h('div', { class: 'pcard l' + lvl + (locked ? ' locked' : '') + (installed ? ' inst' : ''), onclick: function () { partModal(inst, cat, o.id); } },
         h('div', { class: 'pic' }, iconEl(DR.iconCat(cat, inst), lvl, o.id, 48)),
-        h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl]),
+        h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl] + (o.oem ? ' • Factory' : '')),
         h('div', { class: 'pname' }, o.name),
         // what it does for this car, at a glance
         !locked && !installed && DR.partApplies(cat, inst) ? gainLine(inst, cat, o.id) : null,
@@ -981,7 +981,7 @@
     }
     close = UI.modal(h('div', { class: 'col pmodal l' + lvl },
       h('div', { class: 'row', style: { alignItems: 'center' } }, h('div', { class: 'pic big' }, iconEl(cat, lvl, id, 72)),
-        h('div', { class: 'grow' }, h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl] + ' • ' + DR.catName(cat, inst)), h('div', { class: 'pix acc' }, opt.name),
+        h('div', { class: 'grow' }, h('div', { class: 'plvl' }, DR.LEVEL_NAMES[lvl] + ' • ' + DR.catName(cat, inst) + (opt.oem ? ' • Factory' : '')), h('div', { class: 'pix acc' }, opt.name),
           opt.desc ? h('div', { style: { marginTop: '4px' } }, opt.desc) : null)),
       cat === 'trans' && !inst.ai ? transBlock(inst, id, function () { close(); }) : null,
       fits && cat === 'engine' ? engineRows(S0, S1, opt) : fits ? UI.statsGrid([

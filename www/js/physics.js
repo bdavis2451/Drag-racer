@@ -557,7 +557,10 @@
     var B = clamp([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK, 0, 1);
     // (Dec 8) the car's own factory parts on a shared engine (DR.CAR_FACTORY):
     // their power factor and power-peak shift
-    var facParts = [air, intake, tb, exh, hdr, heads, cams, pist, vtrain].filter(function (p) { return p && p.factory; });
+    // (Dec 9) and bought OEM+ parts (a higher model's factory part) the same
+    // way; one that needs a tune (the CSL airbox: no air meter) gains nothing without it
+    var facParts = [air, intake, tb, exh, hdr, heads, cams, pist, vtrain].filter(function (p) { return p && (p.factory || (p.oem && (tuned || p.tune !== 'hard'))); });
+    [air, intake, heads, cams, vtrain].forEach(function (p, i) { if (p && p.oem && p.tune === 'hard' && !tuned) untuned.push([['airfilter', 'intake', 'heads', 'cams', 'valvetrain'][i], p.name + ' on the stock tune: no air meter to read, so it makes no gain']); });
     var facK = facParts.reduce(function (a, p) { return a * (p.fpw || 1); }, 1), facPk = facParts.reduce(function (a, p) { return a + (p.fpk || 0); }, 0), facTq = facParts.reduce(function (a, p) { return a + (p.ftq || 0); }, 0);
     var bg = e.bg || 1.3, bp = e.bp || e.pk + 1000;
     var pkB = e.pk + facPk + (bp - e.pk) * B;
@@ -689,7 +692,10 @@
       if (ai) {
         if (fiU.price && !e.diesel) S.maxBoost = Math.round(S.maxBoost * gate.gate * 2) / 2;   // rival builds: the old gate model
       } else {
-        var fSpring = oem && e.fi ? Math.round(e.fi.boost * 0.7 * 2) / 2 : 0;
+        // (Dec 9) an OEM+ turbo (fiU.swap) runs its donor car's factory boost once tuned
+        var fb = fiU.swap ? fiU.boost : e.fi ? e.fi.boost : 0;
+        S.factoryBoost = fb;
+        var fSpring = oem && e.fi ? Math.round(fb * 0.7 * 2) / 2 : 0;
         // (an external gate's spring is the player's pick: Setup, Wastegate Spring)
         var wsI = gate.ext && inst.tune && inst.tune.wgSpring != null ? clamp(Math.round(inst.tune.wgSpring), 0, DR.WG_SPRINGS.length - 1) : null;
         // (owner's bug, Dec 8) any external gate takes a spring, on a factory
@@ -711,7 +717,7 @@
           if (wsI != null && wsI > S.wgMaxI) wsI = S.wgMaxI;
         }
         var spring = wsI != null && S.wgExt ? DR.WG_SPRINGS[wsI] : Math.max(gate.spring || 7, fSpring), ctrl = gate.ctrl || 'none', top;
-        if (oem && (DR.partId('wastegate', inst) === 'stock' || e.diesel)) { ctrl = 'ecu'; spring = fSpring; top = tuned ? e.fi.boost * 1.4 : e.fi.boost; }
+        if (oem && (DR.partId('wastegate', inst) === 'stock' || e.diesel)) { ctrl = 'ecu'; spring = fSpring; top = tuned ? fb * 1.4 : e.fi.boost; }
         // a diesel turbo runs what the fuel drives it to (gate-less or
         // set high): the turbo's own limit
         else if (e.diesel) { ctrl = 'ebc'; spring = 0; top = comp; }
@@ -1086,7 +1092,7 @@
   DR.tuneDefaults = function (inst, S) {
     var tr = DR.TRANS[S.transId];
     var auto = tr.type === 'auto';
-    var fiDef = S.eng.fi && S.fiId === S.eng.fi.part ? S.eng.fi.boost : S.diesel ? S.maxBoost : Math.min(8, S.maxBoost);
+    var fiDef = DR.FI[S.fiId] && DR.FI[S.fiId].swap ? Math.min(DR.FI[S.fiId].boost, S.maxBoost) : S.eng.fi && S.fiId === S.eng.fi.part ? S.eng.fi.boost : S.diesel ? S.maxBoost : Math.min(8, S.maxBoost);
     return {
       boost: fiDef,
       wgSpring: DR.WG_SPRINGS ? DR.WG_SPRINGS.indexOf(10) : 2,   // (an external gate: 10 psi to start)
@@ -1375,7 +1381,7 @@
     } else if (w.spring == null) {
       out.push('The turbo makes up to ' + S.maxBoost + ' psi.');
     } else {
-      if (w.ctrl === 'ecu') out.push('Factory turbo: the ECU holds ' + S.eng.fi.boost + ' psi' + (S.tuned ? ', and your flash lets it run up to ' + w.ctrlMax + ' psi.' : '. A flash lets it run about 40% more; a boost controller works too.'));
+      if (w.ctrl === 'ecu') out.push('Factory turbo: the ECU holds ' + (S.tuned && S.factoryBoost ? S.factoryBoost : S.eng.fi.boost) + ' psi' + (S.tuned ? ', and your flash lets it run up to ' + w.ctrlMax + ' psi.' : '. A flash lets it run about 40% more; a boost controller works too.'));
       else {
         out.push('Wastegate spring: ' + w.spring + ' psi. The gate opens at spring pressure, so that is the least boost it runs.' + (S.wgExt ? ' Swap it in Setup (Wastegate Spring, 5 to ' + DR.WG_SPRINGS[S.wgMaxI != null ? S.wgMaxI : DR.WG_SPRINGS.length - 1] + ' psi' + (S.wgMaxI != null && S.wgMaxI < DR.WG_SPRINGS.length - 1 && S.wgCapWhy ? ': ' + S.wgCapWhy + ' takes no more' : '') + ').' : ''));
         out.push(w.ctrl === 'none' ? 'No boost controller: boost stays at the spring. A manual controller doubles it; an electronic one goes to the turbo\'s limit.' :
