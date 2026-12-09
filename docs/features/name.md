@@ -80,3 +80,4 @@ README and CLAUDE.md titles. Kept: Pixel Dragway, `pixeldrag_save_v1`,
 logo fits: 504 px wide on the small phone), rivals identical, no errors.
 
 - **Dec 9 update (owner):** "Build Season for now with the tag line drag & drive on the in game screen": the title-screen tagline is now DRAG & DRIVE (was BUILD • TUNE • RACE). Checked at 667x375.
+- **Reversed (owner, Dec 9):** the DRAG & DRIVE message was an old one sent late ("ignore that whole message"): the tagline is BUILD • TUNE • RACE again.
