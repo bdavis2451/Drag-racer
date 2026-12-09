@@ -37,7 +37,7 @@ if os.path.exists(three):
 body = re.search(r'<body>(.*?)<script', html, re.S).group(1).strip()
 
 if fragment:
-    page = '<title>Pixel Drag</title>\n<style>\n' + css + '\n</style>\n' + body + '\n<script>\n' + js + '\n</script>\n'
+    page = '<title>Build Season</title>\n<style>\n' + css + '\n</style>\n' + body + '\n<script>\n' + js + '\n</script>\n'
 else:
     head = re.search(r'<head>(.*?)</head>', html, re.S).group(1)
     head = re.sub(r'\s*<link rel="(stylesheet|manifest|icon)"[^>]*>', '', head)
