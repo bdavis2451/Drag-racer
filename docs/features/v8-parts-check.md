@@ -1,7 +1,7 @@
 # The LS3 / L99, LS7 and Coyote parts check (Dec 12: research and plan; no code)
 
 ## Status
-Researched and measured; plan below, waiting on the owner's yes.
+Approved Dec 12 (all three); building. Imports researched next (below).
 
 ## The owner's words
 Dec 9 (BACKLOG, "maybe"): the same realism check as the LS1's for the LS3 /
@@ -75,3 +75,32 @@ from their level. The rivals snapshot is re-baselined only for them.
 ## Questions for the owner
 1. Which engines: LS3 / L99, LS7, Coyote (all recommended)?
 2. The import engines (S2000, Integra, M3): research them next, or leave?
+
+## Owner's answers (Dec 12)
+- **All three engines:** LS3 / L99 (factor 2.0), LS7 (2.5), Coyote (2.5).
+- **The import engines: research them next.**
+
+## The imports (research Dec 12)
+**Real dyno reports** (forum dyno sheets, MotoIQ's project E46 M3):
+- **S2000 F20C:** full bolt-ons and a tune +20-40 whp (≈ +10-18%), the
+  intake and tune the biggest; headers mostly mid-range; no cam data.
+- **Integra Type R B18C:** about 165-170 whp stock to 190-200 with
+  bolt-ons and a tune (≈ +15-20%); cams more.
+- **M3 S54:** about 290 whp stock; headers, intake and tune nearly +40
+  (≈ +13%); cams rare.
+
+**The game today vs factor 2** (street combo; the bolt-ons alone in
+brackets):
+
+| Engine | Today | Factor 2 |
+| --- | --- | --- |
+| S2000 | +7% (+2%) | +15% (+4%) |
+| Integra | +9% (+3%) | +18% (+5%) |
+| M3 | +7% (+2%) | +15% (+4%) |
+
+**Full-build ceilings** (S2000 288 hp, Integra 243, M3 400): the M3's
+matches real NA builds. The Hondas' look low next to real built engines
+(cams, ITBs), but that data is thin.
+
+**Proposal:** factor 2 for all three, ceilings unchanged, rivals kept to
+their times.
