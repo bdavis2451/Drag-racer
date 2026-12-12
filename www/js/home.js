@@ -373,7 +373,7 @@
           row('Career ended', go.at ? DR.Cal.fmt(go.at, { long: true }) : ''),
           h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px', marginTop: '6px', flexWrap: 'wrap' } },
             btn('Restore a backup', function () { UI.show(UI.Settings, UI.GameOver); }),
-            btn('Start a new career', function () { UI.show(UI.Starter); }, 'primary')))));
+            btn('Start a new career', function () { if (DR.RayBuilds) DR.RayBuilds.start(); else UI.show(UI.Starter); }, 'primary')))));
   };
   // a finished career stays finished: every screen but these leads back here
   var show0 = UI.show;

@@ -2,6 +2,29 @@
 
 Short notes for testing, newest first.
 
+## Ray's builds: a taste of a big build before you start
+
+- **A new game now opens in Uncle Ray's shop.** The night before you
+  start, he takes you out in two of his own builds:
+  - **one quarter-mile pass at night in his '68 Nova:** a turbo LS3 on E85,
+    about 800 hp, a 9.5-second street car. Ray's ECU eases it off the line
+    and holds the tire spin, so even full gas the whole way runs a 9.
+  - **two laps of Pixel Raceway in his C5 Corvette,** right at the top of
+    Sport (B), with the racing line and driving help on.
+  Then you pick your own car and the street start begins as before.
+  "Skip to your car" skips it at any step.
+- **His two cars stay as your goals:** a "Ray's builds" chip in the garage
+  (tap it for both goals and where you stand). He texts when your own car
+  runs a 9 in the quarter, and when it rates Sport (B) or quicker on the
+  circuit.
+- **Older saves are unchanged** (no opening, no goals). Starting over keeps
+  your old save untouched until you pick the new car: back out to the title
+  and it's still there.
+- **Try:** New Game on the title. Follow the burnout coaching, hold the
+  gas, LAUNCH on green; then the two laps. **Look out for:** a pass that
+  isn't a 9, anything in the opening that changes your old save, the chip
+  and the texts.
+
 ## A tune gets the most from your bolt-ons; the S2000, Integra and M3 wake up
 
 - **On the stock ECU, bolt-ons now give about two-thirds of their gain**

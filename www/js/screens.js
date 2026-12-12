@@ -27,8 +27,10 @@
         h('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap' } },
           s.started ? btn('Continue', function () { UI.show(UI.Garage); }, 'primary') : null,
           btn(s.started ? 'New Game' : 'Start Career', function () {
-            if (s.started) UI.confirm('Start over? Your garage and money will be lost.', function () { UI.show(UI.Starter); });
-            else UI.show(UI.Starter);
+            // (owner, Dec 12) a new game opens with Ray's builds (raybuilds.js), then the car pick
+            var go = function () { if (DR.RayBuilds) DR.RayBuilds.start(); else UI.show(UI.Starter); };
+            if (s.started) UI.confirm('Start over? Your garage and money will be lost.', go);
+            else go();
           }, s.started ? '' : 'primary'),
           btn('Guide', function () { UI.show(UI.Guide, UI.Title); }),
           btn('Settings', function () { UI.show(UI.Settings, UI.Title); }))));
@@ -54,6 +56,8 @@
             G.newGame(id);
             // a new game starts on the street (streetstart.js)
             if (DR.StreetStart) { DR.StreetStart.begin(); UI.toast('Welcome to the street! You have ' + DR.money(G.state.money) + '. Your first races: Race > Street.'); }
+            // Ray's two cars become your goals (raybuilds.js)
+            if (DR.RayBuilds) DR.RayBuilds.begin();
             else UI.toast('Welcome to the strip! You have ' + DR.money(G.state.money) + ' to spend.');
             UI.show(UI.Garage);
           }, 'go'))));

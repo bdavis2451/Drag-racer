@@ -59,14 +59,32 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
   - **Done Dec 12: circuit rivals' skill grows with the career** (Club 3%,
     Touring 2%, Sport 1%, GT 0.5% slower rivals, today's field from GT Pro;
     `docs/features/circuit-skill-curve.md`).
-  - **Building: Ray's builds** (approved Dec 12: before the car pick, a
-    9.5 turbo-LS '68 Nova and a C5 Corvette at the Sport limit, milestones
-    by Ray's text; `docs/features/big-build-taste.md`). Asked: older saves.
-  - **A taste of a big build at the start:** throw the player into a crazy
-    build or two early (not top tier: about a 9-second drag car and a B-class
-    circuit car), and weigh it against the first street races that unlock
-    the drag and circuit careers, or combine the two well
-    (`docs/features/career-rework.md` has the street start).
+  - **Found Dec 12 night, waiting on the owner (touches rivals): the street
+    estimate's launch.** The ideal-driver pass (`DR.simulate`, used by
+    `G.estimate` for street matchups, the street start's fit and the street
+    rivals' times) launches every car at its tune's fixed launch rpm. On a
+    street surface a small power gain can tip the tires into wheelspin, so
+    the estimate reads slower after an upgrade. Example (scratchpad
+    `ss/hachi2.js`), AE86 street eighth:
+    - stock 10.23 (spin 0.02);
+    - + shorty headers 10.28 (spin 0.35);
+    - + the flash 10.41 (spin 0.75; 60 ft 2.26 to 2.46);
+    - its quarter on the strip improves 15.94 to 15.63.
+    Fix idea: the estimate tries a few launch rpms (as a good driver would)
+    and keeps the best. Street rivals' times would move, so they'd be rebuilt
+    to keep them (rival tool).
+  - **Checked Dec 12 night: the street start's night 2 fit and the tune rule.**
+    The fit assumes 0.08 s from "a few bolt-ons" (`SS.BOLTONS`). Measured on
+    every starter (scratchpad `ss/bolt.js`; cold air + cat-back + shorty
+    headers in the street eighth):
+    - on the stock ECU, EFI cars gain 0.02-0.12 s and carb cars 0.17-0.27 s;
+    - with the flash (opened with them), 0.11-0.30 s.
+    The two-thirds rule moved the untuned case by about 0.01 s against the
+    "about even" racer. Left as is.
+  - **Done Dec 12: Ray's builds** (a new game opens with a night pass in
+    Ray's 9.5 turbo-LS '68 Nova and two laps in his Sport-class C5, then the
+    car pick; his cars stay as goals with a text for each; new games only;
+    `docs/features/big-build-taste.md`).
 
 
 - **The owner's order (Dec 1):** flesh out the car list fully (the 30 new

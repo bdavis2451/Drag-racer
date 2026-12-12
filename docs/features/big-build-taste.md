@@ -1,7 +1,7 @@
 # A taste of a big build at the start (Dec 12: research and plan; no code)
 
 ## Status
-**Approved Dec 12; building** (after the tune / imports round).
+**Built Dec 12** (worktree `/home/user/dr-ray`, branch `ray`; tests, then ship).
 
 ## The owner's words (Dec 9)
 "I'd like to throw the player into a crazy build or 2 in the beginning of
@@ -89,6 +89,59 @@ Each event opens the first upgrades of a part group.
 2. **Ray's cars:** the turbo LS '68 Nova (9.5) and a built C5 Corvette.
 3. **Milestones:** Ray's text only (no reward).
 4. **Older saves:** nothing (new games only).
+
+## Build notes (Dec 12)
+- **`www/js/raybuilds.js`** (new, after streetstart.js):
+  - Ray's two cars `RB.CARS`, built as cars you drive (a real tune, fuel,
+    internals and cage; a rival build would count as tuned on its own);
+  - the opening `UI.RayBuilds`: intro, the Nova, the C5, the end, each with
+    "Skip to your car";
+  - the goals: `C().ray` = { on, nine, sport }, the garage chip and its card,
+    Ray's texts `ray9` / `raySport`, checked on every screen change.
+- **The cars:**
+  - **'68 Nova:** 6.2 LS3, 6266 turbo, E85, forged pistons and rods, race
+    ECU (ecu3), TH400 with a transbrake, drag radials on beadlocks, roll bar,
+    about 800 hp. Ideal pass 9.34.
+    - The help (tune): 60% launch throttle, full in 1 s, traction control
+      at 18% slip, rear rebound 8.
+    - A newcomer holding full gas from the tree to the stripe, after the
+      coached burnout: 9.53-9.85 in 8 passes. Without the help, 12-13 s of
+      tire smoke; a long burnout overheats the radials (about 10.4).
+  - **C5:** LS1 with cold air, long tubes, a cat-back and a tune (402 hp),
+    coilovers, sport shocks and bars, LSD, 18x11 forged wheels on rolled
+    fenders, 285 Performance tires, the spare and jack out. Rates Sport (B)
+    595, a 94.2 s ideal lap.
+- **`race.js`** (`cfg.ray`):
+  - Ray's tip at the tree (nothing saved);
+  - his label on the plate and banner;
+  - his word leads the slip;
+  - the slip's buttons ("Next: the Corvette", "Run Again") and the way back;
+  - it always shifts itself;
+  - it never breaks (no failure roll, no tire-shake axle).
+  - The pass runs at night (`night: true`).
+- **`drive3d.js`:** `DR.Drive.open(inst, track, tour)`, where tour is
+  `{ laps, title, say, done }`. It counts the laps (clean or not), keeps no
+  records, ends with a box of the laps and Ray's word, and Exit hands back
+  what was driven.
+- **Saves:**
+  - nothing is saved while the opening runs (a `G.save` wrapper);
+  - a loaded save (start over, or game over) is held aside and the opening
+    runs on a blank state;
+  - the title gives the held save back; the car pick's new game drops it.
+- **Entry points:**
+  - Title > Start Career / New Game, and Game Over > Start a new career,
+    open `RB.start`;
+  - the car pick's Choose calls `RB.begin` (after the street start's begin).
+- **Guide:** the street start page's first paragraph.
+- **Test:** `tools/tests/start/ray.js` (in both suites) covers:
+  - the cars;
+  - the whole opening through the UI: a coached burnout, a full-gas pass
+    under 10.3 s, and the two laps on the debug autopilot;
+  - nothing saved; the car pick;
+  - the chip and card, both texts once each, the chip gone after both;
+  - an older save gets nothing;
+  - a held save comes back at the title, its disk copy untouched;
+  - a game-over save; skipping.
 
 ## Sources
 - TV Tropes, Need for Speed Underground, "A Taste of Power":

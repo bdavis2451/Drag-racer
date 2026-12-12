@@ -1456,3 +1456,9 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .tinside { margin-top: 6px; }
 .tinside > summary { cursor: pointer; list-style: none; color: var(--accent); }
 .tinside > summary::-webkit-details-marker { display: none; }
+/* Ray's builds (raybuilds.js): the opening before the car pick, and his goals in the garage */
+.raybuilds .rayside { width: 250px; gap: 5px; }
+.raybuilds .rayline { font-size: 11px; line-height: 1.45; }
+.raybuilds .raybtns { gap: 10px; }
+.gwrap.hub .gstatus.gray { box-shadow: var(--edge), inset 0 0 0 3px #6e5a1a; cursor: pointer; }
+.raygoal { padding: 6px 0; border-top: 1px solid #3b3f4c; }

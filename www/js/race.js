@@ -514,7 +514,7 @@
     function setMsg(m, sub) { msgEl.textContent = m || ''; subEl.textContent = sub || ''; }
     var estLine = '';
     if (testDrive) estLine = 'TEST DRIVE • ';
-    var vsLine = opp ? 'VS ' + opp.label : 'TEST & TUNE';
+    var vsLine = opp ? 'VS ' + opp.label : cfg.ray ? cfg.ray.label : 'TEST & TUNE';
     infoEl.innerHTML = '';
     setMsg(vsLine, opp ? (cfg.mode === 'street' ? 'Bet: ' + DR.money(cfg.bet) + ' • ' : cfg.mode === 'career' ? DR.EVENT_TYPES[cfg.ev.type].name + (DR.multiRound(cfg.ev) ? ' round ' + (cfg.round + 1) + '/' + cfg.ev.opps.length : '') + ' • Prize: ' + DR.money(cfg.reward) + ' • ' : '') + 'Hold GAS to do your burnout.' : 'Hold GAS to do your burnout.');
     // a heat-soaked engine knocks sooner: say so when it costs this build
@@ -618,6 +618,8 @@
       heat = heat || {};
       var cond = cfg.cond || DR.Race.cond(cfg);
       var sim = new DR.Sim(S, { grip: (cfg.grip || 1) / DR.Race.SURF_BASE[cond.surface], cond: cond, engHeat: heat.eng, nosP: heat.nosP, shakeRnd: 0.6 + Math.random() * 0.8, dist: cfg.dist, tireT: cond.trackT + 4, failAt: fail.failAt, failType: fail.failType });
+      // (owner, Dec 12) Ray's Nova (raybuilds.js) never breaks: a taste, not a bill
+      if (cfg.ray) { sim.failAt = 0; sim.failType = ''; sim.shakeRolled = true; }
       return { inst: inst, S: S, sim: sim, lane: lane, label: label, cond: cond, grip: (cfg.grip || 1) / DR.Race.SURF_BASE[cond.surface], spr: DR.carSprite(DR.carLook(inst)), off: BOX_X, wheelAng: 0, burn: 0, voice: null, burnT: 0,
         box: 'box', rollT: 0, waitT: 0.6 + Math.random() * 1.2 };
     }
@@ -664,6 +666,15 @@
     // (the race waits while it's up)
     var tipOpen = false;
     function launchTip() {
+      // (owner, Dec 12) Ray's word before a pass in his Nova (raybuilds.js): once, nothing saved
+      if (cfg.ray && cfg.ray.tip && !cfg.ray.tipped) {
+        cfg.ray.tipped = true; tipOpen = true; input.gasHeld = false; input.gas = 0;
+        var closeR = UI.modal([h('h2', {}, cfg.ray.tipHead || 'RAY'), cfg.ray.tip.map(function (t) { return h('p', {}, t); }),
+          h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, btn('Got it', function () { doneR(); }, 'primary'))]);
+        var doneR = function () { closeR(); tipOpen = false; input.act = false; last = performance.now(); };
+        return;
+      }
+      if (cfg.ray) return;
       var seen = G.state.tips || (G.state.tips = {});
       // the first race with a manual valve body: it won't shift itself now
       if (S.mvb && !settings.autoShift && !seen.mvb && !drvAI && !testDrive && (seen.launch || (G.state.stats && G.state.stats.races > 0))) {
@@ -835,7 +846,7 @@
         }
         // auto-shift (setting; an automatic shifts itself, unless it has a
         // manual valve body); never in the first moments of the launch
-        if ((settings.autoShift || (you.S.trType === 'auto' && !you.S.mvb)) && you.sim.launched && you.sim.t > 0.6 && !you.sim.shifting && you.sim.sinceShift > 0.25) {
+        if ((settings.autoShift || cfg.ray || (you.S.trType === 'auto' && !you.S.mvb)) && you.sim.launched && you.sim.t > 0.6 && !you.sim.shifting && you.sim.sinceShift > 0.25) {
           var Sy = you.S, line = you.sim.ww * Sy.ratios[you.sim.gear] * Sy.fd * 30 / Math.PI;
           var trig = Sy.trType === 'auto' ? Math.max(line / 0.95, you.sim.rpm() >= Sy.limit - 60 ? you.sim.rpm() : 0) : you.sim.locked ? you.sim.rpm() : line;
           if (trig >= Sy.tune.shiftRpm) you.sim.shiftUp();
@@ -1016,7 +1027,7 @@
       var qOn = dashQ.gone ? 'none' : ''; if (dashQ.style.display !== qOn) dashQ.style.display = qOn;
       // the plate: matchup, clock, red light
       var lines = [];
-      lines.push('<span class="dim">' + (opp ? 'VS ' : '') + '</span>' + (opp ? opp.label : testDrive ? 'TEST DRIVE' : 'TEST &amp; TUNE'));
+      lines.push('<span class="dim">' + (opp ? 'VS ' : '') + '</span>' + (opp ? opp.label : cfg.ray ? cfg.ray.label : testDrive ? 'TEST DRIVE' : 'TEST &amp; TUNE'));
       if (greenAt !== null) {
         var el = sim.finished ? sim.et : sim.etStart !== null ? sim.time - sim.etStart : 0;
         lines.push('<span class="clock">' + el.toFixed(3) + '</span>');
@@ -1171,6 +1182,7 @@
       }
       if (cfg.mode === 'career' && win === false && cfg.pinks && !testDrive) pinkLost = true;
       if (damaged && testDrive) { notes.push(['dim', 'Good thing it was a test drive.']); damaged = null; }
+      var rayNote = cfg.ray && cfg.ray.say ? ['acc', cfg.ray.say(you.sim.finished && !redLight ? you.sim.et : null)] : null;
       if (dsA && you.sim.launched) { var dl = dsA.line(you.sim); if (dl) notes.push(['acc', 'Data: ' + dl]); }
       // lost to big wheelspin: point at the traction-control ECU (or at it
       // being switched off)
@@ -1236,6 +1248,8 @@
       var tips = (tipNote ? [{ note: tipNote }] : []).concat(lossTip ? [{ note: ['bad', lossTip] }] : []);
       leads = leads.concat(win === false ? tips.concat(progress) : progress.concat(tips));
       if (notes.length && notes[0][1] === 'New personal best!') leads.push({ note: notes[0] });
+      // Ray's word on his Nova's pass leads the slip (raybuilds.js)
+      if (rayNote) leads.unshift({ note: rayNote });
       var lead = leads[0] || null;
       // the wear box: up front only when something's worn (a warning)
       var wearEl = !testDrive && !carGone ? (function () { var wb = UI.wearBox(inst, function () { var nb = UI.wearBox(inst); wb.parentNode.replaceChild(nb, wb); wb = nb; }); return wb; })() : null;
@@ -1283,6 +1297,9 @@
           var det = h('div', { class: 'slipdet' }, detail), more = h('button', { class: 'pmore slipmore', onclick: function () { var on = det.classList.toggle('open'); more.textContent = on ? 'Less ▴' : 'Details ▾'; } }, 'Details ▾');
           return h('div', { class: 'col' }, more, det);
         })() : null,
+        cfg.ray ? h('div', { class: 'col' },
+          btn(cfg.ray.next, function () { cfg.ray.go(you.sim.finished && !redLight ? you.sim.et : null); }, 'primary'),
+          btn('Run Again', function () { DR.Race.start(cfg); })) :
         testDrive ? h('div', { class: 'col' },
           btn('Back to Dealer', function () { UI.show(UI.Dealer); }, 'primary'),
           btn('Run Again', function () { DR.Race.start(cfg); })) :
@@ -1353,7 +1370,7 @@
       if (!testDrive && !drvAI && (you.sim.shakeMax || 0) > 0.5 && !(G.state.tips || {}).shake) setTimeout(shakeTip, 900);
       controls.style.display = 'none';
       slipEl = slip;
-      root._back = testDrive ? function () { UI.show(UI.Dealer); } : evBack ? evBack.go : function () { UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career'); };
+      root._back = cfg.ray ? cfg.ray.back : testDrive ? function () { UI.show(UI.Dealer); } : evBack ? evBack.go : function () { UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career'); };
     }
 
     // unlocks as chips under three small headings, with "+N more" past a few
@@ -1374,7 +1391,8 @@
     function quit() {
       if (you.sim.launched && cfg.mode === 'street' && !resultShown) {
         UI.confirm('Leaving now forfeits your ' + DR.money(cfg.bet) + ' bet. Quit?', function () { G.earn(-cfg.bet); G.state.stats.races++; if (cfg.stTier && DR.Street) DR.Street.raced(cfg.stTier, false, cfg.stSlot); if (cfg.crew && DR.Street) DR.Street.crewResult(cfg.crew, false); G.save(); UI.show(UI.RaceMenu, 'street'); });
-      } else if (testDrive) UI.show(UI.Dealer);
+      } else if (cfg.ray) cfg.ray.back();
+      else if (testDrive) UI.show(UI.Dealer);
       else UI.show(UI.RaceMenu, cfg.mode === 'test' ? 'test' : cfg.mode === 'street' ? 'street' : 'career');
     }
 

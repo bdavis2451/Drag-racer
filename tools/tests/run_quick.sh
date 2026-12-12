@@ -19,7 +19,7 @@ if cmp -s snapai_base.txt $O/snapai.txt; then echo "rivals snapshot identical" >
 run() { local n=$(echo "$1" | tr '/' '_'); timeout 900 node $1.js > $O/$n.txt 2>&1; echo "$1 exit $? errs: $(grep -ciE 'pageerror|console' $O/$n.txt)"; }
 # lane A: the circuit career (not the 3D Hot Lap), the street start, the refinement tests
 laneA() {
-  for t in circuit/c1a circuit/c2a circuit/c3a circuit/c3ui circuit/c4a circuit/c4ui start/ss1 start/ss2 start/ss3 \
+  for t in circuit/c1a circuit/c2a circuit/c3a circuit/c3ui circuit/c4a circuit/c4ui start/ss1 start/ss2 start/ss3 start/ray \
            refine/r1a refine/r1b refine/r2 refine/r3 refine/ideas refine/fixes refine/carb refine/spares refine/ladder refine/drawthru refine/boost refine/classes refine/trans refine/engines refine/oem refine/smallshot refine/tunebolt; do run $t; done > $O/laneA.txt
 }
 # lane B: the controller, the tire shop, the wheel sets, the drag side (one pass variant)

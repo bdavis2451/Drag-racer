@@ -49,6 +49,14 @@ What's what:
   with a hired drag driver, night sprint 1 driven in 3D on the autopilot, K
   and CAR to calibrate; probe.js every starter's fitted racers and Danny's
   sprint wins, for the balance pass).
+- `start/ray.js`: Ray's builds (big-build-taste.md):
+  - the two cars (tuned, safe, the Nova's estimate, the C5's B rating);
+  - the opening through the UI: a coached burnout and a full-gas pass in
+    the Nova (a 9), the C5's two laps on the debug autopilot (3D,
+    swiftshader), nothing saved;
+  - the car pick, the garage chip and card, Ray's two texts;
+  - an older save (nothing), a held save on start over (disk untouched,
+    back at the title), a game-over save, skipping.
 - `wsets/`: two sets of wheels and tires (ws1 the model: an old save, the
   circuit set fitted from the shop, the circuit side reading it, the race
   rule, the swap yourself and at the shop, wear and pressure per set, a set

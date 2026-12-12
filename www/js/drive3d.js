@@ -700,9 +700,12 @@
 
   // ---------------------------------------------------------------- open
   // the test drive: inst on a track (Pixel Raceway in step 1)
-  D.open = function (inst, trackId) {
+  // tour (owner, Dec 12: Ray's builds, raybuilds.js): a set number of laps
+  // in a car that isn't yours, then the times back: { laps, title, say,
+  // done(times) } (no records kept; Exit hands back what was driven)
+  D.open = function (inst, trackId, tour) {
     if (!inst) return;
-    loadThree(function () { try { start(inst, trackId || 'pixel'); } catch (e) { console.error(e); UI.toast('The test drive couldn\'t start.'); } });
+    loadThree(function () { try { start(inst, trackId || 'pixel', null, tour || null); } catch (e) { console.error(e); UI.toast('The test drive couldn\'t start.'); if (tour && tour.done) tour.done([]); } });
   };
 
   // a career race you drive (team.js T.enter with { self: true }), or your
@@ -722,7 +725,8 @@
     loadThree(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } });
   };
 
-  function start(inst, trackId, race) {
+  function start(inst, trackId, race, tour) {
+    if (tour) tour.times = [];
     var track = DR.TRACKS[trackId], S = G.spec(inst), lap = DR.lapSim(inst, track, S);
     var P = D.carParams(inst, S), geo = D.trackGeo(track), gh = D.ghostOf(track, lap), set = cfg();
     var paintHex = DR.carLook(inst).color || '#c03030';
@@ -1116,8 +1120,24 @@
     restart();
     var best = D.bestDriven(inst, trackId);
     function flash(t, cls) { hMsg.textContent = t; hMsg.className = 'drvmsg show ' + (cls || ''); msgT = 2.5; }
+    // a tour's end: the laps, a word, and on (the car stops where it is)
+    function tourEnd() {
+      paused = true; soundSet(false);
+      var box = h('div', { class: 'drvmenu drvres' });
+      box.appendChild(h('div', { class: 'drvmhead' }, tour.title + ' • ' + track.name));
+      box.appendChild(h('table', { class: 'trktab' }, tour.times.map(function (t, i) { return h('tr', {}, h('td', { class: 'acc' }, 'Lap ' + (i + 1)), h('td', { class: 'num' }, fmt(t))); })));
+      if (tour.say) box.appendChild(h('div', { class: 'gsmall acc' }, tour.say));
+      box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { close(); if (tour.done) tour.done(tour.times.slice()); } }, 'Continue')));
+      root.appendChild(box);
+    }
     function onLapDone(L) {
       if (race) { flash('Lap ' + fmt(L.t), ''); return; }
+      // a tour: count the laps (clean or not), then the end box
+      if (tour) {
+        tour.times.push(L.t);
+        if (tour.times.length < tour.laps) { flash('Lap ' + tour.times.length + ' ' + fmt(L.t) + ' • ' + (tour.laps - tour.times.length) + ' to go', ''); return; }
+        tourEnd(); return;
+      }
       var rec = drvRecs(trackId), old = rec[inst.uid];
       if (!L.valid) { flash('Lap ' + fmt(L.t) + ' doesn\'t count: off the track', 'bad'); return; }
       if (L.rewound) { flash('Lap ' + fmt(L.t) + ': rewound, so it doesn\'t count', ''); return; }
@@ -1190,10 +1210,10 @@
         }
         // the buttons first, so they show without scrolling on a phone
         var done = race && race.result;
-        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (hot ? 'HOT LAP • ' : race ? 'RACE • ' : 'TEST DRIVE • ') + track.name),
-          done || watch ? null : h('button', { class: 'btn small', onclick: function () { restart(); closeMenu(); } }, 'Restart'),
+        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (hot ? 'HOT LAP • ' : race ? 'RACE • ' : tour ? tour.title + ' • ' : 'TEST DRIVE • ') + track.name),
+          done || watch ? null : h('button', { class: 'btn small', onclick: function () { restart(); if (tour) tour.times = []; closeMenu(); } }, 'Restart'),
           h('button', { class: 'btn small', onclick: function () {
-            if (!race || race.result) { close(); return; }
+            if (!race || race.result) { close(); if (tour && tour.done) tour.done(tour.times.slice()); return; }
             // (owner, Dec 8) leaving a watched race: it runs on fast to the flag
             if (watch) { en.skip = true; buildCo(); closeMenu(); return; }
             asking = true; render();

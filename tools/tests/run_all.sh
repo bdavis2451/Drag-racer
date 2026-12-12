@@ -22,7 +22,7 @@ for t in c1a c2a c3a c3ui c4a c4ui hot; do
   timeout 1500 node circuit/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the street start (a new game's first races) and the first-time cards
-for t in ss1 ss2 ss3; do
+for t in ss1 ss2 ss3 ray; do
   timeout 1500 node start/$t.js > out/$t.txt 2>&1; echo "$t exit $? errs: $(grep -ciE 'pageerror|console' out/$t.txt)" >> out/all.txt
 done
 # the refinement pass
