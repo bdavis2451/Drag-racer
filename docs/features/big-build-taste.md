@@ -1,7 +1,7 @@
 # A taste of a big build at the start (Dec 12: research and plan; no code)
 
 ## Status
-Researched; plan below, waiting on the owner's answers.
+**Approved Dec 12; building** (after the tune / imports round).
 
 ## The owner's words (Dec 9)
 "I'd like to throw the player into a crazy build or 2 in the beginning of
@@ -83,6 +83,12 @@ Each event opens the first upgrades of a part group.
    part for the car that got there)?
 4. **Older saves:** a one-time "Ray's builds" test drive from the garage,
    or nothing?
+
+## Owner's answers (Dec 12)
+1. **Where:** before the car pick.
+2. **Ray's cars:** the turbo LS '68 Nova (9.5) and a built C5 Corvette.
+3. **Milestones:** Ray's text only (no reward).
+4. **Older saves:** nothing (new games only).
 
 ## Sources
 - TV Tropes, Need for Speed Underground, "A Taste of Power":

@@ -1,7 +1,7 @@
 # The tune and the bolt-ons; the import engines (Dec 12: research and plan; no code)
 
 ## Status
-Researched and measured; plan below, waiting on the owner's answers. Round 2
+**Approved Dec 12; building.** Round 2
 of the parts check (`v8-parts-check.md`: the V8s shipped first).
 
 ## The owner's words (Dec 12)
@@ -59,11 +59,13 @@ what they have left.
 - **A tune** (Street Tune Flash, Standalone or Race ECU) gets the full gain.
 - **What it changes:**
 
-| Car | Tune alone | Bolt-ons, stock tune | Bolt-ons + tune |
-| --- | --- | --- | --- |
-| Camaro SS (LS3) | +2.7% | +6.6% (was +9.6%) | +12.6% (same) |
-| Mustang GT (Coyote) | +2.2% | +5.5% (was +8.2%) | +10.5% (same) |
-| C5 Corvette (LS1) | +3.6% | +8.7% (was +13.1%) | +16.7% (same) |
+| Car | Tune alone | Bolt-ons, stock tune | Bolt-ons + tune | The tune adds on bolt-ons |
+| --- | --- | --- | --- | --- |
+| Camaro SS (LS3) | +2.7% | +6.5% (was +9.6%) | +12.6% (same) | +5.7% (was +2.7%) |
+| Mustang GT (Coyote) | +2.2% | +5.5% (was +8.2%) | +10.5% (same) | +4.7% (was +2.1%) |
+| C5 Corvette (LS1) | +3.6% | +8.7% (was +13.1%) | +16.7% (same) | +7.3% (was +3.2%) |
+
+(Bolt-ons: long tubes, cat-back, cold air.)
 
 - **Unchanged:**
   - **Carbureted engines:** jetting the carb is their tune.
@@ -90,8 +92,8 @@ what they have left.
 | Engine | Factor | Ceiling | Tune | Bolt-ons + tune | Street combo | Full NA |
 | --- | --- | --- | --- | --- | --- | --- |
 | S2000 F20C | 1 → 3.5 | +20% → +25% | +2.6% | +12% (+16% with pipes, ram air) | +25% | 300 hp (was 288) |
-| Integra B18C | 1 → 3.5 | +25% → +30% | +3.2% | +15% (+19%) | +30% | 253 hp (was 243) |
-| M3 S54 | 1 → 3 | +20% → +35% | +2.7% | +15% (+19%) | +35% | 450 hp (was 400) |
+| Integra B18C | 1 → 3.5 | +25% → +30% | +3.1% | +15% (+19%) | +30% | 253 hp (was 243) |
+| M3 S54 | 1 → 3 | +20% → +35% | +3.1% | +15% (+19%) | +35% | 450 hp (was 400) |
 
 - The street combo here is ported heads and Stage 2 cams with the bolt-ons.
   It reaches each engine's full NA ceiling. That's realistic for these
@@ -101,7 +103,7 @@ what they have left.
   them.
 
 **Left out:**
-- **The tune alone on the S2000 and M3** stays smaller than real (+2.6-2.7%
+- **The tune alone on the S2000 and M3** stays smaller than real (+2.6-3.1%
   vs about +5-7%; BMW's and Honda's US tunes are conservative). A
   per-engine tune gain would be a new rule; it can be a follow-up.
 - **Every other engine's factor:** a later round if wanted.
@@ -113,6 +115,13 @@ what they have left.
    - leave as today (full gain).
 2. **The imports:** the measured fits above (recommended), or the earlier
    plan (factor 2, ceilings unchanged)?
+
+## Owner's answers (Dec 12)
+- **Bolt-ons on the stock tune: about two-thirds** of their gain.
+- **The imports: the fits to the real tests** (S2000 3.5 / +25%, Integra
+  3.5 / +30%, M3 3 / +35%).
+- (Owner, same day: "Go ahead with both next", this and Ray's builds, in
+  my order: this first, so Ray's cars are built on the final physics.)
 
 ## Research limits
 These sites block scripts, so I worked from search summaries: S2KI,
