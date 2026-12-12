@@ -1,7 +1,8 @@
 # The LS3 / L99, LS7 and Coyote parts check (Dec 12: research and plan; no code)
 
 ## Status
-Approved Dec 12 (all three); building. Imports researched next (below).
+**Shipped Dec 12** (LS3 / L99, LS7, Coyote). The imports and the tune's
+link to the bolt-ons went on to round 2: `tune-and-imports.md`.
 
 ## The owner's words
 Dec 9 (BACKLOG, "maybe"): the same realism check as the LS1's for the LS3 /
@@ -104,3 +105,20 @@ matches real NA builds. The Hondas' look low next to real built engines
 
 **Proposal:** factor 2 for all three, ceilings unchanged, rivals kept to
 their times.
+
+## Build notes (Dec 12)
+- **Data:** `www/js/data.js` `rk` on `v8_62` (LS3 / L99) 2, `v8_70` (LS7)
+  2.5, `v8_50d` (Coyote) 2.5; ceilings (`bg`) unchanged. The comment on
+  `e.rk` in `physics.js` now says engines without one use 1.
+- **Rivals:** `node tools/rivals.js fix` rebuilt the 52 rivals whose times
+  moved (0 missed); `check`: 636 builds, 0 off their time, 0 with parts over
+  the player's level. `www/js/roster.js` written by the tool.
+- **Snapshot:** `tools/tests/snapai_base.txt` re-baselined: 69 lines moved
+  (56 regulars, 13 rival-set lines), all rivals on these engines; the one
+  raced line that moved (`3.boss.0`) by 0.0075 s.
+- **Tests:** quick run clean (52 lines, every test exit 0).
+- **Unchanged:** stock cars, prices, every other engine, the circuit rivals
+  (their pace is a number, not a build).
+- **For players:** a Camaro SS, Z06 or Mustang GT (or a swap to these
+  engines) with street parts makes more power now, so its class rating can
+  go up.

@@ -2,6 +2,23 @@
 
 Short notes for testing, newest first.
 
+## The LS3, LS7 and Coyote answer street parts like the real ones
+
+- **Street parts on the LS3 / L99 (Camaro SS), the LS7 (Z06) and the
+  Coyote (Mustang GT) now give real-world gains.** Long tubes, a cat-back,
+  a cold air intake, ported heads and a Stage 2 cam with a tune: LS3 about
+  +39% (was +23%), LS7 and Coyote about +27% (were +11%). Long tubes,
+  cat-back and cold air on a tuned car: LS3 about +10%, LS7 and Coyote
+  about +8%.
+- **Full race builds and stock cars are as before.** Prices are unchanged.
+- **Rivals on these engines run the times they ran before** (52 rebuilt
+  with fewer parts).
+- **Your car:** one of these with street parts makes more power now, so its
+  class rating can go up.
+- **Try:** a Camaro SS or Mustang GT with headers, exhaust, intake and a
+  tune, on the dyno and at the strip. **Look out for:** a rival on these
+  engines running quicker or slower than before.
+
 
 ## Circuit rivals ease you in
 

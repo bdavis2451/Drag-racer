@@ -556,7 +556,8 @@
     if (!tuned && cams.tune) { camK = cams.tune === 'soft' ? 0.5 : 0; untuned.push(cams.tune === 'soft' ? ['cams', 'Stage 1 cams on the stock tune: about half the gain, rough idle'] : ['cams', 'The stock tune can\'t run these cams: it surges and loses power']); }
     // (owner, Dec 9: the LS1 check) e.rk: how strongly an engine answers the
     // breathing parts (the LS1's mild factory cam: big gains from the first
-    // parts, the same ceiling); 1 for every other engine
+    // parts, the same ceiling); also the LS3 / L99, LS7 and Coyote (Dec 12,
+    // v8-parts-check.md); 1 for an engine without one
     var B = clamp(([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK) * (e.rk || 1), 0, 1);
     // (Dec 8) the car's own factory parts on a shared engine (DR.CAR_FACTORY):
     // their power factor and power-peak shift

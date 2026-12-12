@@ -40,8 +40,12 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     rivals use only parts the player could have by that race, bosses one
     level more); the LS1 check (option B, shipped 847db1a); the 25 Shot Dry
     Kit and the level cap on the roster.
-  - **Maybe (not asked yet):** the same realism check for the LS3 / L99 and
-    other engines whose generic part gains look low.
+  - **Done Dec 12: the LS3 / L99, LS7 and Coyote parts check** (factors
+    2 / 2.5 / 2.5, rivals kept to their times; `v8-parts-check.md`).
+  - **Waiting on the owner: the tune and the bolt-ons; the import engines**
+    (S2000, Integra Type R, M3). On the stock tune the bolt-ons would give
+    about two-thirds of their gain; the imports' factors and ceilings fit to
+    real dyno tests (`docs/features/tune-and-imports.md`).
   - **Car art and customization (PARKED Dec 9 until more usage / a Tripo plan; research done):**
     Underground 2-style part swaps (per-car bumpers, skirts, hoods, wide
     bodies; shared wings and scoops on mount points), 3D first in Blender
@@ -54,6 +58,9 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
   - **Done Dec 12: circuit rivals' skill grows with the career** (Club 3%,
     Touring 2%, Sport 1%, GT 0.5% slower rivals, today's field from GT Pro;
     `docs/features/circuit-skill-curve.md`).
+  - **Building: Ray's builds** (approved Dec 12: before the car pick, a
+    9.5 turbo-LS '68 Nova and a C5 Corvette at the Sport limit, milestones
+    by Ray's text; `docs/features/big-build-taste.md`). Asked: older saves.
   - **A taste of a big build at the start:** throw the player into a crazy
     build or two early (not top tier: about a 9-second drag car and a B-class
     circuit car), and weigh it against the first street races that unlock
