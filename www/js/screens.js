@@ -911,7 +911,7 @@
         var fs = DR.fuelShort(S), lean = fs.ratio > 1.02;
         return gst('FUEL', Math.round(fs.cap) + ' hp ' + (fs.by === 'injectors' ? 'injectors' : 'pump') + (S.stockFuel ? ' (stock)' : '') + (G.simMode() ? '' : ' • needs ' + Math.round(fs.need)), G.simMode() ? '' : lean ? 'bad' : fs.ratio > 0.9 ? 'acc' : 'good');
       })(),
-      S.untuned && S.untuned.length ? gst('TUNE', 'Untuned: ' + S.untuned.map(function (u) { return DR.catName(u[0], inst).toLowerCase(); }).join(', '), 'bad') : gst('TUNE', S.tuned ? 'Tuned' : 'Stock ECU', ''),
+      S.untuned && S.untuned.length ? gst('TUNE', 'Untuned: ' + S.untuned.map(function (u) { return DR.catName(u[0], inst).toLowerCase(); }).join(', '), 'bad') : gst('TUNE', S.tuned ? 'Tuned' : S.boltsUntuned ? 'Stock ECU: bolt-ons at 2/3' : 'Stock ECU', S.boltsUntuned ? 'acc' : ''),
       S.fiType !== 'none' && !S.diesel ? gst('IGNITION', S.sparkPsi + ' psi', S.boostSet > S.sparkPsi ? 'bad' : '') : null,
       UI.riskBox(S));
     function delta(v, p0) { if (p0 == null) return ''; var d = Math.round(v - p0); return d ? ' (' + (d > 0 ? '+' : '') + d + ')' : ''; }

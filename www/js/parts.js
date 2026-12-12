@@ -363,8 +363,8 @@
   ]};
   C.ecu = { name: 'ECU / Engine Management', options: [
     opt('stock', 'Stock ECU', 0, { bw: 0, ecu: 0 }, 'Factory rev limiter, whatever your parts can take.'),
-    opt('ecu0', 'Performance Chip', 350, { bw: 0.015, ecu: 0 }, 'An off-the-shelf plug-in chip: a little more timing and fuel for a stock engine. It is not a tune: it can\'t scale new injectors, boost, alcohol fuel or cams. Keeps the factory limiter.'),
-    opt('ecu1', 'Street Tune Flash', 600, { bw: 0.03, ecu: 1, tune: true }, 'A custom flash of the factory ECU for your parts: injectors, boost, E85, cams. Better fuel and timing, and the rev limiter goes as far as your engine parts safely allow (up to +800 rpm).'),
+    opt('ecu0', 'Performance Chip', 350, { bw: 0.015, ecu: 0 }, 'An off-the-shelf plug-in chip: a little more timing and fuel for a stock engine. It is not a tune: it can\'t scale new injectors, boost, alcohol fuel or cams, or get the full gain from bolt-ons. Keeps the factory limiter.'),
+    opt('ecu1', 'Street Tune Flash', 600, { bw: 0.03, ecu: 1, tune: true }, 'A custom flash of the factory ECU for your parts: injectors, boost, E85, cams, and the full gain from your intake, headers and exhaust (about two-thirds on the stock ECU). Better fuel and timing, and the rev limiter goes as far as your engine parts safely allow (up to +800 rpm).'),
     opt('ecu2', 'Standalone ECU', 2000, { bw: 0.05, ecu: 2, tune: true }, 'Tuned for your parts. Fully adjustable rev limiter, launch throttle & throttle ramp tuning.'),
     // diesel: a handheld tuner re-flashes the factory ECU
     opt('dtune', 'Diesel Tune (Handheld)', 900, { dsl: true, bw: 0.03, ecu: 1, tune: true, dslTune: 1 }, 'More fuel and timing: about +100 hp on a stock truck, the low-gear torque limit off and the smoke limiter loosened (a little haze on the hit). Lets a manual truck run full power.'),

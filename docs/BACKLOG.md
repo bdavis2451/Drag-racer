@@ -42,10 +42,11 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     Kit and the level cap on the roster.
   - **Done Dec 12: the LS3 / L99, LS7 and Coyote parts check** (factors
     2 / 2.5 / 2.5, rivals kept to their times; `v8-parts-check.md`).
-  - **Waiting on the owner: the tune and the bolt-ons; the import engines**
-    (S2000, Integra Type R, M3). On the stock tune the bolt-ons would give
-    about two-thirds of their gain; the imports' factors and ceilings fit to
-    real dyno tests (`docs/features/tune-and-imports.md`).
+  - **Done Dec 12: the tune and the bolt-ons; the import engines** (bolt-ons
+    on the stock ECU give two-thirds of their gain; S2000, Integra Type R and
+    M3 fitted to real dyno tests; `docs/features/tune-and-imports.md`).
+    **Follow-up idea (not asked):** a per-engine tune gain (the S2000's and
+    M3's real tune alone is +5-7%, the game's +3%).
   - **Car art and customization (PARKED Dec 9 until more usage / a Tripo plan; research done):**
     Underground 2-style part swaps (per-car bumpers, skirts, hoods, wide
     bodies; shared wings and scoops on mount points), 3D first in Blender

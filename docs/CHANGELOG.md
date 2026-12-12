@@ -2,6 +2,29 @@
 
 Short notes for testing, newest first.
 
+## A tune gets the most from your bolt-ons; the S2000, Integra and M3 wake up
+
+- **On the stock ECU, bolt-ons now give about two-thirds of their gain**
+  (intake, filter, throttle body, headers, exhaust, ported heads, a turbo
+  manifold or downpipe). A tune (Street Tune Flash or better) gets the rest,
+  as on real cars: a tune alone adds a little, a tune on a car with bolt-ons
+  adds a lot more.
+  - **Unchanged:** carbureted engines (the jets are their tune), rivals,
+    cams (their own rule), and the factory OEM+ parts.
+  - **Shown on:** the dyno screen's TUNE line ("Stock ECU: bolt-ons at 2/3"),
+    a note in the part window, and the Guide.
+- **The S2000, Integra Type R and M3 engines answer parts like the real
+  ones.** Bolt-ons with a tune: S2000 about +12% (was +3%), Integra and M3
+  about +15%. With ported heads and Stage 2 cams they reach their full NA
+  potential: S2000 300 hp, Integra 253, M3 450.
+- **Rivals on these engines run their old times** (9 rebuilt). The Circuit
+  King is unchanged.
+- **Your car:** one with bolt-ons and no tune loses a little power until it
+  gets one. An S2000, Integra or M3 with parts gains, so its class can go up.
+- **Try:** a car with headers and an intake, on the dyno before and after
+  the Street Tune Flash; an S2000 or M3 with bolt-ons and a tune. **Look out
+  for:** the TUNE line and the part notes, and rivals that feel off.
+
 ## The LS3, LS7 and Coyote answer street parts like the real ones
 
 - **Street parts on the LS3 / L99 (Camaro SS), the LS7 (Z06) and the

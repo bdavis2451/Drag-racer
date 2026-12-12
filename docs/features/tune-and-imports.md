@@ -1,7 +1,7 @@
 # The tune and the bolt-ons; the import engines (Dec 12: research and plan; no code)
 
 ## Status
-**Approved Dec 12; building.** Round 2
+**Built Dec 12** (full test run, then ship). Round 2
 of the parts check (`v8-parts-check.md`: the V8s shipped first).
 
 ## The owner's words (Dec 12)
@@ -122,6 +122,49 @@ what they have left.
   3.5 / +30%, M3 3 / +35%).
 - (Owner, same day: "Go ahead with both next", this and Ray's builds, in
   my order: this first, so Ray's cars are built on the final physics.)
+
+## Build notes (Dec 12)
+- **Physics** (`physics.js`): `DR.BOLT_UNTUNED = 2 / 3`; in `DR.buildSpec`
+  the bolt-ons' breathing (air filter, intake, throttle body, exhaust,
+  headers, heads, turbo manifold, downpipe) counts `DR.BOLT_UNTUNED` of
+  itself when not `tuned`; the ECU's own `bw` and the cams (their own camK)
+  as before. Same sum order as before, so tuned builds are bit-identical.
+  `S.boltsUntuned` for the screens.
+- **The Circuit King** (`cendur.js` `kingInst`): `proTune: true` (a rival's
+  own car on a proper tune; physics treats it as tuned), so his lap is
+  unchanged (without it his 911 lost 3 hp). Won cars already get a flash
+  (`G.raceReady`).
+- **Spec series:** the rental and the field both come from the reference
+  build (`CLD.refInst`), so they move together; the spec allows no ECU, so a
+  car built to spec is untuned too.
+- **The street start** (`streetstart.js`): night 2's field is fit to your
+  car with "a few bolt-ons" (`SS.BOLTONS` = 0.08 s in the eighth). On the
+  stock ECU they're worth about two-thirds of that now, so you sit about
+  0.03 s slower than it assumes. The "about even" racer stays a little
+  behind you. Left as is; the flash opens with the bolt-ons.
+- **Engines** (`data.js`): `i4_20hi` bg 1.25 rk 3.5, `i4_18` bg 1.3 rk 3.5,
+  `i6_32` bg 1.35 rk 3.
+- **Screens:**
+  - the dyno screen's TUNE line reads "Stock ECU: bolt-ons at 2/3" in the
+    accent color;
+  - the part window adds a note on a bolt-on (`BOLT_CATS` in `garage.js`)
+    on the stock ECU;
+  - the chip and Street Tune Flash texts;
+  - the Guide (fuel topic, ECU glossary line).
+- **Rivals:** `rivals.js check`: 9 off (Mo Torr and Deacon's Integras, Lenny's
+  S2000); `fix` rebuilt all 9 (within 0.03 s); check 636 builds: 0 off, 0
+  over level. Snapshot: 12 lines moved, the raced ones by at most 0.0225 s;
+  the two unraced template builds RIVAL_SET 4.3 / 4.9 (an S54-swapped GT-R
+  on a big turbo) 0.37 s quicker. Re-baselined.
+- **Test:** `tools/tests/refine/tunebolt.js` (in `run_quick.sh` and
+  `run_all.sh`) covers:
+  - the 2/3 ratio on 8 engines, including a turbo car;
+  - carb engines and rival builds at full gain;
+  - the chip; Stage 1 cam half; an OEM+ part unchanged;
+  - the King unchanged;
+  - the import fits;
+  - the part window and the dyno line.
+  Passes.
 
 ## Research limits
 These sites block scripts, so I worked from search summaries: S2KI,

@@ -264,6 +264,7 @@
     { id: 'fuel', g: 'build', t: 'Fuel, carbs and ECU tunes', cards: ['Jets'], see: ['boostheat', 'risk', 'nitrous'], p: [
       "Some parts need an ECU tune (a Street Tune Flash or a standalone ECU), just like a real car. Bigger injectors run pig-rich without one; E85 and methanol run lean; a turbo or supercharger kit only runs about 5 psi on the stock ECU; stage 2 and bigger cams surge and lose power.",
       "A stage 1 cam runs on the stock ECU, but makes only about half its gain until it's tuned. A performance chip is not a tune. Parts that need one say NEEDS TUNE in the shop.",
+      "Bolt-ons (air filters, intakes, throttle bodies, headers, exhausts, ported heads, a turbo manifold or downpipe) run fine on the stock ECU but make only about two-thirds of their gain; a tune gets the rest. So a tune alone adds a little, and a tune on a car with bolt-ons adds a lot more. Carbureted engines get theirs from the jets.",
       "Older engines come carbureted (Fuel & Spark > Carburetor & Induction). The carb's airflow caps the power (about 0.82 hp per cfm), and its jets set the mixture. Bigger heads, cams and headers lean it out, so jet up after them.",
       "The Tune screen's plug reading shows where you are (a data logger adds the wideband ratio), or the tuner jets it. Vacuum secondaries open softly off the line, a double pumper hits hard, a carb far too big stumbles.",
       "Boost needs a carb built for it: a Draw-Through Kit puts the carb ahead of a turbo or centrifugal (up to 10 psi on the carb you have, no intercooler), a blow-through carb takes up to 22 psi, and Roots or screw blowers sit on blower carbs; E85 and methanol need an alcohol carb; a 2-step works through a CDI ignition box.",
@@ -472,7 +473,7 @@
     ['Air/fuel ratio', 'How much air per part of fuel. Rich (more fuel) is safe; lean burns pistons. Best power on gas is about 12.5-12.8:1.', ['air/fuel', 'AFR', 'lean', 'rich'], 'fuel'],
     ['Wideband', 'A sensor that reads the exact air/fuel ratio. A data logger brings one.', [], 'data'],
     ['Jets', 'The metering holes in a carburetor: bigger jets, more fuel.', ['jet'], 'fuel'],
-    ['ECU', 'The engine computer: fuel, timing, rev limit, boost. A flash tune or a standalone ECU lets it run bigger parts.', ['ECU tune', 'standalone ECU', 'flash tune'], 'fuel'],
+    ['ECU', 'The engine computer: fuel, timing, rev limit, boost. A flash tune or a standalone ECU lets it run bigger parts and get the full gain from bolt-ons.', ['ECU tune', 'standalone ECU', 'flash tune'], 'fuel'],
     ['CDI box', 'A race ignition box for carbureted engines: a rev limiter and a 2-step.', ['CDI'], 'fuel'],
     ['Valve float', 'Past a certain rpm the valve springs can\'t keep the valves on the cam: power falls away, and held there the valves can hit the pistons. A stock carbureted engine has no rev limiter to stop it.', ['floated the valves', 'valves float'], 'fuel'],
     ['Traction control', 'The ECU pulls timing when the drive wheels spin faster than the car is going (TC on the dash).', ['TC'], 'traction'],

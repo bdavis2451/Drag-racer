@@ -513,6 +513,10 @@
     return (blowerFitCache[k] = ok);
   };
 
+  // (owner, Dec 12: tune-and-imports.md) on the stock ECU the breathing
+  // bolt-ons give about two-thirds of their gain (real dyno tests: the
+  // factory tune can't make the most of the extra air); a tune gets the rest
+  DR.BOLT_UNTUNED = 2 / 3;
   // ---------------------------------------------------------------- spec builder
   DR.buildSpec = function (inst, tuneOverride) {
     var car = DR.CARS[inst.carId];
@@ -551,14 +555,20 @@
     // ECU; a throttle-body kit tunes itself; a carb has no ECU at all.
     var ai = !!inst.ai, cb = ai ? null : DR.carbOf(inst), cOpt = cb && cb.opt, efi = cb ? cb.efi : '';
     if (cb && efi === 'mpfi' && DR.partId('ecu', inst) === 'stock') ecu = Object.assign({}, DR.getOption('ecu', inst, 'ecu2'), { name: 'Kit Standalone ECU' });
-    var tuned = ai || !!ecu.tune || (!!cb && efi !== 'mpfi'), untuned = [];
+    // (inst.proTune: a rival's own car that isn't a rival build, like the
+    // Circuit King's: set up on a proper tune all the same)
+    var tuned = ai || !!inst.proTune || !!ecu.tune || (!!cb && efi !== 'mpfi'), untuned = [];
     var camK = 1;
     if (!tuned && cams.tune) { camK = cams.tune === 'soft' ? 0.5 : 0; untuned.push(cams.tune === 'soft' ? ['cams', 'Stage 1 cams on the stock tune: about half the gain, rough idle'] : ['cams', 'The stock tune can\'t run these cams: it surges and loses power']); }
     // (owner, Dec 9: the LS1 check) e.rk: how strongly an engine answers the
     // breathing parts (the LS1's mild factory cam: big gains from the first
     // parts, the same ceiling); also the LS3 / L99, LS7 and Coyote (Dec 12,
-    // v8-parts-check.md); 1 for an engine without one
-    var B = clamp(([air, intake, tb, exh, hdr, tman, dpipe, heads, ecu].reduce(function (a, p) { return a + (p.bw || 0); }, 0) + (cams.bw || 0) * camK) * (e.rk || 1), 0, 1);
+    // v8-parts-check.md; the S2000, Integra Type R and M3 engines, Dec 12,
+    // tune-and-imports.md); 1 for an engine without one
+    // (owner, Dec 12) the bolt-ons on the stock ECU: DR.BOLT_UNTUNED of their
+    // gain; the cams keep their own rule (camK), the ECU's own gain counts in full
+    var bolts = [air, intake, tb, exh, hdr, tman, dpipe, heads].reduce(function (a, p) { return a + (p.bw || 0); }, 0);
+    var B = clamp((bolts * (tuned ? 1 : DR.BOLT_UNTUNED) + (ecu.bw || 0) + (cams.bw || 0) * camK) * (e.rk || 1), 0, 1);
     // (Dec 8) the car's own factory parts on a shared engine (DR.CAR_FACTORY):
     // their power factor and power-peak shift
     // (Dec 9) and bought OEM+ parts (a higher model's factory part) the same
@@ -760,6 +770,8 @@
     S.boostWhy.untuned = S.untunedBoost;
     if (!tuned && fuel.tune) untuned.push(['fueltype', fuel.name + ' on a gasoline tune runs lean']);
     S.untuned = untuned; S.tuned = tuned; S.e85Lean = !tuned && !!fuel.tune;
+    // bolt-ons on the stock ECU, making DR.BOLT_UNTUNED of their gain (the garage says so)
+    S.boltsUntuned = !tuned && bolts > 0;
     S.carbAlcLean = !!cb && !!fuel.tune && !cOpt.alc && efi !== 'tbi' && efi !== 'mpfi';
     S.bovT = fiU.type === 'turbo' ? (fiU.price ? bov.bov : Math.max(0.3, bov.bov)) : 0.15;
     S.ecu = ecu.ecu;

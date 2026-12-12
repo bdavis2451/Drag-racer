@@ -108,7 +108,7 @@
   CLD.KING_EV = { id: 'CK', cl: true, king: true, theme: 'endur', stage: 4, sec: 5, lvl: 5, idx: 99, cls: 'unl', track: 'pixel', top: 1,
     name: 'The Circuit King', laps: 30, cash: CLD.KING.cash, fee: 0, unlocks: [] };
   var kingInst = null;
-  CLD.kingInst = function () { if (!kingInst) { var c = CLD.KING.car; kingInst = { uid: 'king', carId: c.carId, engine: c.engine, parts: JSON.parse(JSON.stringify(c.parts)), tune: {}, vis: {}, color: c.color, stripe: c.stripe, rim: '#c8c8c8', damage: 0 }; } return kingInst; };
+  CLD.kingInst = function () { if (!kingInst) { var c = CLD.KING.car; kingInst = { uid: 'king', proTune: true, carId: c.carId, engine: c.engine, parts: JSON.parse(JSON.stringify(c.parts)), tune: {}, vis: {}, color: c.color, stripe: c.stripe, rim: '#c8c8c8', damage: 0 }; } return kingInst; };
   CLD.kingEntry = function () {
     var K = CLD.KING, inst = CLD.kingInst();
     return { name: K.name, team: K.team, car: inst.carId, col: K.col, pace: T.idealLap(inst, 'pixel'), d: { name: K.name, brk: K.skill.brk, cor: K.skill.cor, con: K.skill.con },

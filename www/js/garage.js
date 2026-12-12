@@ -424,6 +424,8 @@
     return out.length ? h('span', { class: 'gain' }, out) : h('span', { class: 'gain dim' }, 'no change');
   }
   var HANDLING_CATS = { springs: 1, shocks: 1, sway: 1, brakes: 1, ftires: 1, rtires: 1, aero: 1 };
+  // the breathing bolt-ons a tune gets the most from (physics.js: DR.BOLT_UNTUNED)
+  var BOLT_CATS = { airfilter: 1, intake: 1, throttle: 1, exhaust: 1, headers: 1, heads: 1, tmanifold: 1, downpipe: 1 };
   function deltaRow(a, b, unit, dec, lowerBetter) {
     var diff = b - a, cls = Math.abs(diff) < Math.pow(10, -(dec || 0)) / 2 ? 'dim' : ((diff < 0) === !!lowerBetter ? 'good' : 'bad');
     return h('span', { class: cls }, a.toFixed(dec || 0) + ' → ' + b.toFixed(dec || 0) + unit);
@@ -1009,6 +1011,8 @@
       cat === 'engine' && opt.fit && opt.fit.block ? h('div', { class: 'warnbox' }, opt.fit.block + '.') : null,
       cat === 'engine' ? h('div', { class: 'dim' }, 'Swapping engines moves your current engine and its engine parts to your shelf. The install is paid when the engine goes in.') : null,
       G.isEngineBound(cat) && cat !== 'engine' ? h('div', { class: 'dim' }, 'Built for your ' + DR.ENGINES[inst.engine].name + '.') : G.isCarBound(cat) ? h('div', { class: 'dim' }, 'Built for your ' + DR.CARS[inst.carId].name + '.') : null,
+      // (owner, Dec 12: tune-and-imports.md) a bolt-on on the stock ECU makes DR.BOLT_UNTUNED of its gain
+      opt.bw > 0 && BOLT_CATS[cat] && !S0.tuned ? h('div', { class: 'dim' }, 'On your stock ECU it makes about two-thirds of its gain; a tune (Fuel & Spark > ECU) gets the rest.') : null,
       opt.tune && opt.tune !== true && !S0.tuned ? h('div', { class: 'warnbox' }, opt.tune === 'soft' ? 'Runs on your stock ECU, but only makes about half its gain until you get an ECU flash (Fuel & Spark > ECU).' :
         cat === 'fi' ? 'Needs an ECU tune: on the stock ECU it can only run about 5 psi. Plan on injectors and a fuel pump too.' : 'Needs an ECU tune (Fuel & Spark > ECU: a flash or a standalone). Without one ' + (cat === 'injectors' ? 'it runs pig-rich and loses power.' : cat === 'fueltype' ? 'it runs lean and can burn a piston.' : 'the stock ECU can\'t run it properly.')) : null,
       locked ? h('div', { class: 'warnbox' }, '🔒 ' + DR.LEVEL_NAMES[lvl] + '-level ' + ({ drag: 'drag ', circuit: 'circuit ' }[DR.partDisc(cat, id)] || '') + (DR.UNLOCK_NAMES[DR.groupOf(cat)] || '').toLowerCase() + ' parts unlock in the career: ' + G.unlockWhere(cat, lvl, id) + '.') :
