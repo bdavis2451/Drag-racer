@@ -629,7 +629,7 @@
         // keeps its own
         (function () {
           var T = DR.Team, cur = T.diffId();
-          return h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Difficulty'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Circuit races you drive yourself or watch in 3D: ' + T.diff(cur).name + ', ' + T.diff(cur).txt + '. Your hired drivers\' races in the background don\'t change.')),
+          return h('div', { class: 'item' }, h('div', { class: 'name' }, h('div', {}, 'Difficulty'), h('div', { class: 'dim', style: { fontSize: '16px' } }, 'Circuit races you drive yourself or watch in 3D: ' + T.diff(cur).name + ', ' + T.diff(cur).txt + '. The rivals get tougher as you move up the classes. Your hired drivers\' races in the background don\'t change.')),
             ['easy', 'normal', 'hard'].map(function (id) { return btn(T.DIFF[id].name, function () { s.difficulty = id; G.save(); UI.refresh(); }, 'small ' + (cur === id ? 'primary' : '')); }));
         })(),
         toggle('Sound', 'sound', true, false, 'On', 'Off'),

@@ -2,6 +2,19 @@
 
 Short notes for testing, newest first.
 
+
+## Circuit rivals ease you in
+
+- **The first circuit classes are a bit gentler** in the races you drive
+  (or watch in 3D). Club rivals are about 3% slower, Touring 2%, Sport 1%
+  and GT a touch. From GT Pro up the field is as before. Easy / Normal /
+  Hard still work on top, and each class still gets harder round by round.
+- **The Hot Lap target** on the entry screen is now the exact lap to beat
+  (on Normal it used to show about 1% too slow).
+- **Hired drivers' races, prizes and the drag side are unchanged.**
+- **Try:** the Club and Touring races, especially the Championships.
+  **Look out for:** early races that feel too easy, or a jump at GT Pro.
+
 ## A 25 shot, and rivals on parts you can buy
 
 - **New: 25 Shot Dry Kit** ($450, in the nitrous section, open from the

@@ -138,6 +138,15 @@
     normal: { name: 'Normal', k: 0.99, pay: 1, txt: 'the standard field' },
     hard: { name: 'Hard', k: 0.97, pay: 1.25, txt: 'quicker rivals, prizes 25% more' }
   };
+  // (owner, Dec 12: docs/features/circuit-skill-curve.md) the career's ramp
+  // on top of the difficulty, in the same races: the early classes' rivals
+  // a little slower (the Club Championship's quickest about 4% off a
+  // perfect lap on Normal, was 1%), easing back to the standard field by
+  // GT Pro. By the race's class: the career's classes and the open races'
+  // alike (a Club race is always Club-easy). Hired drivers' races don't
+  // change.
+  T.CURVE = { club: 1.03, D: 1.03, touring: 1.02, C: 1.02, sport: 1.01, B: 1.01, gt: 1.005, A: 1.005 };
+  T.curveK = function (cls) { return (cls && T.CURVE[cls.id]) || 1; };
   T.diffId = function () { var v = G.state && G.state.settings && G.state.settings.difficulty; return T.DIFF[v] ? v : 'normal'; };
   T.diff = function (id) { return T.DIFF[id || T.diffId()] || T.DIFF.normal; };
   // a prize as paid in a race you drive at that difficulty (id: the race's)
@@ -420,7 +429,7 @@
   // weakest).)
   var standCache = {};
   T.fieldPace = function (cls, inst, tid, field, ev) {
-    var dk = T.diff().k, key = [tid, sig(T.freshCar(inst)), cls.id, ev ? ev.id : '', field ? field.map(function (o) { return o.name; }).join() : '', dk].join('|');
+    var dk = T.diff().k * T.curveK(cls), key = [tid, sig(T.freshCar(inst)), cls.id, ev ? ev.id : '', field ? field.map(function (o) { return o.name; }).join() : '', dk].join('|');
     if (standCache[key]) return standCache[key];
     var tr = DR.TRACKS[tid], ideal = T.idealLap(inst, tid), sens = sensitivity(inst, ideal, tid);
     var stock0 = DR.TRACKS[T.TRACK].stock || {}, stockT = tr.stock || stock0, kLen = tr.len / DR.TRACKS[T.TRACK].len, kYou = ideal / T.idealLap(inst, T.TRACK), ts = [];
@@ -436,12 +445,13 @@
     return (standCache[key] = { lo: Math.min.apply(null, ts), hi: Math.max.apply(null, ts), all: field && field.length ? ts.slice() : null });
   };
   // a Hot Lap's target (ccareer.js): the quickest regular's clean lap,
-  // as T.enter works it out; dk: the difficulty's k when you drive, 1 for
-  // a hired driver. { t, name }
-  T.hotTarget = function (cls, inst, ev, dk) {
+  // as T.enter works it out; you: you drive it (or watch it in 3D), at
+  // your difficulty and the class's ramp; else a hired driver's (neither).
+  // { t, name }
+  T.hotTarget = function (cls, inst, ev, you) {
     // (owner, Dec 4) the quickest regular sits a Hot Lap out: the target is
     // the second-quickest regular's lap
-    var fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = (dk || 1) / T.diff().k;
+    var fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = you ? 1 : 1 / (T.diff().k * T.curveK(cls));
     var all = fp.all.map(function (t, i) { return { t: t * k, name: fl[i].name }; }).sort(function (a, b) { return a.t - b.t; });
     return all[all.length > 1 ? 1 : 0] || null;
   };
@@ -585,7 +595,8 @@
       mi.S = S2; field.push(entry(mi, S2, DR.lapSim(ci, tr, S2, { lat: f2.lat, brk: f2.brk }), nosOpen && S2.nosHp ? T.nosRace(mi.inst, tid, laps, 1) : null));
     });
     // driving it yourself: the rivals at the difficulty you picked (Settings)
-    var dId = self ? T.diffId() : null, dk = dId ? T.diff(dId).k : 1;
+    // and the class's place on the career's ramp
+    var dId = self ? T.diffId() : null, dk = dId ? T.diff(dId).k * T.curveK(cls) : 1;
     (opts.field || (mine.length > 1 ? aiField(cls, 4, 2) : aiField(cls, 5, 1, opts.ev))).forEach(function (o) {
       var of = T.factors(o.d);
       // their pace here: the same car's stock lap here vs on the reference track

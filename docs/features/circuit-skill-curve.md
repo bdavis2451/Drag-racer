@@ -1,7 +1,7 @@
 # Circuit rivals get tougher as the career goes on (Dec 12: research and plan; no code)
 
 ## Status
-Researched and measured. Plan written, waiting on the owner's answers.
+Built Dec 12 (answers below), tested, shipped to the tester.
 
 ## The owner's words (Dec 9)
 "I'd like to scale opponent driver skill with career progression in circuit
@@ -103,7 +103,14 @@ races you watch in 3D, which use your difficulty):
 - **Rubber banding.**
 - **Lower pay for the easier early races.**
 
-## Questions for the owner
+## Owner's answers (Dec 12)
+- **Club starts about 4% off a perfect lap** (Championship, Normal): Club
+  rivals ~3% slower.
+- **Today's level by GT Pro:** Club 3%, Touring 2%, Sport 1%, GT 0.5%
+  slower rivals; GT Pro and Unlimited as today.
+- **By class** (a Club race is always Club-easy).
+
+## Questions for the owner (answered)
 1. **How much easier should Club start (on Normal, Championship target)?**
    About 4% off a perfect lap (rivals ~3% slower; recommended), 3%
    (~2% slower), or 5% (~4% slower)?
@@ -113,3 +120,32 @@ races you watch in 3D, which use your difficulty):
    - **By class (recommended):** a Club race is always Club-easy, even when
      you go back to it.
    - **By progress:** once you reach GT, every race is at today's level.
+
+## Build notes (Dec 12)
+- **The factor:** `team.js` `T.CURVE` (`club`/`D` 1.03, `touring`/`C` 1.02,
+  `sport`/`B` 1.01, `gt`/`A` 1.005; GT Pro, Unlimited and the King 1) and
+  `T.curveK(cls)`; the career's classes and the open races' share it.
+- **Where it's applied:**
+  - `T.enter`, races you drive or watch: `dk` = the difficulty's k x the
+    class's factor;
+  - `T.fieldPace`, the entry screen's "where you stand";
+  - `T.hotTarget`, now `(cls, inst, ev, you)`: yours includes the
+    difficulty and the ramp, a hired driver's neither.
+- **A bug fixed on the way:** the entry screen asked for the Hot Lap
+  target with factor 1 for You on Normal. Normal's factor has been 0.99
+  since Dec 2, so the target shown was about 1% slower than the race's.
+- **The street start's races are unchanged:** `streetstart.js` fits its
+  rivals through `T.fieldPace` with the same class (`club`), so the factor
+  cancels.
+- **Texts:** the Settings line ("The rivals get tougher as you move up the
+  classes"), the Guide's difficulty paragraph and the glossary.
+- **Measured after** (class-limit car, Normal, the quickest rival in the
+  Championship): Club 4.1% off a perfect lap (was 1.1), Touring 3.0 (1.0),
+  Sport 1.9 (0.9), GT 0.4 (-0.1); GT Pro and Unlimited unchanged.
+- **Test:** `circuit/c4a.js`:
+  - the factor for every class id;
+  - the Hot Lap target, you / hired = difficulty x 1.03;
+  - the same seeded race with the ramp on and off: Club Hot Lap x1.0300,
+    open Club x1.029, Touring x1.024, GT Pro and Unlimited identical;
+  - a hired Hot Lap unchanged.
+  Quick run clean (52); rivals snapshot identical.

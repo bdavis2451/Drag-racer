@@ -68,7 +68,7 @@
     ] },
     { id: 'settings', g: 'start', t: 'Settings', see: ['tuners', 'firstrace'], p: [
       "Text size: Large draws the whole game about 15% bigger. It's kept on the device, not in the save.",
-      "Difficulty: for the circuit races you drive yourself (and those you watch your driver race in 3D). Normal: a good drive in a car at its class's limit wins about half the time. Easy: slower rivals, a good drive wins most of the time, prizes 20% less. Hard: quicker rivals, it takes a very good drive, prizes 25% more. Your hired drivers' races in the background don't change.",
+      "Difficulty: for the circuit races you drive yourself (and those you watch your driver race in 3D). Normal: a good drive in a car at its class's limit wins about half the time. Easy: slower rivals, a good drive wins most of the time, prizes 20% less. Hard: quicker rivals, it takes a very good drive, prizes 25% more. At every setting the rivals get tougher as you move up the classes: Club's are a little slower, Touring's and Sport's a bit less so, and from GT Pro you meet the full field. Your hired drivers' races in the background don't change.",
       "Gas pedal: Hold is full throttle while you hold it; Slide sets the throttle by how high you touch the pedal, so you can feather it to stop wheelspin.",
       "Shifting: Auto shifts at the shift rpm in your tune. Automatics shift themselves unless they have a manual valve body.",
       "Christmas tree: Sportsman counts down amber by amber; Pro flashes all the ambers at once, with the green 0.4 s later.",
@@ -514,7 +514,7 @@
     ['Turbo lag', 'The wait before a turbo makes boost.', ['lag'], 'boost'],
     ['Head studs', 'Stronger fasteners than the factory head bolts: they keep the head on its gasket at high boost.', [], 'boost'],
     ['Sim mode', 'A setting with no coaching: you read the gauges and slips yourself.', [], 'settings'],
-    ['Difficulty', 'A setting for the circuit races you drive yourself or watch in 3D: Easy, Normal or Hard rivals, with smaller or bigger prizes.', [], 'settings']
+    ['Difficulty', 'A setting for the circuit races you drive yourself or watch in 3D: Easy, Normal or Hard rivals, with smaller or bigger prizes. The rivals also get tougher as you move up the classes.', [], 'settings']
   ];
 })();
 

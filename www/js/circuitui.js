@@ -1207,7 +1207,7 @@
         // difficulty set in Settings)
         if (ev.theme === 'hot' && selCar && selCar !== 'rent') {
           var hi0 = G.state.cars.filter(function (c) { return c.uid === selCar; })[0], hd = selfPicked() ? T.diffId() : selDrv && T.driver(selDrv);
-          var ht = hi0 && !T.eligible(hi0, cls, ev) && hd ? T.hotTarget(cls, hi0, ev, pk !== 'normal' ? T.diff(pk).k : 1) : null;
+          var ht = hi0 && !T.eligible(hi0, cls, ev) && hd ? T.hotTarget(cls, hi0, ev, selfPicked() || watchPicked()) : null;
           if (ht) sum.appendChild(h('div', { class: 'gsmall acc' }, 'The target: ' + T.fmtLap(ht.t) + ' (' + ht.name + '\'s lap)' + (pk !== 'normal' ? ' (' + T.DIFF[pk].name + ')' : '') + '.'));
         }
       }

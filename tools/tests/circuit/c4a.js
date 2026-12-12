@@ -51,8 +51,32 @@ const PORT = process.env.PORT || 8131;
     o.locks = DR.CSTAGES[0].all.slice(0, 5).map(e => e.id + '=' + (G.cupLock(e) || 'open')).join(' ; ') + ' ; champ=' + G.cupLock(DR.CSTAGES[0].champ);
     if (G.cupLock(DR.CSTAGES[0].champ) !== 'Clear the three sections first') bad.push('champ lock text');
     // ---- the Hot Lap target
-    const hot = CL.ev('C0.0H'), tH = T.hotTarget(club, inst, hot, 1), tY = T.hotTarget(club, inst, hot, T.diff().k);
+    const hot = CL.ev('C0.0H'), tH = T.hotTarget(club, inst, hot, false), tY = T.hotTarget(club, inst, hot, true);
     o.target = 'hired ' + tH.t.toFixed(2) + ' (' + tH.name + '), you on ' + T.diffId() + ' ' + tY.t.toFixed(2);
+    // ---- the career's ramp (owner, Dec 12: circuit-skill-curve.md): the early classes' rivals a little slower
+    // in races you drive, by class; hired races untouched
+    const CURVE = { club: 1.03, D: 1.03, touring: 1.02, C: 1.02, sport: 1.01, B: 1.01, gt: 1.005, A: 1.005, gtpro: 1, S: 1, unl: 1, R: 1 };
+    Object.keys(CURVE).forEach(id => { const k = T.curveK(T.classById(id)); if (Math.abs(k - CURVE[id]) > 1e-9) bad.push('curve ' + id + ' ' + k); });
+    if (Math.abs(tY.t / tH.t - T.diff().k * 1.03) > 1e-6) bad.push('hot target you/hired ' + (tY.t / tH.t));
+    o.curveHot = 'you/hired ' + (tY.t / tH.t).toFixed(4) + ' (difficulty ' + T.diff().k + ' x 1.03)';
+    {
+      // the same seeded race you drive, with the ramp and without (T.CURVE emptied): the rivals' laps
+      // scale by the class's factor (a Hot Lap: exactly, their clean laps are their pace), the top classes
+      // identical; and a hired Hot Lap is the same either way
+      let seed; const R0 = Math.random, seedR = n => { seed = n; Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; };
+      const C0 = T.CURVE;
+      const plan = (clsId, ev, self, on) => { T.CURVE = on ? C0 : {}; T.state().races = []; seedR(4242); const r = T.enter(clsId, inst.uid, self ? 'you' : d.id, ev ? ev.track : 'pixel', Object.assign({ self: self }, ev ? { ev: ev } : {})); Math.random = R0; T.CURVE = C0; T.state().races = []; return r.race || r; };
+      const ais = r => r.field.filter(e => !e.you).map(e => e.best).sort((a, b) => a - b);
+      o.curvePlan = [['club', CL.ev('C0.0H'), 1.03, 1e-4], ['D', null, 1.03, 0.006], ['C', null, 1.02, 0.006], ['S', null, 1, 1e-9], ['R', null, 1, 1e-9]].map(([cid, ev, want, tol]) => {
+        const a = plan(cid, ev, true, true), b0 = plan(cid, ev, true, false);
+        if (!a.field || !b0.field) { bad.push('curve plan ' + cid + ' ' + (a.msg || b0.msg)); return cid + ' ' + (a.msg || b0.msg); }
+        const x = ais(a), y = ais(b0), k = x.reduce((s, v) => s + v, 0) / y.reduce((s, v) => s + v, 0);
+        if (!(Math.abs(k - want) <= tol)) bad.push('curve plan ' + cid + ' x' + k);
+        return cid + ' x' + k.toFixed(4);
+      }).join(' ');
+      const h1 = plan('club', CL.ev('C0.0H'), false, true), h2 = plan('club', CL.ev('C0.0H'), false, false);
+      if (!h1.field || JSON.stringify(ais(h1)) !== JSON.stringify(ais(h2))) bad.push('curve hired hot lap changed');
+    }
     // ---- a hired Hot Lap: one lap each, the regulars clean, the target theirs, no grid
     const m0 = G.state.money, rh = T.enter('club', inst.uid, d.id, 'pixel', { ev: hot });
     if (!rh.race) { bad.push('hot enter ' + rh.msg); o.bad = bad; return o; }

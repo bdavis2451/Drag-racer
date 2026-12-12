@@ -51,10 +51,9 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
     cash (player's choice, capped, scaled by class), mystery boxes that give
     looks only (aura, tire smoke color, purge color...), earned by playing,
     not sold at random (`docs/features/money-and-boxes.md`).
-  - **Circuit rivals' skill grows with the career:** keep Easy / Normal /
-    Hard, but start every level a bit lower than now and climb to today's
-    level as the career moves up (`docs/features/difficulty.md` is the
-    current system).
+  - **Done Dec 12: circuit rivals' skill grows with the career** (Club 3%,
+    Touring 2%, Sport 1%, GT 0.5% slower rivals, today's field from GT Pro;
+    `docs/features/circuit-skill-curve.md`).
   - **A taste of a big build at the start:** throw the player into a crazy
     build or two early (not top tier: about a 9-second drag car and a B-class
     circuit car), and weigh it against the first street races that unlock
