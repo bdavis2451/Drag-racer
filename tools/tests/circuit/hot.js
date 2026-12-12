@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 8131;
   const h = await p.evaluate(() => {
     const G = DR.Game, T = DR.Team; localStorage.clear(); G.state = G.defaults(); G.newGame('mira'); G.state.tutorial = 'done'; G.state.tips = { done: true }; DR.SCHED_OFF = true; G.state.money = 1e6; G.save();
     const ev = DR.CSTAGES[0].events.find(e => e.theme === 'hot'); if (!ev) return { err: 'no hot event' };
-    const cls = T.classById(ev.cls), inst = G.car(), fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = 1 / T.diff().k;
+    const cls = T.classById(ev.cls), inst = G.car(), fl = DR.CL.field(ev), fp = T.fieldPace(cls, inst, ev.track, fl, ev), k = 1 / (T.diff().k * (T.curveK ? T.curveK(cls) : 1));   // (Dec 12) the hired driver's target: no difficulty, no class ramp (circuit-skill-curve.md)
     const sorted = fp.all.map(t => t * k).sort((a, b) => a - b), tgt = T.hotTarget(cls, inst, ev);
     const r = T.enter(ev.cls, inst.uid, 'you', ev.track, { ev: ev });
     const regs = r.race ? r.race.field.filter(e => !e.you) : [];

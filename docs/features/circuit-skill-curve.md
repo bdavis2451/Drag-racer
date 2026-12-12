@@ -149,3 +149,10 @@ races you watch in 3D, which use your difficulty):
     open Club x1.029, Touring x1.024, GT Pro and Unlimited identical;
   - a hired Hot Lap unchanged.
   Quick run clean (52); rivals snapshot identical.
+
+## Follow-up (Dec 12, after the ship)
+- The full run (round 2 of the parts check) caught `tools/tests/circuit/hot.js`
+  still working out the hired Hot Lap target without the class ramp
+  (`k = 1 / diff.k`): the game was right, the test was stale (it's a 3D test,
+  so only in `run_all.sh`, and this ship ran the quick suite). The test now
+  uses `1 / (diff.k * T.curveK(cls))` and passes.
