@@ -68,6 +68,8 @@
     flow = { step: 'intro', et: null, laps: null }; active = true;
     if (G.state && G.state.started) { held = G.state; G.state = G.defaults(); G.state.settings = JSON.parse(JSON.stringify(held.settings || G.state.settings)); }
     UI.show(UI.RayBuilds);
+    // the street start's cars, worked out while Ray talks (streetstart.js)
+    if (DR.StreetStart && DR.StreetStart.warm) setTimeout(DR.StreetStart.warm, 1500);
   };
   RB.holding = function () { return !!held; };
   var title0 = UI.Title;

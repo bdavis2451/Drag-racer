@@ -30,23 +30,7 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 
 ## In progress
-- **The street estimate's launch** (found Dec 12 night; owner, Dec 13:
-  "go ahead"). The ideal-driver pass (`DR.simulate`, behind `G.estimate`:
-  street matchups, the street start's fit, the street rivals' times)
-  launches every car at its tune's fixed launch rpm. On a street surface a
-  small power gain can tip the tires into wheelspin, so the estimate reads
-  slower after an upgrade. Example (scratchpad `ss/hachi2.js`), AE86 street
-  eighth:
-  - stock 10.23 (spin 0.02);
-  - + shorty headers 10.28 (spin 0.35);
-  - + the flash 10.41 (spin 0.75; 60 ft 2.26 to 2.46);
-  - its quarter on the strip improves 15.94 to 15.63.
-  The fix: the estimate tries a few launch rpms (as a good driver would) and
-  keeps the best. Street rivals whose times move get rebuilt to keep them
-  (rival tool). Plan and questions to the owner before building.
-  **Dec 13: measured and planned** (`docs/features/street-launch.md`): the
-  fix needs a soft start too; the strip stays identical; classes 5-6's
-  street fields get harder; three questions asked.
+Nothing (Dec 13).
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:
@@ -55,7 +39,10 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
   real tune alone is worth about +5-7%; the game's tune adds about +3% on
   every engine (`docs/features/tune-and-imports.md`, "Left out").
 - **Balance run-throughs (owner, Dec 2):** full career run-throughs for
-  balance once the career is more solid. Until then the steep ramp across
+  balance once the career is more solid. **Recheck there (owner, Dec 13):**
+  the street and no-prep nights in drag classes 5 and 6, harder since the
+  street launch fix (the back half of those fields launches properly now;
+  `docs/features/street-launch.md`). Until then the steep ramp across
   a class's sections stays (Normal, a good drive in a class-limit car:
   section 1 won 6/6, section 3 2/6, section 5 0/6).
 - **FWD drag shocks:** Adjustable Drag Shocks adjust front rebound and rear
@@ -238,6 +225,8 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
 
 
 ## Recently done (details: CHANGELOG and the feature files)
+- Dec 13: how the AI launches on the street (`street-launch.md`); the docs
+  organized (`docs/README.md`).
 - Dec 12: Ray's builds (`big-build-taste.md`); the tune and the bolt-ons,
   the import engines (`tune-and-imports.md`); the LS3 / L99, LS7 and Coyote
   parts check (`v8-parts-check.md`); the circuit skill curve

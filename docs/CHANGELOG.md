@@ -2,6 +2,28 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Rivals launch like real drivers on the street
+
+- **On the street and at no-prep events, the AI drivers now launch the way
+  a good driver would there:** the right revs for that surface, and easing
+  into the throttle when the tires would light up. That covers rivals,
+  your hired drag driver, and the times the game estimates. Before, they
+  used the strip's launch at full throttle and smoked the tires.
+- **Upgrades no longer read slower on the street.** Example, an AE86's
+  street eighth: stock 10.23, cold air and cat-back 10.20, shorty headers
+  10.18, the tune 10.13 (it used to get slower: 10.28 and 10.41).
+- **No car is slower than before**, and nothing changes on the prepped
+  strip (rivals' times and the ratings are the same).
+- **The top two drag classes' street and no-prep nights get harder:** the
+  2,000+ hp cars at the back of those fields used to smoke the tires and now
+  launch properly. The leaders are about the same. Classes 1-4 barely
+  change.
+- **Try:** a street night or a no-prep event in a high class, and your
+  hired driver on the street. **Look out for:** a pause when a street race
+  or race day opens (the launches are worked out then), and street events
+  that feel too hard.
+
+
 ## Ray's builds: a taste of a big build before you start
 
 - **A new game now opens in Uncle Ray's shop.** The night before you

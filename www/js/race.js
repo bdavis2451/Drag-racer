@@ -390,6 +390,11 @@
       ai = new DR.AIDriver(cfg.opp.skill);
       opp.burnTarget = OS.tire.topt + (Math.random() - 0.5) * 12;
     }
+    // (owner, Dec 13: street-launch.md) the AI drivers' launches worked out
+    // now, while the race loads (on a street or no-prep surface it's a
+    // search; cached on the spec), not at the tree
+    if (ai) ai.L = DR.aiLaunch(opp.S, opp.sim);
+    if (drvAI) drvAI.L = DR.aiLaunch(you.S, you.sim);
     var racers = opp ? [you, opp] : [you];
     var scene = new DR.Scene(cfg.theme === 'strip' && cfg.cond && cfg.cond.night ? 'stripnight' : cfg.theme, cfg.dist);
     var parts = new DR.Particles();

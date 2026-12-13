@@ -1573,6 +1573,8 @@
     this.phi = 0; this.dphi = 0; this.z = 0; this.dz = 0;   // body pitch (nose up +) and heave (up +) on the springs
     this.wheelie = false; this.th = 0; this.dth = 0; this.unload = 0; this.onBar = false;
     this.tireT = opts.tireT != null ? opts.tireT : 28;
+    // (the launch is worked out on the run's own surface: DR.aiLaunch)
+    this.gripIn = opts.grip || 1; this.tireT0 = this.tireT;
     this.nosOn = false; this.nosLvl = 0; this.nosT = 0;
     this.shifting = false; this.shiftT = 0; this.sinceShift = 9; this.lu = 0;
     this.slip = 0; this.F = 0;
@@ -2235,12 +2237,68 @@
     S._aiLaunch = best;
     return best;
   };
+  // (owner, Dec 13: docs/features/street-launch.md) How a good driver
+  // launches this car here: { rpm, cap, ramp }.
+  //  * On the prepped strip as before: the revs from DR.aiLaunchRpm (a
+  //    clutch car without a 2-step), full throttle. Rivals' strip times,
+  //    the ratings and the snapshot don't move.
+  //  * On a street or no-prep surface it's tried on that surface: the revs,
+  //    then, if the tires light up, easing into the throttle (a cap that
+  //    ramps to full in half a second). Whatever gets there quickest is
+  //    kept, checked over the race's whole distance against the strip's
+  //    launch, so no car is slower than before. (It used to launch on the
+  //    strip's revs at full throttle there, so an upgrade could read slower
+  //    on the street.)
+  // Rivals, a hired driver and the estimates all launch this way; cached
+  // on the spec. DR.STREET_LAUNCH = false (tests) gives the old launch.
+  DR.STREET_LAUNCH = true;
+  DR.aiLaunch = function (S, run) {
+    var low = DR.STREET_LAUNCH !== false && run && run.cond && run.cond.surface && run.cond.surface !== 'prep';
+    var sweep = S.trType !== 'auto' && !S.twostep;
+    if (!low) return { rpm: sweep ? DR.aiLaunchRpm(S) : 0, cap: 1, ramp: 0 };
+    var key = '_aiL_' + run.cond.surface + '_' + Math.round(run.gripIn * 1000) + '_' + Math.round(run.tireT0 / 5) + '_' + Math.round(run.dist);
+    if (S[key]) return S[key];
+    // a trial launch to 330 ft (the launch decides that part), given up once
+    // it's well behind the best so far (time since the launch: the ET itself
+    // starts at the beam, a little later); full: over the race's distance
+    var bestRun = 1e9, d330 = 330 * DR.FT;
+    function trial(rpm, cap, ramp, full) {
+      var sim = new Sim(S, { grip: run.gripIn, cond: run.cond, dist: full ? run.dist : Math.min(run.dist, d330), tireT: run.tireT0 });
+      var ai = new DR.AIDriver(1, function () { return 0.5; });
+      ai.react = 0; ai.L = { rpm: rpm, cap: cap, ramp: ramp }; ai.spunMax = 0;
+      var dt = full ? 1 / 400 : 1 / 300, tG = -1.2;
+      while (!sim.finished && !sim.crashed && tG < 40 && !(!full && sim.launched && sim.t > bestRun + 0.5)) { sim.step(dt, ai.input(sim, tG, dt)); tG += dt; }
+      if (!full && sim.finished && sim.t < bestRun) bestRun = sim.t;
+      return { rpm: rpm, cap: cap, ramp: ramp, t: sim.finished ? sim.et : 1e9, spun: ai.spunMax };
+    }
+    var best = null, step = 400;
+    function keep(x) { if (!best || x.t < best.t) best = x; }
+    if (sweep) for (var rpm = S.idle + 900; rpm <= S.limit - 100; rpm += step) keep(trial(rpm, 1, 0));
+    else keep(trial(0, 1, 0));
+    // the tires lit up (three times their best slip): ease into it, at the
+    // best revs and either side
+    if (best.spun > 3) {
+      var around = sweep ? [best.rpm - step, best.rpm, best.rpm + step].filter(function (x) { return x >= S.idle + 900 && x <= S.limit - 100; }) : [0];
+      around.forEach(function (r0) { [0.8, 0.6, 0.4].forEach(function (cap) { keep(trial(r0, cap, 0.5)); }); });
+    }
+    // the last word, over the whole distance: the search's launch or the
+    // strip's (so no car is ever slower on the street than before)
+    var strip = { rpm: sweep ? DR.aiLaunchRpm(S) : 0, cap: 1, ramp: 0 };
+    if (best.rpm !== strip.rpm || best.cap !== 1) {
+      var a = trial(best.rpm, best.cap, best.ramp, true), b = trial(strip.rpm, 1, 0, true);
+      if (b.t <= a.t) best = strip;
+    } else best = strip;
+    S[key] = { rpm: best.rpm, cap: best.cap, ramp: best.ramp };
+    return S[key];
+  };
   // tGreen = seconds since green light (negative before)
   DR.AIDriver.prototype.input = function (sim, tGreen, dt) {
     var S = sim.S, rpm = sim.rpm();
     var inp = { throttle: 1, nos: false };
     if (!sim.launched) {
-      var target = S.trType === 'auto' || S.twostep ? S.red : this.launchAt || Math.max(S.idle + 600, DR.aiLaunchRpm(S) + this.launchErr);
+      // (a sweep's trial launch has launchAt set: nothing to look up)
+      var L = this.L || (this.launchAt != null ? null : (this.L = DR.aiLaunch(S, sim)));
+      var target = S.trType === 'auto' || S.twostep ? S.red : this.launchAt || Math.max(S.idle + 600, L.rpm + this.launchErr);
       inp.throttle = rpm < target ? 1 : 0;
       // on the foot brake: only as much throttle as the brakes will hold
       if (S.trType === 'auto' && !S.tbrake) {
@@ -2275,6 +2333,10 @@
     // nose way up: right off the gas until it comes down
     if (sim.wheelie && sim.th > 0.4 + 0.1 * (1 - this.skill)) this.pedal = 0;
     inp.throttle = this.pedal;
+    // easing into it off the line (a street launch: DR.aiLaunch)
+    var Lc = this.L;
+    if (Lc && Lc.cap < 1 && sim.t < Lc.ramp) inp.throttle = Math.min(inp.throttle, Lc.cap + (1 - Lc.cap) * sim.t / Lc.ramp);
+    if (this.spunMax != null) this.spunMax = Math.max(this.spunMax, over);
     var shiftAt = Math.min(S.red - 50, S.tune.shiftRpm + this.shiftErr);
     var lineRpm = sim.ww * S.ratios[sim.gear] * S.fd * 30 / Math.PI;
     var trig = S.trType === 'auto' ? Math.max(lineRpm / 0.95, rpm >= S.limit - 60 ? rpm : 0) : sim.locked ? rpm : lineRpm;

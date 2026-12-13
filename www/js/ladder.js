@@ -369,6 +369,17 @@
   // winners of pairs 0 and 1 meet next, and so on).
   var LADDER16 = [1, 16, 8, 9, 4, 13, 5, 12, 2, 15, 7, 10, 3, 14, 6, 11];
   DR.Ladder = {};
+  // (owner, Dec 13: street-launch.md) a street or no-prep event's field
+  // worked out ahead, a rival a tick (each is a launch search on that
+  // surface, then cached), so a round doesn't stall on it
+  var warmed = {};
+  DR.Ladder.warm = function (ev) {
+    if (!ev || !ev.ladder || warmed[ev.id]) return;
+    var cond = condOf(ev); if (cond.surface === 'prep') return;
+    warmed[ev.id] = 1;
+    var f = field(ev), i = 0;
+    (function next() { if (i >= f.length) return; try { estOf(f[i++], ev, cond); } catch (e) { /* worked out when raced */ } setTimeout(next, 40); })();
+  };
   DR.Ladder.run = function () { var r = C().run; return r && G.now && r.until && G.now() > r.until ? null : r; };
   DR.Ladder.runFor = function (ev) { var r = DR.Ladder.run(); return r && r.id === ev.id ? r : null; };
   DR.Ladder.evById = function (id) { var p = id.split('.'), st = DR.STAGES[+p[0]]; return st && st.all.filter(function (x) { return x.id === id; })[0]; };

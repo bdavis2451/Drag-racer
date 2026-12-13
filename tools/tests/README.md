@@ -49,6 +49,11 @@ What's what:
   with a hired drag driver, night sprint 1 driven in 3D on the autopilot, K
   and CAR to calibrate; probe.js every starter's fitted racers and Danny's
   sprint wins, for the balance pass).
+- `refine/streetlaunch.js`: how the AI launches on the street (street-launch.md):
+  the starters through their first upgrades (none slower than before, none
+  slower after an upgrade beyond a few hundredths), a sample of rival builds
+  on street and no-prep (none slower; the prepped quarter identical), the
+  launch it picks, a hired driver on the street, the race load and warmers.
 - `start/ray.js`: Ray's builds (big-build-taste.md):
   - the two cars (tuned, safe, the Nova's estimate, the C5's B rating);
   - the opening through the UI: a coached burnout and a full-gas pass in

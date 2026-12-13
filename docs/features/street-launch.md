@@ -1,8 +1,8 @@
 # How the AI launches on the street (Dec 13: research and plan; no code)
 
 ## Status
-Prototype measured (scratchpad `proto2/`, probes `launch/*.js`); plan below,
-waiting on the owner's answers.
+**Shipped Dec 13** (full test run clean: 79 lines; CI below). Prototype measured (scratchpad `proto2/`,
+probes `launch/*.js`).
 
 ## The owner's words
 Dec 13: "Go ahead with [the street estimate's launch fix] ... Send me any
@@ -99,3 +99,46 @@ on purpose.
    recheck it in the balance run-throughs?
 3. The cost: as measured, hidden behind loading (recommended), or a lighter
    search (cheaper, a few hundredths of jitter)?
+
+## Owner's answers (Dec 13)
+1. **Launch revs and the soft start.**
+2. **Accept the harder class 5-6 street and no-prep events, and recheck them
+   in the balance run-throughs.**
+3. **Hide the cost in loading.**
+
+## Build notes (Dec 13)
+- **`physics.js`:**
+  - `DR.aiLaunch(S, run)` gives `{ rpm, cap, ramp }`. The prepped strip
+    keeps `DR.aiLaunchRpm`'s revs at full throttle (identical).
+  - On a street or no-prep surface:
+    - trials to 330 ft over a 400 rpm grid, given up once 0.5 s behind
+      the best;
+    - if the best spins past three times the tire's best slip, caps of
+      0.8 / 0.6 / 0.4 ramping to full in 0.5 s, at the best revs and
+      either side;
+    - then the winner against the strip's launch, both over the race's
+      distance at the estimate's step (1/400 s), the quicker kept.
+  - Cached on the spec per surface, grip, tire temperature and distance.
+  - The `Sim` keeps `gripIn` and `tireT0`.
+  - `AIDriver.input` takes its launch from `DR.aiLaunch` (once per driver)
+    and applies the cap.
+  - `DR.STREET_LAUNCH = false` gives the old launch (the test compares).
+- **Hiding the cost:**
+  - `race.js` works out the opponent's and the hired driver's launches as
+    the race loads;
+  - `streetstart.js` `SS.warm()` does the cheap cars one per tick, from
+    Ray's builds (`raybuilds.js`) and the car pick;
+  - `ladder.js` `DR.Ladder.warm(ev)` does a street or no-prep event's field
+    one per tick when its race day opens (`pit.js`).
+- **Unchanged:**
+  - the street matchups' estimates (`G.streetOpponents`) pass a grip, not
+    a surface, so they work as before;
+  - brackets (prepped), the rivals' strip times, the ratings;
+  - your own launch.
+- **Measured:**
+  - the starters' chains: none slower than before; the Neon's cold air and
+    cat-back 0.025 s behind its (now quicker) stock;
+  - the sample of rival builds: about half quicker on the street and
+    no-prep, none slower, the prepped quarter identical;
+  - one search on a class 6 car about 0.19 s (desktop).
+- **Test:** `tools/tests/refine/streetlaunch.js` (in both suites). Full run clean (79 lines), the rivals snapshot identical.

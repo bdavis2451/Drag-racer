@@ -78,9 +78,18 @@
   function stockOpp(id) { return G.oppInst({ carId: id, engine: DR.CARS[id].engine, parts: {}, tune: {} }); }
   function streetCond() { return DR.conditions('street', true); }
   function etOf(inst) { return G.estimate(inst, DR.EIGHTH, 1, streetCond()).et; }
+  function poolIds() { return Object.keys(DR.CARS).filter(function (id) { var c = DR.CARS[id]; return c.price <= SS.POOL_MAX && c.cat !== 'Pro'; }); }
   SS.pool = function () {
-    return Object.keys(DR.CARS).filter(function (id) { var c = DR.CARS[id]; return c.price <= SS.POOL_MAX && c.cat !== 'Pro'; })
-      .map(function (id) { return { id: id, et: etOf(stockOpp(id)) }; });
+    return poolIds().map(function (id) { return { id: id, et: etOf(stockOpp(id)) }; });
+  };
+  // (owner, Dec 13: street-launch.md) the cheap cars' street times worked
+  // out ahead, one car a tick (each is a launch search on the street, then
+  // cached), so the car pick's Choose is quick and nothing freezes
+  var warmAt = 0;
+  SS.warm = function () {
+    if (warmAt) return; warmAt = 1;
+    var ids = poolIds(), i = 0;
+    (function next() { if (i >= ids.length) return; try { etOf(stockOpp(ids[i++])); } catch (e) { /* worked out at Choose instead */ } setTimeout(next, 40); })();
   };
   // the nearest car to each target (min: no quicker than this), a car
   // already picked only when nothing else is near
@@ -127,7 +136,7 @@
   var starter0 = UI.Starter, warmed = false;
   if (starter0) UI.Starter = function () {
     var out = starter0.apply(this, arguments);
-    if (!warmed) { warmed = true; setTimeout(function () { try { SS.pool(); } catch (e) { warmed = false; } }, 600); }
+    if (!warmed) { warmed = true; setTimeout(SS.warm, 600); }
     return out;
   };
   // this game's fit (made at the start; a street start saved without one:

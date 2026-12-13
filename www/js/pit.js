@@ -20,6 +20,7 @@
   };
 
   UI.Pit = function (ev) {
+    if (DR.Ladder && DR.Ladder.warm) setTimeout(function () { DR.Ladder.warm(ev); }, 300);
     pitEv = ev;
     var missed = DR.Ladder.checkCall(ev), run = DR.Ladder.runFor(ev), inst = G.car();
     if (missed) setTimeout(function () { UI.toast(missed); }, 300);
