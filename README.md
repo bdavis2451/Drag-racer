@@ -1,18 +1,25 @@
-# Build Season (was Pixel Drag)
+# Build Season
 
-A single-player, side-scrolling **pixel-art drag racing game for Android**. It's inspired by
-Drag Racer V3, Pixel Car Racer and No Limit Drag Racing: build, tune and race your way up
-from a 110 hp hatchback to a 3000 hp Pro Mod.
+A pixel-art racing game for phones with the feel of the early 2000s street
+racing games: build one car up part by part, tune it, and race it at the
+drag strip, on the circuit and on the street at night. It plays in a phone's
+browser (on an iPhone, from the home screen: `docs/guides/iphone.md`) and as
+an Android app.
+
+The working docs (notes, backlog, changelog, one file per feature) are
+mapped in [docs/README.md](docs/README.md). The feature list below was
+written in November and is partly out of date (circuit racing, the street
+start and much else came later).
 
 ## Features
 
-- **43 cars** in seven dealer categories (Compact, JDM, Euro, Muscle, Classic, Truck, Pro),
+- **45 cars** in seven dealer categories (Compact, JDM, Euro, Muscle, Classic, Truck, Pro),
   from a Geo Metro to a Top Dragster. Names are the real models for now (to be de-branded
   later). Four have sprites traced from reference shots; the rest use a generic body profile
-  until they get one. See [docs/CAR_ART.md](docs/CAR_ART.md) for which real model each
+  until they get one. See [docs/art/car-art-status.md](docs/art/car-art-status.md) for which real model each
   sprite should be drawn from. Every car has its own weight, weight distribution, wheelbase, center-of-gravity height,
   aerodynamics, drivetrain (RWD/FWD/AWD) and engine location (front/mid/rear).
-- **38 swappable engines** with their real stock ratings, from a 1.0L three-cylinder up to an 8.6L billet Pro Mod V8.
+- **53 swappable engines** with their real stock ratings, from a 1.0L three-cylinder up to an 8.6L billet Pro Mod V8.
   Head, cam, intake, header, exhaust and ECU upgrades unlock each engine's own headroom: power and
   the rpm of peak power climb together (a Fox 5.0 on stock E7 heads has far more to gain than an LS3).
   They include rotaries, a diesel, V10s and V12s.

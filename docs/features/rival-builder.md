@@ -1,7 +1,8 @@
 # Rival builder (Dec 9)
 
 ## Status
-Approved Dec 9 (answers below): building.
+Built and shipped Dec 9 (9cb71e2). It's the tool for every balance change
+since: rivals keep their times, rebuilt with parts from their level.
 
 ## The owner's words
 "Is there a tool we could build to help us more easily adjust rival times or

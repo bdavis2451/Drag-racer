@@ -1,8 +1,8 @@
 # The tune and the bolt-ons; the import engines (Dec 12: research and plan; no code)
 
 ## Status
-**Built Dec 12** (full test run, then ship). Round 2
-of the parts check (`v8-parts-check.md`: the V8s shipped first).
+**Shipped Dec 12** (de57548, with the Hot Lap test fix 6ec33e6; CI green).
+Round 2 of the parts check (`v8-parts-check.md`: the V8s shipped first).
 
 ## The owner's words (Dec 12)
 "Go ahead with all 3 [imports] as long as they are truly realistic. Lets

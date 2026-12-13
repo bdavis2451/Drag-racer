@@ -1,7 +1,7 @@
 # A taste of a big build at the start (Dec 12: research and plan; no code)
 
 ## Status
-**Built Dec 12** (worktree `/home/user/dr-ray`, branch `ray`; tests, then ship).
+**Shipped Dec 12** (5da890a; quick and full test runs clean, CI green). Build notes below.
 
 ## The owner's words (Dec 9)
 "I'd like to throw the player into a crazy build or 2 in the beginning of

@@ -1,8 +1,8 @@
 # Money and mystery boxes (Dec 9: ideas only, parked)
 
 ## Status
-Spitballing (owner, Dec 9). No research round, no plan, no code yet: big
-work is on hold to save usage for bugs. Pick this up when the owner says so.
+Parked: spitballing (owner, Dec 9). No research round, no plan, no code
+yet. Pick this up when the owner says so.
 
 ## The owner's words
 "I don't want to monetize this in the traditional sense exactly... I def

@@ -3,7 +3,7 @@
 // the Guide and in "?" cards (one level: a word's card has no links). Each
 // "?" card links to its topic ("More in the Guide"). The Tune settings'
 // topics are built from DR.TUNE_DEFS, so they always match the Tune screen.
-// Writing follows docs/writing.md.
+// Writing follows docs/guides/writing.md.
 (function () {
   'use strict';
   var DR = window.DR;

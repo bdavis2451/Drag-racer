@@ -1,7 +1,8 @@
 # Car art and customization: the plan (Dec 9, research; no code)
 
 ## Status
-Research done, recommendation written, waiting on the owner. Supersedes the
+**Parked Dec 9** (owner: waits on more usage and maybe a Tripo plan).
+Research done, recommendation written. Supersedes the
 2D-only approach in `art-overhaul.md` (kept for its history, colour keys and
 prompts). Big work is otherwise on hold (usage); this is planning only.
 

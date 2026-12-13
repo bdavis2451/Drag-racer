@@ -1,7 +1,7 @@
 # A new name (Dec 9)
 
 ## Status
-Owner picked (Dec 9): building the rename.
+Shipped Dec 9: the game is Build Season (tagline BUILD • TUNE • RACE).
 
 ## Owner's answers (Dec 9)
 - **Name: Build Season** (under the icon and on the title screen); store

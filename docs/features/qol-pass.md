@@ -144,7 +144,7 @@ playable, see what we can do."
 - One name per thing: Shelf (9 messages say "inventory").
 - American spelling (favorite, center, fiberglass, gray).
 - Every text touched in this round written to a short style guide
-  (docs/writing.md): plain words, sentences that fit two lines, buttons as
+  (docs/guides/writing.md): plain words, sentences that fit two lines, buttons as
   verbs, numbers with units.
 - The Help page's text waits for the Guide (round 2).
 **Not in round 1:** the Guide, full names for codes, empty sections, text
@@ -209,7 +209,7 @@ the glossary, right after.
 1. The Guide (replaces Help, same buttons): topics on a rail like the
    other screens, a search box at the top (titles, glossary and text;
    results list the matches), each topic a few short paragraphs written to
-   docs/writing.md, nothing the Help says lost. A Glossary topic (about 60
+   docs/guides/writing.md, nothing the Help says lost. A Glossary topic (about 60
    terms: ET, reaction time, 60 ft, trap speed, dial-in, breakout, red
    light, heads-up, bracket, no-prep, 2-step, transbrake, line lock,
    stall, lockup, wastegate, boost creep, knock, air/fuel, wideband,
@@ -262,7 +262,7 @@ Saves and rivals: nothing in play changes.
   the Guide). The tutorial's last step points at the Guide.
 
 **Writing:** every Help paragraph mapped to a topic and rewritten to
-docs/writing.md (short sentences, one idea a paragraph, units with a space,
+docs/guides/writing.md (short sentences, one idea a paragraph, units with a space,
 American spelling: centre and favours were the last British ones). New
 text only where a "?" card or a screen already said it (Team groups,
 Settings, the phone banner, bills paid by themselves). Fixed: "Race opens
@@ -356,7 +356,7 @@ on the career road" (it opens on This Week).
   wrapping (`.bayjobs` keeps 160 px), the calendar's warning on its own
   line (`.calev.haswhy`, `.calwhy`).
 - `phone.js`: banner hides after 4 s; the message stays unread in the phone.
-- Writing: `docs/writing.md` (the style guide); Shelf for inventory in 9
+- Writing: `docs/guides/writing.md` (the style guide); Shelf for inventory in 9
   messages; favorite, center, fiberglass, gray, curbs, fulfill.
 
 **Fixed on the way (layout bugs on the tester build too):** the Calendar's

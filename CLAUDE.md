@@ -70,10 +70,15 @@ live Pages build on an iPhone: every push reaches him (he is our tester).
 ## Notes between sessions
 
 Read `docs/NOTES.md` at the start of every session. It keeps what a long
-conversation loses when it's summarized: the owner's standing wishes, open
-questions, decisions that aren't in a feature file, the working setup and
-the gotchas. Update it whenever one of those changes. The tests live in
+conversation loses when it's summarized: where we are, the owner's standing
+wishes, decisions that aren't in a feature file, the working setup and the
+gotchas. Update it whenever one of those changes. The tests live in
 `tools/tests/` (README there).
+
+**The docs' map is `docs/README.md`** (owner, Dec 13: keep the docs
+organized). Keep NOTES' "Where we are" short: replace it, don't append.
+Each step's line goes at the top of `docs/archive/notes-log.md`. History
+lives in `docs/archive/`; a new feature file gets a line on the map.
 
 ## A file per feature
 
