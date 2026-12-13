@@ -11,11 +11,11 @@ the changelog the tester's notes. The step-by-step log of past work is
 ## Where we are (replace, don't append; log each step in the archive)
 **Updated Dec 13.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v210):
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v211):
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
   engines (de57548 + 6ec33e6); the LS3 / LS7 / Coyote parts check (976c126);
   the circuit skill curve (3b6e979). CI green on all.
-- **Shipped Dec 13:** how the AI launches on the street
+- **Shipped Dec 13 (4a394dc, CI green, chat copy v211):** how the AI launches on the street
   (`docs/features/street-launch.md`; owner: revs + soft start, accept the
   harder class 5-6 street nights and recheck them in the balance
   run-throughs, hide the cost in loading). Full run clean (79 lines),

@@ -1,7 +1,7 @@
 # How the AI launches on the street (Dec 13: research and plan; no code)
 
 ## Status
-**Shipped Dec 13** (full test run clean: 79 lines; CI below). Prototype measured (scratchpad `proto2/`,
+**Shipped Dec 13** (4a394dc; full test run clean, 79 lines; CI green web + Android; chat copy v211). Prototype measured (scratchpad `proto2/`,
 probes `launch/*.js`).
 
 ## The owner's words
