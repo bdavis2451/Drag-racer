@@ -15,9 +15,11 @@ the changelog the tester's notes. The step-by-step log of past work is
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
   engines (de57548 + 6ec33e6); the LS3 / LS7 / Coyote parts check (976c126);
   the circuit skill curve (3b6e979). CI green on all.
-- **In progress (Dec 13):** **the street estimate's launch** (owner: go).
-  Plan and questions go to the owner first (BACKLOG "In progress"). The
-  docs were organized first (map: `docs/README.md`).
+- **In progress (Dec 13):** **how the AI launches on the street**
+  (`docs/features/street-launch.md`). Prototype measured (scratchpad
+  `proto2/www` on port 8265, `DR.PROTO_LAUNCH`; probes in `launch/`: the
+  cars, every build, the career fields, the cost). Three questions asked;
+  build after the answers. The docs were organized first (703416e).
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on
