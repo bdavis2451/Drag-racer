@@ -44,6 +44,9 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
   The fix: the estimate tries a few launch rpms (as a good driver would) and
   keeps the best. Street rivals whose times move get rebuilt to keep them
   (rival tool). Plan and questions to the owner before building.
+  **Dec 13: measured and planned** (`docs/features/street-launch.md`): the
+  fix needs a soft start too; the strip stays identical; classes 5-6's
+  street fields get harder; three questions asked.
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:

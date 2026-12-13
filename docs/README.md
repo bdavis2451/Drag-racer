@@ -66,6 +66,7 @@ audit to work from).
   tuner, tunes, the logger, gears and launches (shipped).
 - `awd-fwd-traction.md`: AWD and FWD traction (shipped; a question open in
   BACKLOG).
+- `street-launch.md`: how the AI launches on the street and no-prep (planning, Dec 13).
 - `diesel.md`: the diesel trucks (shipped).
 - `weight-reduction.md`, `chassis-parts-review.md`: weight and chassis parts (shipped).
 
