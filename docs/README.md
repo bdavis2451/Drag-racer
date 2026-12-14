@@ -87,7 +87,7 @@ audit to work from).
 - `wide-fenders.md`: wider bodywork for wider tires (waiting: ships with the new car art).
 
 ### Art, name and the law
-- `car-art-plan.md`: the 3D-first car art plan, Tripo and Blender (parked).
+- `car-art-plan.md`: the 3D-first car art plan, Tripo and Blender (parked); the voxel look (talking, Dec 14).
 - `art-overhaul.md`: the earlier 2D art plan, prompts and colour keys (parked; superseded by car-art-plan).
 - `pixellab.md`, `pixellab-prompting.md`: what PixelLab can do (research).
 - `legal-real-cars.md`: real car names and shapes, AI tools (research; read before a store release).

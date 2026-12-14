@@ -9,7 +9,7 @@ the changelog the tester's notes. The step-by-step log of past work is
 `docs/archive/notes-log.md`.
 
 ## Where we are (replace, don't append; log each step in the archive)
-**Updated Dec 13.**
+**Updated Dec 14.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
   copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v211):
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
@@ -20,6 +20,9 @@ the changelog the tester's notes. The step-by-step log of past work is
   harder class 5-6 street nights and recheck them in the balance
   run-throughs, hide the cost in loading). Full run clean (79 lines),
   snapshot identical. The docs were organized first (703416e).
+- **Talking (Dec 14): the voxel car look.** The owner loves a voxel-car
+  game's cars ("just wanna chat"; update the doc as we go). Notes and open
+  questions in `car-art-plan.md` "The voxel look". No code.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on

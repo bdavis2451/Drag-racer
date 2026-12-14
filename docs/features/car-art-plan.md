@@ -5,6 +5,110 @@
 Research done, recommendation written. Supersedes the
 2D-only approach in `art-overhaul.md` (kept for its history, colour keys and
 prompts). Big work is otherwise on hold (usage); this is planning only.
+**Dec 14: talking about a voxel look** (the owner loves a voxel-car game's
+cars): see "The voxel look" below. Still talk only, no code.
+
+## The voxel look (owner, Dec 14; talking, no code)
+**The owner's words:** "I love this art style, the vehicles specifically.
+The game is a cash grab imo, as much as I like it ... How can we achieve
+something similar." (Three screenshots of a mobile game with voxel cars: a
+garage showroom, a green Trans Am-style car, a Mini, unpainted white cars in
+a carousel.) We take the look, not the gems and keys.
+
+**What the style is:**
+- **Voxel art, 3D pixel art:** the car is built from small cubes, each one
+  colour.
+- **In the screenshots (by eye, not measured):**
+  - cubes of a few centimetres: a car about 100-150 cubes long;
+  - soft shadows where cubes meet (ambient occlusion), glossy paint with
+    highlights;
+  - round, smooth wheels and tires (not cubes);
+  - dark glass with the seats visible through it;
+  - cars you don't own shown unpainted (white).
+- **Why it fits us:** it's pixel art in 3D. One model can give the 3D car
+  for the circuits and the side sprite for the drag strip (its side view is
+  a pixel sprite). That's route B's goal (3D first, 2D from it) without the
+  risk of a rendered 3D car not looking like pixel art.
+
+**The scale question** (our sprites are 44 px per metre):
+
+| Cubes per metre | Cube | The Monte (5.1 m long) | Look |
+| --- | --- | --- | --- |
+| 44 | 2.3 cm | ~224 x 80 x 60 | the side view is today's sprite, pixel for pixel; fine detail; heavy on a phone |
+| 22 | 4.5 cm | ~112 x 40 x 30 | close to the screenshots (by eye); a cube is 2 x 2 sprite pixels |
+| 11 | 9 cm | ~56 x 20 x 15 | toy-like; lights and grilles get hard |
+
+**Four ways to make the models (they mix):**
+1. **Generated from what we already have.** Every car in `cars.js` already
+   has a measured side outline, windows, lights, seams, creases and its
+   kit parts (bumpers, mirror, spoiler). A script can turn that into a first
+   voxel car for all 45: the outline extruded across the car's width,
+   tapered at the ends, the cabin pulled in, glass, lamps and seams placed
+   as cubes. Strong from the side; boxy from above and the front until
+   refined (we have no top or front shapes yet). Today's 3D car is built the
+   same way, from ~30 slices (`drive3d.js` `carMesh`).
+2. **Built or finished by hand in MagicaVoxel:** free ("Free to use for any
+   project", its developer's page), Windows and Mac. You place and paint
+   cubes, far easier than modelling a mesh. The owner could finish cars in
+   it, or I edit by script.
+3. **A 3D model turned into cubes:** a Tripo (or other AI) model, or a
+   Blender one. Blender's Remesh modifier has a Blocks mode ("There is no
+   smoothing at all"); Tripo lists Voxel and Lego styles. Voxels make the
+   AI cleanup much easier: symmetry is one mirror of the grid, wheel arches
+   are cylinders cut out, panel lines are one-cube grooves, small lumps
+   vanish below the cube size. Tripo exports still need a paid plan.
+4. **Three views carved:** side, top and front silhouettes intersected,
+   the quickest true 3D shape once we have top and front references.
+
+**Part swaps suit voxels:** every part sits on the same cube grid, so a
+bumper, skirt, hood or wide body is a block of cubes that replaces the
+stock one in its region. They always line up; no seams to match. Wings,
+scoops, mirrors and tips are shared voxel models at the car's mount points
+(NFSU2's way, below). Paint is one colour group: repainting changes one
+colour, in 2D and 3D.
+
+**Drawing them on a phone (three.js):**
+- **Greedy meshing:** flat runs of same-colour faces merge into big
+  rectangles, far fewer than one square per cube face (0fps).
+- **Soft shadows** baked at each corner from its 3 neighbouring cubes
+  (0fps's `vertexAO(side1, side2, corner)`, with its quad-flip fix).
+- **Glossy paint:** a shiny material with a reflection map in the garage;
+  something cheaper on track.
+- **Far cars:** half-size versions (merge 2 x 2 x 2 cubes), free levels of
+  detail.
+- **Estimate, not measured:** a 22-per-metre car ~7,000-12,000 triangles
+  after merging (inside the 5,000-15,000 range above); 44 per metre about 4
+  times that, too heavy for a full field on a phone without far-car
+  versions. A test would measure it.
+
+**Seen in the screenshots, worth a thought later (not proposed):** cars you
+don't own shown in white primer at the dealer.
+
+**Open questions (for the owner):**
+1. Cube size: 22 per metre (like the screenshots), 44 (the sprite's own
+   pixel), or in between?
+2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
+   strip keeps 2D sprites rendered from them?
+3. A first test car, made from our own data and rendered in a showroom at
+   two cube sizes (scratchpad only, nothing in the game)?
+4. Who finishes the cars: me by script, the owner in MagicaVoxel, or both?
+
+**Sources (Dec 14):**
+- MagicaVoxel (licence on its page): https://ephtracy.github.io/ ,
+  https://ephtracy.github.io/mv_main.html
+- Tripo stylization (Voxel, Lego, Voronoi):
+  https://www.tripo3d.ai/features/ai-model-stylization ,
+  https://www.tripo3d.ai/blog/how-to-achieve-different-artistic-styles ; the
+  API's stylize task (LEGO / VOXEL / VORONOI / MINECRAFT, block size) as
+  seen in community code: https://comfy.icu/node/TripoStylizeModel ,
+  https://huggingface.co/spaces/CokoStatus/Coko/blob/main/comfy_api_nodes/apis/tripo_api.py
+  (Tripo's own docs are behind a browser check; the session's Tripo tools
+  have no stylize tool).
+- Blender Remesh, Blocks mode:
+  https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/remesh.html
+- Greedy meshing: https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/
+- Voxel ambient occlusion:
+  https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/
 
 ## The owner's words (Dec 9)
 "Is there any way we could achieve the same goal but have it be actually like
