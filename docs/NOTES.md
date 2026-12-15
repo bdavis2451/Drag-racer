@@ -23,7 +23,7 @@ the changelog the tester's notes. The step-by-step log of past work is
 - **Art talk (Dec 14-15): the voxel car look.** The owner loves a voxel-car
   game's cars. Test car: the AE86 (pop-up Trueno: **use Trueno references,
   not the Levin's nose**), spin page https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8
-  (v11), files `docs/art/voxel-test/`, scripts `tools/voxel/` (`build_m.py`:
+  (v12), files `docs/art/voxel-test/`, scripts `tools/voxel/` (`build_m.py`:
   rules in metres, any cube size). Rounds 1-9 in `car-art-plan.md`; the owner
   likes the hood (leave it). Round 10 (Dec 15, after "v9 looks worse, match
   the photos"): cameras fitted to two Commons photos of a 1983 GT-APEX
@@ -38,7 +38,11 @@ the changelog the tester's notes. The step-by-step log of past work is
   (bumpers, skirts, hood, head/tail lights, mirrors, tip; the rest is the
   body, "kit 0" as in NFSU2), mount points for bolt-ons, each part its own
   object in the .vox (the 66 now has one); spin page v11 has Car / Parts.
-  No new parts yet. **The Monte next, at 66, from scratch, with parts.** **Do a car batch in a
+  No new parts yet. Owner: 60 fps at 66 with 12 cars. Round 12 (v12):
+  curved sides and flared arch lips from Toyota's drawing, the hood part on
+  straight shut lines. **Next, owner's order: show round 12, then put the
+  voxel car in the game for a play test (a full race on a phone), then the
+  Monte at 66** (plan: `docs/features/voxel-playtest.md`). **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".

@@ -61,17 +61,24 @@ XF = [max([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in r
 
 def halfwidth(h):
     """the body's half-width in metres at a height"""
-    if h <= 0.25: return 0.79
-    if h <= 0.864: return 0.8125
-    if h <= 0.909: return 0.77
-    for (a, wa), (b, wb) in zip(TUMBLE, TUMBLE[1:]):  # the cabin leans in to the roof
+    for (a, wa), (b, wb) in zip(SIDE, SIDE[1:]):      # the body's sides, then the cabin leaning in
         if h <= b: return wa + (wb - wa) * (h - a) / (b - a)
-    return TUMBLE[-1][1]
+    return SIDE[-1][1]
+# the body's cross-section below the windows, from the same front-view
+# drawing (its outline at each height, scaled to the 1,625 mm width): widest
+# at 0.60-0.66 m, leaning in to the window line above and tucking under to
+# the sill below (under 0.38 m the drawing shows the tyres; the sill is set
+# just inside them)
+BODY_SECTION = [(0.0, 0.745), (0.20, 0.750), (0.30, 0.768), (0.40, 0.779), (0.45, 0.791), (0.50, 0.800),
+                (0.55, 0.807), (0.60, 0.8125), (0.66, 0.8125), (0.70, 0.794), (0.74, 0.785), (0.78, 0.777),
+                (0.81, 0.767), (0.85, 0.754)]
 # the cabin's half-width by height, read off Toyota's front-view drawing (its
 # outline at each height): the glass leans in about 30 degrees, the roof's
 # edge rounds over to a 0.95 m flat top
 TUMBLE = [(0.909, 0.735), (1.017, 0.687), (1.092, 0.653), (1.168, 0.614), (1.243, 0.568),
           (1.281, 0.542), (1.310, 0.518), (1.329, 0.475)]
+SIDE = BODY_SECTION + TUMBLE
+HOOD_HW = 0.69                                       # the hood's shut lines, straight (Toyota's top view)
 def nhalf(x, z):
     n = int(round(halfwidth(cz(z)) * VPM))
     xs = [xx for xx in range(NX) if bot[xx] <= z <= top[xx]]
@@ -106,6 +113,13 @@ def warch(x, z):
         if d < RA_M: return 'in'
         if d < RA_M + LIP_M and cz(z) >= 0.41: return 'lip'
     return None
+FLARE = int(round(0.025 * VPM - 0.1))                # the arches' black lips stand out (photos): 2-3 cm
+for x in range(NX):
+    for z in range(NZ):
+        if FLARE and warch(x, z) == 'lip' and bot[x] <= z <= top[x]:
+            for y in range(NY):
+                if N[x, z] - 0.5 < abs(dyof(y)) <= N[x, z] - 0.5 + FLARE: V[x, y, z] = 1
+            N[x, z] += FLARE
 for x in range(NX):                                  # the arches: cut outside, a dark tub inside
     for z in range(NZ):
         if warch(x, z) != 'in': continue
@@ -255,7 +269,7 @@ for x in range(NX):
                 if cx(x) >= 3.77 and h < 0.545: c = 'trim'                                        # the front bumper's top
                 if cx(x) < 0.545 and h < 0.59: c = 'paint' if h >= 0.50 else 'trim'               # the rear one's, white
                 dist = N[x, z] - 0.5 - abs(dyof(y))                                               # cubes in from the edge
-                if 2.864 <= cx(x) < 4.09 and h >= 0.68 and int(dist) == cubes(0.09): c = 'seam'    # the hood's edges
+                if 2.864 <= cx(x) < 3.83 and h >= 0.68 and int(abs(dyof(y))) == col(HOOD_HW): c = 'seam'   # the hood's shut lines
                 if x == col(2.87) and h >= 0.818: c = 'seam'
                 if 3.82 <= cx(x) < 4.18 and int(abs(dyof(y))) == col(0.409): c = 'seam'          # the lids' shut lines
                 if x == col(3.83) and 0.386 <= dm(y) and dist >= 1: c = 'seam'
@@ -338,7 +352,7 @@ def part_of(x, y, z, c):
     if m < 0.545 and h < 0.59 and (m < XR[z] / VPM + 0.30 or out < cubes(0.07)): return 'bumper_r'
     if SK[0] <= m < SK[1] and h < 0.30 and out < cubes(0.045): return 'skirts'
     if col(2.87) < x and m < 4.16 and z >= top[x] - (cubes(0.045) - 1) and h >= 0.68 \
-            and N[x, top[x]] - 0.5 - abs(dyof(y)) > cubes(0.09): return 'hood'   # inside the hood's shut lines
+            and abs(dyof(y)) < col(HOOD_HW): return 'hood'               # inside the hood's straight shut lines
     return 'body'
 P = np.zeros((NX, NY, NZ), dtype=np.uint8)
 for x, y, z in np.argwhere(VO > 0):

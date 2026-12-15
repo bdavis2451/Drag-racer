@@ -401,6 +401,25 @@ we want in our game on a phone and maintain good performance?")**
     onto parts.
   - **Not done (on purpose):** no new parts, no wide body (a whole-side
     swap, later), no grille slot, no game code.
+- **Owner (Dec 15): still 60 fps at 66 with 12 cars. "Do another pass on
+  the 86, look at the sides and how our hood replacement is drawn. Sides
+  look flat and hood replacement section looks rough. After that run it by
+  me, and we'll put it in the game for a play test before we do the monte.
+  Let's make sure in a full race with these models a phone can handle it
+  before we sink too much time."** Round 12:
+  - **Sides:** the body's cross-section from Toyota's front-view drawing
+    (its outline by height, scaled to 1,625 mm): widest (0.8125 m half) at
+    0.60-0.66 m, leaning in to 0.754 at 0.85 (the window line), tucking under
+    to 0.779 at 0.40 and the sill just inside the tyres. Was a flat wall from
+    0.25 to 0.86 m. The steps now draw the curve as light lines on the doors
+    and the rear quarters.
+  - **Arches:** the black lips stand out 3 cm at 66 (2 cm at 44, none at 22),
+    as on the photos' flared arches.
+  - **Hood:** its shut lines are straight, 0.69 m from the middle (Toyota's
+    top view), the same on every layer; the hood part follows them. Before,
+    the edge followed the body's width at each height, so it zigzagged.
+  - 66: ~849,000 cubes, **~31,000 triangles** (44: ~17,000; 22: ~6,400).
+    Spin page v12.
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the first test, then 44, now 66 (owner
