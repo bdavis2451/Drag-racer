@@ -89,6 +89,7 @@ audit to work from).
 ### Art, name and the law
 - `car-art-plan.md`: the 3D-first car art plan, Tripo and Blender (parked); the voxel look (talking, Dec 14; the AE86 test car Dec 15, `art/voxel-test/`, scripts `tools/voxel/`).
 - `voxel-playtest.md`: the voxel AE86 in a race on a phone, the play test (plan, Dec 15).
+- `maps-polish.md`: the 3D maps' polish pass: the audit of all five tracks and the proposals (Dec 15, waiting on picks).
 - `art-overhaul.md`: the earlier 2D art plan, prompts and colour keys (parked; superseded by car-art-plan).
 - `pixellab.md`, `pixellab-prompting.md`: what PixelLab can do (research).
 - `legal-real-cars.md`: real car names and shapes, AI tools (research; read before a store release).

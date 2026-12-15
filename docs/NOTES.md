@@ -48,11 +48,12 @@ the changelog the tester's notes. The step-by-step log of past work is
   race screen** (`docs/features/voxel-playtest.md`; car files in
   `www/models/`, updated by rebuilding, no code change). **Owner (Dec 15):
   60 fps in races.** Done: the 86's A and C pillars (holes in the shell at 66,
-  fixed; spin page v13, the game's car file). Then: a quick
+  fixed; spin page v13, the game's car file). Done: a quick
   look at rivals "bouncing a bit while racing ... rubberbanding kind of" (if
-  nothing found, the owner sends a video); then a polish pass on the 3D
-  maps ("make backgrounds especially better ... look at everything"):
-  audit first, then a plan and the owner's picks. The Monte after. **Do a car batch in a
+  nothing found (measured: rivals drive as smoothly as your car), waiting on
+  the owner's video); the 3D maps polish: audit done, proposals in
+  `docs/features/maps-polish.md`, waiting on the owner's picks. The Monte
+  after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
