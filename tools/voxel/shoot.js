@@ -8,19 +8,22 @@ const VIEWS = {
   front: { size: [900, 600], pos: [330, 16, 0], at: [0, 14, 0], fov: 9, plat: false },
   rear: { size: [900, 600], pos: [-330, 16, 0], at: [0, 14, 0], fov: 9, plat: false },
   small: { size: [700, 450], pos: [112, 42, -128], at: [2, 10, 0], fov: 27 },
+  nose: { size: [1200, 800], pos: [120, 30, -62], at: [30, 14, 0], fov: 22 },
+  frontlow: { size: [1200, 800], pos: [150, 14, -70], at: [20, 12, 0], fov: 24, keyTurn: 0.3 },
   cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
 };
 (async () => {
   const out = process.argv[2], names = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(VIEWS);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const n of names) {
-    const [name, paint, wheels] = n.split(':'), v = VIEWS[name];
+    const [name, paint, flags = ''] = n.split(':'), v = VIEWS[name], wheels = flags.includes('cube');
     const page = await browser.newPage({ viewport: { width: v.size[0], height: v.size[1] }, deviceScaleFactor: 1 });
     page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
     page.on('pageerror', e => console.log('pageerror:', e.message));
     await page.goto('http://localhost:8271/view.html');
     await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
     if (wheels) await page.evaluate(() => window.cubeWheels(true));
+    if (flags.includes('night')) await page.evaluate(() => window.setNight(true));
     if (paint) await page.evaluate(h => window.paint('#' + h), paint);
     await page.evaluate(v => window.shot(v), v);
     const st = await page.evaluate(() => window.stats);

@@ -61,7 +61,7 @@ ring.rotation.x = Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
 var car = new THREE.Group(); scene.add(car);
 var mats = {}, M;
 var KIND = { paint: 'paint', seam: 'paint', gblack: 'gloss', trim: 'trim', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp',
-  chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int' };
+  chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int', head: 'lamp' };
 function matFor(name, hex) {
   var k = KIND[name], c = new THREE.Color('#' + hex), m;
   if (k === 'paint' || k === 'gloss') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
@@ -76,9 +76,17 @@ function matFor(name, hex) {
 }
 var AOK = [0.42, 0.62, 0.82, 1.0];
 var stats = {};
+var popOpen = false, night = false, lastCube = false;
+function voxList() {
+  if (!popOpen) return M.vox;
+  var m = {}; M.vox.forEach(function (q) { m[q[0] + ',' + q[1] + ',' + q[2]] = q; });
+  M.open.forEach(function (q) { var k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m[k] = q; else delete m[k]; });
+  return Object.keys(m).map(function (k) { return m[k]; });
+}
 function build(extraWheels) {
+  lastCube = !!extraWheels;
   while (car.children.length) car.remove(car.children[0]);
-  var r = VoxMesh.mesh(M, { glass: { 5: 1 }, extra: extraWheels ? M.wheelvox : null });
+  var r = VoxMesh.mesh({ nx: M.nx, ny: M.ny, nz: M.nz, vox: voxList() }, { glass: { 5: 1 }, extra: extraWheels ? M.wheelvox : null });
   stats.tris = r.tris;
   var cx = M.nx / 2, cy = M.c;
   Object.keys(r.groups).forEach(function (ci) {
@@ -160,5 +168,22 @@ window.shot = function (v) {
   renderer.render(scene, cam);
 };
 window.cubeWheels = function (on) { build(on); };
+// night: the pop-ups up and lit, the room dark, the tail lamps glowing
+var beams = [];
+window.setNight = function (on) {
+  night = on; popOpen = on; build(lastCube);
+  hemi.intensity = on ? 0.3 : 0.9; sun.intensity = on ? 0.7 : 2.2; sun.color.set(on ? 0x9fb4ff : 0xffffff); fill.intensity = on ? 0.25 : 0.5;
+  Object.keys(mats).forEach(function (ci) {
+    var n = M.names[ci], m = mats[ci]; m.envMapIntensity = on ? 0.25 : (n === 'glass' ? 1.4 : 1.0);
+    if (KIND[n] === 'lamp') m.emissiveIntensity = on ? (n === 'head' ? 3.0 : n === 'red' ? 1.6 : n === 'smoked' ? 0.6 : n === 'amber' ? 0.5 : 0.4) : (n === 'smoked' ? 0.05 : 0.18);
+  });
+  beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
+  if (on) [-1, 1].forEach(function (s) {
+    var b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2);
+    b.position.set(88 - M.nx / 2, 18.5, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
+    scene.add(b); scene.add(b.target); beams.push(b);
+  });
+  scene.background.needsUpdate = true;
+};
 fetch('ae86.json').then(function (r) { return r.json(); }).then(function (j) { M = j; build(false); window.stats = stats; window.ready = true; });
 </script></body></html>

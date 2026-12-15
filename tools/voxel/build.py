@@ -18,7 +18,7 @@ PAL = {  # index: (name, hex)
     5: ('glass', '1b2430'), 6: ('red', 'b3121a'), 7: ('smoked', '3c0f13'), 8: ('amber', 'e38a1a'),
     9: ('clear', 'd9dee2'), 10: ('chrome', 'c4c7cc'), 11: ('well', '0d0d0f'), 12: ('under', '111113'),
     13: ('int', '303036'), 14: ('seat', '55555e'), 15: ('tire', '19191b'), 16: ('rim', 'c9ccd1'),
-    17: ('grille', '2c2d31'), 18: ('dash', '1f1f23')}
+    17: ('grille', '2c2d31'), 18: ('dash', '1f1f23'), 19: ('head', 'fff1cf')}
 ID = {v[0]: k for k, v in PAL.items()}
 
 S = np.array([[side[x, z] is not None for z in range(NZ)] for x in range(NX)])
@@ -40,7 +40,7 @@ def nhalf(x, z):
     else: n = 16 if z <= 25 else 15 if z <= 27 else 14
     # plan-view corners
     xs = [xx for xx in range(NX) if bot[xx] <= z <= top[xx]]
-    if xs:
+    if xs and z < 20:
         xf, xr = max(xs), min(xs)
         Rf = 6 if z >= 12 else 4; Rr = 4
         for d, R in ((xf - x, Rf), (x - xr, Rr)):
@@ -147,43 +147,47 @@ def band(z):
 def side_col(x, y, z):
     if z >= 20:
         if sprite_g[x, z]: return 'glass'
-        if WS[0] <= x <= WS[1]: return 'trim'
-        if near_glass(x, z): return 'trim'
+        if x >= 50 and x >= XF[z] - 1: return 'paint'      # the A-pillar, body colour
+        if near_glass(x, z): return 'trim'                 # black window frames
         return 'paint'
     w, _ = warch(x, z)
     if w == 'lip': return 'trim'
     sc = side[x, z]
     if sc == 'red' and x <= 6: return 'red'
     if sc == 'red' and x >= 80: return 'amber'
+    if x >= 89 and z in (13, 14): return 'amber'       # the corner lamps wrap round
     if x <= 4 and 13 <= z <= 16: return 'red'          # the tail lamps wrap round
     if 37 <= x <= 39 and z == 16: return 'trim'        # door handle
     b = band(z)
     if b == 'paint' and z >= 12 and x in (36, 60): return 'seam'   # the door's shut lines
     return b
 WS = (51, 61); HATCH = (5, 24)
+XF = [max([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in range(NZ)]
 def glass_top(x, y, z, rng):
     n = N[x, z]
-    if abs(dyof(y)) > n - 1.5: return 'trim' if rng[0] == WS[0] else 'paint'
+    if abs(dyof(y)) > n - 1.5: return 'paint'
     if abs(dyof(y)) > n - 2.5 or x in rng: return 'trim'
     return 'glass'
 def front_col(x, y, z):
     d = abs(dyof(y))
-    if z >= 16: return 'paint'
+    if z >= 17: return 'paint'                          # the hood's edge and the lids
+    if z == 16: return 'trim' if d >= 9 else 'paint'    # the lamp's edge under each lid
     if z == 15: return 'trim'
-    if z >= 12: return 'paint'
-    if z == 11: return 'trim'
-    if z in (9, 10):
-        if d < 7: return 'grille'
-        if d < 12: return 'amber'
-        if d < 16: return 'clear'
-        return 'trim'
-    if z == 7 and d < 9: return 'grille'
+    if z in (13, 14):
+        if d < 9: return 'grille' if z == 14 or d < 8 else 'trim'
+        if d < 13: return 'amber'
+        return 'clear'
+    if z == 12: return 'paint'                          # the bumper's top
+    if z == 11: return 'trim'                           # rub strip
+    if z == 10: return 'paint'                          # the stripe runs round
+    if z == 7 and d < 7: return 'grille'                # the air slot
     return 'trim'
 def rear_col(x, y, z):
     d = abs(dyof(y))
     if z >= 17: return 'paint'
     if 14 <= z <= 16:
         if d < 4.5: return 'trim'
+        if d >= 14.5: return 'clear' if z == 14 else 'amber'
         return 'red' if z >= 15 else 'smoked'
     if z >= 12: return 'paint'
     if z == 11: return 'trim'
@@ -219,6 +223,28 @@ for x in range(NX):
             else: c = 'paint'
             V[x, y, z] = ID[c]
 
+# ---- the hatch's black lip spoiler (GT-APEX, the brochure's rear shots)
+for x in (3, 4):
+    z = top[x] + 1
+    for y in range(NY):
+        if abs(dyof(y)) < 13.5 and V[x, y, top[x]]: V[x, y, z] = ID['trim']
+
+# ---- pop-up headlights: closed (the model above) and open (a second version)
+VO = V.copy()
+for x in range(84, NX):
+    for y in range(NY):
+        if VO[x, y, 17] and abs(dyof(y)) >= 8.5: VO[x, y, 17] = 0          # the lids swing up
+for y in range(NY):
+    d = abs(dyof(y))
+    if not (9 <= d <= 15.5): continue
+    for x in range(85, 89):
+        for z in range(17, 21):
+            c = 'trim'
+            if z == 20 or x == 85: c = 'paint'                                # the lid, now on top
+            if x == 88 and z in (18, 19) and 10 <= d <= 14.5: c = 'head'     # the lamp
+            VO[x, y, z] = ID[c]
+OPEN = [(int(x), int(y), int(z), int(VO[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if VO[x, y, z] != V[x, y, z]]
+
 # ---- wheels as cubes too (for the .vox; the 3D view draws round ones)
 WV = []
 for xc in WHEELS:
@@ -241,21 +267,22 @@ for xc in WHEELS:
 vox = [(int(x), int(y), int(z), int(V[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if V[x, y, z]]
 json.dump({'nx': NX, 'ny': NY, 'nz': NZ, 'vpm': VPM, 'c': C, 'wheels': WHEELS, 'wz': WZ, 'track': TRACK,
            'pal': {k: v[1] for k, v in PAL.items()}, 'names': {k: v[0] for k, v in PAL.items()},
-           'vox': vox, 'wheelvox': WV}, open('ae86.json', 'w'))
+           'vox': vox, 'wheelvox': WV, 'open': OPEN}, open('ae86.json', 'w'))
 
 # ---- MagicaVoxel .vox (format 150: SIZE, XYZI, RGBA, MATL)
 def chunk(cid, content, children=b''):
     return cid + struct.pack('<ii', len(content), len(children)) + content + children
 def vstr(s): b = s.encode(); return struct.pack('<i', len(b)) + b
 def vdict(d): return struct.pack('<i', len(d)) + b''.join(vstr(k) + vstr(v) for k, v in d.items())
-allv = vox + WV
-size = chunk(b'SIZE', struct.pack('<iii', NX, NY, NZ))
-xyzi = chunk(b'XYZI', struct.pack('<i', len(allv)) + b''.join(struct.pack('<BBBB', x, y, z, c) for x, y, z, c in allv))
+def write_vox(path, allv):
+  size = chunk(b'SIZE', struct.pack('<iii', NX, NY, NZ))
+  xyzi = chunk(b'XYZI', struct.pack('<i', len(allv)) + b''.join(struct.pack('<BBBB', x, y, z, c) for x, y, z, c in allv))
+  open(path, 'wb').write(b'VOX ' + struct.pack('<i', 150) + chunk(b'MAIN', b'', size + xyzi + RGBA + MATS))
 rgba = b''
 for i in range(1, 257):
     h = PAL.get(i, (None, '000000'))[1] if i <= 255 else '000000'
     rgba += bytes([int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255])
-rgba = chunk(b'RGBA', rgba)
+RGBA = chunk(b'RGBA', rgba)
 mats = b''
 # materials, with the keys the format's extension lists (_type, _weight, _rough, _spec, _ior)
 for i, m in ((5, {'_type': '_glass', '_weight': '0.6', '_rough': '0.1', '_ior': '0.3'}),
@@ -263,6 +290,8 @@ for i, m in ((5, {'_type': '_glass', '_weight': '0.6', '_rough': '0.1', '_ior': 
              (16, {'_type': '_metal', '_weight': '0.6', '_rough': '0.2', '_spec': '0.7'}),
              (1, {'_type': '_metal', '_weight': '0.1', '_rough': '0.15', '_spec': '0.6'})):
     mats += chunk(b'MATL', struct.pack('<i', i) + vdict(m))
-children = size + xyzi + rgba + mats
-open('ae86.vox', 'wb').write(b'VOX ' + struct.pack('<i', 150) + chunk(b'MAIN', b'', children))
-print('voxels', len(vox), 'wheel voxels', len(WV), 'grid', NX, NY, NZ)
+MATS = mats
+write_vox('ae86.vox', vox + WV)
+openv = [(int(x), int(y), int(z), int(VO[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if VO[x, y, z]]
+write_vox('ae86_lights_up.vox', openv + WV)
+print('voxels', len(vox), 'wheel voxels', len(WV), 'open changes', len(OPEN), 'grid', NX, NY, NZ)

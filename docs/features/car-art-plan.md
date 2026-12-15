@@ -169,6 +169,40 @@ let's go with the ae86"; on the phone tonight):**
     rule applied to each car's own outline. Putting voxel cars into the
     game (garage, 3D races, the drag side) is separate work.
 
+**Round 2 (owner, Dec 15: "Clean white pillar, both for headlights, then do
+a check for better images, checked used car listings if we can use them
+maybe idk, then do another quality improvement pass"; and "our car is the
+pop up version"):**
+- **References found:** Toyota's own **Trueno** brochure (scans on
+  steemit.com, ~1983): the 3-door GT-APEX front (closed pop-ups, the
+  TRUENO grille, the amber and clear corner lamps beside it), the open
+  pop-up (a rectangular lamp in a black housing), the rear (lamps, the
+  hatch's black lip spoiler) and its spec page with front, rear, top and
+  side drawings (small). The Levin brochure (banpei.net) has a sharper
+  three-view and the spec table (tread 1,355 front / 1,350 rear, ground
+  clearance 155 mm), but the **Levin is the fixed-headlight car**: its nose
+  doesn't apply (owner caught it); only the body behind the nose is shared.
+  Wikimedia Commons is rate-limiting this container's connection.
+- **Used-car listings:** Bring a Trailer's terms forbid any robot, crawler
+  or data-gathering tool, "automated or manual", to access or copy its
+  content, so I don't pull its photos (its robots file also bars its search
+  pages; I fetched one search page before reading that, and stopped). Cars &
+  Bids and Goo-net refuse scripts (403 / 429). Photos are the
+  photographer's; looking at them to model a car is normal practice
+  (nothing is copied into the game), so the owner can screenshot listing
+  angles and send them as references. Brochures and Commons photos stay the
+  first choice.
+- **Built:** a clean white A-pillar (no inward rounding on the cabin; the
+  pillar one cube wide in body colour, the black moulding inside it); the
+  Trueno front from its brochure (lids, a black line, the grille between
+  amber and clear corner lamps that wrap round the corner, the bumper top,
+  the rub strip and the stripe); the rear lamps (amber and clear outside,
+  red, smoked, the black middle); the hatch's black lip spoiler; **pop-ups
+  both ways**: a second version with them up (a black housing, a
+  rectangular lamp, the lid on top), shown at night on the spin page with
+  the lamps lit and their beams on the floor. Two `.vox` files (lights down,
+  lights up). 6,420 triangles (the straighter cabin merges better).
+
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?

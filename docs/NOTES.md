@@ -25,8 +25,11 @@ the changelog the tester's notes. The step-by-step log of past work is
   per metre; pictures, `.vox`, spin page
   https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8; files in
   `docs/art/voxel-test/`, scripts `tools/voxel/`). Owner asked about the
-  A-pillar, the headlights and the cost for all cars: options and
-  measurements in the art plan; waiting on their picks. **Do a car batch in
+  A-pillar, the headlights and the cost for all cars; then picked a white
+  pillar, pop-ups both ways (night = up), a reference check (listing photos
+  too) and a quality pass: done (round 2 in the art plan; spin page v2 has
+  Day/Night). **The AE86 is the pop-up Trueno: use Trueno references, not
+  the Levin's nose.** Next: the Monte "in a bit". **Do a car batch in
   a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.
