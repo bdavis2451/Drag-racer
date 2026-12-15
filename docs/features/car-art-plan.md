@@ -247,6 +247,19 @@ reference material or not"):**
   the open units rebuilt as wedges: each lid hinges at its back edge (flush
   there), its front raised three cubes, the black housing filling the
   triangle under it, the lamp facing forward under the lid's front edge.
+- **Round 6 (owner, Dec 15: "one more pass on the front and rear ends as a
+  whole, bumper mostly for the front but try and get the rear looking a bit
+  more recognizable in the lights"):** two rear designs exist: the later
+  full-width smoked band (Commons "Toyota SPRINTER TRUENO 3door (AE86) rear")
+  and the early separate lamps (Commons "Initial_D!.jpg", the 1983 brochure).
+  Used the early one, matching our panda car: amber ends that wrap round, red
+  lamps each with a white reversing light, a black middle panel, the white
+  panel under them, black bumpers wrapping to the arches, the black spoiler
+  sticking out behind the hatch with its edge turned up. The front bumper
+  (the panda photo): the centre intake's slats, small clear lamps, a chin
+  slot, black to the arches; the grille a touch lighter so it shows. Fixed
+  three colouring slips (the lamps' middle row and the bumper top took the
+  top-surface colour; the floor behind the valance defaulted to white).
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after

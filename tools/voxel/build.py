@@ -18,7 +18,7 @@ PAL = {  # index: (name, hex)
     5: ('glass', '1b2430'), 6: ('red', 'b3121a'), 7: ('smoked', '3c0f13'), 8: ('amber', 'e38a1a'),
     9: ('clear', 'd9dee2'), 10: ('chrome', 'c4c7cc'), 11: ('well', '0d0d0f'), 12: ('under', '111113'),
     13: ('int', '303036'), 14: ('seat', '55555e'), 15: ('tire', '19191b'), 16: ('rim', 'c9ccd1'),
-    17: ('grille', '2c2d31'), 18: ('dash', '1f1f23'), 19: ('head', 'fff1cf')}
+    17: ('grille', '3d4047'), 18: ('dash', '1f1f23'), 19: ('head', 'fff1cf')}
 ID = {v[0]: k for k, v in PAL.items()}
 
 S = np.array([[side[x, z] is not None for z in range(NZ)] for x in range(NX)])
@@ -173,7 +173,9 @@ def side_col(x, y, z):
     if w == 'lip': return 'trim'
     sc = side[x, z]
     if x >= 89 and z == 13: return 'amber'              # the corner lamps wrap round
-    if x <= 2 and 15 <= z <= 17: return 'red'          # the tail lamps wrap round
+    if x <= 2 and 15 <= z <= 17: return 'amber'        # the tail lamps' amber ends wrap round
+    if x >= 83 and z <= 11: return 'trim'               # the front bumper wraps round to the arch
+    if x <= 11 and z <= 12: return 'trim'               # so does the rear one
     if 37 <= x <= 38 and z == 17: return 'trim'        # door handle
     b = band(z)
     if b == 'paint' and z >= 12 and x in (35, 61): return 'seam'   # the door's shut lines
@@ -192,22 +194,23 @@ def front_col(x, y, z):
         if d >= 11: return 'amber'
         return 'grille' if d < 8 else 'trim'
     if z == 12: return 'grille' if d < 8 else 'trim'
-    if z == 9 and 9 <= d <= 12.5: return 'clear'        # the bumper's lamps
-    if z == 7 and d < 7: return 'grille'                # the air slot
+    if z == 10:                                         # the bumper: intake and clear lamps
+        if d < 6: return 'grille'
+        if 9 <= d <= 11.5: return 'clear'
+    if z == 8 and d < 6: return 'grille'                # the intake's lower slat
+    if z == 6 and d < 9: return 'grille'                # the chin's slot
     return 'trim'
 def rear_col(x, y, z):
     d = abs(dyof(y))
-    if z >= 18: return 'paint'                          # the hatch's tail
+    if z >= 18: return 'paint'                          # the tail panel
     if 15 <= z <= 17:                                   # the tail lamps
-        if d < 4.5: return 'trim'
-        if d >= 14.5: return 'clear' if z == 15 else 'amber'
-        return 'red' if z >= 16 else 'smoked'
-    if z in (13, 14): return 'trim' if d < 4.5 else 'paint'   # the plate's place
-    if z == 12: return 'paint'
-    if z == 11: return 'trim'
-    if z == 10: return 'paint'
+        if d < 7: return 'trim'                         # the black middle panel
+        if d >= 14.5: return 'amber'
+        if 10 <= d < 11: return 'clear'                 # the reversing light
+        return 'red'
+    if z in (13, 14): return 'paint'                    # the panel the plate sits on
     if z == 7 and -10 <= dyof(y) <= -8: return 'chrome'   # the exhaust, right side
-    return 'gblack'
+    return 'trim'                                       # the black bumper
 
 for x in range(NX):
     for y in range(NY):
@@ -225,24 +228,30 @@ for x in range(NX):
             if WS[0] <= x <= WS[1] and z >= 19 and (tp or fr) and not sx: c = glass_top(x, y, z, (WS[0], WS[1]))
             elif HATCH[0] <= x <= HATCH[1] and z >= 19 and (tp or rr) and not sx: c = glass_top(x, y, z, (HATCH[0],))
             elif fr and x >= 86 and not tp: c = front_col(x, y, z)
-            elif rr and x <= 4 and not tp: c = rear_col(x, y, z)
+            elif rr and x <= 4 and (not tp or z <= 17): c = rear_col(x, y, z)
             elif sx: c = side_col(x, y, z)
             elif tp:
                 c = band(z) if z < 12 else 'paint'
+                if (x <= 11 and z <= 12) or (x >= 83 and z <= 11): c = 'trim'               # the bumpers' tops
                 d = abs(dyof(y))
                 if 63 <= x <= 89 and z >= 15 and abs(d - (N[x, z] - 2.5)) < 0.6: c = 'seam'   # hood edge
                 if x == 63 and z >= 18: c = 'seam'
                 if 84 <= x <= 91 and abs(d - 9) < 0.6: c = 'seam'                              # the lids' shut lines
                 if x == 84 and 8.5 <= d <= N[x, z] - 1.5: c = 'seam'
             elif bt: c = 'under'
-            else: c = 'paint'
+            else: c = 'paint' if z >= 12 else 'gblack'
             V[x, y, z] = ID[c]
 
 # ---- the hatch's black spoiler along its trailing edge (GT-APEX, the
 # brochure's rear shots)
-for x in range(2, 6):
+for x in range(2, 7):
     for y in range(NY):
         if V[x, y, top[x]] in (ID['paint'], ID['seam']): V[x, y, top[x]] = ID['trim']
+for y in range(NY):
+    if abs(dyof(y)) < 14:
+        for x in range(1, 7):
+            if not V[x, y, 21]: V[x, y, 21] = ID['trim']
+        V[1, y, 22] = ID['trim']
 
 # ---- pop-up headlights: closed (the model above) and open (a second version)
 VO = V.copy()
