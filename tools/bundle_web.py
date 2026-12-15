@@ -34,6 +34,12 @@ js = '\n'.join(build_js() if s == 'js/build.js' else open(os.path.join(ROOT, s))
 three = os.path.join(ROOT, 'lib', 'three.min.js')
 if os.path.exists(three):
     js = open(three).read() + '\n;\n' + js
+# the voxel cars play test (www/js/voxcar.js): the cars' files go inline
+# (the one-file copy can't fetch them)
+mdir = os.path.join(ROOT, 'models')
+vm = [(k, os.path.join(mdir, f)) for k, f in (('near', 'ae86_66.json'), ('far', 'ae86_22.json'))]
+if all(os.path.exists(f) for k, f in vm):
+    js += '\n;DR.VOXMODELS = {' + ', '.join('%s: %s' % (k, open(f).read()) for k, f in vm) + '};\n'
 body = re.search(r'<body>(.*?)<script', html, re.S).group(1).strip()
 
 if fragment:

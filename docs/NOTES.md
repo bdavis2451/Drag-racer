@@ -40,9 +40,13 @@ the changelog the tester's notes. The step-by-step log of past work is
   object in the .vox (the 66 now has one); spin page v11 has Car / Parts.
   No new parts yet. Owner: 60 fps at 66 with 12 cars. Round 12 (v12):
   curved sides and flared arch lips from Toyota's drawing, the hood part on
-  straight shut lines. **Next, owner's order: show round 12, then put the
-  voxel car in the game for a play test (a full race on a phone), then the
-  Monte at 66** (plan: `docs/features/voxel-playtest.md`). **Do a car batch in a
+  straight shut lines. **Play test (owner's picks: all 10 cars as voxel
+  AE86s, glossy, a far-car switch, on for everyone in this build): built,
+  every car in a 3D race is the voxel AE86, a frames-a-second readout on the
+  race screen** (`docs/features/voxel-playtest.md`; car files in
+  `www/models/`, updated by rebuilding, no code change). Waiting on the
+  owner's iPhone numbers. Then the 86's A and C pillars (owner: "rough"),
+  then the Monte at 66. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
@@ -73,6 +77,10 @@ the changelog the tester's notes. The step-by-step log of past work is
   quality for usage. Avoid waste, but research, build and check thoroughly:
   the goal is a game good enough for market. (The earlier "hold big work, save
   usage for bugs" still decides WHAT we take on; this decides HOW WELL.)
+- **Gotcha (Dec 15): the voxel cars slow the tests' software renderer** to
+  ~8 frames a second. The tests' autopilot now steers every physics step
+  (it used to once a frame, which at 8x put web34c's car into a wall at
+  times); `D.debug3d.carMesh()` is the drawn model, `voxMesh()` the voxel one.
 - **Gotcha (Dec 6): read the drag lines too.** `out/all.txt`'s `drag: <test> exit N` lines carry exit codes; my check grep skipped every `drag: ` line, so ltest ("Finish" -> "Clear"), web6 and web8 (the career cards: tap the Heads-Up card before Enter) had been failing unseen since the ladder cards and the wording fixes. Check with `grep -v 'exit 0 errs: 0\|identical\|ALLDONE\|drag: DONE' out/all.txt | grep -v 'exit 0$'`.
 - **Testing, tiered (owner, Dec 6):** small fixes (a text, a message, one
   screen): the change's own test + the rivals snapshot + a syntax check of

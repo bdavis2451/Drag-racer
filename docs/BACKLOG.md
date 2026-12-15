@@ -105,8 +105,11 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
   game's cars; a test AE86 was built (Dec 15; 22, then 44, now 66 cubes per
   metre, which the owner likes; `docs/art/voxel-test/`, spin page in
   `car-art-plan.md`), cut into swappable parts (NFSU2-style slots and mount
-  points, owner's yes Dec 15; no new parts yet). Waiting on: the phone test
-  at 66. Next: the Monte at 66, from scratch, with parts.
+  points, owner's yes Dec 15; no new parts yet). Owner's phone: 60 fps at 66
+  with 12 cars. **In the game as a play test (Dec 15): every car in a 3D race
+  is the voxel AE86** (`docs/features/voxel-playtest.md`); waiting on the
+  owner's race numbers. Next: the 86's A and C pillars (owner: rough), then
+  the Monte at 66, from scratch, with parts.
 - **Money and mystery boxes** (ideas only): rewarded ads for game cash
   (player's choice, capped, scaled by class), mystery boxes that give looks
   only (aura, tire smoke color, purge color...), earned by playing, not sold

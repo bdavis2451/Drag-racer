@@ -1284,6 +1284,8 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvslbar { display: none; position: absolute; bottom: 40px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.22); border: 2px solid rgba(255, 255, 255, 0.4); }
 .drvslbar i { position: absolute; top: -8px; width: 18px; height: 22px; border-radius: 4px; background: var(--accent); }
 .drvpad.gas.on, .drvpad.brake.on { background-image: linear-gradient(to top, rgba(255, 255, 255, 0.28) var(--p, 100%), transparent var(--p, 100%)); }
+/* the voxel cars play test: frames a second; tap to switch far cars (voxcar.js) */
+.drvvx { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 5; font-family: 'Press Start 2P', monospace; font-size: 10px; color: #b8ffb0; background: rgba(0,0,0,0.55); border: 1px solid #3c5a3a; border-radius: 6px; padding: 5px 8px; white-space: nowrap; }
 .drvpos { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 14px; color: #fff; }
 .drvpos b { font-size: 26px; color: #ffd84a; }
 /* (step 5) under the cockpit's mirror */

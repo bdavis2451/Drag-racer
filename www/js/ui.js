@@ -597,6 +597,7 @@
       'When: ' + now.toString(),
       'Device: ' + navigator.userAgent,
       'Screen: ' + sc.width + 'x' + sc.height + ' at ' + (w.devicePixelRatio || 1) + 'x; the game ' + w.innerWidth + 'x' + w.innerHeight + (app ? ' (the app)' : frame ? ' (in the phone frame)' : ' (in the browser)') + '; text size ' + UI.textSize(),
+      DR.Voxcar ? DR.Voxcar.report() : 'Voxel cars: none',
       'Save (Settings > Restore save takes this whole text):',
       G.exportSave()].join('\n');
   };

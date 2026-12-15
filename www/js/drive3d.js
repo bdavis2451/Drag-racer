@@ -587,7 +587,23 @@
       wheelDraw(c, cx, H + 14, 50, o.ang, 'truck');
     }
   };
-  function carMesh(inst, P, paintHex, ghost) {
+  // the voxel cars play test (voxcar.js, docs/features/voxel-playtest.md):
+  // every car drawn as the voxel AE86 in its own paint; the files load
+  // before the first race (a failed load keeps the drawn cars)
+  function voxLoad(cb) { if (DR.Voxcar && DR.Voxcar.ON) DR.Voxcar.load(cb); else cb(); }
+  function voxOn() { return !!(DR.Voxcar && DR.Voxcar.ready()); }
+  function voxMesh(inst, P, paintHex) {
+    // the voxel car's wheelbase centred on this car's (the physics keeps the
+    // car's own size); the game's wheels in its arches
+    var v = DR.Voxcar.make(paintHex), grp = new THREE.Group(), mid = (P.a - P.b) / 2;
+    v.obj.position.x = mid; grp.add(v.obj);
+    var wheels = addWheels(grp, v.axles.map(function (a) { return { x: mid + a.x, r: a.r, w: a.w, z: a.z }; }), null);
+    function sh(l) { return [l[0] + mid, l[1], l[2]]; }
+    var lamps = { head: v.lamps.head.map(sh), tail: v.lamps.tail.map(sh), front: v.lamps.front + mid };
+    return { grp: grp, wheels: wheels, height: v.height, shape: carShape(inst, P), lamps: lamps, vox: true };
+  }
+  function carMesh(inst, P, paintHex, ghost, drawn) {
+    if (!ghost && !drawn && voxOn()) return voxMesh(inst, P, paintHex);
     if ((DR.CARS[inst.carId] || {}).body === 'dragster') return dragsterMesh(inst, P, paintHex, ghost);
     var sh = carShape(inst, P), grp = new THREE.Group(), pile = new Pile();
     var paintC = C(paintHex), glassC = C('#1f2a3a'), dark = C('#141418'), hw = P.width / 2;
@@ -705,7 +721,7 @@
   // done(times) } (no records kept; Exit hands back what was driven)
   D.open = function (inst, trackId, tour) {
     if (!inst) return;
-    loadThree(function () { try { start(inst, trackId || 'pixel', null, tour || null); } catch (e) { console.error(e); UI.toast('The test drive couldn\'t start.'); if (tour && tour.done) tour.done([]); } });
+    loadThree(function () { voxLoad(function () { try { start(inst, trackId || 'pixel', null, tour || null); } catch (e) { console.error(e); UI.toast('The test drive couldn\'t start.'); if (tour && tour.done) tour.done([]); } }); });
   };
 
   // a career race you drive (team.js T.enter with { self: true }), or your
@@ -722,7 +738,7 @@
     if (evo && evo.theme === 'spec' && !r.rentInst && DR.CL.specRaceCar) own = DR.CL.specRaceCar(own, evo.stage);
     var inst = TM && TM.circuitCar ? TM.circuitCar(own) : own;
     D.liveRace = r.id;
-    loadThree(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } });
+    loadThree(function () { voxLoad(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } }); });
   };
 
   function start(inst, trackId, race, tour) {
@@ -750,6 +766,7 @@
     }
     var lines = { full: lineMesh(track, lap, 'full'), brake: lineMesh(track, lap, 'brake') };
     scene.add(lines.full); scene.add(lines.brake);
+    if (voxOn()) DR.Voxcar.prepare(renderer, !!world, THREE);
     var car = carMesh(inst, P, paintHex, false); scene.add(car.grp);
     if (world) world.addCar(car, true);
     var ghost = carMesh(inst, P, paintHex, true); scene.add(ghost.grp);
@@ -899,6 +916,8 @@
     if (race) { hud.appendChild(hPos); hud.appendChild(hLights); }
     hud.appendChild(h('div', { class: 'drvbc' }, hSpd, hGear, hRpm, hAid, hNos));
     root.appendChild(hud);
+    var vxr = voxOn() ? DR.Voxcar.readout(h) : null;
+    if (vxr) root.appendChild(vxr.el);
     var hPit = h('div', { class: 'drvpitbox' }), hCo = h('div', { class: 'drvco' + (watch ? ' wl' : '') }), hCmd = h('div', { class: 'drvcmd' });
     if (en) { root.appendChild(hPit); root.appendChild(hCo); }
     // (a watched race) the speed and skip bottom left, your calls bottom
@@ -1453,6 +1472,7 @@
     function frame(now) {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
+      if (vxr && !paused) vxr.tick((now - last) / 1000);
       var dt = Math.min(0.1, (now - last) / 1000); last = now;
       var s = cfg();
       lines.full.visible = s.line === 'full'; lines.brake.visible = s.line === 'brake';
@@ -1486,7 +1506,7 @@
           if (++nStep > budget) { acc = 0; break; }
           inp.shift = shiftReq; shiftReq = 0;
           if (run.st.pitPh) yourPitStep();
-          else if (youDriving()) D.step(run, inp, as, D.DT);
+          else if (youDriving()) D.step(run, D.debugAuto ? Object.assign(inputs(), { shift: inp.shift }) : inp, as, D.DT);   // (tests' autopilot: fresh every step, as the co-driver's, whatever the frame rate)
           else {
             if (run.nos) run.nos.armed = false;
             if (me && phase === 'race') {
@@ -1723,7 +1743,7 @@
       UI.refresh();
     }
     D.close = close;
-    D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, mirror: mir, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false); } };
+    D.debug3d = { lines: lines, scene: scene, cam: cam, car: car, renderer: renderer, THREE: THREE, mirror: mir, carMesh: function (i, hex) { return carMesh(i, D.carParams(i, G.spec(i)), hex, false, true); }, voxMesh: function (i, hex) { return voxOn() ? voxMesh(i, D.carParams(i, G.spec(i)), hex) : null; } };   // (tests: the drawn model, and the voxel one)
     D.debug = { voice: function () { return voice; }, rivalVoices: function () { return rv.list; }, soundOf: soundOf, en: function () { return en; }, me: function () { return me; }, setCmd: setCmd, rent: function () { return rent; }, others: function () { return others; }, phase: function () { return phase; }, results: function () { return results; }, run: function () { return run; }, tm: function () { return tm; }, held: held, keys: keys, openMenu: openMenu, closeMenu: closeMenu, cfg: cfg };
     raf = requestAnimationFrame(frame);
   }

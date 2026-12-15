@@ -7,6 +7,6 @@ const { chromium } = require('playwright');
   await p.setContent(html, { waitUntil: 'load' }); await p.waitForTimeout(3000);
   await p.evaluate((trk) => { const G = DR.Game; G.newGame('fox'); G.state.tutorial = 'done'; G.state.tips = { done: true }; DR.SCHED_OFF = true; DR.Drive.open(G.car(), trk); }, process.env.TRK || 'pixel');
   await p.waitForTimeout(3000);
-  const r = await p.evaluate(() => ({ three: typeof THREE !== 'undefined' && THREE.REVISION, overlay: !!document.querySelector('.drv canvas'), t: DR.Drive.debug && DR.Drive.debug.run().st.t.toFixed(2) }));
+  const r = await p.evaluate(() => ({ three: typeof THREE !== 'undefined' && THREE.REVISION, overlay: !!document.querySelector('.drv canvas'), t: DR.Drive.debug && DR.Drive.debug.run().st.t.toFixed(2), voxel: !!(DR.Drive.debug3d && DR.Drive.debug3d.car.vox) }));
   console.log(JSON.stringify(r), errs.length ? errs.slice(0, 5) : 'no errors'); await b.close();
 })();

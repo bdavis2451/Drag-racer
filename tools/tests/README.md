@@ -29,7 +29,7 @@ What's what:
   driven race; web56 the racing line on Route 99's straight (frames);
   t61 what a rival's mistake costs (node); t63, t64 the racing line's
   colours ahead (node); web57 Settings' build line, Bug report and
-  Restore from a report; web60 circuit nitrous (open / shut, the entry
+  Restore from a report; web80 the voxel cars play test (a 10-car Sprint by day and a night race, every car the voxel AE86; the readout and its far-car switch, the lamps, the bug report line); web60 circuit nitrous (open / shut, the entry
   screen, Drive a lap with ARM, the 15 lb bottle); t65_nos the nitrous
   numbers (node); web62 a Hot Lap driven yourself (the rolling start, a
   lap that doesn't count, the result and pay; with N, SECS, DIFF, K and

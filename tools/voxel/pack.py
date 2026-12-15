@@ -1,4 +1,5 @@
-"""pack a builder model (ae86_m<vpm>.json) into the spin page's run-length form"""
+"""pack a builder model (ae86_m<vpm>.json) into the spin page's run-length form
+(python3 pack.py ae86_m66.json out.json [--plain])"""
 import sys, json, numpy as np
 src, dst = sys.argv[1], sys.argv[2]
 j = json.load(open(src))
@@ -15,7 +16,7 @@ def runs(vox):
     return out
 o = {k: j[k] for k in ('nx', 'ny', 'nz', 'vpm', 'c', 'wheels', 'wz', 'track', 'pal', 'names', 'open')}
 o['body'] = runs(j['vox']); o['wheel'] = runs(j['wheelvox'])
-if 'parts' in j:                                        # the parts: which part each cube is (id + 1, same order)
+if 'parts' in j and '--plain' not in sys.argv:  # the parts: which part each cube is (id + 1, same order); --plain: the game's copy, none
     o['parts'] = j['parts']; o['mounts'] = j['mounts']; o['openpart'] = j['openpart']
     o['partruns'] = runs([(x, y, z, p + 1) for (x, y, z, c), p in zip(j['vox'], j['part'])])
 json.dump(o, open(dst, 'w'), separators=(',', ':'))

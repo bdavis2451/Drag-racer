@@ -43,3 +43,7 @@ prints the camera (`pos`, `at`, `fov`) to put in `shoot.js` (see `likebig1`,
 The spin page (`docs/art/voxel-test/ae86-spin.html`) loads the 44 and 66 cars from
 files made by `python3 pack.py ae86_m44.json ae86_44.json` (run-length packed).
 
+The game's copy (the voxel cars play test, `docs/features/voxel-playtest.md`):
+`python3 pack.py ae86_m66.json <repo>/www/models/ae86_66.json --plain` and the same
+for 22 (`--plain` leaves out the parts data). The game picks the new car up with no
+code change.

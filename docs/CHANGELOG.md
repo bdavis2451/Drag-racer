@@ -2,6 +2,23 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Play test: voxel cars in the 3D races
+
+- **Every car in a 3D race is now the voxel AE86** (the 66-per-metre car from
+  the art test), in its own paint, glossy: your car and all nine rivals.
+  That's the circuit races you drive, Watch in 3D and the test drive. At
+  night the pop-ups are up. This is a speed test, so a pickup or a muscle car
+  shows as the AE86 too; their racing doesn't change, and neither does the
+  drag strip.
+- **A readout at the top of the race screen** shows frames a second. Tap it
+  to switch far-away cars between the light copy (22 per metre, past 35 m)
+  and full detail everywhere (66), and see what that changes.
+- **Try:** a 10-car race by day, a night race, an endurance race, the cockpit
+  view with the mirror; flip the readout's switch mid-race. **Look out for:**
+  the frames a second (60 is the goal; note the worst you see), a pause when
+  the first race loads (the cars are built then), the phone getting hot.
+  The bug report now carries the last race's average and worst frame rate.
+
 ## Rivals launch like real drivers on the street
 
 - **On the street and at no-prep events, the AI drivers now launch the way
