@@ -367,8 +367,40 @@ we want in our game on a phone and maintain good performance?")**
 - **Swappable parts (owner, Dec 15):** "take into account us eventually
   having these be modular and having swapable parts like underground 2 ...
   headlight tail lights body kits? Not looking to design extra visuals yet
-  but ... set the groundwork." Proposal and questions sent (see "Our slots"
-  below, and the NFSU2 notes).
+  but ... set the groundwork." **Owner's picks:** set it up on the AE86 now;
+  all four groups (body-kit panels, hood, head and tail lights, mount points
+  for bolt-ons); **the Monte at 66 per metre.** Built (round 11; the car
+  looks the same):
+  - **Every cube is filed under a part**, cut along the real car's seams
+    (`part_of()` in `build_m.py`), the stock car being "kit 0" as in NFSU2:
+    the body; the front bumper (from the nose 0.25 m back, and its sides to
+    the arches, below 0.545 m); the rear bumper (below 0.59 m, 0.30 m deep,
+    and its sides); the side skirts (the sill's outer skin between the
+    arches, below 0.30 m); the hood (inside its shut lines, cowl to nose);
+    the headlights (the pop-ups' lids, housings and lamps, both states, and
+    the corner lamps); the tail lights (lamps and their surrounds, and the
+    ends round the corner); the mirrors; the exhaust tip.
+  - **Mount points** for shared bolt-ons (`MOUNTS`, in metres, with the way
+    they face and the part they're fixed to): wing (the hatch's trailing
+    edge), roof scoop, hood scoop (on the hood, so a new hood carries its
+    own), exhaust tips (on the rear bumper), both mirrors, the rear plate,
+    a tow point (wheelie bar, chute).
+  - **Files:** the JSON has the part of every cube and the mount points; the
+    MagicaVoxel files hold each part as its own named object, so a part can
+    be edited or swapped on its own. That also gives the 66 its .vox (its
+    body in two halves, the limit being 256 cubes a side). All three sizes
+    read back cube for cube (`voxcheck.py`).
+  - **Spin page v11:** a Car / Parts switch (each part in its own colour,
+    mount points as pink markers, a key below).
+  - **How the game would use it (later, its own plan):** the garage puts
+    the car together from the body plus the chosen part for each slot, then
+    draws it as one model (the same cost as the stock car; paint covers
+    every painted part). A kit part replaces the stock part's cubes and may
+    reach past them (a deeper bumper). Saves keep today's slot choices
+    (Style's skirt, bumpers, hood, spoiler, mirror, roof, tips) and map them
+    onto parts.
+  - **Not done (on purpose):** no new parts, no wide body (a whole-side
+    swap, later), no grille slot, no game code.
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the first test, then 44, now 66 (owner

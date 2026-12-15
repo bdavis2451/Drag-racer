@@ -34,6 +34,7 @@ const VIEWS = {
     await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
     if (wheels) await page.evaluate(() => window.cubeWheels(true));
     if (flags.includes('night')) await page.evaluate(() => window.setNight(true));
+    if (flags.includes('parts')) await page.evaluate(() => window.showParts(true));
     if (paint) await page.evaluate(h => window.paint('#' + h), paint);
     await page.evaluate(v => window.shot(v), v);
     const st = await page.evaluate(() => window.stats);

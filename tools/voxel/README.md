@@ -12,9 +12,18 @@ Run in an empty scratch folder (the scripts read and write the current folder):
    size, the body is squashed to the real 1,335 mm roof)
 3. `python3 <repo>/tools/voxel/build_m.py 22`, `44` or `66` (the voxel car from one
    set of rules in metres: `ae86_m22.json` ... `ae86_m66.json` for the viewer,
-   `ae86_22.vox` / `ae86_44.vox` and the lights-up versions for MagicaVoxel; the 66
-   is longer than MagicaVoxel's 256 cubes a side, so it has no .vox yet).
-   Run `side.py` at the same size first.
+   `ae86_22.vox` ... `ae86_66.vox` and the lights-up versions for MagicaVoxel).
+   Run `side.py` at the same size first. `python3 voxcheck.py 44` reads a .vox back
+   and checks every cube lands where the builder put it.
+
+   **Parts (Dec 15, groundwork for swappable parts):** every cube is filed under a
+   part (`PARTS` in `build_m.py`: body, bumper_f, bumper_r, skirts, hood, lights_f,
+   lights_r, mirrors, tips), cut along the real car's seams by `part_of()`; mount
+   points for bolt-ons are in `MOUNTS` (metres from the rear, across with left +,
+   up). The JSON carries `parts`, `part` (one id per cube, same order as `vox`),
+   `openpart` and `mounts`; the .vox files hold each part as its own named object
+   (a part longer than 256 cubes, like the 66's body, comes in two). In the viewer,
+   `window.showParts(true)` (or the shot flag `parts`) colours each part.
    `build.py` is the older 22-only builder (kept for history).
 4. Copy `mesher.js`, `view.html` and `www/lib/three.min.js` beside them, serve the
    folder on port 8271 (`python3 -m http.server 8271`) and run

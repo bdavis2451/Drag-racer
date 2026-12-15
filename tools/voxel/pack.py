@@ -15,5 +15,8 @@ def runs(vox):
     return out
 o = {k: j[k] for k in ('nx', 'ny', 'nz', 'vpm', 'c', 'wheels', 'wz', 'track', 'pal', 'names', 'open')}
 o['body'] = runs(j['vox']); o['wheel'] = runs(j['wheelvox'])
+if 'parts' in j:                                        # the parts: which part each cube is (id + 1, same order)
+    o['parts'] = j['parts']; o['mounts'] = j['mounts']; o['openpart'] = j['openpart']
+    o['partruns'] = runs([(x, y, z, p + 1) for (x, y, z, c), p in zip(j['vox'], j['part'])])
 json.dump(o, open(dst, 'w'), separators=(',', ':'))
 print(dst, 'runs', len(o['body']) // 2)

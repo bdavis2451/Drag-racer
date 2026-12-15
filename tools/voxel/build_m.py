@@ -315,11 +315,57 @@ for xc in WHEELS:
                     if outer and 0.064 < r < 0.15 and (int(math.degrees(math.atan2(z + 0.5 - WZ, x + 0.5 - xc)) // 30) % 2 == 0): c = 'trim'
                     WV.append((x, y, z, ID[c]))
 
+# ---- the parts: every cube filed under the part it belongs to, cut along the
+# real car's seams, so a body kit, a hood or a light style can replace a part
+# later (the stock car is "kit 0", as in NFSU2). Bolt-ons (wings, scoops, tips)
+# go on mount points. The car looks the same either way.
+PARTS = ['body', 'bumper_f', 'bumper_r', 'skirts', 'hood', 'lights_f', 'lights_r', 'mirrors', 'tips']
+PID = {n: i for i, n in enumerate(PARTS)}
+XR = [min([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in range(NZ)]
+SK = (WHEELS_M[0] + RA_M + LIP_M, WHEELS_M[1] - RA_M - LIP_M)       # the sill between the arches
+def part_of(x, y, z, c):
+    """which part a cube belongs to (c: its colour name)"""
+    h, d, m = cz(z), dm(y), cx(x)
+    out = N[x, z] - 0.5 - abs(dyof(y))                                  # cubes in from the side
+    if c == 'chrome': return 'tips'
+    if 2.59 <= m < 2.68 and 0.909 <= h < 1.0 and (d > 0.74 or (d >= 0.70 and c == 'trim')): return 'mirrors'
+    if 3.82 <= m < 4.18 and d >= 0.409 and z >= HZ: return 'lights_f'   # the pop-ups: lids, housings, lamps
+    if c == 'amber' and m > 3.5: return 'lights_f'                      # the corner lamps
+    if m < 0.15 and 0.64 <= h < 0.84 and d >= 0.25: return 'lights_r'   # the tail lamps and their surrounds
+    if c == 'amber' and m < 0.3: return 'lights_r'                      # their ends round the corner
+    if c in ('well', 'int', 'seat', 'dash', 'glass'): return 'body'
+    if m >= 3.77 and h < 0.545 and (m >= XF[z] / VPM - 0.25 or out < cubes(0.07)): return 'bumper_f'
+    if m < 0.545 and h < 0.59 and (m < XR[z] / VPM + 0.30 or out < cubes(0.07)): return 'bumper_r'
+    if SK[0] <= m < SK[1] and h < 0.30 and out < cubes(0.045): return 'skirts'
+    if col(2.87) < x and m < 4.16 and z >= top[x] - (cubes(0.045) - 1) and h >= 0.68 \
+            and N[x, top[x]] - 0.5 - abs(dyof(y)) > cubes(0.09): return 'hood'   # inside the hood's shut lines
+    return 'body'
+P = np.zeros((NX, NY, NZ), dtype=np.uint8)
+for x, y, z in np.argwhere(VO > 0):
+    P[x, y, z] = PID[part_of(x, y, z, PAL[int(VO[x, y, z])][0])]
+for x, y, z in np.argwhere((V > 0) & (VO == 0)):                       # cubes that only exist with the lights down
+    P[x, y, z] = PID[part_of(x, y, z, PAL[int(V[x, y, z])][0])]
+# mount points for bolt-ons: where each sits (metres from the rear, across
+# (left +), up), the way it faces, and the part it's fixed to
+def surf(m): return (top[min(NX - 1, int(m * VPM))] + 1) / VPM         # the top surface's height at a length
+MOUNTS = {
+    'spoiler':    {'at': [0.17, 0, round(surf(0.17), 3)], 'faces': 'up', 'on': 'body'},       # the hatch's trailing edge
+    'roof_scoop': {'at': [2.05, 0, round(surf(2.05), 3)], 'faces': 'up', 'on': 'body'},
+    'hood_scoop': {'at': [3.25, 0, round(surf(3.25), 3)], 'faces': 'up', 'on': 'hood'},
+    'tips':       {'at': [0.0, -0.41, 0.34], 'faces': 'back', 'on': 'bumper_r'},
+    'mirror_l':   {'at': [2.635, 0.74, 0.93], 'faces': 'left', 'on': 'body'},
+    'mirror_r':   {'at': [2.635, -0.74, 0.93], 'faces': 'right', 'on': 'body'},
+    'plate_r':    {'at': [0.03, 0, 0.74], 'faces': 'back', 'on': 'body'},
+    'tow_r':      {'at': [0.0, 0, 0.36], 'faces': 'back', 'on': 'body'},                       # wheelie bar, chute
+}
 tag = '%d' % VPM
 vox = [(int(x), int(y), int(z), int(V[x, y, z])) for x, y, z in np.argwhere(V > 0)]
+part = [int(P[x, y, z]) for x, y, z, c in vox]
 json.dump({'nx': NX, 'ny': NY, 'nz': NZ, 'vpm': VPM, 'c': C, 'wheels': WHEELS, 'wz': WZ, 'track': TRACK,
            'pal': {k: v[1] for k, v in PAL.items()}, 'names': {k: v[0] for k, v in PAL.items()},
-           'vox': vox, 'wheelvox': WV, 'open': OPEN}, open('ae86_m%s.json' % tag, 'w'))
+           'vox': vox, 'wheelvox': WV, 'open': OPEN, 'parts': PARTS, 'part': part,
+           'openpart': [int(P[x, y, z]) for x, y, z, c in OPEN], 'mounts': MOUNTS}, open('ae86_m%s.json' % tag, 'w'))
+print('parts', {n: int((P[V > 0] == i).sum()) for i, n in enumerate(PARTS)})
 
 # ---- MagicaVoxel .vox (format 150: SIZE, XYZI, RGBA, MATL)
 def chunk(cid, content, children=b''):
@@ -337,13 +383,42 @@ for i, m in ((5, {'_type': '_glass', '_weight': '0.6', '_rough': '0.1', '_ior': 
              (16, {'_type': '_metal', '_weight': '0.6', '_rough': '0.2', '_spec': '0.7'}),
              (1, {'_type': '_metal', '_weight': '0.1', '_rough': '0.15', '_spec': '0.6'})):
     MATS += chunk(b'MATL', struct.pack('<i', i) + vdict(m))
-def write_vox(path, allv):
-    size = chunk(b'SIZE', struct.pack('<iii', NX, NY, NZ))
-    xyzi = chunk(b'XYZI', struct.pack('<i', len(allv)) + b''.join(struct.pack('<BBBB', x, y, z, c) for x, y, z, c in allv))
-    open(path, 'wb').write(b'VOX ' + struct.pack('<i', 150) + chunk(b'MAIN', b'', size + xyzi + RGBA + MATS))
-if max(NX, NY, NZ) <= 256:                          # MagicaVoxel's limit per model
-    write_vox('ae86_%s.vox' % tag, vox + WV)
-    openv = [(int(x), int(y), int(z), int(VO[x, y, z])) for x, y, z in np.argwhere(VO > 0)]
-    write_vox('ae86_%s_lights_up.vox' % tag, openv + WV)
-else: print('too big for one .vox model: json only')
+def write_vox(path, groups):
+    """a MagicaVoxel scene, one model per part (named), placed so they fit
+    together; a part longer than 256 cubes (the 66's body) is cut in two"""
+    models = []
+    for name, cubes_ in groups:
+        if not cubes_: continue
+        a = np.array(cubes_)
+        lo, hi = a[:, :3].min(0), a[:, :3].max(0)
+        n = int(math.ceil((hi[0] - lo[0] + 1) / 256.0))
+        for k in range(n):
+            x0 = lo[0] + k * ((hi[0] - lo[0] + 1 + n - 1) // n)
+            x1 = lo[0] + (k + 1) * ((hi[0] - lo[0] + 1 + n - 1) // n)
+            sub = a[(a[:, 0] >= x0) & (a[:, 0] < x1)]
+            if not len(sub): continue
+            l, h_ = sub[:, :3].min(0), sub[:, :3].max(0)
+            models.append((name + ('_%d' % (k + 1) if n > 1 else ''), l, h_ - l + 1, sub))
+    body = b''
+    for name, l, sz, sub in models:
+        body += chunk(b'SIZE', struct.pack('<iii', *[int(v) for v in sz]))
+        body += chunk(b'XYZI', struct.pack('<i', len(sub)) + b''.join(
+            struct.pack('<BBBB', int(x - l[0]), int(y - l[1]), int(z - l[2]), int(c)) for x, y, z, c in sub))
+    body += chunk(b'nTRN', struct.pack('<i', 0) + vdict({}) + struct.pack('<iiii', 1, -1, -1, 1) + vdict({}))
+    body += chunk(b'nGRP', struct.pack('<i', 1) + vdict({}) + struct.pack('<i', len(models)) +
+                  b''.join(struct.pack('<i', 2 + 2 * i) for i in range(len(models))))
+    for i, (name, l, sz, sub) in enumerate(models):
+        t = [int(l[0] + sz[0] // 2 - NX // 2), int(l[1] + sz[1] // 2 - NY // 2), int(l[2] + sz[2] // 2)]
+        body += chunk(b'nTRN', struct.pack('<i', 2 + 2 * i) + vdict({'_name': name}) + struct.pack('<iiii', 3 + 2 * i, -1, 0, 1)
+                      + vdict({'_t': '%d %d %d' % tuple(t)}))
+        body += chunk(b'nSHP', struct.pack('<i', 3 + 2 * i) + vdict({}) + struct.pack('<ii', 1, i) + vdict({}))
+    body += chunk(b'LAYR', struct.pack('<i', 0) + vdict({'_name': 'AE86'}) + struct.pack('<i', -1))   # the one layer
+    open(path, 'wb').write(b'VOX ' + struct.pack('<i', 150) + chunk(b'MAIN', b'', body + RGBA + MATS))
+    return [m[0] for m in models]
+def by_part(grid):
+    return [(n, [(int(x), int(y), int(z), int(grid[x, y, z])) for x, y, z in np.argwhere((grid > 0) & (P == i))])
+            for i, n in enumerate(PARTS)] + [('wheels', WV)]
+names_ = write_vox('ae86_%s.vox' % tag, by_part(V))
+write_vox('ae86_%s_lights_up.vox' % tag, by_part(VO))
+print('vox models', names_)
 print('vpm', tag, 'cubes', len(vox), 'wheel cubes', len(WV), 'open changes', len(OPEN), 'grid', NX, NY, NZ)

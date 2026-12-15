@@ -65,7 +65,8 @@ var KIND = { paint: 'paint', seam: 'paint', gblack: 'gloss', trim: 'trim', glass
   chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int', head: 'lamp', plate: 'int', lens: 'lamp' };
 function matFor(name, hex) {
   var k = KIND[name], c = new THREE.Color('#' + hex), m;
-  if (k === 'paint' || k === 'gloss') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
+  if (/^part_/.test(name)) m = new THREE.MeshLambertMaterial({ color: c });      // the parts view: flat colours, no reflections
+  else if (k === 'paint' || k === 'gloss') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
   else if (k === 'glass') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.62, envMapIntensity: 1.4 });
   else if (k === 'lamp') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, emissive: c, emissiveIntensity: name === 'smoked' || name === 'lens' ? 0.05 : 0.18 });
   else if (k === 'metal') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.4 });
@@ -78,12 +79,29 @@ function matFor(name, hex) {
 var AOK = [0.42, 0.62, 0.82, 1.0];
 var stats = {};
 var popOpen = false, night = false, lastCube = false;
-function voxList() {
-  if (!popOpen) return M.vox;
-  var m = {}; M.vox.forEach(function (q) { m[q[0] + ',' + q[1] + ',' + q[2]] = q; });
-  M.open.forEach(function (q) { var k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m[k] = q; else delete m[k]; });
-  return Object.keys(m).map(function (k) { return m[k]; });
+// the parts view: each part in its own colour (glass stays glass), mount points as markers
+var partsOn = false, PART_COL = ['d9dadc', 'e5533d', '3d8be5', '9b59d0', '2fb36b', 'f2c230', 'f28c30', '30c9d6', 'ff4fa3'];
+function tagParts(list, parts) {
+  if (!partsOn || !M.parts) return list;
+  M.parts.forEach(function (n, i) { M.names[40 + i] = 'part_' + n; M.pal[40 + i] = PART_COL[i % PART_COL.length]; });
+  return list.map(function (q, i) { return q[3] === 5 ? q : [q[0], q[1], q[2], 40 + parts[i]]; });
 }
+function voxList() {
+  if (!popOpen) return tagParts(M.vox, M.part);
+  var m = {}; M.vox.forEach(function (q, i) { m[q[0] + ',' + q[1] + ',' + q[2]] = [q, M.part ? M.part[i] : 0]; });
+  M.open.forEach(function (q, i) { var k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m[k] = [q, M.openpart ? M.openpart[i] : 0]; else delete m[k]; });
+  var ks = Object.keys(m);
+  return tagParts(ks.map(function (k) { return m[k][0]; }), ks.map(function (k) { return m[k][1]; }));
+}
+function addMounts() {
+  if (!partsOn || !M.mounts) return;
+  var v = M.vpm, g = new THREE.BoxGeometry(0.09 * v, 0.09 * v, 0.09 * v), mt = new THREE.MeshBasicMaterial({ color: 0xff2bd6 });
+  Object.keys(M.mounts).forEach(function (k) {
+    var a = M.mounts[k].at, b = new THREE.Mesh(g, mt);
+    b.position.set(a[0] * v - M.nx / 2, a[2] * v, -(a[1] * v)); car.add(b);
+  });
+}
+window.showParts = function (on) { partsOn = on; build(lastCube); };
 function build(extraWheels) {
   lastCube = !!extraWheels;
   while (car.children.length) car.remove(car.children[0]);
@@ -109,6 +127,7 @@ function build(extraWheels) {
     car.add(mesh);
   });
   if (!extraWheels) addWheels(cx, cy);
+  addMounts();
 }
 // round wheels: a lathed tire and a textured rim face
 function rimTexture() {
