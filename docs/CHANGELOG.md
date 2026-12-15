@@ -2,6 +2,13 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## The voxel AE86's pillars
+
+- **The A and C pillars are solid now.** The rough look was holes in the
+  car's shell along the windshield and the hatch; you could see into the
+  car through them. **Try:** a race, and look at the rivals' pillars and the
+  hatch from behind.
+
 ## Play test: voxel cars in the 3D races
 
 - **Every car in a 3D race is now the voxel AE86** (the 66-per-metre car from

@@ -1,6 +1,6 @@
 # Voxel cars in a race: the play test
 
-**Status (Dec 15): live for the tester (c550a21, CI green; chat copy v212). Waiting on the owner's iPhone numbers.**
+**Status (Dec 15): live for the tester (c550a21, CI green; chat copy v212). **Owner (Dec 15): 60 fps in races.**
 
 **Owner's picks (Dec 15):** all 10 cars as voxel AE86s (the hardest load);
 a switch to compare far cars (the 22 copy beyond ~35 m vs always 66); **on

@@ -420,6 +420,19 @@ we want in our game on a phone and maintain good performance?")**
     the edge followed the body's width at each height, so it zigzagged.
   - 66: ~849,000 cubes, **~31,000 triangles** (44: ~17,000; 22: ~6,400).
     Spin page v12.
+- **Owner (Dec 15): 60 fps in races; "the 86 still has rough a and c
+  pillars."** Round 13: the roughness was **holes**: at 66 the roof edges'
+  rounding took two cubes off the second layer while the hollow cabin kept
+  a shell only two cubes thick, so that layer vanished and the interior
+  showed through, along the A-pillars, the C-pillars and the hatch's sides
+  (at 44 it took one cube, so it only showed at 66). The cabin leans in
+  (TUMBLE), so the rounding above the window line is gone, and the cabin is
+  now hollowed to a skin two cubes thick from every open face (where a layer
+  is much narrower than the one below, the one below keeps its top). No
+  cube of the interior is open to the sky now (checked). The A-pillars read
+  as solid white bands, the C-pillars as one white band from the hatch glass
+  to the quarter window. 66: ~31,400 triangles. Spin page v13; the game's
+  car file updated (`www/models/`).
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the first test, then 44, now 66 (owner

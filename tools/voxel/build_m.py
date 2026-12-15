@@ -98,10 +98,11 @@ for x in range(NX):
         n = nhalf(x, z); N[x, z] = n
         for y in range(NY):
             if abs(dyof(y)) <= n - 0.5: V[x, y, z] = 1
-# rounded top edges on the roof and the hatch (the fenders stay crisp)
+# rounded top edges below the windows (the cabin above leans in, TUMBLE:
+# rounding it as well opened holes in its shell at 66, Dec 15)
 RC = cubes(0.045)
 for x in range(NX):
-    if cx(x) >= 2.73 or cz(top[x]) < 0.59 or cz(top[x]) >= 1.24: continue    # the roof's edge is in TUMBLE
+    if cx(x) >= 2.73 or cz(top[x]) < 0.59 or cz(top[x]) >= 0.909: continue
     for k in range(RC):
         z = top[x] - k
         for y in range(NY):
@@ -126,12 +127,30 @@ for x in range(NX):                                  # the arches: cut outside, 
         for y in range(NY):
             if V[x, y, z]: V[x, y, z] = 0 if dm(y) > 0.5 else ID['well']
 
-# ---- the cabin: hollow behind the glass, a one-cube shell
+# ---- the cabin: hollow behind the glass, a shell two cubes thick from every
+# open face (across and up: where a layer is much narrower than the one
+# below, as at the roof's edge, the one below keeps its top too)
+def deep2(A):
+    """cells of a 2-D slice (across, up) with solid cells 1 and 2 away on all four sides"""
+    D = A.copy()
+    for k in (1, 2):
+        for ax_, s_ in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            Sh = np.zeros_like(A)
+            if ax_ == 0:
+                if s_ > 0: Sh[k:, :] = A[:-k, :]
+                else: Sh[:-k, :] = A[k:, :]
+            else:
+                if s_ > 0: Sh[:, k:] = A[:, :-k]
+                else: Sh[:, :-k] = A[:, k:]
+            D &= Sh
+    return D
 for x in range(NX):
     if not 0.227 <= cx(x) < 2.77: continue
+    Dp = deep2(V[x] > 0)
     for z in range(col(0.5), top[x]):
+        if warch(x, z) == 'in': continue
         for y in range(NY):
-            if V[x, y, z] == 1 and abs(dyof(y)) < N[x, z] - 1.5 and warch(x, z) != 'in': V[x, y, z] = 0
+            if V[x, y, z] == 1 and Dp[y, z]: V[x, y, z] = 0
 def box(x0, x1, z0, z1, d0, d1, c, side_=0, also_paint=True):
     """fill metres [x0,x1) x [z0,z1) at |d| (or signed d) in [d0,d1]"""
     for x in range(NX):
