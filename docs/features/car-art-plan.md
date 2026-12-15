@@ -51,6 +51,19 @@ a carousel.) We take the look, not the gems and keys.
    project", its developer's page), Windows and Mac. You place and paint
    cubes, far easier than modelling a mesh. The owner could finish cars in
    it, or I edit by script.
+   **Can Claude use MagicaVoxel? (owner asked, Dec 15)** Not the app: it's
+   a Windows and Mac window you work with the mouse (its help covers only
+   those two), and this container is Linux with no screen and no scripting
+   way in. But its `.vox` file format is published by its developer, so I
+   write `.vox` files by script and read them back: I build a car, the
+   owner opens it in MagicaVoxel, edits and saves, I pick up the changes.
+   The file carries the 256-colour palette (paint can be its own colour
+   slot) and materials (metal, glass, roughness). Limit: one model is at
+   most 256 cubes a side (a byte per coordinate), enough for a car at 44
+   per metre (the Monte is 224 long); a longer car splits into two models.
+   I see the cars by rendering them myself (three.js in the test browser,
+   the game's own 3D engine); MagicaVoxel's own showroom renders are the
+   owner's to make.
 3. **A 3D model turned into cubes:** a Tripo (or other AI) model, or a
    Blender one. Blender's Remesh modifier has a Blocks mode ("There is no
    smoothing at all"); Tripo lists Voxel and Lego styles. Voxels make the
@@ -95,7 +108,9 @@ don't own shown in white primer at the dealer.
 
 **Sources (Dec 14):**
 - MagicaVoxel (licence on its page): https://ephtracy.github.io/ ,
-  https://ephtracy.github.io/mv_main.html
+  https://ephtracy.github.io/mv_main.html ; its file format:
+  https://github.com/ephtracy/voxel-model (`MagicaVoxel-file-format-vox.txt`,
+  `MagicaVoxel-file-format-vox-extension.txt`)
 - Tripo stylization (Voxel, Lego, Voronoi):
   https://www.tripo3d.ai/features/ai-model-stylization ,
   https://www.tripo3d.ai/blog/how-to-achieve-different-artistic-styles ; the
