@@ -135,6 +135,39 @@ let's go with the ae86"; on the phone tonight):**
 - **For other cars:** the outline, cabin, arches, shading and meshing are
   automatic; the bands and the front and rear faces are per-car rules (a
   short spec per car).
+- **What it cost (measured from the session log, Dec 15):** about 24
+  minutes from the owner's message to the pictures and the spin page; 68
+  steps, about 117,000 tokens written, about 19.6 million re-read from the
+  cache (the session's ~290,000-token context re-read at every step). About
+  the same as the street-launch build (22 million re-read, 26,000 written,
+  when the context was larger still). Most of it built the tools (the
+  sampler, the mesher, the viewer, the `.vox` writer, the spin page), which
+  the next cars reuse.
+- **Owner's follow-ups (Dec 15):** fix the A-pillar (white, looking right)
+  and the headlights; is it feasible for all the cars, or too much usage?
+  Options given:
+  - **A-pillar:** (a) a clean one-cube white pillar along the windshield
+    edge with the black moulding inside it (the jagged white came from the
+    cabin's front corners rounding inward as they rise; recommended);
+    (b) finer cubes (~30 per metre) for smoother diagonals everywhere;
+    (c) placed by hand in MagicaVoxel.
+  - **Headlights** (the Trueno's pop-ups, modelled closed, don't read):
+    (a) closed but clearer: raised lids with a seam round them and the
+    black lamp face under each lid only; (b) open: the pop-ups up, showing
+    the rectangular lamps; (c) both, swapped (closed in the garage and by
+    day, open at night and in races): a small feature, a question.
+  - **All the cars:** each car reuses the tools; its own rules (front,
+    rear, bands, special shapes) plus a render and a fix round, about 10-15
+    steps. In a fresh session (a small context) that's roughly 1/10 to 1/20
+    of the AE86 test each, so all 45 about 2-4 AE86 tests' worth (estimate).
+    Odd shapes (the Beetle, the 911, the Bel Air, the Willys, the dragster,
+    the Pro Mod, the pickups, the open cars) cost more. The real limit is
+    quality, not tokens: without top and front shapes each nose comes out
+    boxy, so each car needs front and top references and the owner's eye.
+    The body kits (stock + 5 per slot, two wide bodies: ~1,000 parts for 45
+    cars) are the big multiplier; on a voxel grid a kit style could be a
+    rule applied to each car's own outline. Putting voxel cars into the
+    game (garage, 3D races, the drag side) is separate work.
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after

@@ -24,7 +24,10 @@ the changelog the tester's notes. The step-by-step log of past work is
   game's cars. Dec 15: built the test car they picked (the AE86 at 22 cubes
   per metre; pictures, `.vox`, spin page
   https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8; files in
-  `docs/art/voxel-test/`, scripts `tools/voxel/`). Waiting on their look.
+  `docs/art/voxel-test/`, scripts `tools/voxel/`). Owner asked about the
+  A-pillar, the headlights and the cost for all cars: options and
+  measurements in the art plan; waiting on their picks. **Do a car batch in
+  a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
