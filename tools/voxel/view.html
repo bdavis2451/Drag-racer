@@ -62,12 +62,12 @@ var car = new THREE.Group(); scene.add(car);
 var carWrap = car;
 var mats = {}, M;
 var KIND = { paint: 'paint', seam: 'paint', gblack: 'gloss', trim: 'trim', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp',
-  chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int', head: 'lamp' };
+  chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int', head: 'lamp', plate: 'int', lens: 'lamp' };
 function matFor(name, hex) {
   var k = KIND[name], c = new THREE.Color('#' + hex), m;
   if (k === 'paint' || k === 'gloss') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
   else if (k === 'glass') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.62, envMapIntensity: 1.4 });
-  else if (k === 'lamp') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, emissive: c, emissiveIntensity: name === 'smoked' ? 0.05 : 0.18 });
+  else if (k === 'lamp') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, emissive: c, emissiveIntensity: name === 'smoked' || name === 'lens' ? 0.05 : 0.18 });
   else if (k === 'metal') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.4 });
   else if (k === 'int') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
   else if (k === 'tire') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
@@ -176,7 +176,7 @@ window.setNight = function (on) {
   hemi.intensity = on ? 0.3 : 0.9; sun.intensity = on ? 0.7 : 2.2; sun.color.set(on ? 0x9fb4ff : 0xffffff); fill.intensity = on ? 0.25 : 0.5;
   Object.keys(mats).forEach(function (ci) {
     var n = M.names[ci], m = mats[ci]; m.envMapIntensity = on ? 0.25 : (n === 'glass' ? 1.4 : 1.0);
-    if (KIND[n] === 'lamp') m.emissiveIntensity = on ? (n === 'head' ? 3.0 : n === 'red' ? 1.6 : n === 'smoked' ? 0.6 : n === 'amber' ? 0.5 : 0.4) : (n === 'smoked' ? 0.05 : 0.18);
+    if (KIND[n] === 'lamp') m.emissiveIntensity = on ? (n === 'head' ? 3.0 : n === 'lens' ? 0.05 : n === 'red' ? 1.6 : n === 'smoked' ? 0.6 : n === 'amber' ? 0.5 : 0.4) : (n === 'smoked' || n === 'lens' ? 0.05 : 0.18);
   });
   beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
   if (on) [-1, 1].forEach(function (s) {

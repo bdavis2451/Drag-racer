@@ -1,0 +1,19 @@
+"""pack a builder model (ae86_m<vpm>.json) into the spin page's run-length form"""
+import sys, json, numpy as np
+src, dst = sys.argv[1], sys.argv[2]
+j = json.load(open(src))
+NX, NY, NZ = j['nx'], j['ny'], j['nz']
+def runs(vox):
+    g = np.zeros((NX, NY, NZ), dtype=np.uint8)
+    for x, y, z, c in vox: g[x, y, z] = c
+    f = g.reshape(-1)                                   # x-major, then y, then z: the page's unrun order
+    out, i = [], 0
+    while i < len(f):
+        c = int(f[i]); n = 1
+        while i + n < len(f) and f[i + n] == c: n += 1
+        out += [c, n]; i += n
+    return out
+o = {k: j[k] for k in ('nx', 'ny', 'nz', 'vpm', 'c', 'wheels', 'wz', 'track', 'pal', 'names', 'open')}
+o['body'] = runs(j['vox']); o['wheel'] = runs(j['wheelvox'])
+json.dump(o, open(dst, 'w'), separators=(',', ':'))
+print(dst, 'runs', len(o['body']) // 2)

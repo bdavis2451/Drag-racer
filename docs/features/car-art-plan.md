@@ -326,8 +326,54 @@ we want in our game on a phone and maintain good performance?")**
   (a thinner roof edge), a black seal where the hatch glass meets the roof,
   the black spoiler from the glass's foot to the trailing edge (a white strip
   in front of it was tried and dropped: the photo has none). The hood is
-  untouched. ~14,000 triangles; spin page v9.: 22 per metre for the test (owner, Dec 15). Keep it after
-   seeing the test?
+  untouched. ~14,000 triangles; spin page v9.
+- **Owner (Dec 15): "I think this looks worse tbh. Let's try and match it
+  closely to our ref photos and look for more if we need a better angle.
+  Where did we get our used car pics, can we use them?"** Answer: we used
+  no listing photos (Bring a Trailer's terms forbid any automated tool;
+  Cars & Bids and Goo-net block scripts); ours come from Wikimedia Commons,
+  Toyota's brochures and Wikipedia. Listing photos work as references only
+  if the owner screenshots and sends them. **Round 10 (rebuilt from v8):**
+  - **Matched cameras:** a small fitter (`tools/voxel/camfit.py`) solves
+    the camera of a photo from points we know (the 330 x 165 mm plate's
+    corners, the lamps' corners, a wheel, a mirror); the model is then
+    rendered from that exact camera and laid over the photo (Commons
+    big1 "AE86 前期リア" and big2, the 1983 GT-APEX). Within ~10 px.
+  - **The cabin leans in:** Toyota's front-view drawing (Levin brochure
+    3-view) gives the cabin's half-width at each height: 0.735 m at the
+    window line, 0.687 at 1.02 m, 0.614 at 1.17, 0.542 at 1.28, a 0.95 m
+    flat roof. Ours stood almost upright to 1.15 m, so the roof came out
+    too wide and boxy. Now drawn from that table (`TUMBLE`); the v9 rolled
+    roof edge is gone. The hood is unchanged.
+  - **The hatch:** no spoiler on the factory car (the black one came from
+    an Initial D replica photo); big glass in a black rubber frame, 1.22 m
+    wide at its foot and ~1.0 m at the roof (top view, photos), thin white
+    C-pillars at the top, wide at the foot; a parked rear wiper.
+  - **The tail (heights fitted with the plate):** lamps 0.665-0.82 m in a
+    black garnish across the tail, amber outer quarter, a grey reversing
+    lens (dark at night), a blank plate in the middle, a black band under
+    the lamps, a white bumper (0.50-0.62) over a black lower half down to
+    0.36; the amber wraps only round the corner.
+- **"Their cube count is higher" (owner, Dec 15).** My first answer (42-46
+  per metre, from a tyre and a plate) was wrong: it counted steps that were
+  2 to 3 cubes wide. Rendered side by side at their screen size with the
+  front wheel the same size, their steps match our **66 per metre** (the
+  window edges agree: ~65-70). The AE86 at 66: ~873,000 cubes, **~25,700
+  triangles** (flat faces merge, so 1.7x the 44, not 2.25x), built in 12 s.
+  Too long for one MagicaVoxel model (256 a side): .vox files stay at 22 and
+  44 for now. **Owner: "I like the 66, looks so much better."** Spin page
+  v10 opens at 66 with 22 / 44 / 66 to compare; the phone test at 66 (12
+  cars ~310,000 triangles a frame) is the owner's to run.
+- **Swappable parts (owner, Dec 15):** "take into account us eventually
+  having these be modular and having swapable parts like underground 2 ...
+  headlight tail lights body kits? Not looking to design extra visuals yet
+  but ... set the groundwork." Proposal and questions sent (see "Our slots"
+  below, and the NFSU2 notes).
+
+**Open questions (for the owner):**
+1. ~~Cube size~~: 22 per metre for the first test, then 44, now 66 (owner
+   likes it, Dec 15). Pending: the phone test at 66.
+
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?
 3. ~~A first test car~~: done (the AE86, Dec 15). What to change on it?

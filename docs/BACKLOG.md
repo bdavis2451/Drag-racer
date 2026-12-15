@@ -102,9 +102,10 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
   (`docs/features/car-art-plan.md`; legal notes `legal-real-cars.md`).
   The PixelLab subscription question (Dec 8, `pixellab.md`) waits with it.
   **A voxel look is on the table (Dec 14-15):** the owner loves a voxel-car
-  game's cars; a test AE86 at 22 cubes per metre was built (Dec 15;
-  `docs/art/voxel-test/`, spin page in `car-art-plan.md`). Waiting on the
-  owner's look and the questions there.
+  game's cars; a test AE86 was built (Dec 15; 22, then 44, now 66 cubes per
+  metre, which the owner likes; `docs/art/voxel-test/`, spin page in
+  `car-art-plan.md`). Waiting on: the phone test at 66, a yes on the
+  groundwork for swappable parts (NFSU2-style slots, asked Dec 15), the Monte.
 - **Money and mystery boxes** (ideas only): rewarded ads for game cash
   (player's choice, capped, scaled by class), mystery boxes that give looks
   only (aura, tire smoke color, purge color...), earned by playing, not sold

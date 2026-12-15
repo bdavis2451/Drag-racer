@@ -21,31 +21,24 @@ the changelog the tester's notes. The step-by-step log of past work is
   run-throughs, hide the cost in loading). Full run clean (79 lines),
   snapshot identical. The docs were organized first (703416e).
 - **Art talk (Dec 14-15): the voxel car look.** The owner loves a voxel-car
-  game's cars. Dec 15: built the test car they picked (the AE86 at 22 cubes
-  per metre; pictures, `.vox`, spin page
-  https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8; files in
-  `docs/art/voxel-test/`, scripts `tools/voxel/`). Owner asked about the
-  A-pillar, the headlights and the cost for all cars; then picked a white
-  pillar, pop-ups both ways (night = up), a reference check (listing photos
-  too) and a quality pass: done (round 2 in the art plan; spin page v2 has
-  Day/Night). **The AE86 is the pop-up Trueno: use Trueno references, not
-  the Levin's nose.** Round 3 (Dec 15, "keep going"): the body re-traced
-  from Toyota's factory side drawing (spin page v3). Round 4: the hood and
-  front (flush lids, black panda nose, slimmer open pop-ups; v4); asked the
-  owner for a side photo with the lights up. Round 5: the open pop-ups as
-  wedges hinged at the back (owner's description; v5). Round 6: the front
-  bumper and the early Trueno's rear (v6). Then the owner asked about a
-  higher cube count (the other game's ~40 per metre): measured the AE86 at
-  44 (~18,000 triangles) and put a phone test on the spin page (v7): the
-  owner's iPhone holds 60 fps on every setting. Owner picked: rules in
-  metres, rebuild at 44 from the 22: done (`tools/voxel/build_m.py`; 22 =
-  the approved car, 44 = ~14,500 triangles; spin page v8 opens at 44).
-  Then the roof and hatch (v9: upright glass, a rolled roof edge, the hatch
-  seal; the owner likes the hood: leave it). **The Monte will be built at
-  44 from scratch** to compare. Next: the Monte "in a bit". **Do a car batch in
-  a fresh session:** the context re-read at every step is most of the cost.
-  Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
-  game.
+  game's cars. Test car: the AE86 (pop-up Trueno: **use Trueno references,
+  not the Levin's nose**), spin page https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8
+  (v10), files `docs/art/voxel-test/`, scripts `tools/voxel/` (`build_m.py`:
+  rules in metres, any cube size). Rounds 1-9 in `car-art-plan.md`; the owner
+  likes the hood (leave it). Round 10 (Dec 15, after "v9 looks worse, match
+  the photos"): cameras fitted to two Commons photos of a 1983 GT-APEX
+  (`camfit.py`) and the model laid over them; the cabin now leans in per
+  Toyota's front-view drawing; the factory tail (no spoiler, lamps in a
+  black garnish, white bumper over black). **Cube size: the other game is
+  ~66 per metre, not ~44** (my first count was wrong); the owner: "I like
+  the 66, looks so much better." 66 = ~26,000 triangles; phone test at 66
+  is the owner's to run. Listing photos: we used none (BaT's terms forbid
+  tools; C&B, Goo-net block scripts); the owner can send screenshots.
+  **Asked (Dec 15): groundwork for swappable parts like NFSU2** (headlights,
+  tail lights, body kits): proposal and questions sent, waiting. The Monte
+  next "in a bit" (from scratch, size per the owner). **Do a car batch in a
+  fresh session:** the context re-read at every step is most of the cost.
+  Nothing in the game.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on

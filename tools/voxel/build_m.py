@@ -31,7 +31,7 @@ PAL = {  # index: (name, hex)
     5: ('glass', '1b2430'), 6: ('red', 'b3121a'), 7: ('smoked', '3c0f13'), 8: ('amber', 'e38a1a'),
     9: ('clear', 'd9dee2'), 10: ('chrome', 'c4c7cc'), 11: ('well', '0d0d0f'), 12: ('under', '111113'),
     13: ('int', '303036'), 14: ('seat', '55555e'), 15: ('tire', '19191b'), 16: ('rim', 'c9ccd1'),
-    17: ('grille', '3d4047'), 18: ('dash', '1f1f23'), 19: ('head', 'fff1cf')}
+    17: ('grille', '3d4047'), 18: ('dash', '1f1f23'), 19: ('head', 'fff1cf'), 20: ('plate', 'e9e9e4'), 21: ('lens', '8f959b')}
 ID = {v[0]: k for k, v in PAL.items()}
 
 # ---- the side outline
@@ -55,7 +55,7 @@ for x in range(NX):
     if cx(x) >= 4.16: top[x] = int(0.545 * VPM - 0.5); continue          # the front bumper sticks out
     top[x] = max(int(round(hprof(cx(x)) * VPM)) - 1, col(0.70) if cx(x) >= 3.864 else 0)
 for x in range(NX):
-    if cx(x) < 0.09: bot[x] = col(0.41)             # the rear bumper
+    if cx(x) < 0.09: bot[x] = col(0.36)             # the rear bumper (its black lower half, photos)
     elif cx(x) < 0.545: bot[x] = col(0.32)          # the rear valance
 XF = [max([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in range(NZ)]
 
@@ -64,9 +64,14 @@ def halfwidth(h):
     if h <= 0.25: return 0.79
     if h <= 0.864: return 0.8125
     if h <= 0.909: return 0.77
-    if h <= 1.25: return 0.727                       # the side glass, upright
-    t = min(0.085, h - 1.25)                         # the roof's rounded edge above it
-    return 0.642 + math.sqrt(0.085 ** 2 - t * t)
+    for (a, wa), (b, wb) in zip(TUMBLE, TUMBLE[1:]):  # the cabin leans in to the roof
+        if h <= b: return wa + (wb - wa) * (h - a) / (b - a)
+    return TUMBLE[-1][1]
+# the cabin's half-width by height, read off Toyota's front-view drawing (its
+# outline at each height): the glass leans in about 30 degrees, the roof's
+# edge rounds over to a 0.95 m flat top
+TUMBLE = [(0.909, 0.735), (1.017, 0.687), (1.092, 0.653), (1.168, 0.614), (1.243, 0.568),
+          (1.281, 0.542), (1.310, 0.518), (1.329, 0.475)]
 def nhalf(x, z):
     n = int(round(halfwidth(cz(z)) * VPM))
     xs = [xx for xx in range(NX) if bot[xx] <= z <= top[xx]]
@@ -89,7 +94,7 @@ for x in range(NX):
 # rounded top edges on the roof and the hatch (the fenders stay crisp)
 RC = cubes(0.045)
 for x in range(NX):
-    if cx(x) >= 2.73 or cz(top[x]) < 0.59 or (FINE and cz(top[x]) >= 1.24): continue
+    if cx(x) >= 2.73 or cz(top[x]) < 0.59 or cz(top[x]) >= 1.24: continue    # the roof's edge is in TUMBLE
     for k in range(RC):
         z = top[x] - k
         for y in range(NY):
@@ -153,8 +158,8 @@ def solid(x, y, z): return 0 <= x < NX and 0 <= y < NY and 0 <= z < NZ and V[x, 
 PIL_C = cubes(0.07); FR_C = cubes(0.025); RAIL_C = cubes(0.045)
 def glass_side(x, z):
     h = cz(z)
-    if 0.909 <= h < 1.25 and cx(x) >= 1.62 and x <= XF[z] - PIL_C - FR_C and not (cx(x) >= 2.59 and h < 1.0): return True
-    if 0.545 <= cx(x) < 1.5 and 0.909 <= h < 1.25 and z <= top[x] - RAIL_C - FR_C: return True
+    if 0.909 <= h < 1.227 and cx(x) >= 1.62 and x <= XF[z] - PIL_C - FR_C and not (cx(x) >= 2.59 and h < 1.0): return True
+    if 0.545 <= cx(x) < 1.5 and 0.909 <= h < 1.227 and z <= top[x] - RAIL_C - FR_C: return True
     return False
 G = np.array([[glass_side(x, z) for z in range(NZ)] for x in range(NX)])
 def near_glass(x, z):
@@ -177,9 +182,9 @@ def side_col(x, y, z):
         return 'paint'
     if warch(x, z) == 'lip': return 'trim'
     if cx(x) >= 4.045 and inside(h, 0.59, 0.636): return 'amber'        # the corner lamps wrap round
-    if cx(x) < 0.136 and 0.68 <= h < 0.818: return 'amber'              # so do the tail lamps' ends
+    if cx(x) < 0.068 and 0.665 <= h < 0.82: return 'amber'              # so do the tail lamps' ends, just round the corner
     if cx(x) >= 3.77 and h < 0.545: return 'trim'                       # the bumpers wrap to the arches
-    if cx(x) < 0.545 and h < 0.59: return 'trim'
+    if cx(x) < 0.545 and h < 0.59: return 'paint' if h >= 0.50 else 'trim'   # the rear bumper, white
     if inside(cx(x), 1.68, 1.77) and inside(h, 0.773, 0.818): return 'trim'   # the door handle
     b = band(z)
     if b == 'paint' and h >= 0.545 and x in (col(1.613), col(2.795)): return 'seam'   # the door's shut lines
@@ -189,6 +194,12 @@ def glass_top(x, y, z, ends):
     n = N[x, z]; d = abs(dyof(y))
     if d > n - 0.5 - cubes(0.045): return 'paint'                       # the pillars' tops
     if d > n - 0.5 - cubes(0.045) - FR_C or any(abs(cx(x) - e) < 0.03 for e in ends): return 'trim'
+    return 'glass'
+def hatch_top(x, y, z):
+    d, h = dm(y), cz(z)
+    gw = 0.61 - min(1, max(0, (h - 1.0) / 0.29)) * 0.115       # the glass's half-width, base to roof (photos, top view)
+    if d > gw + 0.035: return 'paint'                          # the pillars beside it
+    if d > gw or abs(cx(x) - HATCH[0]) < 0.03 or abs(cx(x) - HATCH[1]) < 0.03: return 'trim'   # its rubber frame
     return 'glass'
 def front_col(x, y, z):
     d, h = dm(y), cz(z)
@@ -207,18 +218,19 @@ def front_col(x, y, z):
     if inside(h, 0.27, 0.318) and d < 0.41: return 'grille'             # the chin's slot
     return 'trim'
 def rear_col(x, y, z):
+    """the tail, from the 1983 GT-APEX photos (heights fitted with the plate, 330 x 165 mm)"""
     d, h, s = dm(y), cz(z), dyof(y) / VPM
-    if h >= 0.818: return 'paint'                                       # the tail panel
-    if h >= 0.68:                                                       # the tail lamps
-        if d < 0.32: return 'trim'                                      # the black middle panel
-        if FINE and (inside(h, 0.68, 0.70) or inside(h, 0.795, 0.818) or inside(d, 0.645, 0.665) or inside(d, 0.32, 0.34)):
-            return 'trim'                                               # the lamps' black surrounds
+    if h >= 0.84: return 'paint'                                        # the hatch's white panel
+    if d < 0.165 and 0.655 <= h < 0.83: return 'plate'                # the number plate (blank)
+    if h >= 0.64:                                                       # the black garnish the lamps sit in
+        if d < 0.25 or not inside(h, 0.665, 0.82) or (FINE and inside(d, 0.635, 0.655)): return 'trim'
         if d >= 14.5 / 22: return 'amber'
-        if inside(d, 0.455, 0.5): return 'clear'                        # the reversing light
+        if inside(d, 0.44, 0.52) and h < 0.78: return 'lens'            # the reversing light (clear lens, off)
         return 'red'
-    if h >= 0.59: return 'paint'                                        # the panel the plate sits on
+    if h >= 0.62 or (d < 0.25 and h >= 0.59): return 'trim'          # the black band under the lamps, the plate's surround
     if inside(h, 0.318, 0.364) and -0.455 <= s <= -0.364: return 'chrome'   # the exhaust, right side
-    return 'trim'                                                       # the black bumper
+    if h >= 0.50: return 'paint'                                        # the white bumper
+    return 'trim'                                                       # its black lower half
 
 for x in range(NX):
     for y in range(NY):
@@ -234,13 +246,14 @@ for x in range(NX):
                 return (not solid(x + dx, y, z)) and dm(y) > 0.5 and warch(x + dx, z) == 'in'
             if not sx and not tp and (into_arch(1) or into_arch(-1)): V[x, y, z] = ID['well']; continue
             if WS[0] <= cx(x) < WS[1] and h >= 0.864 and (tp or fr) and not sx: c = glass_top(x, y, z, WS)
-            elif HATCH[0] <= cx(x) < HATCH[1] and h >= 0.864 and (tp or rr) and not sx: c = glass_top(x, y, z, HATCH)
+            elif HATCH[0] <= cx(x) < HATCH[1] and h >= 0.864 and (tp or rr) and not sx: c = hatch_top(x, y, z)
             elif fr and cx(x) >= 3.91 and not tp: c = front_col(x, y, z)
             elif rr and cx(x) < 0.227 and (not tp or h < 0.818): c = rear_col(x, y, z)
             elif sx: c = side_col(x, y, z)
             elif tp:
                 c = band(z) if h < 0.545 else 'paint'
-                if (cx(x) < 0.545 and h < 0.59) or (cx(x) >= 3.77 and h < 0.545): c = 'trim'     # the bumpers' tops
+                if cx(x) >= 3.77 and h < 0.545: c = 'trim'                                        # the front bumper's top
+                if cx(x) < 0.545 and h < 0.59: c = 'paint' if h >= 0.50 else 'trim'               # the rear one's, white
                 dist = N[x, z] - 0.5 - abs(dyof(y))                                               # cubes in from the edge
                 if 2.864 <= cx(x) < 4.09 and h >= 0.68 and int(dist) == cubes(0.09): c = 'seam'    # the hood's edges
                 if x == col(2.87) and h >= 0.818: c = 'seam'
@@ -250,20 +263,11 @@ for x in range(NX):
             else: c = 'paint' if h >= 0.545 else 'gblack'
             V[x, y, z] = ID[c]
 
-# ---- the hatch's black spoiler: its top, a lip sticking out behind, turned up
+# ---- the rear wiper, parked across the foot of the hatch glass
 for x in range(NX):
-    if 0.09 <= cx(x) < 0.273:
-        for y in range(NY):
-            if V[x, y, top[x]] in (ID['paint'], ID['seam']): V[x, y, top[x]] = ID['trim']
-for y in range(NY):
-    if dm(y) < 0.636:
-        for x in range(NX):
-            if 0.045 <= cx(x) < 0.273:
-                for z in range(NZ):
-                    if inside(cz(z), 0.955, 1.0) and not V[x, y, z]: V[x, y, z] = ID['trim']
-            if inside(cx(x), 0.045, 0.09):
-                for z in range(NZ):
-                    if inside(cz(z), 1.0, 1.045): V[x, y, z] = ID['trim']
+    if not inside(cx(x), 0.31, 0.345): continue
+    for y in range(NY):
+        if -0.40 <= dyof(y) / VPM <= 0.22 and V[x, y, top[x]] == ID['glass']: V[x, y, top[x]] = ID['trim']
 
 # ---- fine-grid details: the parked wipers lying along the windshield's foot
 if FINE:
@@ -337,8 +341,9 @@ def write_vox(path, allv):
     size = chunk(b'SIZE', struct.pack('<iii', NX, NY, NZ))
     xyzi = chunk(b'XYZI', struct.pack('<i', len(allv)) + b''.join(struct.pack('<BBBB', x, y, z, c) for x, y, z, c in allv))
     open(path, 'wb').write(b'VOX ' + struct.pack('<i', 150) + chunk(b'MAIN', b'', size + xyzi + RGBA + MATS))
-assert max(NX, NY, NZ) <= 256
-write_vox('ae86_%s.vox' % tag, vox + WV)
-openv = [(int(x), int(y), int(z), int(VO[x, y, z])) for x, y, z in np.argwhere(VO > 0)]
-write_vox('ae86_%s_lights_up.vox' % tag, openv + WV)
+if max(NX, NY, NZ) <= 256:                          # MagicaVoxel's limit per model
+    write_vox('ae86_%s.vox' % tag, vox + WV)
+    openv = [(int(x), int(y), int(z), int(VO[x, y, z])) for x, y, z in np.argwhere(VO > 0)]
+    write_vox('ae86_%s_lights_up.vox' % tag, openv + WV)
+else: print('too big for one .vox model: json only')
 print('vpm', tag, 'cubes', len(vox), 'wheel cubes', len(WV), 'open changes', len(OPEN), 'grid', NX, NY, NZ)

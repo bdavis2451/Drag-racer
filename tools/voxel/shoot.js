@@ -16,9 +16,13 @@ const VIEWS = {
   rearhigh: { size: [1200, 800], pos: [-120, 95, 70], at: [-14, 18, 0], fov: 26 },
   roofside: { size: [1200, 600], ortho: 12, pos: [-8, 20, 300], at: [-8, 20, 0] },
   toproof: { size: [1200, 800], pos: [10, 210, -40], at: [0, 10, 0], fov: 28 },
+  // cameras fitted to the photos' landmarks (camfit.py): big1 = Commons AE86_前期リア, big2 = the GT-APEX rear
+  likebig1: { size: [1280, 947], pos: [-111.7, 34.7, -29.3], at: [1661.0, -209.8, 772.8], fov: 31.7 },
+  likebig2: { size: [1280, 960], pos: [-82.6, 31.3, 33.0], at: [40.8, -8.3, -41.3], fov: 36.2 },
   cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
 };
 (async () => {
+  if (process.env.VX) Object.assign(VIEWS, JSON.parse(process.env.VX));
   const out = process.argv[2], names = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(VIEWS);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const n of names) {
