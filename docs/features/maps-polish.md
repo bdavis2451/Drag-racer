@@ -1,7 +1,10 @@
 # The 3D maps: a polish pass
 
-**Status (Dec 15): audit done, proposals written, waiting on the owner's
-picks. No code yet.**
+**Status (Dec 15): the owner picked everything (A1-A5 skies and
+backgrounds, B6-B8 surfaces, C9-C13 landmarks), shipped in steps:
+backgrounds first, then surfaces, then landmarks, each checked on the
+owner's phone for speed. Phase A (backgrounds) built and tested in a side
+copy; it goes in after the test race ships, with its own full run.**
 
 Owner (Dec 15): "do a polish pass on our 3d maps, make backgrounds
 especially better and just look at everything and see what we can improve.
@@ -88,9 +91,13 @@ A lap of each 3D track on a phone-sized screen (844 x 390, chase camera every
 13. Downtown: neon storefronts at street level, traffic lights, banners on
     the barriers, rooftop water tanks.
 
-## Questions for the owner
-Which items, and in what order (proposed: A first and ship it, then B,
-then C). Asked Dec 15.
+## Owner's picks (Dec 15)
+- Backgrounds: all four (the day sky, layered distance, night skies, night
+  skylines per track).
+- Surfaces: all three (asphalt texture with skid marks, grass stripes and
+  gravel, the airfield's road).
+- Landmarks: all five tracks.
+- Order: backgrounds first (ship, play), then surfaces, then landmarks.
 
 ## Also (Dec 15): rivals "bouncing ... rubberbanding kind of"
 Measured in a 10-car race on a simulated phone (each car every frame for
@@ -103,3 +110,59 @@ Measured in a 10-car race on a simulated phone (each car every frame for
 - no catch-up rule: their pace only varies ~0.6% lap to lap.
 
 Nothing found; waiting on the owner's video.
+
+## Phase A build notes (Dec 15)
+- **`www/js/drive3dsky.js`** (new, after drive3dworld.js): `D.skyDay` (Pixel
+  Raceway, called from `drive3d.js start()`) and `D.skyNight` (the four
+  street circuits, called from `drive3dworld.js D.world()`, which keeps its
+  old dome/stars/moon only if the module is missing).
+- **The sky moves with the camera** (a group set to the camera's x/z each
+  frame, `skyFx.update(dt, cam)` before the render): the dome (radius 3000),
+  the sun or the moon, the clouds, the stars, the farthest ridge. So it's
+  always inside the far plane (4000) and never comes closer. It's drawn
+  first and writes no depth, back to front by `renderOrder` (dome -6, stars
+  -5, sun/moon -4, clouds -3, far ridge -2); everything else draws over it.
+- **The dome**: a 256 x 256 canvas texture worked out per texel from the
+  direction it looks in, dithered (4x4 Bayer) into pixel bands; nearest
+  filtering. Day: haze `#cfe0ea` at the horizon (the fog's colour now) to
+  `#3470c8` overhead, the sun's glow. Night: the fog colour at the horizon
+  (no hard line), the circuit's low and top colours, the city's glow as
+  before, the moon's glow.
+- **Sun / moon**: 32 x 32 pixel-art discs on billboards. The sun at the
+  sunlight's compass bearing, 15 degrees up; the moon over the longest
+  straight's direction of travel, 13 degrees up (so it's in view down the
+  straight). Lights unchanged.
+- **Clouds**: a 4-cloud pixel atlas (lit tops, shaded bellies, flat bases),
+  alpha-tested (hard pixel edges), tinted per cloud: day white, warmer near
+  the sun; night dark blue, warm toward the city's glow, a moonlit rim.
+- **Day distance**: the farthest mountains with snow on the high peaks (part
+  of the sky), two rings of hills on the ground (R x 2.5 and R x 3.3, capped
+  so they stay inside the far plane), paler with distance, their bases in
+  the haze; a forest band round the circuit (two rows, lit and fogged like
+  the infield trees) placed past the track's reach at every angle
+  (`reach()`: the walls' farthest point per 1/128 of a turn, widened to the
+  neighbours, + 110 m); a gap in it for the town: 26 houses with pitched
+  roofs, a church with a steeple, a water tower. The old hill ring is off
+  when the module is there.
+- **Night per track**: a haze band (fog colour, fading up, 70 m) at the
+  skyline's foot (R x 2.08; not the canyon); the far ridge (Route 99's
+  hills behind the skyline 20-190 m, the canyon's 20-250 m with a moonlit
+  edge, low elsewhere); the canyon's two nearer ridges (darker the nearer,
+  kept past the track's reach); antennas and red aircraft-warning lights on
+  the tallest buildings (downtown's 40, the skylines' 18), two sets blinking
+  about 30 times a minute; the airfield's bay (dark water from the field's
+  edge to the skyline, toward the city) with each skyline tower's lights as
+  a shimmering streak on the water.
+- `drive3dworld.js`: `building()` records every building (`blds`, `sky` for
+  the skyline) for the rooftop lights and the reflections; `api.sky`.
+- Bright night (Settings): the dome is brightened as before.
+- **Cost** (measured, a test drive, renderer counts): by day +5 draw calls
+  (30 -> 35) and +9k triangles (57k -> 66k: the forest and the town most of
+  it); at night +4 to +8 calls (40-43 -> 44-50) and +3-4k triangles.
+  Textures: 256 x 256 (the dome), 64 x 96 (clouds), 32 x 32 (sun or moon).
+- **Tests**: `tools/tests/drive/web82_sky.js` (every track: the sky in the
+  camera's group, nothing in it writing depth, following the camera, the
+  old moon gone, the fog colour, the bright-night dome, downtown's lights
+  blinking). Screenshots (scratchpad `maps2/`): chase and cockpit views on
+  all five, views round each track from the start line and toward the town.
+

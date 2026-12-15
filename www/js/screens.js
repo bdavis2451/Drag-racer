@@ -26,6 +26,8 @@
         h('div', { class: 'tag2' }, 'BUILD • TUNE • RACE'),
         h('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap' } },
           s.started ? btn('Continue', function () { UI.show(UI.Garage); }, 'primary') : null,
+          // (owner, Dec 15) straight into a 3D race that counts for nothing
+          s.started && G.car() && DR.Drive && DR.Drive.testRace ? btn('Test race', function () { DR.Drive.testRace(G.car()); }) : null,
           btn(s.started ? 'New Game' : 'Start Career', function () {
             // (owner, Dec 12) a new game opens with Ray's builds (raybuilds.js), then the car pick
             var go = function () { if (DR.RayBuilds) DR.RayBuilds.start(); else UI.show(UI.Starter); };

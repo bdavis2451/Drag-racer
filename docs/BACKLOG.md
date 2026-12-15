@@ -30,7 +30,7 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 
 ## In progress
-Nothing (Dec 13).
+- The 3D maps polish (`maps-polish.md`): phase A, the backgrounds (Dec 15).
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:
@@ -234,6 +234,9 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
 
 
 ## Recently done (details: CHANGELOG and the feature files)
+- Dec 15: the test race button (`test-race.md`); the voxel cars play test
+  and the AE86's pillars (`voxel-playtest.md`); the 3D maps audit
+  (`maps-polish.md`).
 - Dec 13: how the AI launches on the street (`street-launch.md`); the docs
   organized (`docs/README.md`).
 - Dec 12: Ray's builds (`big-build-taste.md`); the tune and the bolt-ons,

@@ -49,10 +49,13 @@ the changelog the tester's notes. The step-by-step log of past work is
   `www/models/`, updated by rebuilding, no code change). **Owner (Dec 15):
   60 fps in races.** Done: the 86's A and C pillars (holes in the shell at 66,
   fixed; spin page v13, the game's car file). Done: a quick
-  look at rivals "bouncing a bit while racing ... rubberbanding kind of" (if
-  nothing found (measured: rivals drive as smoothly as your car), waiting on
-  the owner's video); the 3D maps polish: audit done, proposals in
-  `docs/features/maps-polish.md`, waiting on the owner's picks. The Monte
+  look at rivals "bouncing a bit while racing ... rubberbanding kind of"
+  (measured: rivals drive as smoothly as your car; waiting on the owner's
+  video). **3D maps polish (`docs/features/maps-polish.md`): the owner picked
+  everything (A backgrounds, B surfaces, C landmarks), backgrounds first;
+  phase A is being built** (a new `www/js/drive3dsky.js`). **Test race button (Dec 15, `test-race.md`): built** (owner's picks: title
+  screen + circuit track screen; track, 6/10/12 cars and 1-5 laps picked
+  each time); full run going, then ship. The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

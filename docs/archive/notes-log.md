@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 15:** maps polish: the owner picked all of A, B and C, backgrounds first; phase A started. New ask: a test race button (look into it, plan + questions).
 - **Dec 15:** A and C pillars: the roughness was holes (the roof-edge rounding emptied the 2-cube shell's second layer at 66); rounding dropped above the window line, the cabin hollowed to a 2-cube skin from every open face; solid pillars; spin page v13, `www/models/` updated. Rivals' bouncing: measured in a 10-car race (body pitch/roll tiny, no weaving or surging vs your car, far-car switch once per rival, no catch-up): nothing found, asking for the owner's video.
 - **Dec 15:** owner: 60 fps in races with the voxel cars. Next: the A and C pillars, a look at rivals bouncing ("rubberbanding kind of"), then a 3D-maps polish pass (audit, plan, picks).
 - **Dec 15:** play test built (owner: all 10 as voxel AE86s, a far-car switch, on for everyone, glossy): `voxcar.js` (loader, typed-array mesher, clear-coat materials and a reflection map per race, LOD 66/22), `drive3d.js` hooks, a readout with the switch, the bug report line, the car files in `www/models/` (inline in the one-file copy); web80 test. Owner: the 86's A and C pillars next, after the play test.

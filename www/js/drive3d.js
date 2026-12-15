@@ -730,7 +730,7 @@
   D.race = function (r) {
     // the car you drive (a team race: the one you picked to drive)
     var ye = r.field.filter(function (e) { return e.drv === 'you'; })[0], yuid = ye && ye.uid != null ? ye.uid : r.car;
-    var TM = DR.Team, own = G.state.cars.filter(function (c) { return c.uid === yuid; })[0] || r.rentInst;
+    var TM = DR.Team, own = r.testInst || G.state.cars.filter(function (c) { return c.uid === yuid; })[0] || r.rentInst;
     if (!own) return;
     // a Spec race in your own car: the car as it races there (the series'
     // power cap); a rental is already the series car
@@ -739,6 +739,42 @@
     var inst = TM && TM.circuitCar ? TM.circuitCar(own) : own;
     D.liveRace = r.id;
     loadThree(function () { voxLoad(function () { try { start(inst, r.track || 'pixel', r); } catch (e) { console.error(e); D.liveRace = null; UI.toast('The race couldn\'t start.'); } }); });
+  };
+  // (owner, Dec 15: docs/features/test-race.md) a test race: the pick box
+  // (track, cars on the grid, laps), then the race (team.js T.testRace).
+  // Counts for nothing. at: the track to start on (the circuit screen's)
+  var testPick = { tid: null, cars: 6, laps: null };
+  D.TEST_TRACKS = ['pixel', 'airfield', 'highway', 'canyon', 'downtown'];
+  D.testRace = function (inst, at) {
+    inst = inst || G.car();
+    if (!inst) return UI.toast('Pick a car first');
+    if (DR.CARS[inst.carId].cat === 'Pro') return UI.toast('Dragsters and Pro Mods don\'t turn: pick another car in My Cars');
+    var T = DR.Team, tids = D.TEST_TRACKS.filter(function (t) { return DR.TRACKS[t]; });
+    var pk = { tid: at && DR.TRACKS[at] ? at : testPick.tid || tids[0], cars: testPick.cars, laps: testPick.laps };
+    var cls = T.testClass(inst), dd = T.diff(), close0, body = h('div', { class: 'col', style: { gap: '6px' } });
+    function lapsOf() { return pk.laps || T.lapsAt(cls, pk.tid); }
+    function row(label, items) { return h('div', { class: 'col', style: { gap: '3px' } }, h('div', { class: 'gsmall dim' }, label), h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } }, items)); }
+    function chipB(label, on, fn) { return UI.btn(label, function () { fn(); render(); }, 'chip small' + (on ? ' on' : '')); }
+    function render() {
+      body.innerHTML = '';
+      body.appendChild(row('Track', tids.map(function (t) { return chipB(DR.TRACKS[t].name + (DR.TRACKS[t].theme ? ' (night)' : ''), pk.tid === t, function () { pk.tid = t; }); })));
+      body.appendChild(row('Cars on the grid', [6, 10, 12].map(function (n) { return chipB(String(n), pk.cars === n, function () { pk.cars = n; }); })));
+      body.appendChild(row('Laps', [1, 2, 3, 4, 5].map(function (n) { return chipB(String(n), lapsOf() === n, function () { pk.laps = n; }); })));
+    }
+    render();
+    // (the buttons first, so they show without scrolling on a phone)
+    close0 = UI.modal([h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('div', { class: 'pix acc grow' }, 'TEST RACE'),
+        UI.btn('Cancel', function () { close0(); }, 'small'),
+        UI.btn('Race ▶', function () {
+          testPick.tid = pk.tid; testPick.cars = pk.cars; testPick.laps = pk.laps;
+          var res = T.testRace(inst, pk.tid, pk.cars, lapsOf());
+          if (res.msg) return UI.toast(res.msg);
+          close0();
+          res.race.again = function () { var c = G.state.cars.filter(function (x) { return x.uid === inst.uid; })[0] || inst, r2 = T.testRace(c, pk.tid, pk.cars, lapsOf()); if (r2.race) { r2.race.again = res.race.again; D.race(r2.race); } };
+          D.race(res.race);
+        }, 'small go')),
+      h('div', { class: 'gsmall' }, 'Your ' + DR.CARS[inst.carId].name + ' against ' + cls.name + ' rivals at ' + dd.name + '. Counts for nothing: no entry fee, no prize, no tire wear, nothing saved.'),
+      body]);
   };
 
   function start(inst, trackId, race, tour) {
@@ -1229,14 +1265,14 @@
         }
         // the buttons first, so they show without scrolling on a phone
         var done = race && race.result;
-        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (hot ? 'HOT LAP • ' : race ? 'RACE • ' : tour ? tour.title + ' • ' : 'TEST DRIVE • ') + track.name),
+        menu.appendChild(h('div', { class: 'drvrow drvmtop' }, h('div', { class: 'drvmhead' }, (hot ? 'HOT LAP • ' : race && race.test ? 'TEST RACE • ' : race ? 'RACE • ' : tour ? tour.title + ' • ' : 'TEST DRIVE • ') + track.name),
           done || watch ? null : h('button', { class: 'btn small', onclick: function () { restart(); if (tour) tour.times = []; closeMenu(); } }, 'Restart'),
           h('button', { class: 'btn small', onclick: function () {
-            if (!race || race.result) { close(); if (tour && tour.done) tour.done(tour.times.slice()); return; }
+            if (!race || race.result || race.test) { close(); if (tour && tour.done) tour.done(tour.times.slice()); return; }
             // (owner, Dec 8) leaving a watched race: it runs on fast to the flag
             if (watch) { en.skip = true; buildCo(); closeMenu(); return; }
             asking = true; render();
-          } }, race && !done ? (watch ? 'Skip to the flag' : 'Retire') : 'Exit'),
+          } }, race && !done && !race.test ? (watch ? 'Skip to the flag' : 'Retire') : 'Exit'),
           h('button', { class: 'btn small go', onclick: function () { closeMenu(); } }, watch ? 'Watch' : 'Drive')));
         function tog(label, k, tip) {
           return h('button', { class: 'btn chip' + (s[k] ? ' on' : ''), title: tip || '', onclick: function () { s[k] = !s[k]; G.save(); if (k === 'auto' || k === 'autoGas') buildControls(); if (k === 'rewind') buildTop(); if (k === 'brightNight' && world) world.setBright(s[k]); render(); } }, label);
@@ -1428,7 +1464,8 @@
       var pos = rows.findIndex(function (r) { return r.you; }) + 1;
       var who1 = watch ? (endur ? youName : youName.split(' ')[0]).toUpperCase() : 'YOU';
       if (hot) box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? who1 + ' BEAT THE TARGET! ' : 'P' + pos + ' • ') + 'HOT LAP • ' + track.name));
-      else box.appendChild(h('div', { class: 'drvmhead' }, (pos === 1 ? who1 + ' WON! ' : 'P' + pos + ' • ') + track.name));
+      else box.appendChild(h('div', { class: 'drvmhead' }, (race.test ? 'TEST RACE • ' : '') + (pos === 1 ? who1 + ' WON! ' : 'P' + pos + ' • ') + track.name));
+      if (race.test) box.appendChild(h('div', { class: 'gsmall dim' }, 'Test race: nothing counted'));
       // (owner, Dec 8) a watched race says so, and how it was driven
       if (watch) {
         var ct = en.cmdT, tot = ct.push + ct.normal + ct.save, calls = tot > 0 ? ['push', 'save'].filter(function (c) { return ct[c] / tot >= 0.05; }).map(function (c) { return CMD[c].name + ' ' + Math.round(100 * ct[c] / tot) + '%'; }) : [];
@@ -1444,7 +1481,10 @@
           hot ? null : h('td', { class: 'num dim' }, best < 1e9 ? fmt(best) : ''));
       })));
       if (rent.on || (watch && race.rent)) box.appendChild(h('div', { class: 'gsmall ' + (rent.hits ? 'bad' : 'good') }, rent.hits ? 'Rental bent ' + rent.hits + (rent.hits > 1 ? ' times' : ' time') + ': −' + DR.money(rent.hits * rent.each) + ', charged with the race' : 'The rental comes back without a scratch'));
-      box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { submit(false); close(); } }, 'Continue')));
+      if (race.test) box.appendChild(h('div', { class: 'drvrow end' },
+        h('button', { class: 'btn small', onclick: function () { close(); } }, 'Done'),
+        race.again ? h('button', { class: 'btn small go', onclick: function () { var ag = race.again; close(); ag(); } }, 'Again') : null));
+      else box.appendChild(h('div', { class: 'drvrow end' }, h('button', { class: 'btn small go', onclick: function () { submit(false); close(); } }, 'Continue')));
       root.appendChild(box);
       soundSet(false);
     }
@@ -1460,6 +1500,7 @@
     // the result back to the race (team.js pays it out and moves the career on)
     function submit(retired) {
       if (!race || race.done || race.result) return;
+      if (race.test) { race.result = { test: true }; return; }   // a test race: nothing back to the career
       if (race.rent) race.rent.dmg = rent.hits;          // a rental: bent by your hard hits (cspec.js bills them; a watched race: your driver's mistakes)
       if (retired) { DR.Team.selfResult(race, null); return; }
       if (watch) watchWear();
@@ -1739,7 +1780,7 @@
       try { renderer.forceContextLoss(); } catch (e) { /* fine */ }
       root.remove();
       // a race you drove pays out now (team.js)
-      if (race && DR.Team && DR.Team.report) DR.Team.report();
+      if (race && !race.test && DR.Team && DR.Team.report) DR.Team.report();
       UI.refresh();
     }
     D.close = close;

@@ -2,6 +2,18 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Test race: straight into a 3D race that counts for nothing
+
+- **A Test race button** on the title screen and on the circuit track screen
+  (next to Drive a lap). Pick the track, 6, 10 or 12 cars and 1 to 5 laps,
+  then race your picked car against rivals of its class at your Settings
+  difficulty. No entry fee, no prize, no tire wear, nothing saved.
+- At the flag: **Again** (a new field, same picks) or **Done**. Exit from
+  the ❚❚ menu any time, no penalty.
+- **Try:** a 12-car race on each track (handy for the frame-rate readout),
+  and check your money and tires don't change. **Look out for:** anything
+  that does change after a test race.
+
 ## The voxel AE86's pillars
 
 - **The A and C pillars are solid now.** The rough look was holes in the

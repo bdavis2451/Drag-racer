@@ -519,6 +519,9 @@
     // autopilot), the rivals at your Settings difficulty, the 3D race the
     // result
     var self = !!(opts.self || opts.watch);
+    // (owner, Dec 15) a test race (T.testRace): the field and the race as
+    // a career race builds them, nothing checked, charged, filed or saved
+    var test = !!opts.test;
     tid = DR.TRACKS[tid] ? tid : T.TRACK;
     var cls = T.classById(clsId), s = st(), mine = [{ uid: uid, drv: drvId }].concat(opts.mate ? [opts.mate] : []);
     if (!cls) return { msg: 'Pick a class' };
@@ -532,6 +535,7 @@
       if (m === 0 && opts.rentInst) { mi.inst = opts.rentInst; mi.uid = opts.rentInst.uid; }
       else if (m === 0 && opts.carFor && mi.inst) mi.inst = opts.carFor(mi.inst);
       if (!mi.inst || !mi.d) return { msg: 'Pick ' + (mine.length > 1 ? 'two cars and two drivers' : 'a car and a driver') };
+      if (test) continue;
       if (mi.inst.damage) return { msg: 'Repair the ' + DR.CARS[mi.inst.carId].name + ' first' };
       if (!opts.rentInst && T.carAway(mi.uid)) return { msg: 'The ' + DR.CARS[mi.inst.carId].name + ' is already at the track' };
       if (T.driverBusy(mi.drv)) return { msg: mi.d.name + ' is already racing' };
@@ -546,9 +550,9 @@
       if (T.driverBusy(d2.id)) return { msg: d2.name + ' is already racing' };
       cost += d2.wage + (en.mechWage || 0);
     }
-    if (!G.canAfford(cost)) return { msg: 'Entry and wages: ' + DR.money(cost) };
+    if (!test && !G.canAfford(cost)) return { msg: 'Entry and wages: ' + DR.money(cost) };
     var inst = mine[0].inst, d = mine[0].d;
-    var tr = DR.TRACKS[tid], S = DR.buildSpec(T.circuitCar(inst)), ideal = T.idealLap(inst, tid), sens = sensitivity(inst, ideal, tid), laps = opts.ev ? opts.ev.laps : T.lapsAt(cls, tid);
+    var tr = DR.TRACKS[tid], S = DR.buildSpec(T.circuitCar(inst)), ideal = T.idealLap(inst, tid), sens = sensitivity(inst, ideal, tid), laps = opts.ev ? opts.ev.laps : opts.laps || T.lapsAt(cls, tid);
     // a Hot Lap (ccareer.js): one flying lap each against the clock, the
     // regulars on a clean lap (no traffic, warm tires)
     var hot = !!(opts.ev && opts.ev.theme === 'hot');
@@ -597,7 +601,7 @@
     // driving it yourself: the rivals at the difficulty you picked (Settings)
     // and the class's place on the career's ramp
     var dId = self ? T.diffId() : null, dk = dId ? T.diff(dId).k * T.curveK(cls) : 1;
-    (opts.field || (mine.length > 1 ? aiField(cls, 4, 2) : aiField(cls, 5, 1, opts.ev))).forEach(function (o) {
+    (opts.field || (mine.length > 1 ? aiField(cls, 4, 2) : aiField(cls, opts.rivals || 5, 1, opts.ev))).forEach(function (o) {
       var of = T.factors(o.d);
       // their pace here: the same car's stock lap here vs on the reference track
       var k2 = stockT[o.car] && stock0[o.car] ? stockT[o.car] / stock0[o.car] : tr.len / DR.TRACKS[T.TRACK].len;
@@ -674,8 +678,8 @@
       if (regs.length > 1) { var q = regs.reduce(function (a, b) { return a.cum[0] <= b.cum[0] ? a : b; }); order = order.filter(function (e) { return e !== q; }); }
     }
     var end = Math.max.apply(null, order.map(function (e) { return e.cum[e.cum.length - 1]; }));
-    G.pay(cost);
-    var r = { id: 'r' + (s.nid++), cls: cls.id, track: tid, car: mine[0].uid, drv: d.id, rentInst: opts.rentInst || undefined, start: Date.now(), end: end + 2, laps: laps, prof: prof, cost: cost, series: opts.series, ev: opts.ev ? opts.ev.id : undefined,
+    if (!test) G.pay(cost);
+    var r = { id: test ? 'test' : 'r' + (s.nid++), cls: cls.id, track: tid, car: mine[0].uid, drv: d.id, rentInst: opts.rentInst || undefined, start: Date.now(), end: end + 2, laps: laps, prof: prof, cost: cost, series: opts.series, ev: opts.ev ? opts.ev.id : undefined,
       cars: mine.length > 1 ? mine.map(function (x) { return x.uid; }) : undefined, drvs: mine.length > 1 ? mine.map(function (x) { return x.drv; }) : en ? [d.id, d2.id] : undefined, teams: mine.length > 1 || undefined, endur: en ? true : undefined,
       field: order.map(function (e) { var x = { name: e.name, team: e.team, car: e.car, col: e.col, you: !!e.you, drv: e.drv, uid: e.uid, grid: e.grid, cum: e.cum, best: +e.best.toFixed(3), err: e.err, hot: e.hot ? +e.hot.toFixed(1) : 0, tires: e.tires ? +e.tires.toFixed(1) : 0 };
         if (e.stop) { x.stop = e.stop; x.stopT = e.stopT; x.newT = e.newT || undefined; x.gal = e.gal; x.d2 = e.d2; x.drv2 = e.drv2; x.base = +e.base.toFixed(3); x.base2 = e.base2 ? +e.base2.toFixed(3) : undefined; }
@@ -693,12 +697,40 @@
     if (nosOpen) r.nos = true;   // the bottle's open in this race (drive3d.js: ARM)
     if (hcap) r.hcap = true;     // a handicap start (the entry and results screens say so)
     if (hot) r.hot = true;       // a Hot Lap: one flying lap each (drive3d.js: you alone on track)
+    // a test race: the car as it goes to a circuit (drive3d.js drives this
+    // copy); not in the race list, no tire wear, no save
+    if (test) { r.test = true; r.testInst = inst; return { race: r }; }
     s.races.push(r);
     // the race distance comes off your car's tires
     // (a Hot Lap: the out-lap too)
     mine.forEach(function (mi) { G.addTireKm(mi.inst, mi.S || S, (hot ? 2 : laps) * tr.len / 1000); });
     if (s.fast) T.setFast(r, true); else G.save();
     return { race: r };
+  };
+
+  // (owner, Dec 15: docs/features/test-race.md) a test race: you drive your
+  // car on a track you pick, against rivals of its class (by its circuit
+  // rating) at your Settings difficulty, cars on the grid and laps your pick.
+  // It counts for nothing: no fee, no purse, no wear, nothing filed or saved.
+  // The car goes as it would to a circuit (its circuit set of wheels and
+  // tires, the restrictor plate in), wherever it is. Straight to the raw
+  // entry: the wrappers (the calendar, the ladder, the wheel sets) are
+  // about career races.
+  var enterRaw = T.enter;
+  T.testCar = function (inst) {
+    var c = DR.WSet && DR.WSet.carWith ? DR.WSet.carWith(inst, 'circuit') : inst;
+    if (c && c.plateOut) { var x = {}; for (var k in c) x[k] = c[k]; delete x.plateOut; c = x; }
+    return c;
+  };
+  T.testClass = function (inst) {
+    var rc = DR.Rating && inst ? DR.Rating.circuit(T.testCar(inst)) : null;
+    return (rc && T.classById(rc.l)) || T.CLASSES[0];
+  };
+  T.testRace = function (inst, tid, cars, laps) {
+    if (!inst || !DR.CARS[inst.carId]) return { msg: 'Pick a car' };
+    if (DR.CARS[inst.carId].cat === 'Pro') return { msg: 'Dragsters and Pro Mods don\'t turn: they can\'t race a circuit' };
+    var car = T.testCar(inst);
+    return enterRaw.call(T, T.testClass(inst).id, inst.uid, 'you', tid, { test: true, self: true, carFor: function () { return car; }, rivals: Math.max(1, (cars || 6) - 1), laps: laps || undefined });
   };
 
   // where a car is at race time t: lap, fraction of the track, finished?

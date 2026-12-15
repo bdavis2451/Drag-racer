@@ -606,6 +606,8 @@
         var db = DR.Drive.bestDriven(inst, TRACK);
         controls.appendChild(btn('Drive a lap ▶', function () { DR.Drive.open(inst, TRACK); }, 'small go', { title: 'Drive the car yourself in 3D' }));
         if (db) controls.appendChild(h('span', { class: 'gsmall' }, 'Driven best ' + fmtLap(db.t) + (db.nos ? ' N2O' + (db.clean ? ', ' + fmtLap(db.clean.t) + ' without' : '') : '')));
+        // (owner, Dec 15) a race against a field that counts for nothing
+        if (DR.Drive.testRace) controls.appendChild(btn('Test race ▶', function () { DR.Drive.testRace(inst, TRACK); }, 'small go', { title: 'A 3D race against a field: no fee, no prize, nothing saved' }));
       }
       if (!running) controls.appendChild(btn(inst.ctune ? 'Test day ⚙' : 'Test day', function () { DR.Tuner.openCircuit(inst); }, 'small', { title: inst.ctune ? 'Circuit races use the setup from ' + inst.ctune.by + '\'s test day (' + fmtLap(inst.ctune.lap) + '). This test lap runs your own Tune settings.' : 'Book a tuner and a driver to set the car up for circuit races' }));
       controls.appendChild(h('span', { class: 'gsmall dim' }, 'Replay'));
