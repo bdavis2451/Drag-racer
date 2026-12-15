@@ -222,6 +222,26 @@ anything you think needs fixing"):**
 - **Left as is:** the hood's steps (the real hood falls about 20 cm, which is
   four cubes: the voxel look); the mirror's shadow on the door.
 
+**Round 4 (owner, Dec 15: "Take another look at the hood and front end, pop
+up headlights are super boxy, bulge is odd. Lmk if you have enough for
+reference material or not"):**
+- **New references** (Wikimedia Commons, through its category pages; its
+  search is rate-limiting this connection): a US pop-up Corolla hatch from
+  above ("Toyota Corolla SR5 hatch front": the closed lids lie **flush** in the
+  hood, drawn only by their shut lines) and a panda Trueno from the front
+  ("Right (hand) Drive AE86", Flickr/Moto@Club4AG: under the white hood edge
+  the whole nose is black, with the amber corner lamps wrapping round and
+  clear lamps in the bumper); the brochure's straight-on close-up of an open
+  pop-up (a rectangular lens in a black housing, the lid above).
+- **Fixed:** the lids flush (the raised panel was the odd bulge), outlined by
+  shut lines; the nose black under the hood edge (the closed lamps' faces,
+  the grille, the bumper), amber corner lamps that wrap round, clear lamps in
+  the bumper; the side's white stripe no longer runs across the front; the
+  open units slimmer (two cubes deep, the lens two rows high in a black
+  housing, the lid on top reaching back). About 5,900 triangles.
+- **Still missing:** a side photo of a Trueno with its lights up, to set the
+  open units' tilt and depth (asked the owner).
+
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?

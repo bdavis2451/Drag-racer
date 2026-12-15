@@ -78,11 +78,8 @@ for x in range(NX):
     z = top[x]
     for y in range(NY):
         if V[x, y, z] and abs(dyof(y)) > N[x, z] - 1.5 and z > 12 and x < 60: V[x, y, z] = 0
-# closed pop-up lids: panels at the front corners, flush at the back,
-# standing above the hood's slope at the front
-for x in range(85, NX - 1):
-    for y in range(NY):
-        if 8.5 <= abs(dyof(y)) <= N[x, 15] - 1 and V[x, y, 15]: V[x, y, 16] = 1
+# closed pop-up lids lie flush in the hood (photos from above): drawn by
+# their shut lines when the shell is coloured
 
 def warch(x, z):
     for xc in WHEELS:
@@ -175,7 +172,7 @@ def side_col(x, y, z):
     w, _ = warch(x, z)
     if w == 'lip': return 'trim'
     sc = side[x, z]
-    if x >= 89 and z in (13, 14): return 'amber'       # the corner lamps wrap round
+    if x >= 89 and z == 13: return 'amber'              # the corner lamps wrap round
     if x <= 2 and 15 <= z <= 17: return 'red'          # the tail lamps wrap round
     if 37 <= x <= 38 and z == 17: return 'trim'        # door handle
     b = band(z)
@@ -189,15 +186,13 @@ def glass_top(x, y, z, rng):
     return 'glass'
 def front_col(x, y, z):
     d = abs(dyof(y))
-    if z >= 16: return 'paint'                          # the lids
-    if z == 15: return 'trim' if d >= 9 else 'paint'    # the hood's edge; the lamp's edge under each lid
-    if z in (13, 14):
-        if d < 9: return 'grille' if z == 14 or d < 8 else 'trim'
-        if d < 13: return 'amber'
-        return 'clear'
-    if z == 12: return 'paint'                          # the bumper's top
-    if z == 11: return 'trim'                           # rub strip
-    if z == 10: return 'paint'                          # the stripe runs round
+    if z >= 15: return 'paint'                          # the hood's and the lids' front edge
+    if z == 14: return 'trim'                           # the closed lamps' black faces
+    if z == 13:                                         # the corner lamps, the grille
+        if d >= 11: return 'amber'
+        return 'grille' if d < 8 else 'trim'
+    if z == 12: return 'grille' if d < 8 else 'trim'
+    if z == 9 and 9 <= d <= 12.5: return 'clear'        # the bumper's lamps
     if z == 7 and d < 7: return 'grille'                # the air slot
     return 'trim'
 def rear_col(x, y, z):
@@ -237,8 +232,8 @@ for x in range(NX):
                 d = abs(dyof(y))
                 if 63 <= x <= 89 and z >= 15 and abs(d - (N[x, z] - 2.5)) < 0.6: c = 'seam'   # hood edge
                 if x == 63 and z >= 18: c = 'seam'
-                if 85 <= x <= 91 and z == 16 and abs(d - 9) < 0.6: c = 'seam'                  # pop-up lids
-                if x == 84 and z == 16 and 8.5 <= d <= 15.5: c = 'seam'
+                if 84 <= x <= 91 and abs(d - 9) < 0.6: c = 'seam'                              # the lids' shut lines
+                if x == 84 and 8.5 <= d <= N[x, z] - 1.5: c = 'seam'
             elif bt: c = 'under'
             else: c = 'paint'
             V[x, y, z] = ID[c]
@@ -251,18 +246,13 @@ for x in range(2, 6):
 
 # ---- pop-up headlights: closed (the model above) and open (a second version)
 VO = V.copy()
-for x in range(85, NX - 1):
-    for y in range(NY):
-        if VO[x, y, 16] and abs(dyof(y)) >= 8.5: VO[x, y, 16] = 0          # the lids swing up
 for y in range(NY):
     d = abs(dyof(y))
     if not (9 <= d <= 15.5): continue
-    for x in range(86, 90):
-        for z in range(16, 20):
-            c = 'trim'
-            if z == 19 or x == 86: c = 'paint'                                # the lid, now on top
-            if x == 89 and z in (17, 18) and 10 <= d <= 14.5: c = 'head'     # the lamp
-            VO[x, y, z] = ID[c]
+    for x, z, c in [(89, 16, 'trim'), (89, 17, 'trim'), (90, 16, 'trim'), (90, 17, 'trim'),
+                    (88, 18, 'paint'), (89, 18, 'paint'), (90, 18, 'paint')]:      # housing; the lid on top
+        if x == 90 and z in (16, 17) and 10 <= d <= 14.5: c = 'head'               # the lamp
+        VO[x, y, z] = ID[c]
 OPEN = [(int(x), int(y), int(z), int(VO[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if VO[x, y, z] != V[x, y, z]]
 
 # ---- wheels as cubes too (for the .vox; the 3D view draws round ones)
