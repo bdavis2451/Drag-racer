@@ -11,7 +11,9 @@ the changelog the tester's notes. The step-by-step log of past work is
 ## Where we are (replace, don't append; log each step in the archive)
 **Updated Dec 15.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v211):
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v212): **the voxel
+  cars play test (c550a21, Dec 15, CI green): every car in a 3D race is the
+  voxel AE86**;
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
   engines (de57548 + 6ec33e6); the LS3 / LS7 / Coyote parts check (976c126);
   the circuit skill curve (3b6e979). CI green on all.
