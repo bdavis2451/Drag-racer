@@ -314,7 +314,19 @@ we want in our game on a phone and maintain good performance?")**
   window frames, thinner shut lines, parked wipers, finer steps everywhere.
   The spin page (v8) opens at 44, with 22 one tap away; 12 cars at 44 now
   draw ~250,000 triangles a frame (worth a re-run of the phone test).
-- **The Monte: built straight at 44 from scratch,** to compare the two ways.: 22 per metre for the test (owner, Dec 15). Keep it after
+- **The Monte: built straight at 44 from scratch,** to compare the two ways.
+- **Owner (Dec 15): still 60 fps; "take another look at the roof. I like the
+  hood. The rear hatch could use a look as well."** Found: from the side the
+  white band above the door windows was about twice the real roof edge;
+  from behind the roof's edges stepped down in shelves (the glass's
+  tumblehome); the hatch glass met the roof with no seal. Tried leaning the
+  side glass in: its steps' tops caught the light as white stripes across the
+  windows, so the glass stays upright and only the roof's edge rolls over
+  (8.5 cm radius above 1.25 m). Also: the door and quarter glass reach 1.25 m
+  (a thinner roof edge), a black seal where the hatch glass meets the roof,
+  the black spoiler from the glass's foot to the trailing edge (a white strip
+  in front of it was tried and dropped: the photo has none). The hood is
+  untouched. ~14,000 triangles; spin page v9.: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?

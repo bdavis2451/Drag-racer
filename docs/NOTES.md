@@ -40,7 +40,9 @@ the changelog the tester's notes. The step-by-step log of past work is
   owner's iPhone holds 60 fps on every setting. Owner picked: rules in
   metres, rebuild at 44 from the 22: done (`tools/voxel/build_m.py`; 22 =
   the approved car, 44 = ~14,500 triangles; spin page v8 opens at 44).
-  **The Monte will be built at 44 from scratch** to compare. Next: the Monte "in a bit". **Do a car batch in
+  Then the roof and hatch (v9: upright glass, a rolled roof edge, the hatch
+  seal; the owner likes the hood: leave it). **The Monte will be built at
+  44 from scratch** to compare. Next: the Monte "in a bit". **Do a car batch in
   a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.

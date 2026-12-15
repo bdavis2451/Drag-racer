@@ -13,6 +13,9 @@ const VIEWS = {
   noseside: { size: [1200, 800], pos: [78, 26, -70], at: [36, 15, -6], fov: 24 },
   noseortho: { size: [1000, 600], ortho: 9, pos: [32, 15, 300], at: [32, 15, 0] },
   wedge: { size: [1180, 560], ortho: 6.5, pos: [37, 16, 300], at: [37, 16, 0] },
+  rearhigh: { size: [1200, 800], pos: [-120, 95, 70], at: [-14, 18, 0], fov: 26 },
+  roofside: { size: [1200, 600], ortho: 12, pos: [-8, 20, 300], at: [-8, 20, 0] },
+  toproof: { size: [1200, 800], pos: [10, 210, -40], at: [0, 10, 0], fov: 28 },
   cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
 };
 (async () => {

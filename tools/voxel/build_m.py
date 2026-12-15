@@ -64,8 +64,9 @@ def halfwidth(h):
     if h <= 0.25: return 0.79
     if h <= 0.864: return 0.8125
     if h <= 0.909: return 0.77
-    if h <= 1.15: return 0.727                       # the cabin, flat glass sides
-    return 0.727 - (h - 1.15) / 0.17 * 0.091         # its tumblehome to the roof
+    if h <= 1.25: return 0.727                       # the side glass, upright
+    t = min(0.085, h - 1.25)                         # the roof's rounded edge above it
+    return 0.642 + math.sqrt(0.085 ** 2 - t * t)
 def nhalf(x, z):
     n = int(round(halfwidth(cz(z)) * VPM))
     xs = [xx for xx in range(NX) if bot[xx] <= z <= top[xx]]
@@ -88,7 +89,7 @@ for x in range(NX):
 # rounded top edges on the roof and the hatch (the fenders stay crisp)
 RC = cubes(0.045)
 for x in range(NX):
-    if cx(x) >= 2.73 or cz(top[x]) < 0.59: continue
+    if cx(x) >= 2.73 or cz(top[x]) < 0.59 or (FINE and cz(top[x]) >= 1.24): continue
     for k in range(RC):
         z = top[x] - k
         for y in range(NY):
@@ -152,8 +153,8 @@ def solid(x, y, z): return 0 <= x < NX and 0 <= y < NY and 0 <= z < NZ and V[x, 
 PIL_C = cubes(0.07); FR_C = cubes(0.025); RAIL_C = cubes(0.045)
 def glass_side(x, z):
     h = cz(z)
-    if 0.909 <= h < 1.227 and cx(x) >= 1.62 and x <= XF[z] - PIL_C - FR_C and not (cx(x) >= 2.59 and h < 1.0): return True
-    if 0.545 <= cx(x) < 1.5 and 0.909 <= h < 1.227 and z <= top[x] - RAIL_C - FR_C: return True
+    if 0.909 <= h < 1.25 and cx(x) >= 1.62 and x <= XF[z] - PIL_C - FR_C and not (cx(x) >= 2.59 and h < 1.0): return True
+    if 0.545 <= cx(x) < 1.5 and 0.909 <= h < 1.25 and z <= top[x] - RAIL_C - FR_C: return True
     return False
 G = np.array([[glass_side(x, z) for z in range(NZ)] for x in range(NX)])
 def near_glass(x, z):
@@ -233,7 +234,7 @@ for x in range(NX):
                 return (not solid(x + dx, y, z)) and dm(y) > 0.5 and warch(x + dx, z) == 'in'
             if not sx and not tp and (into_arch(1) or into_arch(-1)): V[x, y, z] = ID['well']; continue
             if WS[0] <= cx(x) < WS[1] and h >= 0.864 and (tp or fr) and not sx: c = glass_top(x, y, z, WS)
-            elif HATCH[0] <= cx(x) < HATCH[1] and h >= 0.864 and (tp or rr) and not sx: c = glass_top(x, y, z, (HATCH[0],))
+            elif HATCH[0] <= cx(x) < HATCH[1] and h >= 0.864 and (tp or rr) and not sx: c = glass_top(x, y, z, HATCH)
             elif fr and cx(x) >= 3.91 and not tp: c = front_col(x, y, z)
             elif rr and cx(x) < 0.227 and (not tp or h < 0.818): c = rear_col(x, y, z)
             elif sx: c = side_col(x, y, z)
@@ -251,13 +252,13 @@ for x in range(NX):
 
 # ---- the hatch's black spoiler: its top, a lip sticking out behind, turned up
 for x in range(NX):
-    if 0.09 <= cx(x) < 0.318:
+    if 0.09 <= cx(x) < 0.273:
         for y in range(NY):
             if V[x, y, top[x]] in (ID['paint'], ID['seam']): V[x, y, top[x]] = ID['trim']
 for y in range(NY):
     if dm(y) < 0.636:
         for x in range(NX):
-            if 0.045 <= cx(x) < 0.318:
+            if 0.045 <= cx(x) < 0.273:
                 for z in range(NZ):
                     if inside(cz(z), 0.955, 1.0) and not V[x, y, z]: V[x, y, z] = ID['trim']
             if inside(cx(x), 0.045, 0.09):
