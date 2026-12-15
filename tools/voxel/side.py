@@ -1,7 +1,8 @@
 # the AE86 sprite sampled onto the voxel side grid (x along the car from the rear, z up)
 import json, numpy as np, colorsys
 d = json.load(open('hachi_sheet.json')); W, H = d['w'], d['h']; px = d['px']
-PPM_S = 88.0; GROUND = 130; VPM = 22.0
+import sys
+PPM_S = 88.0; GROUND = 130; VPM = float(sys.argv[1]) if len(sys.argv) > 1 else 22.0
 REAL_H = 1.335; SPR_H = GROUND / PPM_S; KZ = REAL_H / SPR_H      # squash the sprite to the real height
 NX, NZ = int(round(4.205 * VPM)), int(round(REAL_H * VPM))
 bm = d['bm']['builds'][0]; wR, wF = bm['wheelR'], bm['wheelF']
@@ -40,7 +41,7 @@ for x in range(NX):
                 if c: votes[c] = votes.get(c, 0) + 1; n += 1
         frac[x, z] = n / max(1, tot)
         if frac[x, z] >= 0.5: side[x, z] = max(votes, key=votes.get)
-np.save('side.npy', side, allow_pickle=True)
+np.save('side_%d.npy' % VPM, side, allow_pickle=True)
 sym = {'paint': '#', 'black': 'k', 'glass': 'g', 'red': 'r', 'amber': 'a', 'grey': '-', 'light': 'L', None: '.'}
 for z in range(NZ - 1, -1, -1): print('%2d ' % z + ''.join(sym[side[x, z]] for x in range(NX)))
 print('   ' + ''.join(str(x // 10) if x % 10 == 0 else ' ' for x in range(NX)))

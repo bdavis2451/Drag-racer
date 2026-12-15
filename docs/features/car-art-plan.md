@@ -300,7 +300,21 @@ we want in our game on a phone and maintain good performance?")**
   test's way) stays the fallback for anything hand-edited at 22. The 22
   version is kept either way: it's the far-away level of detail. Honest
   saving: the render-and-check rounds at 22 are faster; the reference work,
-  the design calls and the owner's review rounds cost the same.: 22 per metre for the test (owner, Dec 15). Keep it after
+  the design calls and the owner's review rounds cost the same.
+- **Owner's pick (Dec 15): "Go ahead with 1, rebuild the 44 from the 22. I
+  think with the monte we will do it the other way and just have you build
+  the 44 from scratch so we can compare."** Done: `tools/voxel/build_m.py`
+  holds every rule in metres. At 22 it rebuilds the approved car exactly
+  (14 of ~35,000 cubes differ: the lids' shut lines, made one cube thin on
+  purpose). At 44: ~264,000 cubes, **~14,500 triangles** (fewer than the
+  doubled test's 17,900: flat glass and panels merge better), built in ~4 s
+  on a desktop, ~0.36 s for the page to mesh it in the phone-sized test
+  browser. What 44 adds (only where the grid is fine): the grille's and the
+  intake's slats, the tail lamps' black surrounds, a one-cube pinstripe and
+  window frames, thinner shut lines, parked wipers, finer steps everywhere.
+  The spin page (v8) opens at 44, with 22 one tap away; 12 cars at 44 now
+  draw ~250,000 triangles a frame (worth a re-run of the phone test).
+- **The Monte: built straight at 44 from scratch,** to compare the two ways.: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?

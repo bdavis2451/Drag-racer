@@ -37,8 +37,10 @@ the changelog the tester's notes. The step-by-step log of past work is
   bumper and the early Trueno's rear (v6). Then the owner asked about a
   higher cube count (the other game's ~40 per metre): measured the AE86 at
   44 (~18,000 triangles) and put a phone test on the spin page (v7): the
-  owner's iPhone holds 60 fps on every setting. Proposed: rules in metres,
-  draft at 22, build at 44, polish at 44 (asked). Next: the Monte "in a bit". **Do a car batch in
+  owner's iPhone holds 60 fps on every setting. Owner picked: rules in
+  metres, rebuild at 44 from the 22: done (`tools/voxel/build_m.py`; 22 =
+  the approved car, 44 = ~14,500 triangles; spin page v8 opens at 44).
+  **The Monte will be built at 44 from scratch** to compare. Next: the Monte "in a bit". **Do a car batch in
   a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.

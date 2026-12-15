@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 15:** owner: rebuild the 44 from the 22; the Monte at 44 from scratch to compare. Built `build_m.py` (rules in metres): 22 matches the approved car (14 cubes differ, the thinner lid lines), 44 = ~264k cubes, ~14,500 triangles, with slats, lamp surrounds, thin frames, pinstripe, wipers; spin page v8 opens at 44.
 - **Dec 15:** owner: 60 fps on every phone-test setting (44/m, 12 cars included); asked about building at 22 and switching to 44. Proposed: the builder's rules in metres, draft at 22, rebuild at 44, a short 44 polish; doubling only for hand-edited 22 models; the 22 copy kept as the far-car detail level.
 - **Dec 15:** owner: is the other game's higher cube count feasible on a phone? Their density ~40/m (screenshots); the AE86 at 44/m (doubled + smoothed): 278k cubes, ~17,900 triangles (3x), 12 cars ~183k a frame; phone test added to the spin page (v7, 22/44, 1/6/12 cars, fps); waiting on the owner's iPhone numbers.
 - **Dec 15:** AE86 round 6: the front bumper (intake, clear lamps, chin, black to the arches) and the early Trueno's rear (separate amber/red lamps with reversing lights, black middle panel, black bumper, spoiler sticking out); three colouring slips fixed; spin page v6.
