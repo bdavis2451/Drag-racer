@@ -10,6 +10,9 @@ const VIEWS = {
   small: { size: [700, 450], pos: [112, 42, -128], at: [2, 10, 0], fov: 27 },
   nose: { size: [1200, 800], pos: [120, 30, -62], at: [30, 14, 0], fov: 22 },
   frontlow: { size: [1200, 800], pos: [150, 14, -70], at: [20, 12, 0], fov: 24, keyTurn: 0.3 },
+  noseside: { size: [1200, 800], pos: [78, 26, -70], at: [36, 15, -6], fov: 24 },
+  noseortho: { size: [1000, 600], ortho: 9, pos: [32, 15, 300], at: [32, 15, 0] },
+  wedge: { size: [1180, 560], ortho: 6.5, pos: [37, 16, 300], at: [37, 16, 0] },
   cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
 };
 (async () => {

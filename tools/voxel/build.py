@@ -246,13 +246,20 @@ for x in range(2, 6):
 
 # ---- pop-up headlights: closed (the model above) and open (a second version)
 VO = V.copy()
+# open: each lid hinges at its back edge (the windshield side) and its front
+# lifts, so from the side the unit is a wedge rising toward the nose; the
+# lamp, tucked down when closed, faces forward under the lid's front edge
+LIDTOP = {84: 16, 85: 16, 86: 16, 87: 17, 88: 17, 89: 18, 90: 18, 91: 18}
 for y in range(NY):
     d = abs(dyof(y))
-    if not (9 <= d <= 15.5): continue
-    for x, z, c in [(89, 16, 'trim'), (89, 17, 'trim'), (90, 16, 'trim'), (90, 17, 'trim'),
-                    (88, 18, 'paint'), (89, 18, 'paint'), (90, 18, 'paint')]:      # housing; the lid on top
-        if x == 90 and z in (16, 17) and 10 <= d <= 14.5: c = 'head'               # the lamp
-        VO[x, y, z] = ID[c]
+    for x, zt in LIDTOP.items():
+        if not (9 <= d <= N[x, 15] - 1) or not V[x, y, 15]: continue
+        for z in range(16, zt):
+            VO[x, y, z] = ID['trim']                                  # the black housing under the lid
+        VO[x, y, zt] = ID['paint']                                    # the lid, tilted up
+        if x == 91:
+            for z in range(16, zt):
+                if 10 <= d <= 14.5: VO[x, y, z] = ID['head']         # the lamp
 OPEN = [(int(x), int(y), int(z), int(VO[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if VO[x, y, z] != V[x, y, z]]
 
 # ---- wheels as cubes too (for the .vox; the 3D view draws round ones)

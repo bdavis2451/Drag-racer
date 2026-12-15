@@ -180,7 +180,7 @@ window.setNight = function (on) {
   beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
   if (on) [-1, 1].forEach(function (s) {
     var b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2);
-    b.position.set(91 - M.nx / 2, 17, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
+    b.position.set(92 - M.nx / 2, 17, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
     scene.add(b); scene.add(b.target); beams.push(b);
   });
   scene.background.needsUpdate = true;

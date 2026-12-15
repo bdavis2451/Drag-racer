@@ -241,6 +241,12 @@ reference material or not"):**
   housing, the lid on top reaching back). About 5,900 triangles.
 - **Still missing:** a side photo of a Trueno with its lights up, to set the
   open units' tilt and depth (asked the owner).
+- **Round 5 (owner, Dec 15: "The pop up basically are hinged on the side
+  that is towards the windshield and pop up the front only to reveal the
+  light that was tucked down. The side view is more or less a triangle"):**
+  the open units rebuilt as wedges: each lid hinges at its back edge (flush
+  there), its front raised three cubes, the black housing filling the
+  triangle under it, the lamp facing forward under the lid's front edge.
 
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after

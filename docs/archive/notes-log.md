@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 15:** AE86 round 5: the open pop-ups as wedges (hinged at the back edge, front raised, lamp forward), per the owner's description; spin page v5.
 - **Dec 15:** AE86 round 4 (owner: pop-ups boxy, bulge odd, enough references?): Commons photos via category pages (lids flush in the hood; the panda nose black with wrap-round amber lamps); fixed the lids, the nose, slimmer open units; spin page v4. Asked for a lights-up side photo.
 - **Dec 15:** AE86 round 3 (owner: keep going, fix what needs fixing): the side re-traced from Toyota's factory drawing (the sprite's windows were short, its tail low, its hood high), thin B-pillar, bigger arches, seats moved, lids as full panels with the black lamp line, crisp fenders, hatch spoiler; ~6,000 triangles; spin page v3, both .vox files updated.
 - **Dec 15:** AE86 round 2 (owner's picks): white A-pillar, pop-ups closed by day and up at night (second version + `ae86_lights_up.vox`, spin page Day/Night), the Trueno brochure's front and rear lamps, the hatch spoiler; references from Toyota's Trueno brochure (the Levin's nose doesn't apply: owner); listing sites' terms forbid automated copying (BaT) or block scripts (C&B, Goo-net): the owner can send screenshots. Next: the Monte.

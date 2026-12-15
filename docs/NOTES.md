@@ -32,7 +32,9 @@ the changelog the tester's notes. The step-by-step log of past work is
   the Levin's nose.** Round 3 (Dec 15, "keep going"): the body re-traced
   from Toyota's factory side drawing (spin page v3). Round 4: the hood and
   front (flush lids, black panda nose, slimmer open pop-ups; v4); asked the
-  owner for a side photo with the lights up. Next: the Monte "in a bit". **Do a car batch in
+  owner for a side photo with the lights up. Round 5: the open pop-ups as
+  wedges hinged at the back (owner's description; v5). Next: the Monte "in
+  a bit". **Do a car batch in
   a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.
