@@ -10,7 +10,7 @@ side = np.load('side.npy', allow_pickle=True)
 NX, NZ = side.shape
 NY = 40; C = 20.0                      # 36 cubes of body (1.625 m) + room for the mirrors
 VPM = 22.0
-WHEELS = [20.9, 74.2]; WZ = 0.289 * VPM; RA = 7.4     # wheel centres (x), centre height, arch radius
+WHEELS = [20.9, 74.2]; WZ = 0.289 * VPM; RA = 8.0     # wheel centres (x), centre height, arch radius
 TRACK = 1.35 * VPM / 2                                  # wheel centre from the middle (y)
 
 PAL = {  # index: (name, hex)
@@ -30,6 +30,23 @@ for xc in WHEELS:
     for x in range(a, b + 1): bot[x] = 4 if a < x < b else bot[x]
     bot[a] = min(bot[a], 5)
 for x in range(NX): bot[x] = min(bot[x], top[x])
+
+# ---- the side from Toyota's factory drawing (the 3-door's spec page; the
+# body behind the nose is shared with the Levin), read on a 10 cm grid:
+# roof height in metres at metres from the rear. The Trueno's own nose (its
+# brochure) is kept from the sprite's front and the bumper rows.
+PROF = [(0.0, 0.58), (0.04, 0.58), (0.06, 0.72), (0.10, 0.93), (0.14, 0.99), (0.2, 1.0), (0.3, 1.01),
+        (0.5, 1.07), (0.75, 1.17), (1.0, 1.245), (1.17, 1.29), (1.25, 1.32), (1.5, 1.33), (2.3, 1.33),
+        (2.85, 0.92), (3.0, 0.90), (3.2, 0.86), (3.4, 0.83), (3.6, 0.80), (3.8, 0.76), (3.95, 0.73), (4.1, 0.70)]
+def hprof(m):
+    for (a, ha), (b, hb) in zip(PROF, PROF[1:]):
+        if a <= m <= b: return ha + (hb - ha) * (m - a) / (b - a)
+    return PROF[-1][1]
+for x in range(0, NX - 1):
+    top[x] = max(int(round(hprof((x + 0.5) / VPM) * VPM)) - 1, 15 if x >= 85 else 0)
+for x in range(0, 2): bot[x] = 9          # the rear bumper
+for x in range(2, 12): bot[x] = 7         # the rear valance
+XF = [max([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in range(NZ)]
 
 def dyof(y): return y + 0.5 - C
 def nhalf(x, z):
@@ -60,11 +77,12 @@ for x in range(NX):
 for x in range(NX):
     z = top[x]
     for y in range(NY):
-        if V[x, y, z] and abs(dyof(y)) > N[x, z] - 1.5 and z > 12: V[x, y, z] = 0
-# closed pop-up lids sit up at the front corners only
-for x in range(84, NX):
+        if V[x, y, z] and abs(dyof(y)) > N[x, z] - 1.5 and z > 12 and x < 60: V[x, y, z] = 0
+# closed pop-up lids: panels at the front corners, flush at the back,
+# standing above the hood's slope at the front
+for x in range(85, NX - 1):
     for y in range(NY):
-        if V[x, y, 17] and abs(dyof(y)) < 8.5: V[x, y, 17] = 0
+        if 8.5 <= abs(dyof(y)) <= N[x, 15] - 1 and V[x, y, 15]: V[x, y, 16] = 1
 
 def warch(x, z):
     for xc in WHEELS:
@@ -93,9 +111,9 @@ def fill(x0, x1, z0, z1, dy0, dy1, c, both=True):
             for y in range(NY):
                 d = dyof(y) if not both else abs(dyof(y))
                 if dy0 <= d <= dy1 and 0 <= x < NX: V[x, y, z] = c
-for x in range(5, 19):
+for x in range(6, 23):
     for y in range(NY):
-        if abs(dyof(y)) < N[x, 18] - 1.5: V[x, y, 18] = ID['int']
+        if abs(dyof(y)) < N[x, 19] - 1.5: V[x, y, 19] = ID['int']
 # floor
 for x in range(5, 61):
     for y in range(NY):
@@ -106,36 +124,40 @@ for s in (-1, 1):
     for y in range(NY):
         d = s * dyof(y)
         if lo <= d <= hi:
-            for x in range(39, 45): V[x, y, 11:14] = ID['seat']
-            for z in range(11, 22): V[37 + (1 if z < 15 else 0), y, z] = ID['seat']; V[38, y, z] = ID['seat']
+            for x in range(43, 49): V[x, y, 11:14] = ID['seat']
+            for z in range(11, 22): V[41 + (1 if z < 15 else 0), y, z] = ID['seat']; V[42, y, z] = ID['seat']
         if 4 <= d <= 8:
-            for z in (22, 23): V[37, y, z] = ID['seat']
+            for z in (22, 23): V[41, y, z] = ID['seat']
 for y in range(NY):
     if abs(dyof(y)) <= 9.5:
-        for x in range(22, 29): V[x, y, 11:14] = ID['seat']
-        for z in range(11, 20): V[20 + (1 if z < 15 else 0), y, z] = ID['seat']; V[19 + (1 if z < 15 else 0), y, z] = ID['seat']
+        for x in range(26, 32): V[x, y, 11:14] = ID['seat']
+        for z in range(11, 20): V[24 + (1 if z < 15 else 0), y, z] = ID['seat']; V[23 + (1 if z < 15 else 0), y, z] = ID['seat']
     if abs(dyof(y)) < N[55, 18] - 1.5:
-        for x in range(54, 60): V[x, y, 15:20] = ID['dash']
+        for x in range(56, 62): V[x, y, 15:19] = ID['dash']
     if abs(dyof(y)) <= 1.5:
-        for x in range(44, 54): V[x, y, 11:15] = ID['dash']
-V[48, 19:21, 15] = ID['dash']
+        for x in range(49, 56): V[x, y, 11:15] = ID['dash']
+V[51, 19:21, 15] = ID['dash']
 for y in range(NY):
     for z in range(16, 24):
         r = math.hypot(dyof(y) + 6.0, z + 0.5 - 19.5)
-        if 1.6 <= r <= 2.9: V[51, y, z] = ID['trim']
-for x in range(51, 54): V[x, 13:15, 19] = ID['trim']     # the column
+        if 1.6 <= r <= 2.9: V[54, y, z] = ID['trim']
+for x in range(54, 57): V[x, 13:15, 19] = ID['trim']     # the column
 
 # mirrors (black), on the door's front corner, out past the body
 for s in (-1, 1):
     for y in range(NY):
         d = s * dyof(y)
         if 16.5 <= d <= 19.5:
-            for x in (55, 56): V[x, y, 20:22] = ID['trim']
-        if 15.5 <= d <= 16.5: V[56, y, 20] = ID['trim']
+            for x in (57, 58): V[x, y, 20:22] = ID['trim']
+        if 15.5 <= d <= 16.5: V[58, y, 20] = ID['trim']
 
 # ---- colour the shell
 def solid(x, y, z): return 0 <= x < NX and 0 <= y < NY and 0 <= z < NZ and V[x, y, z] != 0
-sprite_g = np.array([[side[x, z] == 'glass' for z in range(NZ)] for x in range(NX)])
+def glass_side(x, z):
+    if 20 <= z <= 26 and 36 <= x <= XF[z] - 3 and not (x >= 57 and z <= 21): return True
+    if 12 <= x <= 32 and 20 <= z <= min(26, top[x] - 2): return True
+    return False
+sprite_g = np.array([[glass_side(x, z) for z in range(NZ)] for x in range(NX)])
 def near_glass(x, z):
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
@@ -153,16 +175,13 @@ def side_col(x, y, z):
     w, _ = warch(x, z)
     if w == 'lip': return 'trim'
     sc = side[x, z]
-    if sc == 'red' and x <= 6: return 'red'
-    if sc == 'red' and x >= 80: return 'amber'
     if x >= 89 and z in (13, 14): return 'amber'       # the corner lamps wrap round
-    if x <= 4 and 13 <= z <= 16: return 'red'          # the tail lamps wrap round
-    if 37 <= x <= 39 and z == 16: return 'trim'        # door handle
+    if x <= 2 and 15 <= z <= 17: return 'red'          # the tail lamps wrap round
+    if 37 <= x <= 38 and z == 17: return 'trim'        # door handle
     b = band(z)
-    if b == 'paint' and z >= 12 and x in (36, 60): return 'seam'   # the door's shut lines
+    if b == 'paint' and z >= 12 and x in (35, 61): return 'seam'   # the door's shut lines
     return b
-WS = (51, 61); HATCH = (5, 24)
-XF = [max([xx for xx in range(NX) if bot[xx] <= z <= top[xx]] or [0]) for z in range(NZ)]
+WS = (51, 62); HATCH = (6, 26)
 def glass_top(x, y, z, rng):
     n = N[x, z]
     if abs(dyof(y)) > n - 1.5: return 'paint'
@@ -170,9 +189,8 @@ def glass_top(x, y, z, rng):
     return 'glass'
 def front_col(x, y, z):
     d = abs(dyof(y))
-    if z >= 17: return 'paint'                          # the hood's edge and the lids
-    if z == 16: return 'trim' if d >= 9 else 'paint'    # the lamp's edge under each lid
-    if z == 15: return 'trim'
+    if z >= 16: return 'paint'                          # the lids
+    if z == 15: return 'trim' if d >= 9 else 'paint'    # the hood's edge; the lamp's edge under each lid
     if z in (13, 14):
         if d < 9: return 'grille' if z == 14 or d < 8 else 'trim'
         if d < 13: return 'amber'
@@ -184,15 +202,16 @@ def front_col(x, y, z):
     return 'trim'
 def rear_col(x, y, z):
     d = abs(dyof(y))
-    if z >= 17: return 'paint'
-    if 14 <= z <= 16:
+    if z >= 18: return 'paint'                          # the hatch's tail
+    if 15 <= z <= 17:                                   # the tail lamps
         if d < 4.5: return 'trim'
-        if d >= 14.5: return 'clear' if z == 14 else 'amber'
-        return 'red' if z >= 15 else 'smoked'
-    if z >= 12: return 'paint'
+        if d >= 14.5: return 'clear' if z == 15 else 'amber'
+        return 'red' if z >= 16 else 'smoked'
+    if z in (13, 14): return 'trim' if d < 4.5 else 'paint'   # the plate's place
+    if z == 12: return 'paint'
     if z == 11: return 'trim'
     if z == 10: return 'paint'
-    if z == 6 and -10 <= dyof(y) <= -8: return 'chrome'   # the exhaust, right side
+    if z == 7 and -10 <= dyof(y) <= -8: return 'chrome'   # the exhaust, right side
     return 'gblack'
 
 for x in range(NX):
@@ -208,7 +227,7 @@ for x in range(NX):
             def into_arch(dx):
                 return (not solid(x + dx, y, z)) and abs(dyof(y)) > 10.5 and warch(x + dx, z)[0] == 'in'
             if not sx and not tp and (into_arch(1) or into_arch(-1)): V[x, y, z] = ID['well']; continue
-            if WS[0] <= x <= WS[1] and z >= 20 and (tp or fr) and not sx: c = glass_top(x, y, z, (WS[0], WS[1]))
+            if WS[0] <= x <= WS[1] and z >= 19 and (tp or fr) and not sx: c = glass_top(x, y, z, (WS[0], WS[1]))
             elif HATCH[0] <= x <= HATCH[1] and z >= 19 and (tp or rr) and not sx: c = glass_top(x, y, z, (HATCH[0],))
             elif fr and x >= 86 and not tp: c = front_col(x, y, z)
             elif rr and x <= 4 and not tp: c = rear_col(x, y, z)
@@ -216,32 +235,33 @@ for x in range(NX):
             elif tp:
                 c = band(z) if z < 12 else 'paint'
                 d = abs(dyof(y))
-                if 62 <= x <= 88 and z >= 16 and abs(d - (N[x, z] - 2.5)) < 0.6: c = 'seam'   # hood edge
-                if x == 62 and z >= 19: c = 'seam'
-                if 84 <= x <= 89 and z == 17 and abs(d - 9) < 0.6: c = 'seam'                  # pop-up lids
+                if 63 <= x <= 89 and z >= 15 and abs(d - (N[x, z] - 2.5)) < 0.6: c = 'seam'   # hood edge
+                if x == 63 and z >= 18: c = 'seam'
+                if 85 <= x <= 91 and z == 16 and abs(d - 9) < 0.6: c = 'seam'                  # pop-up lids
+                if x == 84 and z == 16 and 8.5 <= d <= 15.5: c = 'seam'
             elif bt: c = 'under'
             else: c = 'paint'
             V[x, y, z] = ID[c]
 
-# ---- the hatch's black lip spoiler (GT-APEX, the brochure's rear shots)
-for x in (3, 4):
-    z = top[x] + 1
+# ---- the hatch's black spoiler along its trailing edge (GT-APEX, the
+# brochure's rear shots)
+for x in range(2, 6):
     for y in range(NY):
-        if abs(dyof(y)) < 13.5 and V[x, y, top[x]]: V[x, y, z] = ID['trim']
+        if V[x, y, top[x]] in (ID['paint'], ID['seam']): V[x, y, top[x]] = ID['trim']
 
 # ---- pop-up headlights: closed (the model above) and open (a second version)
 VO = V.copy()
-for x in range(84, NX):
+for x in range(85, NX - 1):
     for y in range(NY):
-        if VO[x, y, 17] and abs(dyof(y)) >= 8.5: VO[x, y, 17] = 0          # the lids swing up
+        if VO[x, y, 16] and abs(dyof(y)) >= 8.5: VO[x, y, 16] = 0          # the lids swing up
 for y in range(NY):
     d = abs(dyof(y))
     if not (9 <= d <= 15.5): continue
-    for x in range(85, 89):
-        for z in range(17, 21):
+    for x in range(86, 90):
+        for z in range(16, 20):
             c = 'trim'
-            if z == 20 or x == 85: c = 'paint'                                # the lid, now on top
-            if x == 88 and z in (18, 19) and 10 <= d <= 14.5: c = 'head'     # the lamp
+            if z == 19 or x == 86: c = 'paint'                                # the lid, now on top
+            if x == 89 and z in (17, 18) and 10 <= d <= 14.5: c = 'head'     # the lamp
             VO[x, y, z] = ID[c]
 OPEN = [(int(x), int(y), int(z), int(VO[x, y, z])) for x in range(NX) for y in range(NY) for z in range(NZ) if VO[x, y, z] != V[x, y, z]]
 

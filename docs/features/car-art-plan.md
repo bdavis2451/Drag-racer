@@ -203,6 +203,25 @@ pop up version"):**
   the lamps lit and their beams on the floor. Two `.vox` files (lights down,
   lights up). 6,420 triangles (the straighter cabin merges better).
 
+**Round 3 (owner, Dec 15: "Keep going on the 86, do another round fixing
+anything you think needs fixing"):**
+- **Checked against Toyota's factory side drawing** (the 3-door's spec page,
+  read on a 10 cm grid; it matches the real height, 1,335 mm, so the scale is
+  sound): the game sprite's proportions were off in places. Fixed from the
+  drawing: the side windows (glass from the 0.90 m belt to about 1.27 m,
+  they stopped at 1.18), the tail (the hatch's end at 1.0 m, it was about two
+  cubes low), the hood (about one cube too high along its length), the
+  wheel arches (top at about 0.65 m), a thin B-pillar between black frames,
+  the quarter window running back under the roof rail, the door's shut lines,
+  handle and mirror, the seats, dash and wheel moved forward to where the
+  drawing has them. The Trueno's nose stays from its own brochure.
+- **Also:** the pop-up lids are now full panels to the front edge with the
+  black lamp line under them (they read as pop-ups now); crisp fender tops
+  (no rounding on the hood, less noise); the black spoiler along the hatch's
+  trailing edge; the rear plate's black recess. About 6,000 triangles.
+- **Left as is:** the hood's steps (the real hood falls about 20 cm, which is
+  four cubes: the voxel look); the mirror's shadow on the door.
+
 **Open questions (for the owner):**
 1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?

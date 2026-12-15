@@ -156,7 +156,7 @@ window.shot = function (v) {
   if (v.ortho) {
     var h = v.ortho, o = new THREE.OrthographicCamera(-h * W / H, h * W / H, h, -h, -500, 500);
     o.position.set(v.pos[0], v.pos[1], v.pos[2]); o.lookAt(v.at[0], v.at[1], v.at[2]);
-    var az0 = Math.atan2(v.pos[2], v.pos[0]) + 0.9; sun.position.set(Math.cos(az0) * 60, 140, Math.sin(az0) * 60);
+    var az0 = Math.atan2(v.pos[2], v.pos[0]) + 1.3; sun.position.set(Math.cos(az0) * 40, 160, Math.sin(az0) * 40);
     renderer.render(scene, o); return;
   }
   cam.fov = v.fov || 30; cam.aspect = W / H; cam.updateProjectionMatrix();
@@ -180,7 +180,7 @@ window.setNight = function (on) {
   beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
   if (on) [-1, 1].forEach(function (s) {
     var b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2);
-    b.position.set(88 - M.nx / 2, 18.5, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
+    b.position.set(89.5 - M.nx / 2, 18, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
     scene.add(b); scene.add(b.target); beams.push(b);
   });
   scene.background.needsUpdate = true;
