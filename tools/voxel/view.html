@@ -1,0 +1,164 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voxel AE86</title>
+<style>html,body{margin:0;background:#101216;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<script src="three.min.js"></script>
+<script src="mesher.js"></script>
+<script>
+// A showroom for the voxel test car: corner-shadowed cubes, glossy paint,
+// round wheels. window.shot(view) sets a camera; window.paint(hex) repaints.
+var W = innerWidth, H = innerHeight;
+var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+document.body.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+
+// background: a dark garage gradient
+(function () {
+  var c = document.createElement('canvas'); c.width = 4; c.height = 256; var g = c.getContext('2d');
+  var gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#2b3038'); gr.addColorStop(0.55, '#171a20'); gr.addColorStop(1, '#0c0d10');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+})();
+
+// reflections: a studio box with soft light panels (what the paint mirrors)
+(function () {
+  var env = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(400, 160, 400), new THREE.MeshBasicMaterial({ color: 0x23262c, side: THREE.BackSide }));
+  box.position.y = 60; env.add(box);
+  function panel(w, h, x, y, z, ry, rx, k) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.y = ry || 0; m.rotation.x = rx || 0; env.add(m);
+  }
+  panel(220, 60, 0, 135, 0, 0, Math.PI / 2, 6);          // the big softbox overhead
+  panel(160, 18, 0, 70, -190, 0, 0, 3.5);                  // strips on the walls
+  panel(160, 18, 0, 70, 190, Math.PI, 0, 3.5);
+  panel(120, 14, -190, 50, 0, Math.PI / 2, 0, 2.5);
+  panel(120, 14, 190, 50, 0, -Math.PI / 2, 0, 2.5);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ color: 0x15161a }));
+  floor.rotation.x = -Math.PI / 2; env.add(floor);
+  var pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.02).texture;
+})();
+
+var hemi = new THREE.HemisphereLight(0xdfe6f0, 0x2a2b30, 0.9); scene.add(hemi);
+var sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(40, 90, 55);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+var sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 1; sc.far = 300; sun.shadow.bias = -0.0005; sun.shadow.radius = 10; sun.shadow.blurSamples = 20;
+scene.add(sun); scene.add(sun.target);
+var fill = new THREE.DirectionalLight(0xc8d4ff, 0.5); fill.position.set(-60, 30, -40); scene.add(fill);
+
+// the turntable floor
+var floorM = new THREE.MeshStandardMaterial({ color: 0x3b3f47, roughness: 0.5, metalness: 0 });
+var plat = new THREE.Mesh(new THREE.CylinderGeometry(78, 78, 1.2, 96), floorM); plat.position.y = -0.6; plat.receiveShadow = true; scene.add(plat);
+var ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0x1d1f24, roughness: 0.8 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -1.21; ground.receiveShadow = true; scene.add(ground);
+var ring = new THREE.Mesh(new THREE.TorusGeometry(78, 0.35, 8, 120), new THREE.MeshBasicMaterial({ color: 0x8fa3c0 }));
+ring.rotation.x = Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
+
+var car = new THREE.Group(); scene.add(car);
+var mats = {}, M;
+var KIND = { paint: 'paint', seam: 'paint', gblack: 'gloss', trim: 'trim', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp',
+  chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int' };
+function matFor(name, hex) {
+  var k = KIND[name], c = new THREE.Color('#' + hex), m;
+  if (k === 'paint' || k === 'gloss') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
+  else if (k === 'glass') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.62, envMapIntensity: 1.4 });
+  else if (k === 'lamp') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, emissive: c, emissiveIntensity: name === 'smoked' ? 0.05 : 0.18 });
+  else if (k === 'metal') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.4 });
+  else if (k === 'int') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+  else if (k === 'tire') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
+  else m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
+  m.vertexColors = true;
+  return m;
+}
+var AOK = [0.42, 0.62, 0.82, 1.0];
+var stats = {};
+function build(extraWheels) {
+  while (car.children.length) car.remove(car.children[0]);
+  var r = VoxMesh.mesh(M, { glass: { 5: 1 }, extra: extraWheels ? M.wheelvox : null });
+  stats.tris = r.tris;
+  var cx = M.nx / 2, cy = M.c;
+  Object.keys(r.groups).forEach(function (ci) {
+    var g = r.groups[ci], n = g.pos.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      // grid (x, y, z up) -> three (x, z, -y)
+      pos[i * 3] = g.pos[i * 3] - cx; pos[i * 3 + 1] = g.pos[i * 3 + 2]; pos[i * 3 + 2] = -(g.pos[i * 3 + 1] - cy);
+      nor[i * 3] = g.nor[i * 3]; nor[i * 3 + 1] = g.nor[i * 3 + 2]; nor[i * 3 + 2] = -g.nor[i * 3 + 1];
+      var a = AOK[g.ao[i]]; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = a;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(g.idx);
+    var name = M.names[ci], m = mats[ci] || (mats[ci] = matFor(name, M.pal[ci]));
+    var mesh = new THREE.Mesh(geo, m); mesh.castShadow = name !== 'glass'; mesh.receiveShadow = true;
+    if (name === 'glass') mesh.renderOrder = 2;
+    car.add(mesh);
+  });
+  if (!extraWheels) addWheels(cx, cy);
+}
+// round wheels: a lathed tire and a textured rim face
+function rimTexture() {
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  var R = 128;
+  var gr = g.createRadialGradient(R, R, 10, R, R, R); gr.addColorStop(0, '#e4e6ea'); gr.addColorStop(1, '#9ea2a8');
+  g.fillStyle = gr; g.beginPath(); g.arc(R, R, R, 0, 7); g.fill();
+  g.fillStyle = '#16171a';
+  for (var k = 0; k < 6; k++) {                 // six round windows, like the stock alloy
+    var a = k / 6 * Math.PI * 2; g.beginPath(); g.arc(R + Math.cos(a) * 74, R + Math.sin(a) * 74, 30, 0, 7); g.fill();
+  }
+  g.strokeStyle = '#6d7076'; g.lineWidth = 6; g.beginPath(); g.arc(R, R, R - 4, 0, 7); g.stroke();
+  g.fillStyle = '#2a2b2f'; g.beginPath(); g.arc(R, R, 26, 0, 7); g.fill();
+  g.fillStyle = '#c8cbd0'; for (k = 0; k < 4; k++) { a = k / 4 * Math.PI * 2 + 0.4; g.beginPath(); g.arc(R + Math.cos(a) * 38, R + Math.sin(a) * 38, 6, 0, 7); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+var RIMTEX;
+function addWheels(cx, cy) {
+  RIMTEX = RIMTEX || rimTexture();
+  var R = M.wz, Rr = 0.178 * M.vpm, Wd = 0.185 * M.vpm;
+  // tire cross-section (radius, across), lathed round the axle
+  var pr = [], hw = Wd / 2;
+  pr.push(new THREE.Vector2(Rr, -hw * 0.92));
+  for (var k = 0; k <= 8; k++) { var a = -Math.PI / 2 + k / 8 * Math.PI / 2; pr.push(new THREE.Vector2(R - 0.9 + Math.cos(a) * 0.9, -hw + 0.9 + Math.sin(a) * 0.9 + 0.0)); }
+  for (k = 0; k <= 8; k++) { a = k / 8 * Math.PI / 2; pr.push(new THREE.Vector2(R - 0.9 + Math.cos(a) * 0.9, hw - 0.9 + Math.sin(a) * 0.9)); }
+  pr.push(new THREE.Vector2(Rr, hw * 0.92));
+  var tireG = new THREE.LatheGeometry(pr, 48), tireM = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.88, side: THREE.DoubleSide });
+  var rimM = new THREE.MeshStandardMaterial({ map: RIMTEX, roughness: 0.3, metalness: 0.35 });
+  var barM = new THREE.MeshStandardMaterial({ color: 0x5a5d62, roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide });
+  M.wheels.forEach(function (xc) {
+    [-1, 1].forEach(function (s) {
+      var w = new THREE.Group();
+      var t = new THREE.Mesh(tireG, tireM); t.castShadow = true; t.receiveShadow = true; w.add(t);   // lathe axis = y
+      var face = new THREE.Mesh(new THREE.CircleGeometry(Rr, 48), rimM); face.rotation.x = -Math.PI / 2; face.position.y = hw * 0.7; w.add(face);
+      var bar = new THREE.Mesh(new THREE.CylinderGeometry(Rr, Rr, Wd * 0.85, 32, 1, true), barM); w.add(bar);
+      // axle along the car's width (three z); the rim face outward
+      w.rotation.x = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+      w.position.set(xc - cx, R, -(s * M.track));
+      car.add(w);
+    });
+  });
+}
+window.paint = function (hex) { Object.keys(mats).forEach(function (ci) { var n = M.names[ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); }); };
+var cam = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
+window.shot = function (v) {
+  if (v.ortho) {
+    var h = v.ortho, o = new THREE.OrthographicCamera(-h * W / H, h * W / H, h, -h, -500, 500);
+    o.position.set(v.pos[0], v.pos[1], v.pos[2]); o.lookAt(v.at[0], v.at[1], v.at[2]);
+    var az0 = Math.atan2(v.pos[2], v.pos[0]) + 0.9; sun.position.set(Math.cos(az0) * 60, 140, Math.sin(az0) * 60);
+    renderer.render(scene, o); return;
+  }
+  cam.fov = v.fov || 30; cam.aspect = W / H; cam.updateProjectionMatrix();
+  cam.position.set(v.pos[0], v.pos[1], v.pos[2]); cam.lookAt(v.at[0], v.at[1], v.at[2]);
+  // the key light comes from over the viewer's shoulder
+  var az = Math.atan2(v.pos[2], v.pos[0]) + (v.keyTurn != null ? v.keyTurn : 0.55);
+  sun.position.set(Math.cos(az) * 90, v.keyUp || 110, Math.sin(az) * 90);
+  plat.visible = ring.visible = v.plat !== false; ground.visible = v.ground !== false;
+  renderer.render(scene, cam);
+};
+window.cubeWheels = function (on) { build(on); };
+fetch('ae86.json').then(function (r) { return r.json(); }).then(function (j) { M = j; build(false); window.stats = stats; window.ready = true; });
+</script></body></html>

@@ -1,0 +1,32 @@
+// screenshots of the voxel test car: node shoot.js <outdir> [view ...]
+const { chromium } = require('playwright');
+const VIEWS = {
+  front34: { size: [1400, 900], pos: [112, 42, -128], at: [2, 10, 0], fov: 27 },
+  rear34: { size: [1400, 900], pos: [-112, 40, 128], at: [-2, 10, 0], fov: 27 },
+  side: { size: [1400, 520], ortho: 26, pos: [0, 14.5, 300], at: [0, 14.5, 0] },
+  top: { size: [1200, 900], pos: [70, 175, -95], at: [0, 6, 0], fov: 32 },
+  front: { size: [900, 600], pos: [330, 16, 0], at: [0, 14, 0], fov: 9, plat: false },
+  rear: { size: [900, 600], pos: [-330, 16, 0], at: [0, 14, 0], fov: 9, plat: false },
+  small: { size: [700, 450], pos: [112, 42, -128], at: [2, 10, 0], fov: 27 },
+  cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
+};
+(async () => {
+  const out = process.argv[2], names = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(VIEWS);
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  for (const n of names) {
+    const [name, paint, wheels] = n.split(':'), v = VIEWS[name];
+    const page = await browser.newPage({ viewport: { width: v.size[0], height: v.size[1] }, deviceScaleFactor: 1 });
+    page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
+    page.on('pageerror', e => console.log('pageerror:', e.message));
+    await page.goto('http://localhost:8271/view.html');
+    await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
+    if (wheels) await page.evaluate(() => window.cubeWheels(true));
+    if (paint) await page.evaluate(h => window.paint('#' + h), paint);
+    await page.evaluate(v => window.shot(v), v);
+    const st = await page.evaluate(() => window.stats);
+    await page.screenshot({ path: `${out}/${n.replace(/:/g, '_')}.png` });
+    console.log(n, 'tris', st.tris);
+    await page.close();
+  }
+  await browser.close();
+})();

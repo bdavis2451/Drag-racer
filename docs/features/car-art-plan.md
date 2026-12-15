@@ -6,7 +6,9 @@ Research done, recommendation written. Supersedes the
 2D-only approach in `art-overhaul.md` (kept for its history, colour keys and
 prompts). Big work is otherwise on hold (usage); this is planning only.
 **Dec 14: talking about a voxel look** (the owner loves a voxel-car game's
-cars): see "The voxel look" below. Still talk only, no code.
+cars): see "The voxel look" below. **Dec 15: a test car built** (the AE86 at
+22 cubes per metre, owner's pick; art test only, nothing in the game): see
+"The AE86 test" there.
 
 ## The voxel look (owner, Dec 14; talking, no code)
 **The owner's words:** "I love this art style, the vehicles specifically.
@@ -97,13 +99,49 @@ colour, in 2D and 3D.
 **Seen in the screenshots, worth a thought later (not proposed):** cars you
 don't own shown in white primer at the dealer.
 
+**The AE86 test (owner, Dec 15: "Make the test car at 22 per metre but
+let's go with the ae86"; on the phone tonight):**
+- **What was made:** the Trueno hatch at 22 cubes per metre, 93 x 36 x 29
+  cubes (4,205 x 1,625 x 1,335 mm, Wikipedia's figures from Toyota), 36,192
+  cubes in the body. Pictures, a `.vox` file and a spin page (drag, pinch,
+  8 paints, round or cube wheels): https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8
+  (private). Files kept in `docs/art/voxel-test/`, the scripts in
+  `tools/voxel/` (its README says how to run them).
+- **How:** the side outline and windows sampled from the game's own sprite
+  (`sheet_hachi.js`); the rest by rules set from photos (Wikimedia Commons,
+  references only): plan-view corners, a flat cabin side with black pillars,
+  the panda bands (black lower, a white stripe, a black strip), the front
+  (closed pop-up lids, the black slot, amber and clear lamps) and the rear
+  (the tail-lamp band, the black middle), a hollow cabin with seats, a dash
+  and a right-hand wheel, mirrors, door shut lines.
+- **Drawing it:** greedy meshing with corner shadows: **about 7,600
+  triangles** for the body (about 9,100 with cube wheels), inside the
+  5,000-15,000 phone range; the mesh builds in about 0.1 s on a desktop.
+  Glossy clear-coat paint with a studio reflection map, soft shadows, round
+  wheels (a lathed tire and a textured 6-hole rim). Repainting is one colour
+  change; the shut lines follow it.
+- **What worked:** flat glass sides with blacked-out pillars (the first try,
+  with the roof stepping in every couple of rows, looked like stacked
+  plates); the sprite as the side outline; the bands and lamps read at this
+  size.
+- **Weak points:** the hood and windshield come out as terraces (part of
+  the look, but busy); the hatch sides are stair-stepped; the nose is boxy
+  (no top or front drawings); the cabin is hard to see; the `.vox`
+  materials (glass, metal, gloss) haven't been checked in MagicaVoxel.
+- **Found on the way:** the game's AE86 sprite is about 10% taller than
+  the real car (its roof at 1.48 m against 1.335 m); the test squashes it
+  above the axles. Other sprites may be the same: worth a check if the art
+  is redone.
+- **For other cars:** the outline, cabin, arches, shading and meshing are
+  automatic; the bands and the front and rear faces are per-car rules (a
+  short spec per car).
+
 **Open questions (for the owner):**
-1. Cube size: 22 per metre (like the screenshots), 44 (the sprite's own
-   pixel), or in between?
+1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after
+   seeing the test?
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?
-3. A first test car, made from our own data and rendered in a showroom at
-   two cube sizes (scratchpad only, nothing in the game)?
+3. ~~A first test car~~: done (the AE86, Dec 15). What to change on it?
 4. Who finishes the cars: me by script, the owner in MagicaVoxel, or both?
 
 **Sources (Dec 14):**
@@ -124,6 +162,10 @@ don't own shown in white primer at the dealer.
 - Greedy meshing: https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/
 - Voxel ambient occlusion:
   https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/
+- The AE86's size (Dec 15): https://en.wikipedia.org/wiki/Toyota_AE86 (its
+  infobox, citing Toyota's 75-years site); reference photos from Wikimedia
+  Commons (not kept or shipped): "Toyota SPRINTER TRUENO 3door (AE86) front",
+  "... rear", "Toyota SPRINTER TRUENO GT-APEX (E-AE86) ver.INITIAL D".
 
 ## The owner's words (Dec 9)
 "Is there any way we could achieve the same goal but have it be actually like
