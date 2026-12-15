@@ -285,7 +285,22 @@ we want in our game on a phone and maintain good performance?")**
   a half-size copy (made automatically); MagicaVoxel's 256-cube limit fits a
   car at 44 (the AE86 is 186 long, a pickup ~242), only the dragster needs
   two parts; the real cost is modelling time: four times the surface to
-  shape and detail per car.: 22 per metre for the test (owner, Dec 15). Keep it after
+  shape and detail per car.
+- **Owner's phone (Dec 15): 60 frames a second on every setting**, 44 per
+  metre with 12 cars included. So 44 is fine on the iPhone.
+- **Owner asked: build at 22 and switch every car to 44, to save build
+  time?** My view: yes in spirit, but switch by **rebuilding, not by
+  doubling the cubes**. The builder's shapes come from measurements in
+  metres (the factory profile, the window lines, the lamp sizes); turn the
+  rest of its rules (which still name cube rows) into metres too, once, and
+  any car can be drafted and checked at 22 (quick to render and review)
+  then built at 44 from the same rules, with true 44 curves rather than
+  doubled 22 steps. Then a short 44-only polish for what only shows at 44
+  (thin trims and seals, lamp shapes, seams, slimmer pillars). Doubling (the
+  test's way) stays the fallback for anything hand-edited at 22. The 22
+  version is kept either way: it's the far-away level of detail. Honest
+  saving: the render-and-check rounds at 22 are faster; the reference work,
+  the design calls and the owner's review rounds cost the same.: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?
