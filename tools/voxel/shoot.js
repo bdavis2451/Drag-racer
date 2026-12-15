@@ -23,7 +23,7 @@ const VIEWS = {
     const page = await browser.newPage({ viewport: { width: v.size[0], height: v.size[1] }, deviceScaleFactor: 1 });
     page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
     page.on('pageerror', e => console.log('pageerror:', e.message));
-    await page.goto('http://localhost:8271/view.html');
+    await page.goto('http://localhost:8271/view.html' + (process.env.MODEL ? '?m=' + process.env.MODEL : ''));
     await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
     if (wheels) await page.evaluate(() => window.cubeWheels(true));
     if (flags.includes('night')) await page.evaluate(() => window.setNight(true));

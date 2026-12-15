@@ -1,5 +1,5 @@
 <title>Voxel AE86 test</title>
-<meta name="claude:search" content="A spinnable 3D voxel model of a 1980s Japanese hatchback in panda two-tone, built from small cubes like 3D pixel art. Drag to turn it on a showroom turntable, pinch to zoom, pick a paint colour, switch to night to raise the pop-up headlights, and switch between round and cube wheels. A test render for a pixel-art racing game's car art.">
+<meta name="claude:search" content="A spinnable 3D voxel model of a 1980s Japanese hatchback in panda two-tone, built from small cubes like 3D pixel art. Drag to turn it on a showroom turntable, pinch to zoom, pick a paint colour, switch to night to raise the pop-up headlights, switch between round and cube wheels, and run a phone performance test with 1, 6 or 12 cars at two cube sizes. A test render for a pixel-art racing game's car art.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -47,6 +47,12 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="seg" role="group" aria-label="Time of day"><button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night, lights up</button></div>
 <div class="seg" role="group" aria-label="Turntable"><button id="spin" aria-pressed="true">Turntable on</button></div>
 </div>
+<div><p class="lab" style="margin:0 0 8px">Phone test: the cube size, and how many cars on screen</p>
+<div class="row">
+<div class="seg" role="group" aria-label="Cube size"><button id="d22" aria-pressed="true">22 per metre</button><button id="d44" aria-pressed="false">44 per metre</button></div>
+<div class="seg" role="group" aria-label="Cars on screen"><button id="n1" aria-pressed="true">1 car</button><button id="n6" aria-pressed="false">6</button><button id="n12" aria-pressed="false">12</button></div>
+</div>
+<p class="lab" id="perf" aria-live="polite">Turn on the turntable or pick 6 or 12 cars to measure.</p></div>
 </div></section>
 <section class="band"><div class="wrap">
 <div class="facts">
@@ -58,6 +64,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="notes" style="margin-top:22px">
 <p>Shaped from the game's own AE86 sprite and the real car's size (4,205 × 1,625 × 1,335 mm), with the side profile, windows and seats from Toyota's factory drawing and the front, lamps and hatch spoiler from the Trueno brochure. Soft shadows sit where cubes meet, the paint is glossy, and the wheels are smooth like the voxel game you liked.</p>
 <p>Cube wheels show the car as it is in the MagicaVoxel file. A test only: nothing here is in the game.</p>
+<p>The 44-per-metre car is this one doubled and smoothed, about 278,000 cubes and 18,000 triangles: it shows the finer look and the cost, not a finished 44-per-metre model. The phone test puts 6 or 12 copies on a starting grid with shadows on, like a race, and shows how many frames a second this phone draws.</p>
 </div>
 </div></section>
 
@@ -65,12 +72,16 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>
 {
-const D = JSON.parse(document.getElementById('vox').textContent);
+// two cube sizes: 22 per metre (inline) and 44 per metre (loaded on demand)
+const SETS = { 22: JSON.parse(document.getElementById('vox').textContent) };
+let D = SETS[22], dens = 22, ncars = 1;
 const stage = document.getElementById('stage'), hint = document.getElementById('hint'), load = document.getElementById('load');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // unpack the runs into voxel lists
-function unrun(r) { const v = []; let i = 0; for (let k = 0; k < r.length; k += 2) { const c = r[k], n = r[k + 1]; if (c) for (let j = 0; j < n; j++) { const p = i + j, z = p % D.nz, y = Math.floor(p / D.nz) % D.ny, x = Math.floor(p / (D.nz * D.ny)); v.push([x, y, z, c]); } i += n; } return v; }
-const BODY = unrun(D.body), WHEEL = unrun(D.wheel);
+function unrun(r, D) { const v = []; let i = 0; for (let k = 0; k < r.length; k += 2) { const c = r[k], n = r[k + 1]; if (c) for (let j = 0; j < n; j++) { const p = i + j, z = p % D.nz, y = Math.floor(p / D.nz) % D.ny, x = Math.floor(p / (D.nz * D.ny)); v.push([x, y, z, c]); } i += n; } return v; }
+let BODY, WHEEL;
+function useSet(s) { D = s; if (!s.B) { s.B = unrun(s.body, s); s.W = unrun(s.wheel, s); } BODY = s.B; WHEEL = s.W; }
+useSet(D);
 // night: the pop-ups swing up (a short list of changed cubes)
 function bodyNow() {
   if (!night) return BODY;
@@ -127,7 +138,7 @@ function mesh(vox) {
 }
 const PAINTS = [['Panda white', '#f3f2ed'], ['Red', '#c8102e'], ['Green', '#1d7a3c'], ['Blue', '#2252b0'], ['Yellow', '#f0c419'], ['Orange', '#e0601a'], ['Silver', '#b9bdc4'], ['Black', '#1a1a1e']];
 const KIND = { paint: 'paint', seam: 'paint', gblack: 'paint', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp', chrome: 'metal', rim: 'metal', int: 'int', seat: 'int', dash: 'int', tire: 'tire', head: 'lamp' };
-let night = false, hemi, fill, beams = [], renderer, scene, cam, car, sun, mats = {}, wheelsRound = true, spinning = !reduce, yaw = -0.85, pitch = 0.32, dist = 175, dirty = true, paint = PAINTS[0][1];
+let night = false, hemi, fill, plat, ring, fleet, lastBuild = 0, beams = [], renderer, scene, cam, car, sun, mats = {}, wheelsRound = true, spinning = !reduce, yaw = -0.85, pitch = 0.32, dist = 175, dirty = true, paint = PAINTS[0][1];
 function start() {
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -148,11 +159,13 @@ function start() {
   Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 300 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 10; sun.shadow.blurSamples = 16;
   scene.add(sun, sun.target);
   fill = new THREE.DirectionalLight(0xc8d4ff, 0.5); fill.position.set(-60, 30, -40); scene.add(fill);
-  const plat = new THREE.Mesh(new THREE.CylinderGeometry(78, 78, 1.2, 96), new THREE.MeshStandardMaterial({ color: 0x3b3f47, roughness: 0.5 }));
+  plat = new THREE.Mesh(new THREE.CylinderGeometry(78, 78, 1.2, 96), new THREE.MeshStandardMaterial({ color: 0x3b3f47, roughness: 0.5 }));
   plat.position.y = -0.6; plat.receiveShadow = true; scene.add(plat);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(78, 0.35, 8, 120), new THREE.MeshBasicMaterial({ color: 0xf0952a })); ring.rotation.x = Math.PI / 2; scene.add(ring);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0x1d2026, roughness: 0.8 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.25; ground.receiveShadow = true; scene.add(ground);
+  ring = new THREE.Mesh(new THREE.TorusGeometry(78, 0.35, 8, 120), new THREE.MeshBasicMaterial({ color: 0xf0952a })); ring.rotation.x = Math.PI / 2; scene.add(ring);
   cam = new THREE.PerspectiveCamera(30, 1, 1, 2000);
-  car = new THREE.Group(); scene.add(car);
+  car = new THREE.Group(); fleet = new THREE.Group(); scene.add(fleet);
   build();
   new ResizeObserver(size).observe(stage); size();
   load.hidden = true; hint.hidden = false;
@@ -170,7 +183,10 @@ function matFor(name, hex) {
 const AOK = [0.42, 0.62, 0.82, 1];
 function build() {
   while (car.children.length) car.remove(car.children[0]);
+  const t0 = performance.now();
   const groups = mesh(wheelsRound ? bodyNow() : bodyNow().concat(WHEEL)), cx = D.nx / 2, cy = D.c;
+  lastBuild = performance.now() - t0;
+  car.scale.setScalar(22 / D.vpm);
   Object.keys(groups).forEach(ci => {
     const g = groups[ci], n = g.pos.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -180,11 +196,25 @@ function build() {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(g.idx);
-    const name = D.names[ci], m = mats[ci] || (mats[ci] = matFor(name, '#' + D.pal[ci]));
+    const name = D.names[ci], m = mats[ci] || (mats[ci] = matFor(name, '#' + D.pal[ci]));   // shared by both sizes
     const ms = new THREE.Mesh(geo, m); ms.castShadow = name !== 'glass'; ms.receiveShadow = true; if (name === 'glass') ms.renderOrder = 2; car.add(ms);
   });
   if (wheelsRound) addWheels(cx);
-  setPaint(paint); lightUp(); dirty = true;
+  layout(); setPaint(paint); lightUp(); dirty = true; fpsReset();
+}
+// the phone test: copies of the car on a starting grid, two abreast
+function layout() {
+  while (fleet.children.length) fleet.remove(fleet.children[0]);
+  const rows = Math.ceil(ncars / 2);
+  for (let i = 0; i < ncars; i++) {
+    const c = i === 0 ? car : car.clone();
+    if (ncars > 1) c.position.set(((rows - 1) / 2 - Math.floor(i / 2)) * 112 - (i % 2) * 40, 0, i % 2 ? -26 : 26);
+    else c.position.set(0, 0, 0);
+    fleet.add(c);
+  }
+  plat.visible = ring.visible = ncars === 1;
+  const r = ncars > 1 ? 380 : 70;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix();
 }
 let rimTex;
 function addWheels(cx) {
@@ -218,7 +248,7 @@ function lightUp() {
     if (KIND[n] === 'lamp') m.emissiveIntensity = night ? ({ head: 3, red: 1.6, smoked: 0.6, amber: 0.5 }[n] || 0.4) : (n === 'smoked' ? 0.05 : 0.18);
   });
   beams.forEach(b => { scene.remove(b, b.target); }); beams = [];
-  if (night) [-1, 1].forEach(s => {
+  if (night && ncars === 1) [-1, 1].forEach(s => {
     const b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2);
     b.position.set(92 - D.nx / 2, 17, -(s * 12.5)); b.target.position.set(88 - D.nx / 2 + 34, 0, -(s * 15));
     scene.add(b, b.target); beams.push(b);
@@ -230,15 +260,26 @@ function setPaint(hex) {
   dirty = true;
 }
 function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = Math.max(dist, w < 500 ? 200 : 150); dirty = true; }
+// frames a second, measured over the last two seconds while the view keeps moving
+const perf = document.getElementById('perf');
+let fN = 0, fT = 0, fps = 0, tris = 0;
+function fpsReset() { fN = 0; fT = 0; fps = 0; }
+function showPerf() {
+  const what = dens + ' per metre, ' + ncars + (ncars > 1 ? ' cars' : ' car');
+  perf.textContent = what + ': ' + (fps ? Math.round(fps) + ' frames a second' : 'measuring…') + ', ' + Math.round(tris / 1000) + ',000 triangles a frame, built in ' + Math.round(lastBuild) + ' ms';
+}
 let last = 0;
 function loop(t) {
-  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  if (spinning && !drag) { yaw += dt * 0.35; dirty = true; }
+  const dt = Math.min(0.25, (t - last) / 1000 || 0); last = t;
+  const testing = ncars > 1 || spinning;
+  if (spinning && !drag) { yaw += Math.min(dt, 0.05) * 0.35; dirty = true; }
+  if (testing) dirty = true;
   if (dirty) {
-    const cp = Math.cos(pitch);
-    cam.position.set(Math.cos(yaw) * cp * dist, 10 + Math.sin(pitch) * dist, Math.sin(yaw) * cp * dist); cam.lookAt(0, 10, 0);
-    const az = yaw + 0.55; sun.position.set(Math.cos(az) * 90, 110, Math.sin(az) * 90);
-    renderer.render(scene, cam); dirty = false;
+    const cp = Math.cos(pitch), dd = dist * (ncars === 12 ? 3.8 : ncars === 6 ? 2.7 : 1);
+    cam.position.set(Math.cos(yaw) * cp * dd, 10 + Math.sin(pitch) * dd, Math.sin(yaw) * cp * dd); cam.lookAt(0, 10, 0);
+    const az = yaw + 0.55, sd = ncars > 1 ? 400 : 90; sun.position.set(Math.cos(az) * sd, sd * 1.2, Math.sin(az) * sd);
+    renderer.render(scene, cam); dirty = false; tris = renderer.info.render.triangles;
+    if (testing) { fN++; fT += dt; if (fT >= 2) { fps = fN / fT; fN = 0; fT = 0; showPerf(); } }
   }
   requestAnimationFrame(loop);
 }
@@ -268,6 +309,19 @@ wR.addEventListener('click', () => wheels(true)); wC.addEventListener('click', (
 const dN = document.getElementById('day'), nN = document.getElementById('night');
 function setNight(on) { night = on; dN.setAttribute('aria-pressed', !on); nN.setAttribute('aria-pressed', on); if (renderer) build(); }
 dN.addEventListener('click', () => setNight(false)); nN.addEventListener('click', () => setNight(true));
+const b22 = document.getElementById('d22'), b44 = document.getElementById('d44'), nb = [1, 6, 12].map(n => document.getElementById('n' + n));
+function setDens(v) {
+  b22.setAttribute('aria-pressed', v === 22); b44.setAttribute('aria-pressed', v === 44);
+  const go = () => { dens = v; useSet(SETS[v]); build(); showPerf(); };
+  if (SETS[v]) return go();
+  perf.textContent = 'Loading the 44-per-metre car…';
+  fetch('ae86_44.json').then(r => r.json()).then(j => { SETS[44] = j; go(); }).catch(() => { perf.textContent = 'Could not load the 44-per-metre car.'; });
+}
+b22.addEventListener('click', () => setDens(22)); b44.addEventListener('click', () => setDens(44));
+nb.forEach((b, i) => b.addEventListener('click', () => {
+  ncars = [1, 6, 12][i]; nb.forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (renderer) { layout(); lightUp(); fpsReset(); showPerf(); dirty = true; }
+}));
 function setSpin(on) { spinning = on; sp.setAttribute('aria-pressed', on); sp.textContent = on ? 'Turntable on' : 'Turntable off'; }
 setSpin(spinning); sp.addEventListener('click', () => setSpin(!spinning));
 try { start(); } catch (err) { load.textContent = 'This phone could not start the 3D view.'; }

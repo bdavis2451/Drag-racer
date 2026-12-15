@@ -59,6 +59,7 @@ var ring = new THREE.Mesh(new THREE.TorusGeometry(78, 0.35, 8, 120), new THREE.M
 ring.rotation.x = Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
 
 var car = new THREE.Group(); scene.add(car);
+var carWrap = car;
 var mats = {}, M;
 var KIND = { paint: 'paint', seam: 'paint', gblack: 'gloss', trim: 'trim', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp',
   chrome: 'metal', well: 'trim', under: 'trim', int: 'int', seat: 'int', tire: 'tire', rim: 'metal', grille: 'trim', dash: 'int', head: 'lamp' };
@@ -185,5 +186,5 @@ window.setNight = function (on) {
   });
   scene.background.needsUpdate = true;
 };
-fetch('ae86.json').then(function (r) { return r.json(); }).then(function (j) { M = j; build(false); window.stats = stats; window.ready = true; });
+fetch(new URLSearchParams(location.search).get('m') || 'ae86.json').then(function (r) { return r.json(); }).then(function (j) { M = j; car.scale.setScalar(22 / M.vpm); build(false); window.stats = stats; window.ready = true; });
 </script></body></html>

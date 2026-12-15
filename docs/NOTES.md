@@ -34,7 +34,10 @@ the changelog the tester's notes. The step-by-step log of past work is
   front (flush lids, black panda nose, slimmer open pop-ups; v4); asked the
   owner for a side photo with the lights up. Round 5: the open pop-ups as
   wedges hinged at the back (owner's description; v5). Round 6: the front
-  bumper and the early Trueno's rear (v6). Next: the Monte "in a bit". **Do a car batch in
+  bumper and the early Trueno's rear (v6). Then the owner asked about a
+  higher cube count (the other game's ~40 per metre): measured the AE86 at
+  44 (~18,000 triangles) and put a phone test on the spin page (v7); waiting
+  on the owner's numbers. Next: the Monte "in a bit". **Do a car batch in
   a fresh session:** the context re-read at every step is most of the cost.
   Notes and questions: `car-art-plan.md` "The voxel look". Nothing in the
   game.

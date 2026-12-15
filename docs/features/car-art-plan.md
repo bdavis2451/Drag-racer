@@ -261,8 +261,31 @@ reference material or not"):**
   three colouring slips (the lamps' middle row and the bumper top took the
   top-surface colour; the floor behind the valance defaulted to white).
 
-**Open questions (for the owner):**
-1. ~~Cube size~~: 22 per metre for the test (owner, Dec 15). Keep it after
+**A higher cube count? (owner, Dec 15, two more screenshots of the other
+game: "I think that other game is using a way higher voxel count. Can we look
+into whether it's feasible to use a count similar to theirs and still do what
+we want in our game on a phone and maintain good performance?")**
+- **Their density, measured from the screenshots** (cube steps against the
+  wheels and lamps; rough): about 40 cubes per metre (~2.5 cm), nearly twice
+  our 22. That is about our sprites' own scale, **44 per metre**, where one
+  cube would be one sprite pixel: the voxel car's side view could *be* the
+  drag sprite.
+- **Measured on the AE86 at 44 per metre** (our car doubled and its steps
+  smoothed, `tools/voxel/upscale.py`: the shape and cost of a 44 model, not a
+  finished one): about **278,000 cubes** (8 times), but only **~17,900
+  triangles** after merging (3 times, from ~6,000), ~27,000 a frame with the
+  wheels and the shadow pass. Twelve on a grid: ~183,000 triangles a frame.
+  The mesh builds in ~0.2 s on a desktop (~0.3 s in the phone-sized test
+  browser); the voxel data is ~380 KB a car raw, ~15 KB gzipped.
+- **The phone test** (spin page v7: 22 or 44 per metre, 1, 6 or 12 cars,
+  shadows on, frames a second shown): the test browser here has no graphics
+  chip, so only the owner's iPhone gives a real number.
+- **What it would take:** build the meshes once at publish time (or once per
+  car and keep them) rather than at a race's start; far-away cars drawn from
+  a half-size copy (made automatically); MagicaVoxel's 256-cube limit fits a
+  car at 44 (the AE86 is 186 long, a pickup ~242), only the dragster needs
+  two parts; the real cost is modelling time: four times the surface to
+  shape and detail per car.: 22 per metre for the test (owner, Dec 15). Keep it after
    seeing the test?
 2. Where: voxel cars everywhere (garage, circuits, drag strip), or the drag
    strip keeps 2D sprites rendered from them?

@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 15:** owner: is the other game's higher cube count feasible on a phone? Their density ~40/m (screenshots); the AE86 at 44/m (doubled + smoothed): 278k cubes, ~17,900 triangles (3x), 12 cars ~183k a frame; phone test added to the spin page (v7, 22/44, 1/6/12 cars, fps); waiting on the owner's iPhone numbers.
 - **Dec 15:** AE86 round 6: the front bumper (intake, clear lamps, chin, black to the arches) and the early Trueno's rear (separate amber/red lamps with reversing lights, black middle panel, black bumper, spoiler sticking out); three colouring slips fixed; spin page v6.
 - **Dec 15:** AE86 round 5: the open pop-ups as wedges (hinged at the back edge, front raised, lamp forward), per the owner's description; spin page v5.
 - **Dec 15:** AE86 round 4 (owner: pop-ups boxy, bulge odd, enough references?): Commons photos via category pages (lids flush in the hood; the panda nose black with wrap-round amber lamps); fixed the lids, the nose, slimmer open units; spin page v4. Asked for a lights-up side photo.
