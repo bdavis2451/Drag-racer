@@ -31,12 +31,15 @@
   // freeway's concrete barriers past the shoulder; the canyon's guard rail
   // and rock past a gravel shoulder; downtown's concrete walls, with
   // run-off and tyre walls on the outside of the corners.
+  // (owner, Dec 16) off: what the dash says when a wheel's off the road,
+  // the ground that's drawn there (the airfield's apron and downtown's
+  // run-off are paved, not grass)
   D.SIDES = {
-    pixel: { run: 14, grip: 0.55, kerb: true },
-    airfield: { run: 12, runCo: 5, runCi: 3, grip: 0.9 },
-    highway: { run: 1.6, grip: 0.95 },
-    canyon: { run: 1.2, grip: 0.6 },
-    downtown: { run: 1.2, runCo: 5, runCi: 1.2, grip: 0.9, kerb: true }
+    pixel: { run: 14, grip: 0.55, kerb: true, off: 'GRASS' },
+    airfield: { run: 12, runCo: 5, runCi: 3, grip: 0.9, off: 'OFF TRACK' },
+    highway: { run: 1.6, grip: 0.95, off: 'SHOULDER' },
+    canyon: { run: 1.2, grip: 0.6, off: 'GRAVEL' },
+    downtown: { run: 1.2, runCo: 5, runCi: 1.2, grip: 0.9, kerb: true, off: 'RUN-OFF' }
   };
 
   // ---------------------------------------------------------------- track

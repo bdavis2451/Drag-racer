@@ -905,6 +905,17 @@
     // the watched driver's name (an endurance pair: both first names)
     var youName = watch && ye ? (endur ? ye.name.split(' ')[0] + ' & ' + (ye.d2 || '').split(' ')[0] : ye.name) : 'You';
     function youDriving() { return !en || en.who[en.stint - 1] === 'You'; }
+    // revving in neutral on the grid: up to the limiter in about half a
+    // second flat out, back to idle in about a second; at the limiter it
+    // bounces (the cut you hear). Only the gauges and the sound: the
+    // physics sets the rpm again from the first moment of the race
+    function revGrid(thr, dt) {
+      var st = run.st, idle = S.idle || 900, red = S.red || 6500, span = red - idle;
+      var tgt = idle + clamp(thr, 0, 1) * span * 1.05, rate = thr > 0.05 ? span * (1.2 + 1.8 * thr) : span * 1.1;
+      st.rpm = clamp((st.rpm || idle) + clamp(tgt - (st.rpm || idle), -rate * dt, rate * dt), idle, red);
+      if (thr > 0.9 && st.rpm >= red - 40) st.rpm = red - 60 - Math.random() * 240;
+      st.thr = clamp(thr, 0, 1);
+    }
     function stintP() { return en && en.co[en.stint - 1] ? en.co[en.stint - 1].P : P; }
     // the stop: pit lane and driver change, the fuel for the laps left, tires,
     // less your mechanic's hands (as team.js plans it, for the lap you stop)
@@ -1545,6 +1556,9 @@
         if (race && phase === 'grid') {
           // the start lights: everyone waits on the grid
           count -= dt * (D.debugSpeed || 1);
+          // (owner, Dec 16) rev it on the grid: the gas revs the engine,
+          // the tach and the sound follow (the start itself is as before)
+          if (youDriving() && !watch) revGrid(inp.thr || 0, dt);
           if (count <= 0) { phase = 'race'; simT = 0; flash('GO!', 'good'); }
           acc = 0;
         } else if (race && phase === 'done') acc = 0;
@@ -1766,7 +1780,7 @@
       var aids = [];
       if (st.tcCut > 0.05) aids.push('TC'); if (st.esc > 0.05) aids.push('STAB');
       if (st.lockF || st.lockR) aids.push('LOCK'); if (st.spinD > 0.1) aids.push('SPIN');
-      if (st.surfF === 2 || st.surfR === 2) aids.push('GRASS');
+      if (st.surfF === 2 || st.surfR === 2) aids.push(geo.sides && geo.sides.off || 'OFF TRACK');
       hAid.textContent = aids.join(' ');
       // nitrous: the bottle left; the light on when armed, bright spraying
       if (run.nos && youDriving()) { hNos.textContent = 'N2O ' + Math.round(100 * st.nosLb / run.nos.cap) + '%'; hNos.className = 'drvnos' + (st.nosOn ? ' on' : run.nos.armed ? ' armed' : ''); }

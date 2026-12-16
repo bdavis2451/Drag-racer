@@ -30,8 +30,9 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 
 ## In progress
-- The 3D maps polish (`maps-polish.md`): phase A, the skies and backgrounds, shipping
-  (Dec 15); next phase B (surfaces) after the owner checks speed on the phone, then C (landmarks).
+- Brandon's playtest of build 606 (`maps-polish.md`, playtest section): the fixes
+  shipped (Dec 16); next the launch tie-in, Canyon Run as a mountain road
+  (`canyon-rework.md`) and downtown's basic neon, then maps phases B and C.
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:

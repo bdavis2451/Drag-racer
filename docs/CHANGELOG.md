@@ -2,6 +2,26 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Playtest fixes (Brandon's notes on build 606)
+
+- **Skies on every track:** no more grid of little X's or stray pixels.
+  The sky is clean pixel bands now, and the glow round the sun, the moon
+  and the city steps out in rings like the moon glow. Same colours.
+- **Clouds:** round, lumpy bottoms, no more loaves of bread.
+- **Mountains:** every ridge is lit on the side facing the sun (the moon at
+  night) and darker on the other side; snow only as a crisp cap on the
+  tallest peaks.
+- **Off the track the dash says what's there:** OFF TRACK on the airfield's
+  apron, RUN-OFF downtown, SHOULDER on Route 99, GRAVEL in the canyon,
+  GRASS only on Pixel Raceway. (Only the word: the grip is as it was.)
+- **Buildings:** whole windows and whole floors everywhere: no half
+  windows, no slivers on top (Route 99's city stretch especially).
+- **Rev it on the grid:** during the countdown the gas revs the engine; the
+  tach and the sound follow, the limiter bounces if you hold it flat. (The
+  start itself is the same for now: the launch tie-in comes next.)
+- **Try:** a race on each track; hold the gas on the grid. **Look out for:**
+  any odd pixels left in the sky, buildings that still look cut off.
+
 ## The build number on the title screen
 
 - **The title screen shows which build you're playing** (BUILD 606 under

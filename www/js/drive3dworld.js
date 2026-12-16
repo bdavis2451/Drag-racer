@@ -55,6 +55,12 @@
     // a building: walls with lit windows (a texture), a dark roof
     var blds = [], skyline = false;   // every building, for the sky's rooftop lights and reflections
     function building(px, py, a, w, d, hh, tint) {
+      // (owner, Dec 16: no half windows, no slivers on top) whole windows
+      // only: the window texture repeats every 24 m across (a window every
+      // 3 m) and 28 m up (every 3.5 m), so each wall is a whole number of
+      // windows wide (never wider than asked: it was placed clear of the
+      // road) and the building a whole number of floors tall
+      w = Math.max(3, Math.floor(w / 3) * 3); d = Math.max(3, Math.floor(d / 3) * 3); hh = Math.max(3.5, Math.round(hh / 3.5) * 3.5);
       blds.push({ x: px, y: py, w: w, d: d, h: hh, a: a, sky: skyline });
       var ca = Math.cos(a), sa = Math.sin(a), tc = C(tint || '#ffffff'), u0 = Math.floor(r() * 8) / 8;
       function P(u, v, z) { return W(px + ca * u - sa * v, py + sa * u + ca * v, z); }

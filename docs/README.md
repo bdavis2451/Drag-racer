@@ -91,6 +91,7 @@ audit to work from).
 - `voxel-playtest.md`: the voxel AE86 in a race on a phone, the play test (plan, Dec 15).
 - `maps-polish.md`: the 3D maps' polish pass: the audit of all five tracks, the proposals and the owner's picks (Dec 15: all of it, backgrounds first; phase A in progress).
 - `test-race.md`: the Test race button, a 3D race that counts for nothing (Dec 15).
+- `canyon-rework.md`: Canyon Run as a real mountain road (rock faces, the drop, a tunnel): plan and questions (Dec 16).
 - `art-overhaul.md`: the earlier 2D art plan, prompts and colour keys (parked; superseded by car-art-plan).
 - `pixellab.md`, `pixellab-prompting.md`: what PixelLab can do (research).
 - `legal-real-cars.md`: real car names and shapes, AI tools (research; read before a store release).

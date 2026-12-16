@@ -23,7 +23,12 @@ const SH = __dirname + '/shots/', URL = 'http://localhost:' + (process.env.PORT 
   // pick the airfield, 10 cars, 1 lap
   await p.click('.modal button:has-text("Bayview")'); await p.click('.modal button:has-text("10")'); await p.click('.modal .row button:text-is("1")');
   console.log('picked:', await p.evaluate(() => [...document.querySelectorAll('.modal .chip.on')].map(x => x.textContent).join(', ')));
-  await p.click('.modal button.go'); await p.waitForTimeout(8000);
+  await p.click('.modal button.go');
+  // (owner, Dec 16) revving on the grid: the gas revs it, letting go drops it
+  for (let k = 0; k < 40; k++) { await p.waitForTimeout(150); if (await p.evaluate(() => DR.Drive.debug && DR.Drive.debug.phase && DR.Drive.debug.phase() === 'grid')) break; }
+  const rev = await p.evaluate(async () => { const d = DR.Drive.debug, st = () => d.run().st, idle = st().rpm; d.held.gas = 1; await new Promise(r => setTimeout(r, 900)); const up = st().rpm; d.held.gas = 0; await new Promise(r => setTimeout(r, 1300)); return { phase: d.phase(), idle: Math.round(idle), revved: Math.round(up), back: Math.round(st().rpm), moved: Math.round(Math.hypot(st().x - 0, 0) > 0 ? st().vx : 0) }; });
+  console.log('grid rev:', JSON.stringify(rev));
+  await p.waitForTimeout(5000);
   const r = await p.evaluate(() => { const o = DR.Drive.debug.others(); return { live: DR.Drive.liveRace, cars: o.length + 1, phase: DR.Drive.debug.phase(), head: '' }; });
   console.log('race:', JSON.stringify(r));
   await p.evaluate(() => { DR.Drive.debugAuto = true; DR.Drive.debugSpeed = 8; });

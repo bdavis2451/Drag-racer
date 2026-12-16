@@ -168,3 +168,42 @@ Nothing found; waiting on the owner's video.
   blinking). Screenshots (scratchpad `maps2/`): chase and cockpit views on
   all five, views round each track from the start line and toward the town.
 
+## Playtest of build 606 (Brandon, Dec 15-16) and the fixes
+Notes doc: https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72 (screenshots,
+track by track). Steady 58-60 fps on every track with 12 cars.
+- **Sky: a grid of little X's; lone stray pixels in the dark skies.** The
+  cause: the 4x4 ordered dithering, magnified on the phone. Fixed: no
+  dithering; the gradient is cut into clean bands by elevation (each band
+  one colour, a set colour step apart: 6/255 by day, 3/255 at night), the
+  sun's, the moon's and the city's glows into stepped rings (two steps
+  apart) laid over them, worked out from the gradient, not per colour
+  channel, so no odd pixels at the edges. Texture 512 x 256 (square texels;
+  256 wide gave the sun's glow streaks). "Still pixely, but not weird",
+  like the glow round the moon he liked.
+- **Clouds like loaves of bread** (flat bottoms, straight sides). Fixed: a
+  new 96 x 40 atlas; puffs overlap along the cloud, the big ones in the
+  middle and lower, so the bottom is round and lumpy; lit top, shaded belly;
+  half of them flipped.
+- **Patchy white spots on the mountains** (snowcaps smeared down the slopes
+  by vertex colours). Fixed: the ridges are flat-lit facets (each stretch lit
+  by which way its slope faces the sun; the moon at night), fading into the
+  haze below; snow is a crisp cap only above 330 m.
+- **GRASS shown on the airfield's apron and downtown's run-off.** The grip
+  there was already 0.9 (paved); only the dash word was wrong. Now each
+  track says what's there: GRASS (Pixel Raceway), OFF TRACK (airfield),
+  SHOULDER (Route 99), GRAVEL (canyon), RUN-OFF (downtown)
+  (`drive.js D.SIDES[...].off`). Physics unchanged.
+- **Route 99: buildings cut off, half windows, slivers on top.** The cause:
+  walls and heights not a whole number of windows, so edges and tops cut
+  through the window texture. Fixed in `building()`: every wall a whole
+  number of 3 m windows (never wider than placed), every building a whole
+  number of 3.5 m floors. All tracks' buildings.
+- **Rev the engine during the countdown** (owner's ask): the gas revs the
+  engine on the grid, the tach and the sound follow, the limiter bounces;
+  the start itself is unchanged (`drive3d.js revGrid`). The launch tie-in
+  (too many revs spin, too few bog) is the owner's to decide.
+- **Canyon Run's walls:** a plan and questions (`canyon-rework.md`).
+- **Downtown's neon signs:** open, the owner is deciding (drop them, or keep
+  them simple like the windows).
+- The rivals-bouncing video: on hold.
+

@@ -60,8 +60,13 @@ the changelog the tester's notes. The step-by-step log of past work is
   each time; nothing counted). **Maps phase A (the skies): live** (ef72a6a = build 605, pushed early at the
   owner's ask; the full run after it was clean, 82 lines). **Build numbers
   (Dec 16, `dev-helpers.md`): the title screen shows BUILD <n>, the publish
-  workflow tags each published build `build-<n>`.** Next: the owner checks the
-  skies and their speed on the phone, then phase B (surfaces). The Monte
+  workflow tags each published build `build-<n>`.** **Brandon's playtest of build 606 (Dec 16, notes doc
+  https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72; 58-60 fps everywhere):
+  fixes built (sky bands with no X's or strays, round clouds, faceted
+  mountains, the off-track word per track, whole windows, revving on the
+  grid), full run going, then ship** (`maps-polish.md` playtest section).
+  Canyon: plan + questions sent (`canyon-rework.md`). Open: neon signs (owner
+  deciding), the launch tie-in for grid revs; the bouncing video on hold. The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

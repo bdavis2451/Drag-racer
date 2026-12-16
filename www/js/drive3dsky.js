@@ -32,25 +32,42 @@
     return t;
   }
   function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
-  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   // the order the sky is drawn in, first to last (none of it writes depth)
   var ORD = { dome: -6, stars: -5, disc: -4, clouds: -3, back: -2 };
 
-  // ---- the dome: a sky texture worked out texel by texel (the direction
-  // each texel looks in -> fn(dir) -> sRGB), dithered into pixel bands
-  function dome(THREE, fn, step) {
-    var Wt = 256, Ht = 256, cv = canvas(Wt, Ht), c = cv.getContext('2d'), img = c.createImageData(Wt, Ht), d = img.data;
+  // ---- the dome: a sky texture worked out texel by texel from the
+  // direction it looks in, in clean pixel steps (owner, Dec 16: no
+  // dithering, no lone pixels, "still pixely, but not weird", stepped like
+  // the glow round the moon). sky: { base(el) -> sRGB, the gradient by
+  // elevation (radians, 0 to pi/2), stepped into bands each a set colour
+  // step apart; glows: [{ k(dir) -> 0..1, col }], each stepped into levels
+  // the same colour step apart; step: in 0..255 }. Bands and levels are
+  // worked out from the gradient, not per colour channel, so every step is
+  // one clean colour.
+  function maxd(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); }
+  function dome(THREE, sky) {
+    var step = sky.step / 255, N = 2048, bands = [], k, c0 = null, e0 = 0;
+    for (k = 0; k <= N; k++) {
+      var e = k / N * Math.PI / 2, c = sky.base(e);
+      if (!c0) { c0 = c; continue; }
+      if (maxd(c, c0) >= step || k === N) { var em = (e0 + e) / 2; bands.push({ to: e, col: sky.base(em) }); e0 = e; c0 = c; }
+    }
+    function band(e) { if (e <= 0) return bands[0].col; for (var b = 0; b < bands.length; b++) if (e <= bands[b].to) return bands[b].col; return bands[bands.length - 1].col; }
+    // (a glow's rings two steps apart: wide enough to read as steps)
+    var glows = (sky.glows || []).map(function (g) { return { k: g.k, col: g.col, L: Math.max(2, Math.ceil(maxd(g.col, sky.base(0.3)) / (step * 2))) }; });
+    var Wt = 512, Ht = 256, cv = canvas(Wt, Ht), cx = cv.getContext('2d'), img = cx.createImageData(Wt, Ht), d = img.data;
     for (var j = 0; j < Ht; j++) {
       var v = 1 - (j + 0.5) / Ht, th = (1 - v) * Math.PI;
       for (var i = 0; i < Wt; i++) {
         var u = (i + 0.5) / Wt, ph = u * Math.PI * 2;
         var dir = [-Math.cos(ph) * Math.sin(th), Math.cos(th), Math.sin(ph) * Math.sin(th)];
-        var col = fn(dir), b = (BAYER[(j & 3) * 4 + (i & 3)] + 0.5) / 16 - 0.5, o = (j * Wt + i) * 4;
-        for (var q = 0; q < 3; q++) d[o + q] = clamp(Math.round((col[q] * 255 + b * step) / step) * step, 0, 255);
+        var col = band(Math.asin(clamp(dir[1], -1, 1))), o = (j * Wt + i) * 4;
+        glows.forEach(function (g) { var q = Math.floor(clamp(g.k(dir), 0, 1) * g.L) / g.L; if (q > 0) col = mix(col, g.col, q); });
+        for (var q2 = 0; q2 < 3; q2++) d[o + q2] = clamp(Math.round(col[q2] * 255), 0, 255);
         d[o + 3] = 255;
       }
     }
-    c.putImageData(img, 0, 0);
+    cx.putImageData(img, 0, 0);
     var m = new THREE.Mesh(new THREE.SphereGeometry(3000, 48, 32), new THREE.MeshBasicMaterial({ map: texOf(THREE, cv), side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
     m.renderOrder = ORD.dome; m.frustumCulled = false;
     return m;
@@ -81,26 +98,32 @@
     return m;
   }
 
-  // ---- pixel clouds: an atlas of 4 (64 x 24 each, stacked), white with a
-  // lit top and a shaded belly (the mesh's colour tints them)
-  var cloudCv = null;
+  // ---- pixel clouds: an atlas of 4 (96 x 40 each, stacked), white with a
+  // lit top and a shaded belly (the mesh's colour tints them). Puffs
+  // overlap along the cloud, the big ones in the middle and lower, so the
+  // bottom is round and lumpy, not flat (owner, Dec 16: "loaves of bread")
+  var cloudCv = null, CLW = 96, CLH = 40;
   function cloudAtlas() {
     if (cloudCv) return cloudCv;
-    var CW = 64, CH = 24, cv = canvas(CW, CH * 4), c = cv.getContext('2d'), r = rng(4242);
+    var CW = CLW, CH = CLH, cv = canvas(CW, CH * 4), c = cv.getContext('2d'), r = rng(4242);
     for (var k = 0; k < 4; k++) {
-      var mask = new Uint8Array(CW * CH), puffs = 4 + Math.floor(r() * 4);
+      var mask = new Uint8Array(CW * CH), puffs = 6 + Math.floor(r() * 4), mid = CH * 0.62;
       for (var p = 0; p < puffs; p++) {
-        var px = 10 + r() * (CW - 20), rad = 4 + r() * 7, py = CH - 4 - rad * (0.5 + r() * 0.6);
-        for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) { var dx = (x - px) / (rad * 1.35), dy = (y - py) / rad; if (dx * dx + dy * dy <= 1 && y <= CH - 4) mask[y * CW + x] = 1; }
+        var f = (p + 0.5) / puffs, px = 8 + f * (CW - 16) + (r() - 0.5) * 6;
+        var rad = (6 + 9 * Math.pow(Math.sin(Math.PI * f), 0.8)) * (0.8 + r() * 0.35), py = mid - rad * (0.25 + r() * 0.3) + Math.pow(Math.abs(f - 0.5) * 2, 2) * 5;
+        for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) { var dx = (x + 0.5 - px) / (rad * 1.3), dy = (y + 0.5 - py) / rad; if (dx * dx + dy * dy <= 1 && y < CH - 1) mask[y * CW + x] = 1; }
       }
-      // a flat base
-      for (var x2 = 0; x2 < CW; x2++) { var any = false; for (var y2 = 0; y2 < CH; y2++) if (mask[y2 * CW + x2]) any = true; if (any) for (var y3 = CH - 7; y3 <= CH - 4; y3++) if (mask[(y3 - 2) * CW + x2] || mask[y3 * CW + x2]) mask[y3 * CW + x2] = 1; }
+      // in each column: how far from the cloud's top and its bottom
       var img = c.createImageData(CW, CH), d = img.data;
-      for (var y4 = 0; y4 < CH; y4++) for (var x4 = 0; x4 < CW; x4++) {
-        var o = (y4 * CW + x4) * 4; if (!mask[y4 * CW + x4]) { d[o + 3] = 0; continue; }
-        var topEdge = y4 < 2 || !mask[(y4 - 2) * CW + x4], belly = y4 >= CH - 6 || !mask[Math.min(CH - 1, y4 + 3) * CW + x4];
-        var v = topEdge ? 255 : belly ? 168 : 222;
-        d[o] = v; d[o + 1] = v; d[o + 2] = Math.min(255, v + 6); d[o + 3] = 255;
+      for (var x4 = 0; x4 < CW; x4++) {
+        var top = -1, bot = -1;
+        for (var y4 = 0; y4 < CH; y4++) if (mask[y4 * CW + x4]) { if (top < 0) top = y4; bot = y4; }
+        for (y4 = 0; y4 < CH; y4++) {
+          var o = (y4 * CW + x4) * 4; if (!mask[y4 * CW + x4]) { d[o + 3] = 0; continue; }
+          var up = mask[Math.max(0, y4 - 2) * CW + x4] && y4 - top >= 2, dn = bot - y4;
+          var v = !up ? 255 : dn <= 1 ? 172 : dn <= 3 ? 196 : 228;
+          d[o] = v; d[o + 1] = v; d[o + 2] = Math.min(255, v + 6); d[o + 3] = 255;
+        }
       }
       c.putImageData(img, 0, CH * k);
     }
@@ -110,8 +133,8 @@
   function clouds(THREE, r, n, tint, elMax) {
     var b = new Boards(), map = texOf(THREE, cloudAtlas());
     for (var k = 0; k < n; k++) {
-      var az = r() * Math.PI * 2, el = (4 + Math.pow(r(), 1.6) * (elMax - 4)) * Math.PI / 180, w = 380 + r() * 520, q = Math.floor(r() * 4);
-      b.add(az, el, 2500, w, w * 24 / 64, [0, 1 - (q + 1) / 4, 1, 1 - q / 4], lin(THREE, tint(az, el)));
+      var az = r() * Math.PI * 2, el = (4 + Math.pow(r(), 1.6) * (elMax - 4)) * Math.PI / 180, w = 420 + r() * 560, q = Math.floor(r() * 4), fl = r() < 0.5;
+      b.add(az, el, 2500, w, w * CLH / CLW, [fl ? 1 : 0, 1 - (q + 1) / 4, fl ? 0 : 1, 1 - q / 4], lin(THREE, tint(az, el)));
     }
     return b.mesh(THREE, map, ORD.clouds);
   }
@@ -135,19 +158,38 @@
     return cv;
   }
 
-  // ---- ridges: a ring of hills round (cx, cz) (world), each column a
-  // base (in the haze), a middle and a top; h(a): its height at angle a;
-  // cols(a, h, top): [base, mid, top] sRGB colours
+  // ---- ridges: rings of hills round (cx, cz) (world); h(a): the height
+  // at angle a
   function Ridge() { this.p = []; this.c = []; }
-  Ridge.prototype.ring = function (THREE, cx, cz, RR, N, hFn, colFn, rWob) {
-    var P = this.p, Cc = this.c, prev = null;
+  // (owner, Dec 16: light the sun-facing side of every ridge, darken the
+  // far side, all along the range; white only on the tallest peaks) a ring
+  // of ridges in flat-lit facets: each stretch between two columns is lit
+  // by which way its slope faces (toward the light: brighter); below, it
+  // fades into the haze. o: { lightAz, lightEl, rock, haze, hazeK, litK,
+  // snowAlt, snow, rWob }
+  Ridge.prototype.facets = function (THREE, cx, cz, RR, N, hFn, o) {
+    var P = this.p, Cc = this.c, L = dirOf(o.lightAz, o.lightEl || 0.3), prev = null;
+    function quad(A, B, Cv, Dv, ca, cb, cc, cd) { P.push.apply(P, A.concat(B, Cv, A, Cv, Dv)); Cc.push.apply(Cc, ca.concat(cb, cc, ca, cc, cd)); }
     for (var k = 0; k <= N; k++) {
-      var a = k / N * Math.PI * 2, h = hFn(a), rad = RR * (1 + (rWob ? rWob(a) : 0)), x = cx + Math.cos(a) * rad, z = cz + Math.sin(a) * rad, cl = colFn(a, h);
-      var col = { b: [x, -12, z], m: [x, h * 0.55, z], t: [x, h, z], cb: lin(THREE, cl[0]), cm: lin(THREE, cl[1]), ct: lin(THREE, cl[2]) };
+      var a = k / N * Math.PI * 2, h = hFn(a), rad = RR * (1 + (o.rWob ? o.rWob(a) : 0));
+      var col = { a: a, h: h, x: cx + Math.cos(a) * rad, z: cz + Math.sin(a) * rad };
       if (prev) {
-        var q = function (A, B, Cv, Dv, ca, cb, cc, cd) { P.push.apply(P, A.concat(B, Cv, A, Cv, Dv)); Cc.push.apply(Cc, ca.concat(cb, cc, ca, cc, cd)); };
-        q(prev.b, col.b, col.m, prev.m, prev.cb, col.cb, col.cm, prev.cm);
-        q(prev.m, col.m, col.t, prev.t, prev.cm, col.cm, col.ct, prev.ct);
+        var am = (prev.a + a) / 2, run = Math.hypot(col.x - prev.x, col.z - prev.z) || 1, slope = (h - prev.h) / run;
+        // the facet's facing: toward the middle (the viewer), up, and back
+        // down its slope
+        var inw = [-Math.cos(am), 0, -Math.sin(am)], tg = [-Math.sin(am), 0, Math.cos(am)], sk = clamp(slope * 2.2, -1.2, 1.2);
+        var nrm = [inw[0] * 0.55 - tg[0] * sk, 0.6, inw[2] * 0.55 - tg[2] * sk], nl = Math.hypot(nrm[0], nrm[1], nrm[2]);
+        var lit = (nrm[0] * L[0] + nrm[1] * L[1] + nrm[2] * L[2]) / nl, b = 1 + o.litK * clamp(lit, -1, 1);
+        var rock = mix(mul(o.rock, b), o.haze, o.hazeK), low = mix(rock, o.haze, 0.45);
+        var snowy = o.snowAlt != null && Math.max(prev.h, h) > o.snowAlt;
+        var sa1 = o.snowAlt != null ? Math.min(prev.h, o.snowAlt) : prev.h, sa2 = o.snowAlt != null ? Math.min(h, o.snowAlt) : h;
+        var B1 = [prev.x, -12, prev.z], B2 = [col.x, -12, col.z], M1 = [prev.x, sa1 * 0.5, prev.z], M2 = [col.x, sa2 * 0.5, col.z];
+        var S1 = [prev.x, sa1, prev.z], S2 = [col.x, sa2, col.z], T1 = [prev.x, prev.h, prev.z], T2 = [col.x, h, col.z];
+        var hz = lin(THREE, o.haze), lo = lin(THREE, low), rk = lin(THREE, rock);
+        quad(B1, B2, M2, M1, hz, hz, lo, lo);
+        quad(M1, M2, S2, S1, lo, lo, rk, rk);
+        if (snowy) { var sn = lin(THREE, mix(mul(o.snow, 0.9 + 0.18 * clamp(lit, -1, 1)), o.haze, o.hazeK * 0.5)); quad(S1, S2, T2, T1, sn, sn, sn, sn); }
+        else quad(S1, S2, T2, T1, rk, rk, rk, rk);
       }
       prev = col;
     }
@@ -213,33 +255,29 @@
     var sunAz = Math.atan2(o.sun[2], o.sun[0]), sunEl = 15 * Math.PI / 180, sunDir = dirOf(sunAz, sunEl);
     var F = follower(THREE, scene);
     // the sky: haze at the horizon, blue overhead, the sun's glow
-    F.g.add(dome(THREE, function (dir) {
-      var el = Math.asin(clamp(dir[1], -1, 1)), t = Math.max(0, el) / (Math.PI / 2);
-      var col = t < 0.16 ? mix(HAZE, MID, Math.pow(t / 0.16, 0.8)) : mix(MID, ZEN, Math.pow((t - 0.16) / 0.84, 0.7));
-      var cs = Math.max(0, dot(dir, sunDir)), g = Math.pow(cs, 90) * 0.95 + Math.pow(cs, 10) * 0.22 + (el < 0.25 ? Math.pow(cs, 3) * 0.12 * (1 - el / 0.25) : 0);
-      return mix(col, SUNC, clamp(g, 0, 1));
-    }, 10));
+    F.g.add(dome(THREE, { step: 6,
+      base: function (el) { var t = el / (Math.PI / 2); return t < 0.16 ? mix(HAZE, MID, Math.pow(t / 0.16, 0.8)) : mix(MID, ZEN, Math.pow((t - 0.16) / 0.84, 0.7)); },
+      glows: [{ col: SUNC, k: function (dir) {
+        var el = Math.asin(clamp(dir[1], -1, 1)), cs = Math.max(0, dot(dir, sunDir));
+        return Math.pow(cs, 90) * 0.95 + Math.pow(cs, 10) * 0.22 + (el < 0.25 ? Math.pow(cs, 3) * 0.12 * (1 - Math.max(0, el) / 0.25) : 0);
+      } }] }));
     // the sun
     var sb = new Boards(); sb.add(sunAz, sunEl, 2700, 150, 150, [0, 0, 1, 1], [1, 1, 1]);
     F.g.add(sb.mesh(THREE, texOf(THREE, discTex('sun')), ORD.disc));
     // clouds: white, warmer near the sun
     F.g.add(clouds(THREE, r, 16, function (az, el) { var k = Math.max(0, dot(dirOf(az, el), sunDir)); return mix([1, 1, 1], [1, 0.96, 0.86], Math.pow(k, 4)); }, 17));
     // the farthest mountains (part of the sky): snow on the peaks, pale with distance
-    var mtn = ridgeFn(r, 0.18), back = new Ridge(), ROCK = css('#6d7e9c'), SNOW = css('#f3f7ff');
-    back.ring(THREE, 0, 0, 2950, 240, function (a) { return 80 + 400 * Math.pow(mtn(a), 1.5); }, function (a, h) {
-      var lit = 1 + 0.1 * Math.cos(a - sunAz), rock = mix(mul(ROCK, lit), HAZE, 0.3), top = h > 260 ? mix(mul(SNOW, lit), HAZE, 0.15) : mix(rock, mul(ROCK, lit * 1.1), 0.25);
-      return [HAZE, mix(rock, HAZE, 0.25), top];
-    });
+    var mtn = ridgeFn(r, 0.18), back = new Ridge();
+    back.facets(THREE, 0, 0, 2950, 240, function (a) { return 80 + 400 * Math.pow(mtn(a), 1.5); },
+      { lightAz: sunAz, lightEl: 0.5, rock: css('#6d7e9c'), haze: HAZE, hazeK: 0.3, litK: 0.22, snowAlt: 330, snow: css('#f3f7ff') });
     F.g.add(back.mesh(THREE, true));
     // two rings of hills on the ground, nearer and greener
     var hills = new Ridge(), h1 = ridgeFn(r, 0.1), h2 = ridgeFn(r, 0.06), wob = ridgeFn(r, 0);
     var far = Math.min(R * 3.3, 3700 - R * 1.05), near = Math.min(R * 2.5, far - 380);
-    hills.ring(THREE, cxw, czw, far, 200, function (a) { return 50 + 130 * h1(a); }, function (a) {
-      var lit = 1 + 0.12 * Math.cos(a - sunAz), c = mix(mul(css('#5a7f72'), lit), HAZE, 0.4); return [HAZE, mix(c, HAZE, 0.2), c];
-    }, function (a) { return (wob(a) - 0.5) * 0.08; });
-    hills.ring(THREE, cxw, czw, near, 180, function (a) { return 30 + 85 * h2(a); }, function (a) {
-      var lit = 1 + 0.12 * Math.cos(a - sunAz), c = mix(mul(css('#4f7d45'), lit), HAZE, 0.26); return [HAZE, mix(c, HAZE, 0.25), c];
-    }, function (a) { return (wob(a + 2) - 0.5) * 0.1; });
+    hills.facets(THREE, cxw, czw, far, 200, function (a) { return 50 + 130 * h1(a); },
+      { lightAz: sunAz, lightEl: 0.5, rock: css('#5a7f72'), haze: HAZE, hazeK: 0.4, litK: 0.14, rWob: function (a) { return (wob(a) - 0.5) * 0.08; } });
+    hills.facets(THREE, cxw, czw, near, 180, function (a) { return 30 + 85 * h2(a); },
+      { lightAz: sunAz, lightEl: 0.5, rock: css('#4f7d45'), haze: HAZE, hazeK: 0.26, litK: 0.14, rWob: function (a) { return (wob(a + 2) - 0.5) * 0.1; } });
     scene.add(hills.mesh(THREE, false));
     // the forest round the circuit, clear of the track, with a gap for the town
     var rc = reach(geo, o.cx, o.cy), pile = new G3.Pile(), townAz = mainStraight(geo) + 0.35, gap = 0.09;
@@ -302,14 +340,11 @@
     var FOG = css('#' + ('000000' + th.fog.toString(16)).slice(-6)), LOW = css(th.skyLow), TOP = css(th.skyTop), GLOW = th.glow ? css(th.glow) : null;
     var moonAz = mainStraight(geo) + 0.12, moonEl = 13 * Math.PI / 180, moonDir = dirOf(moonAz, moonEl), MOONG = css('#4a5a86');
     var F = follower(THREE, scene);
-    var dm = dome(THREE, function (dir) {
-      var el = Math.asin(clamp(dir[1], -1, 1)), t = Math.max(0, el) / (Math.PI / 2), H = 0.1;
-      if (el <= 0) return FOG;
-      var col = el < H ? mix(FOG, LOW, Math.pow(el / H, 0.8)) : mix(LOW, TOP, Math.pow((el - H) / (Math.PI / 2 - H), 0.45));
-      if (GLOW) { var gk = Math.max(0, 1 - Math.abs(dAz(azOf(dir), th.glowAt)) / 1.3) * Math.max(0, 1 - t * 4); col = mix(col, GLOW, gk * 0.8); }
-      var cm = Math.max(0, dot(dir, moonDir)); col = mix(col, MOONG, Math.pow(cm, 60) * 0.7 + Math.pow(cm, 12) * 0.18);
-      return col;
-    }, 6);
+    var H = 0.1, glows = [];
+    if (GLOW) glows.push({ col: GLOW, k: function (dir) { var t = Math.max(0, Math.asin(clamp(dir[1], -1, 1))) / (Math.PI / 2); return 0.8 * Math.max(0, 1 - Math.abs(dAz(azOf(dir), th.glowAt)) / 1.3) * Math.max(0, 1 - t * 4); } });
+    glows.push({ col: MOONG, k: function (dir) { var cm = Math.max(0, dot(dir, moonDir)); return Math.pow(cm, 60) * 0.7 + Math.pow(cm, 12) * 0.18; } });
+    var dm = dome(THREE, { step: 3, glows: glows,
+      base: function (el) { return el < H ? mix(FOG, LOW, Math.pow(el / H, 0.8)) : mix(LOW, TOP, Math.pow((el - H) / (Math.PI / 2 - H), 0.45)); } });
     F.g.add(dm);
     // stars, above the haze
     var sp = [];
@@ -331,19 +366,16 @@
     // skyline, the canyon's last ridge; a low one elsewhere
     var back = new Ridge(), rf = ridgeFn(r, 0.15), hMax = T === 'canyon' ? 230 : T === 'highway' ? 170 : 70;
     var BK = T === 'canyon' ? css('#121a2c') : css('#0b0e18'), RIM = css('#3a4a70');
-    back.ring(THREE, 0, 0, 2950, 200, function (a) { return 20 + hMax * Math.pow(rf(a), 1.4); }, function (a) {
-      var mk = Math.max(0, Math.cos(dAz(a, moonAz))), top = mix(BK, RIM, mk * (T === 'canyon' ? 0.5 : 0.25));
-      return [FOG, mix(BK, FOG, 0.35), top];
-    });
+    back.facets(THREE, 0, 0, 2950, 200, function (a) { return 20 + hMax * Math.pow(rf(a), 1.4); },
+      { lightAz: moonAz, lightEl: 0.4, rock: mix(BK, RIM, T === 'canyon' ? 0.22 : 0.1), haze: FOG, hazeK: 0.25, litK: T === 'canyon' ? 0.5 : 0.3 });
     F.g.add(back.mesh(THREE, true));
     // the canyon: two nearer ridges, darker the nearer
     var rc = reach(geo, o.cx, o.cy);
     if (T === 'canyon') {
       var near = new Ridge(), c1 = ridgeFn(r, 0.2), c2 = ridgeFn(r, 0.2);
       [[Math.max(R * 2.2, 1250), c2, 150, css('#0d1322'), 0.42], [Math.max(R * 1.55, 880), c1, 110, css('#080b14'), 0.3]].forEach(function (L) {
-        near.ring(THREE, cxw, czw, L[0], 180, function (a) { return 30 + L[2] * Math.pow(L[1](a), 1.3); }, function (a) {
-          var mk = Math.max(0, Math.cos(dAz(a, moonAz))); return [FOG, mix(L[3], FOG, 0.2), mix(L[3], RIM, mk * L[4])];
-        }, function (a) { return Math.max(0, (rc(a) + 160) / L[0] - 1); });
+        near.facets(THREE, cxw, czw, L[0], 180, function (a) { return 30 + L[2] * Math.pow(L[1](a), 1.3); },
+          { lightAz: moonAz, lightEl: 0.4, rock: mix(L[3], RIM, L[4] * 0.4), haze: FOG, hazeK: 0.15, litK: 0.55, rWob: function (a) { return Math.max(0, (rc(a) + 160) / L[0] - 1); } });
       });
       scene.add(near.mesh(THREE, false));
     }
