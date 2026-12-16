@@ -56,9 +56,11 @@ the changelog the tester's notes. The step-by-step log of past work is
   everything (A backgrounds, B surfaces, C landmarks), backgrounds first;
   phase A is being built** (a new `www/js/drive3dsky.js`). **Test race button (Dec 15, `test-race.md`): live** (4d1466d, CI green;
   title screen + circuit track screen; track, 6/10/12 cars, 1-5 laps picked
-  each time; nothing counted). **Maps phase A (the skies): pushed early at the
-  owner's ask (Dec 16), before the second full run ended (the 3D, circuit and
-  street tests had passed); the run finishing after** (`maps-polish.md`). The Monte
+  each time; nothing counted). **Maps phase A (the skies): live** (ef72a6a = build 605, pushed early at the
+  owner's ask; the full run after it was clean, 82 lines). **Build numbers
+  (Dec 16, `dev-helpers.md`): the title screen shows BUILD <n>, the publish
+  workflow tags each published build `build-<n>`.** Next: the owner checks the
+  skies and their speed on the phone, then phase B (surfaces). The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
@@ -162,7 +164,11 @@ the changelog the tester's notes. The step-by-step log of past work is
 - Publishing: a push that changes `www/` (or the tests) runs
   `.github/workflows/web.yml`: checks first (scripts parse, physics and
   career run, rivals' snapshot, the bundle in Chromium; ~2-3 min), then
-  publishes with the build stamp. A failed check publishes nothing: after
+  publishes with the build stamp and tags the commit `build-<number>`
+  (owner, Dec 16: the number is the tester branch's commit count up to it,
+  `git rev-list --count`, shown on the title screen as BUILD 612 and in
+  Settings; this session can't push tags itself, the workflow does; roll
+  back by reverting to a tag's commit). A failed check publishes nothing: after
   each push, look at the run (`gh api repos/bdavis2451/Drag-racer/actions/
   runs?branch=...`) and say so if it failed. Settings' last line shows the
   build a phone has; the owner and tester can send a Bug report (build,

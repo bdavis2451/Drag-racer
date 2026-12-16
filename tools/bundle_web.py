@@ -17,15 +17,17 @@ css = re.sub(r"url\('(\.\./fonts/[^']+)'\)", font_uri, css)
 css = ':root { color-scheme: dark; }\n' + css
 
 scripts = re.findall(r'<script src="([^"]+)"></script>', html)
-# the build stamp (www/js/build.js): this checkout's commit, so the
-# preview shows which build it is (uncommitted changes: marked +)
+# the build stamp (www/js/build.js): this checkout's build number (the
+# branch's commits so far; none in a shallow clone), its commit and date,
+# so the preview shows which build it is (uncommitted changes: marked +)
 def build_js():
     import subprocess
     try:
         g = lambda *a: subprocess.check_output(['git'] + list(a), cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
         sha, date = g('rev-parse', '--short=7', 'HEAD'), g('log', '-1', '--format=%cI')
+        num = g('rev-list', '--count', 'HEAD') if g('rev-parse', '--is-shallow-repository') == 'false' else ''
         if g('status', '--porcelain', '--', '.'): sha += '+'
-        return "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" % (sha, date)
+        return "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { num: '%s', sha: '%s', date: '%s' };\n" % (num, sha, date)
     except Exception:
         return open(os.path.join(ROOT, 'js', 'build.js')).read()
 js = '\n'.join(build_js() if s == 'js/build.js' else open(os.path.join(ROOT, s)).read() for s in scripts)

@@ -59,3 +59,26 @@ Left out: an automatic error log in the report (offer later).
   Back up save unchanged (scratchpad drv/web57.js, now
   `tools/tests/drive/web57.js`); the workflow's checks run locally the
   same way; the three workflow files parse.
+
+## Build numbers and tags (owner, Dec 16)
+"Please show the build number on the title screen, so I can always see which
+build I'm playing, and tag each tester build in Git with its number."
+- **The number** is the count of the tester branch's commits up to the build
+  (`git rev-list --count HEAD`): the same commit always has the same number,
+  and it only goes up (the branch is never rewritten). Build 605 was the
+  skies (ef72a6a), 604 the test race (4d1466d).
+- **Where it shows:** the title screen under BUILD • TUNE • RACE ("BUILD 606";
+  a preview with uncommitted changes "BUILD 606+"; a local copy "LOCAL COPY"),
+  Settings' build line and the bug report ("Build 606 • Dec 16, 12:40 AM
+  (abc1234)").
+- **The stamp:** `www/js/build.js` carries `num`; the publish workflow
+  (`web.yml`, full history checkout) and the APK workflow write it;
+  `tools/bundle_web.py` too (none in a shallow clone). The iOS check doesn't
+  (editing it starts a macOS build; its app isn't handed out).
+- **Tags:** the publish workflow tags each published build `build-<number>`
+  after it's out (a failed tag is a warning, not a failed publish). This
+  session's Git access pushes only to the branch, so it can't tag; builds
+  604 and 605 (before this) have no tags: their commits are above.
+- **Rolling back:** revert to the tag's commit on the branch (a new commit,
+  history kept); the next publish gets a new, higher number.
+

@@ -5,8 +5,8 @@ backgrounds, B6-B8 surfaces, C9-C13 landmarks), shipped in steps:
 backgrounds first, then surfaces, then landmarks, each checked on the
 owner's phone for speed. Phase A (backgrounds) shipped Dec 16, pushed at
 the owner's ask while its full run was still going (the 3D, circuit and
-street tests had passed). Next: the owner checks it and its speed on the
-phone, then phase B.**
+street tests had passed; the full run finished clean after, 82 lines).
+Next: the owner checks it and its speed on the phone, then phase B.**
 
 Owner (Dec 15): "do a polish pass on our 3d maps, make backgrounds
 especially better and just look at everything and see what we can improve.

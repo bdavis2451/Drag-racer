@@ -585,7 +585,14 @@
     if (!b.sha) return 'a local copy (not a published build)';
     var d = b.date ? new Date(b.date) : null, when = '';
     if (d && !isNaN(d.getTime())) { try { when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { when = b.date.slice(0, 16).replace('T', ' '); } }
-    return (when ? when + ' ' : '') + '(' + b.sha + ')';
+    return (b.num ? 'Build ' + b.num + ' • ' : '') + (when ? when + ' ' : '') + '(' + b.sha + ')';
+  };
+  // (owner, Dec 16) the build's number for the title screen: "BUILD 612"
+  // (a preview with changes not yet committed: "BUILD 612+")
+  UI.buildNum = function () {
+    var b = DR.BUILD || {};
+    if (!b.sha) return 'LOCAL COPY';
+    return 'BUILD ' + (b.num ? b.num + (b.sha.slice(-1) === '+' ? '+' : '') : b.sha);
   };
   // a bug report: the build, the time, the device and the save, as one
   // text to paste in a message (Restore save takes it whole)

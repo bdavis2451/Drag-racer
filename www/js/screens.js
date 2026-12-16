@@ -24,6 +24,8 @@
       h('div', { class: 'tpanel' },
         h('div', { class: 'logo' }, 'BUILD SEASON'),
         h('div', { class: 'tag2' }, 'BUILD • TUNE • RACE'),
+        // (owner, Dec 16) which build this is, always in view
+        UI.buildNum ? h('div', { class: 'tbuild' }, UI.buildNum()) : null,
         h('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap' } },
           s.started ? btn('Continue', function () { UI.show(UI.Garage); }, 'primary') : null,
           // (owner, Dec 15) straight into a 3D race that counts for nothing

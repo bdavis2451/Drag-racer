@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 16:** owner: the build number on the title screen and a Git tag per tester build. Number = commit count (604 test race, 605 skies); the publish workflow stamps and tags it (this session's Git can't push tags: refused); title/Settings/bug report show it.
 - **Dec 16:** the skies pushed at the owner's ask before the full run finished (the 3D drive tests incl. web82_sky, the circuit career and the street start had passed); rollback: revert the skies commit.
 - **Dec 15:** test race shipped (4d1466d, full run 81 lines clean, snapshot identical, CI green); the skies (phase A) built in a side copy (scratchpad `wwwdev`), merged after, second full run.
 - **Dec 15:** maps polish: the owner picked all of A, B and C, backgrounds first; phase A started. New ask: a test race button (look into it, plan + questions).

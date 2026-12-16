@@ -71,20 +71,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # the whole history: the build number is the count of the
+          # branch's commits up to this one (the same commit, the same number)
+          fetch-depth: 0
 
       - name: Publish www/ to gh-pages
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          N=$(git rev-list --count HEAD)
           cp -r www /tmp/site
-          # the build stamp (Settings shows it): this commit and its date
-          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > /tmp/site/js/build.js
+          # the build stamp (the title screen and Settings show it): its
+          # number, this commit and its date
+          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { num: '%s', sha: '%s', date: '%s' };\n" "$N" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > /tmp/site/js/build.js
           cd /tmp/site
           touch .nojekyll
           git init -q -b gh-pages
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -q -m "Web version from ${GITHUB_SHA::7}"
+          git commit -q -m "Web version: build $N from ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-          echo "Published. Once Pages is on: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published build $N. Once Pages is on: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag this tester build (build-<number>)
+        # (owner, Dec 16) every published build gets a tag, to find it or go
+        # back to it; a tag pushed by this token starts no other workflow.
+        # The build is out by now: a failed tag shows as a warning, not a
+        # failed publish
+        continue-on-error: true
+        run: |
+          N=$(git rev-list --count HEAD)
+          git tag -f "build-$N" "$GITHUB_SHA"
+          git push -f origin "refs/tags/build-$N"
+          echo "Tagged build-$N ($GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"

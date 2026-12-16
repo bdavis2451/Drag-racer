@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # the build number counts the branch's commits
 
       - uses: actions/setup-node@v5
         with:
@@ -37,9 +39,9 @@ jobs:
           node tools/career.js
 
       - name: Stamp the build
-        # Settings shows it: this commit and its date
+        # the title screen and Settings show it: its number, this commit, its date
         run: |
-          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { sha: '%s', date: '%s' };\n" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > www/js/build.js
+          printf "(typeof globalThis !== 'undefined' ? globalThis : window).DR.BUILD = { num: '%s', sha: '%s', date: '%s' };\n" "$(git rev-list --count HEAD)" "${GITHUB_SHA::7}" "$(git log -1 --format=%cI)" > www/js/build.js
 
       - name: Copy the game into the Android project
         run: npx cap sync android

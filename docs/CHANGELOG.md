@@ -2,6 +2,13 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## The build number on the title screen
+
+- **The title screen shows which build you're playing** (BUILD 606 under
+  BUILD • TUNE • RACE); Settings and the bug report show it too. Each
+  published build is also tagged with its number in Git, to find it or go
+  back to it. **Try:** after an update, check the number went up.
+
 ## New skies on the 3D tracks
 
 - **Pixel Raceway:** a pixel-art sky with the sun and its glow, pixel clouds,
