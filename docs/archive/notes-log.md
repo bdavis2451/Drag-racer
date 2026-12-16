@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 16:** build 610 live (07a9173, tag build-610, CI green): surfaces + reworked rubber + landmarks; full run clean (85 lines, snapshot identical), then three fixes (Pixel Raceway's writing canvas, front-row water tanks, wider billboards) and the 3D group re-run clean; chat copy v216; screenshots https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11 sent to Brandon.
 - **Dec 16:** Brandon on the surfaces shots: the rubber looked like one car's marks; go ahead with landmarks. Rubber reworked (worn band + many faint tyre lines); phase C built (drive3dlandmarks.js: all five tracks; the canyon got a scree shelf for its boulders); web85_landmarks (nothing low inside the walls); phase B's full run was clean (84 lines); B + C in a full run, then ship.
 - **Dec 16:** build 609 live (launch, canyon, neon; 83/83). Brandon (morning): canyon looks much better; go ahead with phase B. Built: pixel asphalt (race/street), rubber in braking zones, mown grass, gravel traps with GRAVEL on the dash, the airfield toned down (drive3dsurface.js); web84_surface.
 - **Dec 16:** build 608 live (the playtest fixes, full run clean 82/82). Next update built and in its full run: the launch tie-in (owner: spin/bog), Canyon Run as a mountain road + one tunnel (owner's answers), downtown's basic neon (owner: door frames and trim).

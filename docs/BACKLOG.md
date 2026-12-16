@@ -30,10 +30,10 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 
 ## In progress
-- **Maps phases B and C (`maps-polish.md`):** the surfaces (with the rubber
-  reworked after Brandon's look: many cars, not one) and the landmarks on
-  every track, built and tested; shipping together after the full run.
-  Then the maps polish is done: Brandon checks it on the phone.
+- **The maps polish (`maps-polish.md`):** all three phases are live (build
+  610: the surfaces and the landmarks). Waiting on Brandon's look on the
+  phone (and the frame rate); the canyon's scree shelf was a choice made in
+  the build (for the boulders): his to keep or drop.
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:

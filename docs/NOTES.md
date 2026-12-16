@@ -9,9 +9,12 @@ the changelog the tester's notes. The step-by-step log of past work is
 `docs/archive/notes-log.md`.
 
 ## Where we are (replace, don't append; log each step in the archive)
-**Updated Dec 15.**
+**Updated Dec 16.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v214 = build 606): **build
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v216 = build 610):
+  **build 610 (07a9173, Dec 16, tag build-610, CI green): maps phases B and
+  C, the surfaces (rubber reworked: many cars) and the landmarks on every
+  track**; build 609 (the launch, the canyon, neon); **build
   608 (3824a6d, Dec 16): Brandon's playtest fixes**; **build 606: the build number
   on the title screen, tag build-606**;
   **the skies (build 605)**; **the test race button (build 604)**; **the voxel
@@ -70,8 +73,7 @@ the changelog the tester's notes. The step-by-step log of past work is
   lines) and **go ahead with phase C, the landmarks: built**
   (`drive3dlandmarks.js`, all five tracks; the canyon got a low scree shelf
   at the cliff's foot so its boulders have somewhere to lie; test
-  `web85_landmarks`). B + C ship together after the full run (started Dec 16
-  afternoon); screenshots sent to Brandon's chat (https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Full run clean (85 lines, snapshot identical); then three fixes copied in (Pixel Raceway's writing canvas 512 wide, the water tanks on the front row, the billboards' faces wider) and the 3D group re-run. The bouncing video is on hold. The Monte
+  `web85_landmarks`). B + C shipped together as build 610; screenshots sent to Brandon's chat (https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Full run clean (85 lines, snapshot identical); then three fixes copied in (Pixel Raceway's writing canvas 512 wide, the water tanks on the front row, the billboards' faces wider) and the 3D group re-run. The bouncing video is on hold. The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

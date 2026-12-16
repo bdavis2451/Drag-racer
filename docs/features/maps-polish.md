@@ -1,6 +1,9 @@
 # The 3D maps: a polish pass
 
-**Status (Dec 15): the owner picked everything (A1-A5 skies and
+**Status (Dec 16): all three phases live (A: build 605; B + C: build 610,
+07a9173, full run clean, 85 lines). Brandon checks it on the phone.**
+
+(Dec 15:) the owner picked everything (A1-A5 skies and
 backgrounds, B6-B8 surfaces, C9-C13 landmarks), shipped in steps:
 backgrounds first, then surfaces, then landmarks, each checked on the
 owner's phone for speed. Phase A (backgrounds) shipped Dec 16, pushed at
