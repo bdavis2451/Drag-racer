@@ -61,11 +61,17 @@ the changelog the tester's notes. The step-by-step log of past work is
   each time; nothing counted). **Maps phase A (the skies): live** (ef72a6a = build 605, pushed early at the
   owner's ask; the full run after it was clean, 82 lines). **Build numbers
   (Dec 16, `dev-helpers.md`): the title screen shows BUILD <n>, the publish
-  workflow tags each published build `build-<n>`.** **Brandon's playtest of build 606 (Dec 16, notes doc
-  https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72): the fixes are live in build
-  608; the launch tie-in, Canyon Run as a mountain road with one tunnel
-  (`canyon-rework.md`) and downtown's basic neon shipped after (full run clean).**
-  The bouncing video is on hold. Then maps phases B (surfaces) and C. The Monte
+  workflow tags each published build `build-<n>`.** **Build 609 live (Dec 16: the launch tie-in, Canyon Run as a mountain road,
+  downtown's neon; Brandon: the canyon "looks so much better"). Maps phase B
+  (surfaces: pixel asphalt, rubber, mown grass, gravel traps, the airfield
+  toned down; `maps-polish.md`) built.** Brandon (Dec 16, on the surfaces
+  screenshots): the corner rubber "looks like marks from just one car instead
+  of rubber laid down by many cars" (reworked: a worn band + many faint tyre
+  lines) and **go ahead with phase C, the landmarks: built**
+  (`drive3dlandmarks.js`, all five tracks; the canyon got a low scree shelf
+  at the cliff's foot so its boulders have somewhere to lie; test
+  `web85_landmarks`). B + C ship together after the full run (started Dec 16
+  afternoon); screenshots sent to Brandon's chat (https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Full run clean (85 lines, snapshot identical); then three fixes copied in (Pixel Raceway's writing canvas 512 wide, the water tanks on the front row, the billboards' faces wider) and the 3D group re-run. The bouncing video is on hold. The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

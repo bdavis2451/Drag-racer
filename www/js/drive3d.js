@@ -86,18 +86,26 @@
     for (i = 0; i < n; i++) { minX = Math.min(minX, X[i]); maxX = Math.max(maxX, X[i]); minY = Math.min(minY, Y[i]); maxY = Math.max(maxY, Y[i]); }
     var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, R = Math.max(maxX - minX, maxY - minY) / 2 + 200;
     var grass = C('#4a9a3c'), grass2 = C('#428c36');
-    var g0 = new Pile();
-    for (var gx = -6; gx < 6; gx++) for (var gy = -6; gy < 6; gy++) {
-      var x0 = cx + gx * R / 3, y0 = cy + gy * R / 3, s3 = R / 3;
-      g0.quad(W(x0, y0, -0.02), W(x0 + s3, y0, -0.02), W(x0 + s3, y0 + s3, -0.02), W(x0, y0 + s3, -0.02), (gx + gy) & 1 ? grass : grass2);
+    // (drive3dsurface.js: the grass mown in stripes, gravel traps)
+    if (D.grassMesh) scene.add(D.grassMesh(THREE, cx, cy, R));
+    else {
+      var g0 = new Pile();
+      for (var gx = -6; gx < 6; gx++) for (var gy = -6; gy < 6; gy++) {
+        var x0 = cx + gx * R / 3, y0 = cy + gy * R / 3, s3 = R / 3;
+        g0.quad(W(x0, y0, -0.02), W(x0 + s3, y0, -0.02), W(x0 + s3, y0 + s3, -0.02), W(x0, y0 + s3, -0.02), (gx + gy) & 1 ? grass : grass2);
+      }
+      scene.add(g0.mesh());
     }
-    scene.add(g0.mesh());
-    // the road, in alternating shades so speed reads; the start line chequered
+    if (D.gravelMesh) { var gm = D.gravelMesh(THREE, geo); if (gm) scene.add(gm); }
+    // the road (drive3dsurface.js: pixel asphalt, rubber in the braking
+    // zones; without it alternating shades so speed reads); the start line
+    // chequered
     var asph = C('#5b5d63'), asph2 = C('#55575c'), line = C('#e8e8e0');
+    if (D.roadMesh) { scene.add(D.roadMesh(THREE, geo, '#5b5d63', false)); var sk = D.skidMarks(THREE, geo, track, lap); if (sk) scene.add(sk); }
     for (i = 0; i < n; i++) {
       j = (i + 1) % n;
       var col = Math.floor(i / 4) & 1 ? asph : asph2;
-      pile.quad(at(i, half, 0.01), at(j, half, 0.01), at(j, -half, 0.01), at(i, -half, 0.01), col);
+      if (!D.roadMesh) pile.quad(at(i, half, 0.01), at(j, half, 0.01), at(j, -half, 0.01), at(i, -half, 0.01), col);
       // edge lines (white), kerbs in the corners (red and white)
       if (geo.kerb[i]) {
         var kc = i & 1 ? C('#d23a32') : C('#f0f0f0');
@@ -202,6 +210,9 @@
     }
     scene.add(hills.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, fog: false })));
     }
+    // (drive3dlandmarks.js: the grandstand's roof, boards, marshal posts,
+    // the footbridge, light towers)
+    if (D.landmarksDay) D.landmarksDay(THREE, scene, geo, track, { pile: pile, lap: lap });
     var mesh = pile.mesh();
     scene.add(mesh);
     return { R: R, cx: cx, cy: cy };
@@ -798,7 +809,7 @@
     var scene = new THREE.Scene(), sky = 0x6fa8e0;
     // the street circuits are at night (drive3dworld.js): sky, fog, lights,
     // lamps, headlights and their scenery; Pixel Raceway by day
-    var world = track.theme && D.world ? D.world(scene, geo, track, { bright: !!set.brightNight }) : null;
+    var world = track.theme && D.world ? D.world(scene, geo, track, { bright: !!set.brightNight, lap: lap }) : null;
     // the sky and the far distance (drive3dsky.js): the day's, or the
     // night's (made by D.world)
     var skyFx = world ? world.sky || null : null;
@@ -1808,7 +1819,11 @@
       var aids = [];
       if (st.tcCut > 0.05) aids.push('TC'); if (st.esc > 0.05) aids.push('STAB');
       if (st.lockF || st.lockR) aids.push('LOCK'); if (st.spinD > 0.1) aids.push('SPIN');
-      if (st.surfF === 2 || st.surfR === 2) aids.push(geo.sides && geo.sides.off || 'OFF TRACK');
+      if (st.surfF === 2 || st.surfR === 2) {
+        // (Pixel Raceway's gravel traps: drive3dsurface.js)
+        var gvl = D.gravelOf && geo.sides && geo.sides.off === 'GRASS' ? D.gravelOf(geo)[st.idx] : 0;
+        aids.push(gvl && (st.off > 0 ? 1 : -1) === gvl ? 'GRAVEL' : geo.sides && geo.sides.off || 'OFF TRACK');
+      }
       hAid.textContent = aids.join(' ');
       // nitrous: the bottle left; the light on when armed, bright spraying
       if (run.nos && youDriving()) { hNos.textContent = 'N2O ' + Math.round(100 * st.nosLb / run.nos.cap) + '%'; hNos.className = 'drvnos' + (st.nosOn ? ' on' : run.nos.armed ? ' armed' : ''); }

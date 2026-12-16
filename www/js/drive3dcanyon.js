@@ -49,12 +49,15 @@
     // neighbours so it makes buttresses and recesses, not a saw
     function hash(q2, sd) { var v = Math.sin(q2 * 12.9898 + sd * 78.233) * 43758.5453; return v - Math.floor(v); }
     function jit(q2, sd) { return hash(q2, sd) * 0.5 + hash(q2 - 2, sd) * 0.25 + hash(q2 + 2, sd) * 0.25 - 0.5; }
+    // the scree at the cliff's foot: [how far back it reaches, its height]
+    function talus(q2) { q2 -= q2 % 2; return [1.5 + 0.8 * Math.abs(jit(q2, 14)), 0.45 + 0.4 * Math.abs(jit(q2, 15))]; }
     function hillProfile(ci) {
       var q2 = cols[ci], w = wallOf(q2, HS), hA = 18 + 27 * clamp(wob(q2, 1.3), 0, 1), J = function (sd) { return jit(q2, sd); };
       // (by the tunnel the cliff rises to the spur's height, so they meet)
       var sq = geo.s[q2], dT = sq < CN.tunnel[0] ? CN.tunnel[0] - sq : sq > CN.tunnel[1] ? sq - CN.tunnel[1] : 0;
       if (dT < 90) hA = Math.max(hA, CN.spur - 2 - dT * 0.12);
-      var pr = [[0, 0], [0.3 + 2.4 * Math.abs(J(1)), hA * 0.28 + 2 * J(2)], [0.6 + 3.2 * Math.abs(J(3)), hA * 0.52 + 2 * J(4)], [2.4 + 1.5 * J(5), hA * 0.56 + 1.5 * J(6)],
+      // (a scree shelf at the foot, where fallen boulders lie: drive3dlandmarks.js)
+      var pr = [[0, 0], talus(q2), [0.3 + 2.4 * Math.abs(J(1)), hA * 0.28 + 2 * J(2)], [0.6 + 3.2 * Math.abs(J(3)), hA * 0.52 + 2 * J(4)], [2.4 + 1.5 * J(5), hA * 0.56 + 1.5 * J(6)],
         [2.8 + 3.6 * Math.abs(J(7)), hA * 0.84 + 2 * J(8)], [4.4 + 2 * J(9), hA + 2 * J(10)], [12 + 6 * J(11), hA + 5 + 3 * J(12)], [22 + 8 * J(13), hA + 14],
         [55, hA + 30], [125, hA + 62]];
       var out = [], prev = -1;
@@ -77,7 +80,7 @@
       var ha = hillProfile(ci), hb = hillProfile(cj);
       for (q = 0; q < ha.length - 1; q++) {
         var ym = (ha[q][1] + ha[q + 1][1] + hb[q][1] + hb[q + 1][1]) / 4;
-        pile.quad(P(a, HS, ha[q][0], ha[q][1]), P(b, HS, hb[q][0], hb[q][1]), P(b, HS, hb[q + 1][0], hb[q + 1][1]), P(a, HS, ha[q + 1][0], ha[q + 1][1]), rockCol(ym, ci, q >= 6));
+        pile.quad(P(a, HS, ha[q][0], ha[q][1]), P(b, HS, hb[q][0], hb[q][1]), P(b, HS, hb[q + 1][0], hb[q + 1][1]), P(a, HS, ha[q + 1][0], ha[q + 1][1]), rockCol(ym, ci, q >= 7));   // (q >= 7: the mountain's top, past the cliff's edge)
       }
       var va = valleyProfile(ci), vb = valleyProfile(cj);
       for (q = 0; q < va.length - 1; q++) {
@@ -98,7 +101,8 @@
     function shellProfile(ci) {
       var q2 = cols[ci], h = hillProfile(ci), top = CN.spur, wr = wallOf(q2, VS);
       var J = function (sd) { return jit(q2, sd + 20); };
-      var pts = [[HS, h[9][0], h[9][1]], [HS, h[8][0], h[8][1]], [HS, h[7][0], Math.max(h[7][1], top)], [HS, 4, top + 2 + 2 * J(1)], [HS, 0, top + 3 + 2 * J(2)], [VS, 4, top + 2 + 2 * J(3)],
+      var pts = [[HS, h[10][0], h[10][1]], [HS, h[9][0], h[9][1]], [HS, h[8][0], Math.max(h[8][1], top)],   // (the top of the mountain: the profile's last three points)
+        [HS, 4, top + 2 + 2 * J(1)], [HS, 0, top + 3 + 2 * J(2)], [VS, 4, top + 2 + 2 * J(3)],
         [VS, wr + 6 + 2 * J(4), top - 4 + 3 * J(5)], [VS, wr + 14 + 3 * J(6), top - 12 + 3 * J(7)], [VS, wr + 24 + 3 * J(8), top - 24 + 4 * J(9)], [VS, wr + 34 + 4 * J(10), -22 + 5 * J(11)],
         [VS, wr + 55, -52], [VS, Math.min(wr + 75, backV[ci]), VAL]];
       return pts;
@@ -168,6 +172,6 @@
     }
     // ---- the valley's lights, far below
     for (tq = 0; tq < 170; tq++) { var va2 = r() * Math.PI * 2, vd = k.R * (1.1 + r() * 1.3), vx = k.cx + Math.cos(va2) * vd, vy = k.cy + Math.sin(va2) * vd; if (!k.clear(vx, vy, 60)) continue; k.glow('s', vx, vy, VAL + 0.6, r() < 0.7 ? '#ffcf7a' : '#ffffff', 0.8); }
-    return { hill: HS, valley: VS, inTunnel: inTunnel };
+    return { hill: HS, valley: VS, inTunnel: inTunnel, slope: valleyY, talus: talus };
   };
 })();

@@ -15,7 +15,7 @@
   // each circuit's palette; lamp: the street-lamp colour (owner: orange
   // sodium on the freeway; white floodlights downtown, like a night GP)
   var TH = {
-    airfield: { ground: '#2a3039', shoulder: '#353b46', road: ['#4d5057', '#494c53'], fog: 0x0b1222, skyTop: '#03050c', skyLow: '#1a2440', glow: '#3d3038', glowAt: 0.6 },
+    airfield: { ground: '#2a3039', shoulder: '#353b46', road: ['#3b3e45', '#383b42'], fog: 0x0b1222, skyTop: '#03050c', skyLow: '#1a2440', glow: '#3d3038', glowAt: 0.6 },
     highway: { ground: '#15181e', shoulder: '#2f3137', road: ['#47494f', '#43454b'], fog: 0x0a0e1a, skyTop: '#03040a', skyLow: '#1c2036', glow: '#4d3524', glowAt: 2.2 },
     canyon: { ground: '#12170f', shoulder: '#463f35', road: ['#404145', '#3c3d41'], fog: 0x070a10, skyTop: '#02030a', skyLow: '#101830', glow: null },
     downtown: { ground: '#16181e', shoulder: '#3a3c42', road: ['#46484e', '#42444a'], fog: 0x0c0a1a, skyTop: '#04030c', skyLow: '#261c3c', glow: '#4d2b44', glowAt: 4.1 }
@@ -123,9 +123,11 @@
     }
     scene.add(g0.mesh());
     var asA = C(th.road[0]), asB = C(th.road[1]), white = C('#e6e6de'), sh = C(th.shoulder);
+    // (drive3dsurface.js: worn pixel asphalt, rubber in the braking zones)
+    if (D.roadMesh) { scene.add(D.roadMesh(THREE, geo, th.road[0], true)); var sk = opt.lap && D.skidMarks(THREE, geo, track, opt.lap); if (sk) scene.add(sk); }
     for (i = 0; i < n; i++) {
       j = (i + 1) % n;
-      pile.quad(at(i, half, 0.01), at(j, half, 0.01), at(j, -half, 0.01), at(i, -half, 0.01), Math.floor(i / 4) & 1 ? asA : asB);
+      if (!D.roadMesh) pile.quad(at(i, half, 0.01), at(j, half, 0.01), at(j, -half, 0.01), at(i, -half, 0.01), Math.floor(i / 4) & 1 ? asA : asB);
       var kb = geo.kerb[i] ? 1.2 : 0;
       // shoulders (run-off) out to the walls
       pile.quad(at(i, geo.wallL[i], 0.005), at(j, geo.wallL[j], 0.005), at(j, half + kb, 0.005), at(i, half + kb, 0.005), sh);
@@ -153,6 +155,9 @@
     glow('l', X[0] + nx0 * half * 0.5, Y[0] + ny0 * half * 0.5, 6.4, WHITE, 0.6); glow('l', X[0] - nx0 * half * 0.5, Y[0] - ny0 * half * 0.5, 6.4, WHITE, 0.6);
     pool(X[0], Y[0], half + 6, WHITE, 0.2);
 
+    // (for drive3dlandmarks.js: the gantries and their signs, the runway,
+    // the hangars and the tower)
+    var gantryAt = [], signs = [], runway = null, occ = [];
     // ---- walls (where drive.js has them)
     function wallLine(side, from, to, fn) { for (var q = from; q < to; q++) { var a1 = q % n, b1 = (q + 1) % n; fn(a1, b1, side * wallAt(a1, side), side * wallAt(b1, side)); } }
     function face(a1, b1, oa, ob, z0, z1, col, sidePush) { pile.quad(at(a1, oa + (sidePush || 0), z0), at(b1, ob + (sidePush || 0), z0), at(b1, ob, z1), at(a1, oa, z1), col); }
@@ -178,13 +183,17 @@
       }
       // overhead sign gantries over the long straights
       var st2 = straight();
-      [0.2, 0.55, 0.85].forEach(function (f) {
+      [0.2, 0.55, 0.85].forEach(function (f, g) {
         var q = (st2.a + Math.round(st2.len * f)) % n, gw2 = Math.max(geo.wallL[q], geo.wallR[q]) + 0.6;
+        gantryAt.push(q);
         box(pile, X[q] + geo.nx[q] * gw2, Y[q] + geo.ny[q] * gw2, ang(q), 0.5, 0.5, 7.2, '#6a6f77');
         box(pile, X[q] - geo.nx[q] * gw2, Y[q] - geo.ny[q] * gw2, ang(q), 0.5, 0.5, 7.2, '#6a6f77');
         box(pile, X[q], Y[q], ang(q), 0.6, 2 * gw2, 0.5, '#6a6f77', 6.7);
         [-half / 2, half / 2].forEach(function (o, e) {
           var sp2 = pt(q, o); box(unlit, sp2[0] - geo.tx[q] * 0.4, sp2[1] - geo.ty[q] * 0.4, ang(q), 0.12, half - 1, 2.4, '#0e5c32', 4.3);
+          // (drive3dlandmarks.js writes on the sign's face; without it, two white bars)
+          signs.push({ x: sp2[0], y: sp2[1], a: ang(q), u: -0.475, w: half - 1, z0: 4.3, z1: 6.7, g: g, e: e });
+          if (D.landmarks) return;
           box(unlit, sp2[0] - geo.tx[q] * 0.47, sp2[1] - geo.ty[q] * 0.47, ang(q), 0.02, half - 2.5, 0.35, '#e8efe8', 5.6 - e * 0.1);
           box(unlit, sp2[0] - geo.tx[q] * 0.47, sp2[1] - geo.ty[q] * 0.47, ang(q), 0.02, half - 3.5, 0.3, '#e8efe8', 4.9);
         });
@@ -296,10 +305,11 @@
       // both ends, white edge lights, red and green end lights; the
       // taxiways: blue edge lights. Cones and tyre stacks in the corners,
       // red and white water barriers along the straights.
-      var rw = straight();
+      var rw = straight(); runway = rw;
       for (i = 0; i <= rw.len; i++) {
         var q2 = (rw.a + i) % n, q3 = (q2 + 1) % n;
-        if ((i % 6) < 3) pile.quad(at(q2, 0.3, 0.02), at(q3, 0.3, 0.02), at(q3, -0.3, 0.02), at(q2, -0.3, 0.02), white);
+        var numZone = D.landmarks && rw.len > 40 && ((i >= 10 && i < 18) || (i > rw.len - 18 && i <= rw.len - 10));   // (the runway's numbers: drive3dlandmarks.js)
+        if ((i % 6) < 3 && !numZone) pile.quad(at(q2, 0.3, 0.02), at(q3, 0.3, 0.02), at(q3, -0.3, 0.02), at(q2, -0.3, 0.02), white);
         if (i < 10 || i > rw.len - 10) for (var pk = -half + 1; pk < half - 1; pk += 1.8) pile.quad(at(q2, pk + 0.9, 0.022), at(q3, pk + 0.9, 0.022), at(q3, pk, 0.022), at(q2, pk, 0.022), white);
       }
       [rw.a, (rw.a + rw.len) % n].forEach(function (q4, e) { for (var o = -half; o <= half; o += 2) { var ep = pt(q4, o); glow('s', ep[0], ep[1], 0.4, e ? '#ff3020' : '#30ff60', 1); } });
@@ -321,7 +331,7 @@
         var hq2 = Math.floor(r() * n), hs3 = r() < 0.5 ? 1 : -1, ho2 = wallAt(hq2, hs3) + 30, hp3 = pt(hq2, hs3 * ho2);
         if (geo.zone[hq2] || !clear(hp3[0], hp3[1], 34)) continue;
         var ha = ang(hq2);
-        box(pile, hp3[0], hp3[1], ha, 46, 34, 14, '#5c6470');
+        box(pile, hp3[0], hp3[1], ha, 46, 34, 14, '#5c6470'); occ.push([hp3[0], hp3[1], 29]);
         var rf = W(hp3[0], hp3[1], 18);
         box(pile, hp3[0], hp3[1], ha, 46, 26, 3.5, '#4c535e', 14);
         var df = pt(hq2, hs3 * (ho2 - 17.05));
@@ -332,14 +342,14 @@
       for (k = 0; k < 300; k++) {
         var tq2 = Math.floor(r() * n), ts = r() < 0.5 ? 1 : -1, tp2 = pt(tq2, ts * (wallAt(tq2, ts) + 45));
         if (!clear(tp2[0], tp2[1], 30)) continue;
-        box(pile, tp2[0], tp2[1], 0, 6, 6, 26, '#6a717c'); box(unlit, tp2[0], tp2[1], 0.785, 9, 9, 4, '#5fb8c8', 26); box(pile, tp2[0], tp2[1], 0.785, 10, 10, 0.8, '#3a3f47', 30);
+        box(pile, tp2[0], tp2[1], 0, 6, 6, 26, '#6a717c'); occ.push([tp2[0], tp2[1], 8]); box(unlit, tp2[0], tp2[1], 0.785, 9, 9, 4, '#5fb8c8', 26); box(pile, tp2[0], tp2[1], 0.785, 10, 10, 0.8, '#3a3f47', 30);
         glow('m', tp2[0], tp2[1], 31.5, '#ff2a1e', 1); break;
       }
       for (i = 0; i < n; i += 30) {
         var ms = (i / 30) & 1 ? 1 : -1, mb = pt(i, ms * (wallAt(i, ms) + 8)), mh = pt(i, ms * (wallAt(i, ms) + 6));
         if (!clear(mb[0], mb[1], 6)) continue;
         box(pile, mb[0], mb[1], ang(i), 0.5, 0.5, 18, '#5a5f66'); box(unlit, mh[0], mh[1], ang(i), 2.4, 0.6, 1.2, '#fff0d0', 17.4);
-        glow('l', mh[0], mh[1], 18, '#fff0d0', 0.9); var mp = pt(i, ms * half * 0.2); pool(mp[0], mp[1], 22, '#ffe8c0', 0.24);
+        glow('l', mh[0], mh[1], 18, '#fff0d0', 0.9); var mp = pt(i, ms * half * 0.2); pool(mp[0], mp[1], 22, '#ffe8c0', 0.14);   // (owner, Dec 15: toned down so the road and its lines read)
       }
       // grass strips on the field, away from the course
       for (k = 0; k < 40; k++) { var gq = [cx + (r() * 2 - 1) * R, cy + (r() * 2 - 1) * R]; if (!clear(gq[0], gq[1], 25)) continue; var ga = r() * Math.PI; box(pile, gq[0], gq[1], ga, 60 + r() * 80, 14 + r() * 10, 0.03, '#17261a'); }
@@ -354,6 +364,9 @@
       tex = keep; skyline = false;
     }
     if (skyN) skyN.addScenery(blds);
+    // ---- landmarks (drive3dlandmarks.js): its own random numbers, so
+    // nothing above moves
+    if (D.landmarks) D.landmarks(THREE, scene, geo, track, { T: T, pile: pile, unlit: unlit, glow: glow, pool: pool, straight: straight, blds: blds, signs: signs, gantryAt: gantryAt, rw: runway, occ: occ, cyn: cyn || null });
 
     // ---- meshes: the scenery, the unlit lamps and signs, the light pools,
     // the lit windows, the glows
@@ -388,7 +401,7 @@
     // a soft beam: fades in from the bumper, brightest a few metres ahead,
     // gone by ~50 m, and fading to nothing at its sides
     function beam(front, mine) {
-      var rows = [[0.3, 0.9, 0], [4, 2.2, 0.17], [10, 4, 0.21], [20, 6.5, 0.14], [34, 9.5, 0.06], [50, 12, 0]], pos = [], col = [], warm = [1, 0.95, 0.82], kk = mine ? 1 : 0.75;
+      var rows = [[0.3, 0.9, 0], [4, 2.2, 0.17], [10, 4, 0.21], [20, 6.5, 0.14], [34, 9.5, 0.06], [50, 12, 0]], pos = [], col = [], warm = [1, 0.95, 0.82], kk = (mine ? 1 : 0.75) * (T === 'airfield' ? 0.6 : 1);   // (the airfield's wide pale road: softer, so the asphalt and its lines read)
       function V(rw, side) { return [front + rw[0], 0.06, side * rw[1]]; }
       function Cc(rw, side) { var k2 = side ? 0 : rw[2] * kk; return [warm[0] * k2, warm[1] * k2, warm[2] * k2]; }
       for (var q = 0; q < rows.length - 1; q++) {

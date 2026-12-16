@@ -219,3 +219,108 @@ track by track). Steady 58-60 fps on every track with 12 cars.
   clean 22.3-22.9 mph, spin 19.7-21.2, bog 17.2-17.9 (`web83_launch.js`).
 - The rivals-bouncing video: on hold.
 
+## Phase B: the surfaces (Dec 16, owner: "go ahead with the next step,
+texturing, etc")
+- **`www/js/drive3dsurface.js`** (new, after drive3dcanyon.js), used by
+  `drive3d.js buildTrack` (Pixel Raceway) and `drive3dworld.js` (the night
+  circuits; `D.world` now gets the lap for the braking zones).
+- **Asphalt:** the road is one textured strip (a 64 x 64 pixel texture every
+  5 m along the centreline, the circuit's old road colour on it, lit as
+  before). Grain on every track; on the street circuits also patches and
+  cracks. Crisp pixels close up; mipmaps take it to its average colour in
+  the distance (no shimmer). The alternating road shades are gone (the
+  grain carries the speed).
+- **Rubber:** first built as two or three cars' worth of streak pairs per
+  braking zone. Brandon (Dec 16, on the screenshots): "looks like marks
+  from just one car instead of rubber that's been laid down by many cars
+  taking the corner hard". Reworked: each corner of the racing line (from
+  where braking starts, `lap.state` 3, to flat out again) gets a worn
+  band, a wide faint layer (3.2 m) and a darker middle (1.7 m), darkest
+  from the braking into the apex, plus twelve faint pairs of tyre lines a
+  car's track apart (each its own line, scattered across the band, ending
+  at different points into the corner) and four lighter pairs out of the
+  corner where they power away.
+- **Grass (Pixel Raceway):** mown in 8 m stripes of the two old greens, with
+  grain (a 32 x 32 texture).
+- **Gravel traps (Pixel Raceway):** on the outside of every corner turning
+  35 degrees or more, from 2 points before to 10 after, from the kerb to
+  1.5 m short of the wall, tapering at both ends; a pebble texture. The dash
+  says GRAVEL there (`D.gravelOf`, the same grip as the grass: physics
+  unchanged).
+- **The airfield:** its road darker (#3b3e45), the floodlight pools softer
+  (0.24 -> 0.14), the headlight beam a little softer: the road in the same
+  race shots ~40% darker (median 116 -> 71), the grain and the edge lines
+  read.
+- Test: `tools/tests/drive/web84_surface.js` (the surfaces on every track,
+  GRAVEL / GRASS on the dash).
+
+
+## Phase C: the landmarks (Dec 16, owner: "go ahead with the next step,
+landmarks, as well"; shipped with the reworked rubber)
+- **`www/js/drive3dlandmarks.js`** (new, after drive3dsurface.js). Pixel
+  Raceway: `D.landmarksDay`, called at the end of `drive3d.js buildTrack`
+  (with the lap); the night circuits: `D.landmarks`, called by
+  `drive3dworld.js D.world` after the skyline, with its builders and what it
+  recorded (the gantries' sign faces, the runway, the hangars and tower,
+  the buildings, the canyon module). Its own random numbers: nothing else
+  on a track moves. Writing: the game's 3x5 pixel font (`DR.pixText`) on
+  one canvas per track; names: the game's sponsors (`DR.SPONSORS`).
+- **Pixel Raceway:** the grandstand's roof (each 18 m section, from the top
+  of its back wall out over the front row, rising toward the track; the
+  circuit's name and sponsors along its front edge); advertising boards
+  behind the tyre walls along every straight, both sides (9 m each, three
+  of a sponsor, then the next; never in another stretch's run-off where
+  the track loops back close); marshal posts (a raised white hut, orange
+  roof, a window and its number toward the track) where the cars brake for
+  each corner, on its outside, 100 m apart at least (10); a covered
+  footbridge over the middle of the back straight (stair towers outside
+  the walls, the deck 6.6 m up, its panels with the circuit's name and a
+  sponsor); seven light towers (26 m) round the lap, clear of the stands,
+  the pits and the bridge.
+- **Bayview Airfield:** the runway's numbers (09 and 27 from its heading,
+  +y north), painted after the piano keys at each end, each the right way
+  up for the ones landing that way; the centre dashes stop for them. A
+  windsock by the middle of the runway (orange and white bands, lit, a red
+  light on top). Four parked planes on the apron (two midsize jets, a twin
+  turboprop, a high-wing single; white with a stripe; red, green and white
+  navigation lights and the red beacon on; under the apron's light), clear
+  of the hangars and the tower.
+- **Route 99:** the green signs on the three gantries now say something
+  (a route 99 shield and NORTH, PIXEL CITY, CANYON RD; EXIT 12 HARBOR BLVD
+  1 MILE, EXIT 14 DOWNTOWN 1/2 MILE, EXIT 15 BAYVIEW AIRFIELD); two
+  overpasses (a cross street on three columns each side, 6.8 m clear,
+  ramps down to the ground where there's room, a sodium lamp at each end),
+  between the freeway's lamps and clear of the gantries; six billboards
+  (12 x 4 m, 7 m up, lit from below, turned to face the cars coming, every
+  name at twice the font's size:
+  REDLINE RADIO 99.1 FM, NITRO COLA, TORQUE TIRES, KINGPIN CUSTOMS, OCTANE
+  RACE FUEL, BOOSTHOUSE).
+- **Canyon Run:** 70 boulders (paler fallen rock): most at the foot of the
+  cliff, the rest down the drop. The cliff's face started right at the wall
+  line, so there was nowhere for them to lie: the cliff now has a low
+  scree shelf at its foot (1.5-2.3 m back, 0.45-0.85 m high,
+  `drive3dcanyon.js talus()`), and they lie on it, never past the wall line.
+  The tunnel and its portals are unchanged (checked side by side).
+- **Downtown:** traffic lights at the crossings before the corners (a pole
+  behind the wall, an arm over the road, two signal heads 4.9 m up, lit red
+  or green); sponsor banners on the fences along the straights (two of a
+  sponsor, then the next); wooden water tanks on stands (~4 m across, like
+  real rooftop tanks; 29), at the street edge of the front row's
+  mid-height roofs (never under a taller building: downtown's blocks
+  overlap). From the street they're a skyline detail.
+- **Cost** (renderer counts, the same test drive): +0 to +3 draw calls, +1k
+  to +6k triangles per track; textures: one or two canvases per track
+  (512 x 256 at Pixel Raceway and for Route 99's signs and billboards,
+  256 x 256 otherwise).
+- **Test:** `tools/tests/drive/web85_landmarks.js`: each track's landmarks
+  are there (counts), and every part of them lower than 4.2 m stands
+  outside every wall (paint on the road aside): only the bridges, the
+  overpasses, the signs (from 4.3 m, as before) and the traffic lights'
+  arms are over the road; and no writing runs off its canvas. It found two
+  things while it was being written, both fixed: a few boards in another
+  stretch's run-off, banners 5 cm inside a wall that changed along them.
+  Re-reading the code found a third: Pixel Raceway's canvas was too small
+  (its 128-wide boards one to a row), so two roof-edge sponsors and the
+  marshal posts' numbers fell off it; now 512 wide, and the test checks.
+- Screenshots: https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11 (sent to
+  Brandon's chat Dec 16); scratchpad `maps7/`, `maps7b/`.

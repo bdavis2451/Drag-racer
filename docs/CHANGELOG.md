@@ -2,6 +2,33 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Landmarks on every track, and track surfaces
+
+- **Pixel Raceway:** a roof on the grandstand, sponsor boards along the
+  straights, marshal posts before the corners, a footbridge over the back
+  straight, light towers.
+- **Bayview Airfield:** the runway's numbers (09 and 27), parked planes
+  with their lights on, a windsock.
+- **Route 99:** the green signs say where you're going, two overpasses,
+  billboards lit up beside the freeway.
+- **Canyon Run:** boulders at the foot of the cliff and down the drop.
+- **Downtown:** traffic lights at the crossings, sponsor banners on the
+  fences, water tanks on the roofs.
+- **Pixel asphalt on every track:** fine grain at Pixel Raceway, worn with
+  patches and cracks on the street circuits.
+- **Rubber laid into every corner by many cars:** a dark worn band along
+  the racing line, darkest from the braking into the apex, with lots of
+  faint tyre lines in it (Brandon: the first try looked like one car's
+  marks).
+- **Pixel Raceway:** the grass mown in stripes, and gravel traps on the
+  outside of the big corners (the dash says GRAVEL when you're in one).
+- **Bayview:** the road toned down under the floodlights, so the asphalt
+  and its lines read.
+- **Try:** a lap of each track; run wide into a gravel trap at Pixel
+  Raceway. **Look out for:** anything that looks out of place or blocks
+  the view, writing that's hard to read, shimmering or flicker in the
+  distance, the frame rate.
+
 ## The launch, Canyon Run as a mountain road, downtown's neon
 
 - **The launch off the grid:** during the countdown the tach shows a green
