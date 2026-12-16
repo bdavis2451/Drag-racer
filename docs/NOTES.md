@@ -11,8 +11,9 @@ the changelog the tester's notes. The step-by-step log of past work is
 ## Where we are (replace, don't append; log each step in the archive)
 **Updated Dec 15.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v213 = 0ebf5d0, next update
-  with the skies): **the test race button (4d1466d, Dec 15)**; **the voxel
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v214 = build 606): **build
+  606 (344b3e0, Dec 16): the build number on the title screen, tag build-606**;
+  **the skies (build 605)**; **the test race button (build 604)**; **the voxel
   cars play test (c550a21, Dec 15, CI green): every car in a 3D race is the
   voxel AE86**;
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
