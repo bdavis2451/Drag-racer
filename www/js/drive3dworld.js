@@ -53,7 +53,9 @@
       }
     }
     // a building: walls with lit windows (a texture), a dark roof
+    var blds = [], skyline = false;   // every building, for the sky's rooftop lights and reflections
     function building(px, py, a, w, d, hh, tint) {
+      blds.push({ x: px, y: py, w: w, d: d, h: hh, a: a, sky: skyline });
       var ca = Math.cos(a), sa = Math.sin(a), tc = C(tint || '#ffffff'), u0 = Math.floor(r() * 8) / 8;
       function P(u, v, z) { return W(px + ca * u - sa * v, py + sa * u + ca * v, z); }
       var cs = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], run2 = 0;
@@ -82,6 +84,11 @@
     var cx = (bounds[0] + bounds[1]) / 2, cy = (bounds[2] + bounds[3]) / 2, R = Math.max(bounds[1] - bounds[0], bounds[3] - bounds[2]) / 2 + 200;
     scene.background = new THREE.Color(th.fog);
     var fog = scene.fog = new THREE.Fog(th.fog, 30, 520);
+    // the sky (drive3dsky.js: the dome, stars, the moon, clouds, the far
+    // ridges); the old one if it isn't there
+    var T = track.theme, skyN = D.skyNight ? D.skyNight(scene, geo, th, T, { cx: cx, cy: cy, R: R }) : null, dome;
+    if (skyN) dome = skyN.dome;
+    else {
     var domeG = new THREE.SphereGeometry(3000, 32, 14), dp = domeG.getAttribute('position'), dc = [], top = C(th.skyTop), low = C(th.skyLow), gl = th.glow ? C(th.glow) : null;
     for (i = 0; i < dp.count; i++) {
       var vx = dp.getX(i), vy = dp.getY(i), vz = dp.getZ(i), t = clamp(vy / 3000, 0, 1), col = low.clone().lerp(top, Math.pow(t, 0.45));
@@ -89,7 +96,7 @@
       dc.push(col.r, col.g, col.b);
     }
     domeG.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3));
-    var dome = new THREE.Mesh(domeG, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+    dome = new THREE.Mesh(domeG, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
     dome.position.set(cx, 0, -cy); dome.renderOrder = -1; scene.add(dome);
     var sp = [];
     for (i = 0; i < 700; i++) { var sa2 = r() * Math.PI * 2, el = 0.12 + Math.pow(r(), 0.7) * 1.3; sp.push(cx + Math.cos(sa2) * Math.cos(el) * 2800, Math.sin(el) * 2800, -cy + Math.sin(sa2) * Math.cos(el) * 2800); }
@@ -98,6 +105,7 @@
     scene.add(stars);
     var moonM = new THREE.Mesh(new THREE.CircleGeometry(55, 18), new THREE.MeshBasicMaterial({ color: 0xeeeadb, fog: false }));
     moonM.position.set(cx + 1500, 1300, -cy - 1700); moonM.lookAt(cx, 0, -cy); scene.add(moonM);
+    }
     var hemi = new THREE.HemisphereLight(0x7080b0, 0x16161e, 1.0), moon = new THREE.DirectionalLight(0x9aaedd, 0.6);
     moon.position.set(1500, 1300, -1700); scene.add(hemi); scene.add(moon);
 
@@ -144,7 +152,6 @@
     function face(a1, b1, oa, ob, z0, z1, col, sidePush) { pile.quad(at(a1, oa + (sidePush || 0), z0), at(b1, ob + (sidePush || 0), z0), at(b1, ob, z1), at(a1, oa, z1), col); }
     function topCap(a1, b1, oa, ob, z, wdt, side, col) { pile.quad(at(a1, oa, z), at(b1, ob, z), at(b1, ob + side * wdt, z), at(a1, oa + side * wdt, z), col); }
 
-    var T = track.theme;
     if (T === 'highway') {
       // concrete safety barriers (0.81 m), reflectors on top; three lanes
       var conc = C('#9a9ea4'), concT = C('#b4b8bc');
@@ -316,13 +323,14 @@
     }
     // the skyline on the horizon (not the canyon): towers past the fog, lit
     if (T !== 'canyon') {
-      var sky2 = { p: [], u: [], c: [] }, keep = tex; tex = sky2;
+      var sky2 = { p: [], u: [], c: [] }, keep = tex; tex = sky2; skyline = true;
       for (k = 0; k < 70; k++) {
         var sa3 = (T === 'airfield' ? th.glowAt - 0.9 + r() * 1.8 : r() * Math.PI * 2), sd3 = R * 2.2 + r() * 300;
         building(cx + Math.cos(sa3) * sd3, cy - Math.sin(sa3) * sd3, sa3, 30 + r() * 40, 30, 40 + r() * r() * 160, '#c8c8d8');
       }
-      tex = keep;
+      tex = keep; skyline = false;
     }
+    if (skyN) skyN.addScenery(blds);
 
     // ---- meshes: the scenery, the unlit lamps and signs, the light pools,
     // the lit windows, the glows
@@ -372,6 +380,7 @@
       return new THREE.Mesh(g4, beamMat);
     }
     var api = {
+      sky: skyN,
       addCar: function (m, mine) { var b2 = beam(m.lamps ? m.lamps.front : 2.2, mine); scene.add(b2); cars.push({ m: m, beam: b2 }); if (lampPts) { scene.remove(lampPts); lampPts = null; } },
       // brakes: each car's brake (0..1), in the order they were added (yours
       // first); cockpit: your own lamps aren't drawn (they'd fill the view)

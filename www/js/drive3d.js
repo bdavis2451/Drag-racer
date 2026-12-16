@@ -190,7 +190,9 @@
       }
       pile.quad(W(px - 0.3, py, 0), W(px + 0.3, py, 0), W(px + 0.3, py, 1.6), W(px - 0.3, py, 1.6), trunk);
     }
-    // hills on the horizon (past the fog: always in view)
+    // hills on the horizon (past the fog: always in view); with the new sky
+    // (drive3dsky.js) its own hills, mountains and forest instead
+    if (!D.skyDay) {
     var hills = new Pile(), hill = C('#6f8aa6'), hill2 = C('#7d97b0');
     for (var hh2 = 0; hh2 < 36; hh2++) {
       var b1 = hh2 / 36 * Math.PI * 2, b2 = (hh2 + 1) / 36 * Math.PI * 2, RR = R * 3.2;
@@ -199,6 +201,7 @@
         W(cx + Math.cos((b1 + b2) / 2) * RR, cy + Math.sin((b1 + b2) / 2) * RR, ht), hh2 & 1 ? hill : hill2);
     }
     scene.add(hills.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, fog: false })));
+    }
     var mesh = pile.mesh();
     scene.add(mesh);
     return { R: R, cx: cx, cy: cy };
@@ -793,12 +796,17 @@
     // the street circuits are at night (drive3dworld.js): sky, fog, lights,
     // lamps, headlights and their scenery; Pixel Raceway by day
     var world = track.theme && D.world ? D.world(scene, geo, track, { bright: !!set.brightNight }) : null;
+    // the sky and the far distance (drive3dsky.js): the day's, or the
+    // night's (made by D.world)
+    var skyFx = world ? world.sky || null : null;
     if (!world) {
+      if (D.skyDay) sky = 0xcfe0ea;   // the haze on the horizon
       scene.background = new THREE.Color(sky);
       scene.fog = new THREE.Fog(sky, 220, 1100);
       scene.add(new THREE.HemisphereLight(0xdfeaff, 0x40602a, 1.3));
       var sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-300, 500, 200); scene.add(sun);
-      buildTrack(scene, geo, track, lap);
+      var bt = buildTrack(scene, geo, track, lap);
+      if (D.skyDay) skyFx = D.skyDay(scene, geo, { R: bt.R, cx: bt.cx, cy: bt.cy, sun: [-300, 500, 200] });
     }
     var lines = { full: lineMesh(track, lap, 'full'), brake: lineMesh(track, lap, 'brake') };
     scene.add(lines.full); scene.add(lines.brake);
@@ -1597,6 +1605,7 @@
       }
       place(dt);
       hudUpdate(dt);
+      if (skyFx) skyFx.update(dt, cam);
       var mirOn = s.cam === 'cockpit' && s.mirror !== false && mir.rt;
       if (mirOn && (mir.n++ % 2 === 0)) {
         var fx2 = Math.cos(run.st.psi), fy2 = Math.sin(run.st.psi);

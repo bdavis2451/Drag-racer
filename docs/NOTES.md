@@ -11,7 +11,8 @@ the changelog the tester's notes. The step-by-step log of past work is
 ## Where we are (replace, don't append; log each step in the archive)
 **Updated Dec 15.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v212): **the voxel
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v213 = 0ebf5d0, next update
+  with the skies): **the test race button (4d1466d, Dec 15)**; **the voxel
   cars play test (c550a21, Dec 15, CI green): every car in a 3D race is the
   voxel AE86**;
   Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
@@ -53,9 +54,11 @@ the changelog the tester's notes. The step-by-step log of past work is
   (measured: rivals drive as smoothly as your car; waiting on the owner's
   video). **3D maps polish (`docs/features/maps-polish.md`): the owner picked
   everything (A backgrounds, B surfaces, C landmarks), backgrounds first;
-  phase A is being built** (a new `www/js/drive3dsky.js`). **Test race button (Dec 15, `test-race.md`): built** (owner's picks: title
-  screen + circuit track screen; track, 6/10/12 cars and 1-5 laps picked
-  each time); full run going, then ship. The Monte
+  phase A is being built** (a new `www/js/drive3dsky.js`). **Test race button (Dec 15, `test-race.md`): live** (4d1466d, CI green;
+  title screen + circuit track screen; track, 6/10/12 cars, 1-5 laps picked
+  each time; nothing counted). **Maps phase A (the skies): pushed early at the
+  owner's ask (Dec 16), before the second full run ended (the 3D, circuit and
+  street tests had passed); the run finishing after** (`maps-polish.md`). The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

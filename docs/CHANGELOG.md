@@ -2,6 +2,22 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## New skies on the 3D tracks
+
+- **Pixel Raceway:** a pixel-art sky with the sun and its glow, pixel clouds,
+  snowy mountains far off, hills fading into the haze, a forest round the
+  circuit, and a little town with a church and a water tower in a gap in
+  the trees (look past the end of the main straight, to the side).
+- **At night:** a moon low over the main straight, dark clouds lit by the
+  city, and haze at the foot of the skyline instead of a hard line. The
+  airfield has a dark bay with the city's lights on the water, Route 99 has
+  hills behind its towers, the canyon has moonlit ridges, and downtown's
+  tallest towers have antennas with red lights blinking.
+- **Try:** a lap of each track, in the chase view and the cockpit (with the
+  mirror). **Look out for:** the frame rate (it should stay where it was;
+  note anything lower than before), anything flickering or popping at the
+  horizon, the sky jumping when you rewind or switch view.
+
 ## Test race: straight into a 3D race that counts for nothing
 
 - **A Test race button** on the title screen and on the circuit track screen
