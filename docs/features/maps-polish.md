@@ -202,8 +202,20 @@ track by track). Steady 58-60 fps on every track with 12 cars.
   engine on the grid, the tach and the sound follow, the limiter bounces;
   the start itself is unchanged (`drive3d.js revGrid`). The launch tie-in
   (too many revs spin, too few bog) is the owner's to decide.
-- **Canyon Run's walls:** a plan and questions (`canyon-rework.md`).
-- **Downtown's neon signs:** open, the owner is deciding (drop them, or keep
-  them simple like the windows).
+- **Canyon Run's walls:** rebuilt as a mountain road with a tunnel (`canyon-rework.md`).
+- **Downtown's neon signs** (owner, Dec 16: "keep neon, but very basic"):
+  the flat sign bars replaced by a glowing frame round a doorway at street
+  level and a thin trim line along the front at a floor line (3.5 or 7 m),
+  small glows and a soft pool on the pavement, the same five colours; the
+  same random draws, so nothing else downtown moved.
+- **The launch tie-in** (owner: "too many revs spins the tires, too few bogs
+  down"): a green zone on the tach on the grid round the launch rpm (the
+  tune's, or 3,000; -10% to +12% of the rev range); at the green light the
+  revs decide: above it less drive at the tires (0.8 down to 0.5 at the
+  limiter, easing back over 0.7-1.2 s) with wheelspin shown; below it a bog
+  (0.35 at idle up to 0.85, over 0.8-1.2 s); in it a clean start
+  (`drive3d.js launchGo`, `drive.js` lch*). Auto-gas and the tests'
+  autopilot hold the zone. Measured in the Mustang 2 s after the green:
+  clean 22.3-22.9 mph, spin 19.7-21.2, bog 17.2-17.9 (`web83_launch.js`).
 - The rivals-bouncing video: on hold.
 

@@ -2,6 +2,26 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## The launch, Canyon Run as a mountain road, downtown's neon
+
+- **The launch off the grid:** during the countdown the tach shows a green
+  launch zone (on the dash and on the cockpit gauges). Leave the line with
+  the needle in the green for a clean start (GOOD LAUNCH); too many revs and
+  the tires spin (WHEELSPIN), too few and it bogs (BOGGED DOWN): either way
+  you lose a little for about a second. With Auto-gas on, the revs sit in
+  the green for you. Rivals and watched races start as before.
+- **Canyon Run is a mountain road:** solid rock on your left all lap (a
+  cliff with ledges and layers, too tall to see over), the drop on your
+  right past the guard rail down to a valley 60 m below with pines, and a
+  tunnel through a rocky spur at 0.9 km, lit by orange sodium lamps. The
+  road, its walls and the lap times are as they were.
+- **Downtown's neon:** the flat sign bars are gone; glowing door frames at
+  street level and thin neon trim along the fronts instead.
+- **Try:** a race on each launch (hold the gas flat, none, then in the
+  green); a lap of the canyon through the tunnel; downtown at night.
+  **Look out for:** anything you can see through in the rock, the tunnel's
+  ends, the frame rate in the canyon.
+
 ## Playtest fixes (Brandon's notes on build 606)
 
 - **Skies on every track:** no more grid of little X's or stray pixels.

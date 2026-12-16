@@ -1232,6 +1232,9 @@ mark { background: rgba(255,204,0,.28); color: inherit; }
 .drvrpm { width: 130px; height: 7px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.3); margin: 0 auto; }
 .drvrpm i { display: block; height: 100%; width: 0; background: var(--good); }
 .drvrpm.red i { background: var(--bad); }
+.drvrpm { position: relative; }
+.drvrpm b { position: absolute; top: -4px; bottom: -4px; border: 2px solid #3ad05a; background: rgba(58, 208, 90, 0.18); box-sizing: border-box; }
+.drvrpm.inzone b { background: rgba(58, 208, 90, 0.45); }
 .drvaid { font-size: 18px; color: #ffb040; min-height: 18px; }
 /* the nitrous bottle left; armed: blue; spraying: bright */
 .drvnos { font-size: 16px; color: rgba(255, 255, 255, 0.55); }

@@ -116,10 +116,10 @@
     moon.position.set(1500, 1300, -1700); scene.add(hemi); scene.add(moon);
 
     // ---- the ground, the road, the shoulders, the start
-    var g0 = new Pile(), gc = C(th.ground), gc2 = shade(th.ground, 0.92);
+    var g0 = new Pile(), gc = C(th.ground), gc2 = shade(th.ground, 0.92), gz = T === 'canyon' && D.canyonWorld ? D.CANYON.valley : -0.02;   // (the canyon: the valley floor, far below)
     for (var gx = -6; gx < 6; gx++) for (var gy = -6; gy < 6; gy++) {
       var x0 = cx + gx * R / 3, y0 = cy + gy * R / 3, s3 = R / 3;
-      g0.quad(W(x0, y0, -0.02), W(x0 + s3, y0, -0.02), W(x0 + s3, y0 + s3, -0.02), W(x0, y0 + s3, -0.02), (gx + gy) & 1 ? gc : gc2);
+      g0.quad(W(x0, y0, gz), W(x0 + s3, y0, gz), W(x0 + s3, y0 + s3, gz), W(x0, y0 + s3, gz), (gx + gy) & 1 ? gc : gc2);
     }
     scene.add(g0.mesh());
     var asA = C(th.road[0]), asB = C(th.road[1]), white = C('#e6e6de'), sh = C(th.shoulder);
@@ -191,30 +191,39 @@
       });
     }
     if (T === 'canyon') {
-      // the valley side (outside of the corners): a guard rail on posts and
-      // reflector posts; the hill side: rock
+      // (owner, Dec 16: drive3dcanyon.js) a mountain road: the mountain on
+      // the inside of the lap, the drop on the other side, a tunnel; the
+      // guard rail on the drop side (not in the tunnel). Without the module:
+      // the valley side is the outside of each corner, rock on the inside
+      var cyn = D.canyonWorld ? D.canyonWorld({ geo: geo, pile: pile, unlit: unlit, W: W, C: C, pt: pt, at: at, ang: ang, clear: clear, box: box, glow: glow, pool: pool, R: R, cx: cx, cy: cy }) : null;
       var valley = new Int8Array(n), last = -1;
-      for (k = 0; k < 2 * n; k++) { i = k % n; if (geo.zone[i]) last = -geo.zone[i]; valley[i] = last; }
+      if (cyn) for (i = 0; i < n; i++) valley[i] = cyn.valley;
+      else for (k = 0; k < 2 * n; k++) { i = k % n; if (geo.zone[i]) last = -geo.zone[i]; valley[i] = last; }
       var steel = C('#a4a9b0'), post = C('#6b6f75'), rock = ['#5b5147', '#544a41', '#62574c'];
       for (i = 0; i < n; i++) {
         j = (i + 1) % n;
         var vs = valley[i], oa = vs * wallAt(i, vs), ob = vs * wallAt(j, vs);
-        face(i, j, oa, ob, 0.45, 0.78, steel); topCap(i, j, oa, ob, 0.78, 0.08, vs, steel);
-        var pp = pt(i, oa + vs * 0.15); box(pile, pp[0], pp[1], ang(i), 0.14, 0.14, 0.75, '#6b6f75');
-        var hs = -vs, ra = hs * wallAt(i, hs), rb = hs * wallAt(j, hs), hA = 3 + 7 * Math.abs(Math.sin(i * 0.071) * Math.sin(i * 0.023 + 1)), hB = 3 + 7 * Math.abs(Math.sin(j * 0.071) * Math.sin(j * 0.023 + 1));
-        pile.quad(at(i, ra, 0), at(j, rb, 0), at(j, rb + hs * 2.4, hB), at(i, ra + hs * 2.4, hA), C(rock[i % 3]));
+        if (!(cyn && (cyn.inTunnel(i) || cyn.inTunnel(j)))) {
+          face(i, j, oa, ob, 0.45, 0.78, steel); topCap(i, j, oa, ob, 0.78, 0.08, vs, steel);
+          var pp = pt(i, oa + vs * 0.15); box(pile, pp[0], pp[1], ang(i), 0.14, 0.14, 0.75, '#6b6f75');
+        }
+        if (!cyn) {
+          var hs = -vs, ra = hs * wallAt(i, hs), rb = hs * wallAt(j, hs), hA = 3 + 7 * Math.abs(Math.sin(i * 0.071) * Math.sin(i * 0.023 + 1)), hB = 3 + 7 * Math.abs(Math.sin(j * 0.071) * Math.sin(j * 0.023 + 1));
+          pile.quad(at(i, ra, 0), at(j, rb, 0), at(j, rb + hs * 2.4, hB), at(i, ra + hs * 2.4, hA), C(rock[i % 3]));
+        }
         if (i % 8 === 0) [1, -1].forEach(function (sd) { var dp2 = pt(i, sd * (half + 0.6)); box(pile, dp2[0], dp2[1], ang(i), 0.1, 0.1, 1.0, '#d8d8d0'); glow('s', dp2[0], dp2[1], 0.9, sd > 0 ? '#ffb000' : '#ffffff', 0.55); });
       }
       // centre line: double yellow
       for (i = 0; i < n; i++) { j = (i + 1) % n; [-0.18, 0.18].forEach(function (o) { pile.quad(at(i, o + 0.07, 0.02), at(j, o + 0.07, 0.02), at(j, o - 0.07, 0.02), at(i, o - 0.07, 0.02), C('#e3b23c')); }); }
-      // pines on the valley side, the valley's lights far below
-      for (k = 0; k < 420; k++) {
+      // pines on the valley side, the valley's lights far below (the module
+      // has its own, down the slope)
+      if (!cyn) for (k = 0; k < 420; k++) {
         var tq = Math.floor(r() * n), vsd = valley[tq], dist = wallAt(tq, vsd) + 4 + r() * 70, tp = pt(tq, vsd * dist);
         if (!clear(tp[0], tp[1], 3)) continue;
         var hgt = 6 + r() * 8, rad = 1.6 + r() * 1.4, top2 = W(tp[0], tp[1], hgt);
         for (var s4 = 0; s4 < 5; s4++) { var b1 = s4 / 5 * Math.PI * 2, b2 = (s4 + 1) / 5 * Math.PI * 2; pile.tri(W(tp[0] + Math.cos(b1) * rad, tp[1] + Math.sin(b1) * rad, 1.2), W(tp[0] + Math.cos(b2) * rad, tp[1] + Math.sin(b2) * rad, 1.2), top2, C(r() < 0.5 ? '#13261a' : '#18301f')); }
       }
-      for (k = 0; k < 160; k++) { var va = r() * Math.PI * 2, vd = R * (1.1 + r() * 1.2); glow('s', cx + Math.cos(va) * vd, cy + Math.sin(va) * vd, 0.5, r() < 0.7 ? '#ffcf7a' : '#ffffff', 0.8); }
+      if (!cyn) for (k = 0; k < 160; k++) { var va = r() * Math.PI * 2, vd = R * (1.1 + r() * 1.2); glow('s', cx + Math.cos(va) * vd, cy + Math.sin(va) * vd, 0.5, r() < 0.7 ? '#ffcf7a' : '#ffffff', 0.8); }
     }
     if (T === 'downtown') {
       // concrete walls with debris fences; tyre walls on the corners' run-off
@@ -253,9 +262,17 @@
         var bh = (bo < wallAt(bq, bs) + 30 ? 18 : 30) + r() * r() * 90;
         building(bp2[0], bp2[1], ang(bq), bw, bd, bh, ['#ffffff', '#e6ecff', '#fff0e0', '#e0e8f0'][k % 4]);
         if (bo - bd / 2 < wallAt(bq, bs) + 12 && r() < 0.45) {
-          var ns = ['#ff2bd6', '#2bf0ff', '#ffe02b', '#7cff4a', '#ff6a2b'][Math.floor(r() * 5)], nf = pt(bq, bs * (bo - bd / 2 - 0.15));
-          box(unlit, nf[0], nf[1], ang(bq), Math.min(bw * 0.6, 8), 0.1, 1.1, ns, 4 + r() * 3);
-          glow('m', nf[0], nf[1], 5.5, ns, 0.55);
+          // (owner, Dec 16: neon kept, very basic) a glowing frame round the
+          // doorway and a thin trim line along the front at a floor line,
+          // in place of the flat sign bars
+          var ns = ['#ff2bd6', '#2bf0ff', '#ffe02b', '#7cff4a', '#ff6a2b'][Math.floor(r() * 5)], nf = pt(bq, bs * (bo - bd / 2 - 0.15)), na = ang(bq);
+          var ux = Math.cos(na), uy = Math.sin(na), trimH = r() < 0.5 ? 3.5 : 7, tw = Math.max(3, Math.floor(bw / 3) * 3) - 0.6;
+          [-0.85, 0.85].forEach(function (e) { box(unlit, nf[0] + ux * e, nf[1] + uy * e, na, 0.14, 0.08, 2.5, ns, 0); });
+          box(unlit, nf[0], nf[1], na, 1.84, 0.08, 0.14, ns, 2.5);
+          box(unlit, nf[0], nf[1], na, tw, 0.06, 0.12, ns, trimH);
+          glow('s', nf[0], nf[1], 2.5, ns, 0.6);
+          [-0.33, 0.33].forEach(function (e) { glow('s', nf[0] + ux * tw * e, nf[1] + uy * tw * e, trimH, ns, 0.45); });
+          pool(nf[0] - geo.nx[bq] * bs * 1.2, nf[1] - geo.ny[bq] * bs * 1.2, 2.6, ns, 0.18);
         }
       }
     }

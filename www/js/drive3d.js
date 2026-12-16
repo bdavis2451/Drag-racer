@@ -490,6 +490,7 @@
     c.fillStyle = o.face; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
     var a0 = Math.PI * 0.75, sw = Math.PI * 1.5, i;
     if (o.red != null) { c.strokeStyle = '#d23a32'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r - 2, a0 + sw * o.red, a0 + sw); c.stroke(); }
+    if (o.zone) { c.strokeStyle = '#3ad05a'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r - 2, a0 + sw * o.zone[0], a0 + sw * o.zone[1]); c.stroke(); }   // (the launch zone, on the grid)
     c.fillStyle = o.tick;
     for (i = 0; i <= 8; i++) { var a = a0 + sw * i / 8; c.fillRect(Math.round(x + Math.cos(a) * (r - 3)) - 1, Math.round(y + Math.sin(a) * (r - 3)) - 1, 2, 2); }
     var an = a0 + sw * clamp(f, 0, 1);
@@ -531,7 +532,7 @@
       c.fillStyle = '#1b1c21'; c.beginPath(); c.moveTo(0, top + 10); c.quadraticCurveTo(W / 2, top - 12, W, top + 10); c.lineTo(W, H); c.lineTo(0, H); c.fill();
       // the cluster under its hood, behind the wheel: the tach, the speedo, the gear and speed between
       c.fillStyle = '#121317'; c.beginPath(); c.moveTo(cx - 56, cy + 24); c.quadraticCurveTo(cx, cy - 34, cx + 56, cy + 24); c.fill();
-      gauge(c, cx - 30, cy + 6, 14, o.rr, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a', red: 0.85 });
+      gauge(c, cx - 30, cy + 6, 14, o.rr, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a', red: 0.85, zone: o.zone });
       gauge(c, cx + 30, cy + 6, 14, o.v / o.vmax, { face: '#0b0c10', ring: '#3a3c44', tick: '#cfd8e4', needle: '#ff5a2a' });
       digits(c, o.gr, cx - 3, cy - 10, 14, '#ffd040'); digits(c, String(o.v), cx - 7, cy + 1, 12, '#e8f4ff');
       // the centre screen
@@ -549,7 +550,7 @@
       c.fillStyle = shadeHex(o.paint, 0.75); c.fillRect(0, top + 7, W, 2);
       // the big round speedometer and the tach, chrome rings and cream faces' marks
       gauge(c, cx - 21, cy, 17, o.v / o.vmax, { face: '#0e0d0c', ring: '#c8ccd2', tick: '#f0ead8', needle: '#f0ead8' });
-      gauge(c, cx + 21, cy, 14, o.rr, { face: '#0e0d0c', ring: '#c8ccd2', tick: '#f0ead8', needle: '#ff7a2a', red: 0.85 });
+      gauge(c, cx + 21, cy, 14, o.rr, { face: '#0e0d0c', ring: '#c8ccd2', tick: '#f0ead8', needle: '#ff7a2a', red: 0.85, zone: o.zone });
       digits(c, String(o.v), cx - 29, cy + 5, 12, '#f0ead8');
       // the gear in a chrome-framed window on the dash
       var gx = W * 0.58; c.fillStyle = '#c8ccd2'; c.fillRect(gx - 1, top + 15, 20, 18); c.fillStyle = '#0e0d0c'; c.fillRect(gx + 1, top + 17, 16, 14);
@@ -570,6 +571,7 @@
       c.fillStyle = '#050608'; c.fillRect(dx, dy, 104, 36);
       var flash = o.rr > 0.97 && Math.floor(Date.now() / 90) % 2;
       for (i = 0; i < 12; i++) { var on = flash || i / 12 < o.rr; c.fillStyle = !on ? '#1a1c22' : flash ? '#3a8cff' : i >= 9 ? '#ff4040' : i >= 6 ? '#ffd040' : '#58e070'; c.fillRect(dx + 5 + i * 8, dy + 3, 6, 4); }
+      if (o.zone) { c.fillStyle = '#3ad05a'; c.fillRect(dx + 5 + Math.round(o.zone[0] * 96), dy + 8, Math.max(4, Math.round((o.zone[1] - o.zone[0]) * 96)), 2); }
       digits(c, String(o.v), dx + 6, dy + 14, 16, '#e8f4ff'); digits(c, o.gr, dx + 68, dy + 9, 26, '#ffd040');
       wheelDraw(c, o.rail ? W / 2 : W * 0.38, H - 2, 34, o.ang, 'race');
     },
@@ -584,6 +586,7 @@
       var f = clamp(o.v / o.vmax, 0, 1), i;
       for (i = 0; i < 24; i++) { c.fillStyle = i / 24 < f ? '#e8f4ff' : '#22242a'; c.fillRect(x0 + 4 + i * 4, y0 + 4, 3, 4); }
       for (i = 0; i < 24; i++) { c.fillStyle = i / 24 < o.rr ? (i > 20 ? '#ff4040' : '#ff9a2a') : '#22242a'; c.fillRect(x0 + 4 + i * 4, y0 + 26, 3, 4); }
+      if (o.zone) { c.fillStyle = '#3ad05a'; c.fillRect(x0 + 4 + Math.round(o.zone[0] * 96), y0 + 31, Math.max(4, Math.round((o.zone[1] - o.zone[0]) * 96)), 2); }
       digits(c, String(o.v), x0 + 6, y0 + 9, 16, '#e8f4ff'); digits(c, o.gr, x0 + 86, y0 + 9, 16, '#ffd040');
       // the climate panel
       c.fillStyle = '#1c1d21'; c.fillRect(W * 0.6, top + 12, 46, 20); c.fillStyle = '#3a3c44'; for (i = 0; i < 3; i++) c.fillRect(W * 0.6 + 5 + i * 14, top + 17, 8, 8);
@@ -909,8 +912,30 @@
     // second flat out, back to idle in about a second; at the limiter it
     // bounces (the cut you hear). Only the gauges and the sound: the
     // physics sets the rpm again from the first moment of the race
+    // (owner, Dec 16: "too many revs spins the tires, too few bogs down")
+    // the launch zone: around the rpm the car leaves the line at (the tune's
+    // launch rpm, or 3,000), green on the tach on the grid
+    function launchZone() {
+      var idle = S.idle || 900, red = S.red || 6500, span = red - idle, L = Math.min(red - 500, (S.tune && S.tune.launchRpm) || 3000);
+      return { idle: idle, red: red, span: span, lo: Math.max(idle + 300, L - 0.1 * span), hi: Math.min(red - 150, L + 0.12 * span) };
+    }
+    function zoneFrac() { if (!(race && phase === 'grid' && youDriving() && !watch)) return null; var z = launchZone(); return [(z.lo - z.idle) / z.span, (z.hi - z.idle) / z.span]; }
+    // at the green light: the revs you left on decide the launch (the
+    // physics eases it back in, drive.js: lchK0 the drive at the start,
+    // lchT how long, lchSpin the wheelspin shown)
+    function launchGo() {
+      var st = run.st; st.lchT = 0; st.lchAge = 0; st.lchSpin = 0; st.lchK0 = 1;
+      if (!youDriving() || watch || Math.abs(st.vx) > 0.5) return;
+      var z = launchZone(), R0 = st.rpm || z.idle;
+      if (R0 > z.hi) { var ov = clamp((R0 - z.hi) / Math.max(200, z.red - z.hi), 0, 1); st.lchK0 = 0.8 - 0.3 * ov; st.lchT = 0.7 + 0.5 * ov; st.lchSpin = 0.6 + 0.4 * ov; flash('WHEELSPIN', 'bad'); }
+      else if (R0 < z.lo) { var un = clamp((R0 - z.idle) / Math.max(200, z.lo - z.idle), 0, 1); st.lchK0 = 0.35 + 0.5 * un; st.lchT = 1.2 - 0.4 * un; flash('BOGGED DOWN', 'bad'); }
+      else flash('GO! GOOD LAUNCH', 'good');
+    }
     function revGrid(thr, dt) {
       var st = run.st, idle = S.idle || 900, red = S.red || 6500, span = red - idle;
+      // (with Auto-gas, and the tests' autopilot, the revs sit in the middle
+      // of the launch zone: a clean start)
+      if (D.debugAuto || cfg().autoGas) { var zd = launchZone(); thr = ((zd.lo + zd.hi) / 2 - idle) / (span * 1.05); }
       var tgt = idle + clamp(thr, 0, 1) * span * 1.05, rate = thr > 0.05 ? span * (1.2 + 1.8 * thr) : span * 1.1;
       st.rpm = clamp((st.rpm || idle) + clamp(tgt - (st.rpm || idle), -rate * dt, rate * dt), idle, red);
       if (thr > 0.9 && st.rpm >= red - 40) st.rpm = red - 60 - Math.random() * 240;
@@ -964,7 +989,7 @@
     var hud = h('div', { class: 'drvhud' });
     var hLap = h('div', { class: 'drvlap' }), hTime = h('div', { class: 'drvtime' }), hRows = h('div', { class: 'drvrows' });
     var hDelta = h('div', { class: 'drvdelta' }), hMsg = h('div', { class: 'drvmsg' });
-    var hSpd = h('div', { class: 'drvspd' }), hGear = h('div', { class: 'drvgear' }), hRpm = h('div', { class: 'drvrpm' }, h('i'));
+    var hSpd = h('div', { class: 'drvspd' }), hGear = h('div', { class: 'drvgear' }), hRpm = h('div', { class: 'drvrpm' }, h('i'), h('b', { style: { display: 'none' } }));
     var hAid = h('div', { class: 'drvaid' }), hPos = h('div', { class: 'drvpos' }), hLights = h('div', { class: 'drvlights' }), hNos = h('div', { class: 'drvnos' });
     hud.appendChild(h('div', { class: 'drvtl' }, hLap, hTime, hRows));
     hud.appendChild(hDelta); hud.appendChild(hMsg);
@@ -1559,7 +1584,7 @@
           // (owner, Dec 16) rev it on the grid: the gas revs the engine,
           // the tach and the sound follow (the start itself is as before)
           if (youDriving() && !watch) revGrid(inp.thr || 0, dt);
-          if (count <= 0) { phase = 'race'; simT = 0; flash('GO!', 'good'); }
+          if (count <= 0) { phase = 'race'; simT = 0; flash('GO!', 'good'); launchGo(); }
           acc = 0;
         } else if (race && phase === 'done') acc = 0;
         else acc += dt * (D.debugSpeed || 1) * (en && !youDriving() ? (en.skip ? 600 : en.ff) : 1);
@@ -1715,7 +1740,7 @@
       if (s.cam !== 'cockpit') return;
       if (s.mirror !== false && mir.rt) { c.fillStyle = '#111114'; c.fillRect(mir.x - 3, mir.y - 3, mir.w + 6, 3); c.fillRect(mir.x - 3, mir.y + mir.h, mir.w + 6, 3); c.fillRect(mir.x - 3, mir.y, 3, mir.h); c.fillRect(mir.x + mir.w, mir.y, 3, mir.h); c.fillRect(Math.round(IW / 2) - 3, 0, 6, mir.y); }
       DASH[dk](c, IW, IH, { rr: clamp((st.rpm - (S.idle || 900)) / (S.red - (S.idle || 900)), 0, 1), v: spd(Math.hypot(st.vx, st.vy)), vmax: kmh() ? 300 : 180,
-        gr: st.gear < 0 ? 'R' : String(st.gear + 1), ang: -(st.steer || 0) * 1.6, paint: paintHex, rail: railCar });
+        gr: st.gear < 0 ? 'R' : String(st.gear + 1), ang: -(st.steer || 0) * 1.6, paint: paintHex, rail: railCar, zone: zoneFrac() });
     }
     // the readouts
     function hudUpdate(dt) {
@@ -1776,6 +1801,9 @@
       hSpd.innerHTML = ''; hSpd.appendChild(h('b', {}, String(spd(v)))); hSpd.appendChild(document.createTextNode(kmh() ? ' km/h' : ' mph'));
       hGear.textContent = st.gear < 0 ? 'R' : String(st.gear + 1);
       hRpm.firstChild.style.width = Math.round(clamp((st.rpm - (S.idle || 900)) / (S.red - (S.idle || 900)), 0, 1) * 100) + '%';
+      var zf = zoneFrac(), zb = hRpm.children[1];
+      if (zf) { zb.style.display = ''; zb.style.left = Math.round(zf[0] * 100) + '%'; zb.style.width = Math.round((zf[1] - zf[0]) * 100) + '%'; hRpm.classList.toggle('inzone', st.rpm >= launchZone().lo && st.rpm <= launchZone().hi); }
+      else { zb.style.display = 'none'; hRpm.classList.remove('inzone'); }
       hRpm.classList.toggle('red', st.rpm > S.red - 300);
       var aids = [];
       if (st.tcCut > 0.05) aids.push('TC'); if (st.esc > 0.05) aids.push('STAB');

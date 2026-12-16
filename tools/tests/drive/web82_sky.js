@@ -3,7 +3,8 @@
 // clouds, the far ridge, drawn first and not writing depth), it follows
 // the camera; by day the hills, the forest and the town, the old hills
 // gone; by night the old dome and moon gone, the red tower lights blinking
-// (downtown), the bay (airfield); the bright-night switch still works
+// (downtown), the bay (airfield); the bright-night switch still works;
+// the canyon as a mountain road (drive3dcanyon.js)
 const { chromium } = require('playwright');
 const URL = 'http://localhost:' + (process.env.PORT || 8150) + '/index.html?noframe=1';
 (async () => {
@@ -36,6 +37,14 @@ const URL = 'http://localhost:' + (process.env.PORT || 8150) + '/index.html?nofr
       for (let k = 0; k < 6; k++) { vis.push(await p.evaluate(() => { const out = []; DR.Drive.debug3d.scene.traverse(o => { if (o.isPoints && o.material.color && o.material.color.r > 0.9 && o.material.color.g < 0.2) out.push(o.visible ? 1 : 0); }); return out.join(''); })); await p.waitForTimeout(400); }
       st.blink = vis.join(' ');
     }
+    // the canyon (owner, Dec 16): a mountain road, the valley 60 m below,
+    // the mountain rising past 70 m, a tunnel lit by sodium lamps
+    if (trk === 'canyon') st.canyon = await p.evaluate(() => {
+      const d = DR.Drive.debug3d; let lo = 1e9, hi = -1e9, fol = null;
+      d.scene.traverse(o => { if (o.isGroup && o.children.some(c => c.geometry && c.geometry.type === 'SphereGeometry')) fol = o; });
+      d.scene.traverse(o => { let x = o; while (x) { if (x === fol) return; x = x.parent; } if (o.isMesh && o.geometry && o.geometry.getAttribute('position')) { o.geometry.computeBoundingBox(); lo = Math.min(lo, o.geometry.boundingBox.min.y); hi = Math.max(hi, o.geometry.boundingBox.max.y); } });
+      return { module: !!DR.Drive.canyonWorld, tunnel: DR.Drive.CANYON && DR.Drive.CANYON.tunnel.join('-'), valley: Math.round(lo), mountain: Math.round(hi) };
+    });
     st.bright = await p.evaluate(() => { let d = null; DR.Drive.debug3d.scene.traverse(o => { if (o.geometry && o.geometry.type === 'SphereGeometry') d = o; }); return d ? d.material.color.r : 'no dome'; });
     console.log(trk, JSON.stringify(st));
     await p.evaluate(() => { DR.Drive.debug.cfg().brightNight = false; DR.Game.state.settings.drive.brightNight = false; DR.Drive.debugAuto = false; DR.Drive.debugSpeed = 1; DR.Drive.close(); });

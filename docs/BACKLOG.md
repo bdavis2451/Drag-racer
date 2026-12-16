@@ -30,9 +30,9 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 
 ## In progress
-- Brandon's playtest of build 606 (`maps-polish.md`, playtest section): the fixes
-  shipped (Dec 16); next the launch tie-in, Canyon Run as a mountain road
-  (`canyon-rework.md`) and downtown's basic neon, then maps phases B and C.
+- Brandon's playtest of build 606 (`maps-polish.md`, playtest section): all done
+  (Dec 16: the fixes in build 608; the launch tie-in, Canyon Run as a mountain
+  road, downtown's basic neon next). Then maps phases B (surfaces) and C.
 
 ## Waiting on a yes or no
 Open questions for the owner to answer when convenient (owner, Nov 15:

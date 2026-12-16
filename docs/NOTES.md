@@ -12,7 +12,8 @@ the changelog the tester's notes. The step-by-step log of past work is
 **Updated Dec 15.**
 - **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
   copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v214 = build 606): **build
-  606 (344b3e0, Dec 16): the build number on the title screen, tag build-606**;
+  608 (3824a6d, Dec 16): Brandon's playtest fixes**; **build 606: the build number
+  on the title screen, tag build-606**;
   **the skies (build 605)**; **the test race button (build 604)**; **the voxel
   cars play test (c550a21, Dec 15, CI green): every car in a 3D race is the
   voxel AE86**;
@@ -61,12 +62,10 @@ the changelog the tester's notes. The step-by-step log of past work is
   owner's ask; the full run after it was clean, 82 lines). **Build numbers
   (Dec 16, `dev-helpers.md`): the title screen shows BUILD <n>, the publish
   workflow tags each published build `build-<n>`.** **Brandon's playtest of build 606 (Dec 16, notes doc
-  https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72; 58-60 fps everywhere):
-  fixes built (sky bands with no X's or strays, round clouds, faceted
-  mountains, the off-track word per track, whole windows, revving on the
-  grid), full run going, then ship** (`maps-polish.md` playtest section).
-  Canyon: plan + questions sent (`canyon-rework.md`). Open: neon signs (owner
-  deciding), the launch tie-in for grid revs; the bouncing video on hold. The Monte
+  https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72): the fixes are live in build
+  608; the launch tie-in, Canyon Run as a mountain road with one tunnel
+  (`canyon-rework.md`) and downtown's basic neon shipped after (full run clean).**
+  The bouncing video is on hold. Then maps phases B (surfaces) and C. The Monte
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.

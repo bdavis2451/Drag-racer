@@ -331,6 +331,7 @@
     var capBF = P.bias * muBF * Nf, capBR = P.bias * muBR * Nr;
     var DxF = Fd * dF, DxR = Fd * (1 - dF);
     st.lockF = 0; st.lockR = 0; st.spinD = 0; st.tcCut = 0;
+    if (st.lchSpin && st.lchT > 0 && st.lchAge < st.lchT) st.spinD = st.lchSpin * (1 - st.lchAge / st.lchT);   // (a launch on too many revs: the tires spin)
     if (brk > 0 && !reversing && vw > 0.3) {
       // the brakes' own limit, split as the grip lies with ABS (its brake
       // force distribution); a fixed front-biased split without
@@ -371,6 +372,14 @@
     var lowK = clamp((Math.abs(st.vx) - 1) / 2.5, 0, 1);
     var rF = axle(DxF, capXF, capBF, st.slipF * lowK, capYF, true), rR = axle(DxR, capXR, capBR, st.slipR * lowK, capYR, false);
     var FxF = rF[0], FxR = rR[0];
+    // (owner, Dec 16) the launch off the grid (drive3d.js launchGo): too
+    // many revs and the tires spin, too few and it bogs; either way less
+    // drive reaches the road for the first second or so, easing back in
+    if (st.lchT > 0 && st.lchAge < st.lchT) {
+      var lk = st.lchK0 + (1 - st.lchK0) * (st.lchAge / st.lchT);
+      if (FxF > 0 && dF > 0) FxF *= lk; if (FxR > 0 && dF < 1) FxR *= lk;
+      st.lchAge += dt;
+    }
     FyF = rF[1]; FyR = rR[1];
     st.fyF = FyF * (fwd < 0 ? -1 : 1);
     // ---- the car: forces in its own frame

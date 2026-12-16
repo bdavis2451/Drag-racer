@@ -1,7 +1,7 @@
 # Canyon Run: a real mountain road
 
-**Status (Dec 16): the owner's answers in (below); built in a side copy,
-checked on screen; goes in with the launch tie-in and its own full run.**
+**Status (Dec 16): built to the owner's answers (below) and shipped with the
+launch tie-in and downtown's neon (full run clean, 83 lines).**
 
 From Brandon's playtest of build 606 (notes doc
 https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72): the canyon walls are

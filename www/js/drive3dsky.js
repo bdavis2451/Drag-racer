@@ -183,7 +183,7 @@
         var rock = mix(mul(o.rock, b), o.haze, o.hazeK), low = mix(rock, o.haze, 0.45);
         var snowy = o.snowAlt != null && Math.max(prev.h, h) > o.snowAlt;
         var sa1 = o.snowAlt != null ? Math.min(prev.h, o.snowAlt) : prev.h, sa2 = o.snowAlt != null ? Math.min(h, o.snowAlt) : h;
-        var B1 = [prev.x, -12, prev.z], B2 = [col.x, -12, col.z], M1 = [prev.x, sa1 * 0.5, prev.z], M2 = [col.x, sa2 * 0.5, col.z];
+        var by = o.base != null ? o.base : -12, B1 = [prev.x, by, prev.z], B2 = [col.x, by, col.z], M1 = [prev.x, sa1 * 0.5, prev.z], M2 = [col.x, sa2 * 0.5, col.z];
         var S1 = [prev.x, sa1, prev.z], S2 = [col.x, sa2, col.z], T1 = [prev.x, prev.h, prev.z], T2 = [col.x, h, col.z];
         var hz = lin(THREE, o.haze), lo = lin(THREE, low), rk = lin(THREE, rock);
         quad(B1, B2, M2, M1, hz, hz, lo, lo);
@@ -364,10 +364,12 @@
     }, 13));
     // the farthest ridge (part of the sky): Route 99's hills behind the
     // skyline, the canyon's last ridge; a low one elsewhere
+    // (the canyon's valley floor is far below the road: the ridges stand on it)
+    var deep = T === 'canyon' && D.CANYON ? D.CANYON.valley - 10 : -12;
     var back = new Ridge(), rf = ridgeFn(r, 0.15), hMax = T === 'canyon' ? 230 : T === 'highway' ? 170 : 70;
     var BK = T === 'canyon' ? css('#121a2c') : css('#0b0e18'), RIM = css('#3a4a70');
     back.facets(THREE, 0, 0, 2950, 200, function (a) { return 20 + hMax * Math.pow(rf(a), 1.4); },
-      { lightAz: moonAz, lightEl: 0.4, rock: mix(BK, RIM, T === 'canyon' ? 0.22 : 0.1), haze: FOG, hazeK: 0.25, litK: T === 'canyon' ? 0.5 : 0.3 });
+      { lightAz: moonAz, lightEl: 0.4, rock: mix(BK, RIM, T === 'canyon' ? 0.22 : 0.1), haze: FOG, hazeK: 0.25, litK: T === 'canyon' ? 0.5 : 0.3, base: deep });
     F.g.add(back.mesh(THREE, true));
     // the canyon: two nearer ridges, darker the nearer
     var rc = reach(geo, o.cx, o.cy);
@@ -375,7 +377,7 @@
       var near = new Ridge(), c1 = ridgeFn(r, 0.2), c2 = ridgeFn(r, 0.2);
       [[Math.max(R * 2.2, 1250), c2, 150, css('#0d1322'), 0.42], [Math.max(R * 1.55, 880), c1, 110, css('#080b14'), 0.3]].forEach(function (L) {
         near.facets(THREE, cxw, czw, L[0], 180, function (a) { return 30 + L[2] * Math.pow(L[1](a), 1.3); },
-          { lightAz: moonAz, lightEl: 0.4, rock: mix(L[3], RIM, L[4] * 0.4), haze: FOG, hazeK: 0.15, litK: 0.55, rWob: function (a) { return Math.max(0, (rc(a) + 160) / L[0] - 1); } });
+          { lightAz: moonAz, lightEl: 0.4, rock: mix(L[3], RIM, L[4] * 0.4), haze: FOG, hazeK: 0.15, litK: 0.55, base: deep, rWob: function (a) { return Math.max(0, (rc(a) + 160) / L[0] - 1); } });
       });
       scene.add(near.mesh(THREE, false));
     }
