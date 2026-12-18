@@ -77,6 +77,7 @@ the changelog the tester's notes. The step-by-step log of past work is
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
+- **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). No car started; the per-car limit waits on the Android phone test.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on
