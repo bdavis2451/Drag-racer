@@ -531,8 +531,8 @@ shifts and the turbo, tire squeal).
 ## Difficulty (honest)
 The look is the easy part. The hard parts: the feel on a phone screen
 (controls and assists, many test rounds with the tester), rivals that race
-well, building five tracks' scenery by code, keeping it smooth on an
-iPhone, and fitting it into every circuit event. It's the biggest feature
+well, building five tracks' scenery by code, keeping it smooth on a
+phone, and fitting it into every circuit event. It's the biggest feature
 the game has had (bigger than the circuit ladder's three builds), but
 nothing in it is out of reach: step 1 alone shows whether it's fun.
 

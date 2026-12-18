@@ -22,6 +22,10 @@ Brandon's go.
 - **Commits go straight to the tester branch,** each one revertable on its
   own (one car a commit; see section 10).
 - The 3D drag strip is decided and follows the roadmap (not this file's work).
+- **The current 45 cars only.** The 30-car list in `docs/features/new-cars.md`
+  (Nov 30) isn't final: Brandon is reworking the car list.
+- **The next cube-limit phone test uses different car models,** not copies
+  of one car.
 
 ## 1. Read first (in this order)
 1. `CLAUDE.md` and `docs/NOTES.md` (house rules, where we are).
@@ -65,9 +69,10 @@ the JSON) before any new car. Ask Brandon before that refactor.
 - AE86 at 66 for scale: ~849,000 cubes, ~31,400 triangles, 12 s to build.
 
 ## 4. Cube / triangle limit per car
-**PER-CAR LIMIT: ________ (BLANK: set by the Android phone test; don't guess).**
-Known so far: Brandon's iPhone, 12 AE86s at 66 in a race, 60 fps (~375,000
-triangles a frame). Until the Android number exists, report each car's cubes
+**PER-CAR LIMIT: ________ (BLANK: set by the next phone test; don't guess).**
+Known so far: Brandon's Android phone (a Motorola Edge 5G UW (2021)), 12 AE86s at 66 in
+a race, 60 fps (~375,000 triangles a frame). The limit is set by the next
+phone test, **with different car models, not copies of one car**. Until the Android number exists, report each car's cubes
 and triangles next to the AE86's and flag any car more than ~20% over it.
 **Retest as we go:** a bigger car with more cubes (a Bel Air, a pickup) gets a
 phone test in a full race before the batch moves on.
@@ -99,8 +104,11 @@ phone test in a full race before the batch moves on.
   (a plain grille, a blank plate).
 - **Sources we may use:** Wikimedia Commons, Wikipedia, maker brochures and
   press photos. Listing sites: Bring a Trailer forbids tools; Cars & Bids and
-  Goo-net block scripts: don't work around them. Brandon can send
-  screenshots.
+  Goo-net block scripts: don't work around them. **When a site blocks tools,
+  Brandon sends screenshots,** as long as the photos can legally be used as
+  reference.
+- **Reference photos are for building only;** they never go into the game
+  (nothing from them in `www/`; photo overlays are for review only).
 - **Unsure what's right? Search again.** **Still missing? Flag it to
   Brandon. Never guess** a shape, a lamp or a trim detail.
 - Note each photo's link and what it showed in the car's spec.

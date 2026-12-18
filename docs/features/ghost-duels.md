@@ -1,6 +1,7 @@
 # Ghost duels by share code (online multiplayer, step 1)
 
-Status: **on the back burner (owner, 2026-11-06). No code.**
+Status: **cut (owner, Dec 18): not parked, not planned.** (Was on the back
+burner since Nov 6.) No code; the plan below is kept for the record.
 
 ## Context
 The owner and the tester want to race each other. Drag racing needs no live

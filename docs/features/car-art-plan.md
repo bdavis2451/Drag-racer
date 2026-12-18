@@ -279,7 +279,7 @@ we want in our game on a phone and maintain good performance?")**
   browser); the voxel data is ~380 KB a car raw, ~15 KB gzipped.
 - **The phone test** (spin page v7: 22 or 44 per metre, 1, 6 or 12 cars,
   shadows on, frames a second shown): the test browser here has no graphics
-  chip, so only the owner's iPhone gives a real number.
+  chip, so only the owner's phone (Android, a Motorola Edge 5G UW (2021)) gives a real number.
 - **What it would take:** build the meshes once at publish time (or once per
   car and keep them) rather than at a race's start; far-away cars drawn from
   a half-size copy (made automatically); MagicaVoxel's 256-cube limit fits a
@@ -287,7 +287,7 @@ we want in our game on a phone and maintain good performance?")**
   two parts; the real cost is modelling time: four times the surface to
   shape and detail per car.
 - **Owner's phone (Dec 15): 60 frames a second on every setting**, 44 per
-  metre with 12 cars included. So 44 is fine on the iPhone.
+  metre with 12 cars included. So 44 is fine on his phone.
 - **Owner asked: build at 22 and switch every car to 44, to save build
   time?** My view: yes in spirit, but switch by **rebuilding, not by
   doubling the cubes**. The builder's shapes come from measurements in
@@ -893,6 +893,10 @@ is a big piece of work. Phasing keeps it playable all the way.
   modding docs instead.
 - **Ask the owner:** paste those pages, or skip them (the modding docs
   already give the structure)?
+- **Car reference photos (owner, Dec 18):** when a photo site blocks tools,
+  Brandon sends screenshots, as long as the photos can legally be used as
+  reference. Reference photos are for building only and never go into the
+  game.
 
 ## Sources
 - Service survey: Rodin pricing https://hyper3d.ai/pricing ; Sloyd pricing

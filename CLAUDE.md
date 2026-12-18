@@ -2,7 +2,8 @@
 
 A drag racing game (ES5, one global `DR`, `DR.Game` = `G`) shipped to GitHub
 Pages from branch `claude/android-drag-racing-game-q2vro7`. A tester plays the
-live Pages build on an iPhone: every push reaches him (he is our tester).
+live Pages build on his Android phone (a Motorola Edge 5G UW (2021)): every push reaches him
+(he is our tester).
 
 ## The goal (owner, Dec 3)
 

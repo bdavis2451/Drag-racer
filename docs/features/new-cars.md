@@ -1,5 +1,8 @@
 # New cars (30): proposal
 
+**Not final (owner, Dec 18): Brandon is reworking the car list.** The voxel
+models cover the current 45 cars only (`docs/voxel-car-build-skill.md`).
+
 Status: **list approved Nov 30 (all 30 as proposed); sheet 1 research next;
 the owner is making the art.** Owner (Nov
 30): "could we add in our new vehicles?" Answers: Claude proposes the batch;

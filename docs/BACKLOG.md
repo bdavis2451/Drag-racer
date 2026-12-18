@@ -83,7 +83,8 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
 
 ## Next up (the owner's to-do)
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
-  30): list approved (Muscle 4, JDM 5, Classic 4, Compact 5, Euro 6 incl.
+  30). **Not final (owner, Dec 18): Brandon is reworking the car list;** the
+  voxel models cover the current 45 cars only. Was: list approved (Muscle 4, JDM 5, Classic 4, Compact 5, Euro 6 incl.
   the 330i and the two factory cup cars, Truck 4 incl. the Duramax and
   Power Stroke, Pro Stock + Radial vs Tire). Waits on the art (parked).
   The owner's order (Dec 1): the car list, play it through, re-adjust the
@@ -205,8 +206,8 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
   (owner, Nov 12). Propane and water-meth injection: later. Rework the diesel motors and
   their upgrade paths. Research and test results done (Nov 11), options
   waiting on the owner: `docs/features/diesel.md`.
-- **Ghost duels (online step 1).** Race a friend's recorded run from a
-  share link. Plan and 4 open questions in `docs/features/ghost-duels.md`.
+- **Ghost duels (online step 1): cut** (owner, Dec 18: cut, not parked).
+  The old plan stays in `docs/features/ghost-duels.md` for the record.
 - **Engine sound by parts on recorded engines.** Dec 8: cams lope, a built
   classic V8 switches recording. Still open: header bark, an exhaust drone,
   intake roar, big-block / Hemi voices of their own (`docs/features/sound-audit.md`).

@@ -12,6 +12,9 @@ for. Start here.
 | `features/` | One file per feature: research with sources, the plan, the owner's answers, build notes. | Claude (the record) |
 
 ## Guides
+- `voxel-car-build-skill.md`: read first in any voxel-car session: how to
+  build each car to match the AE86 (tools, 66 per metre, stock bodies,
+  references, the done checklist, one session per batch).
 - `guides/writing.md`: the rules for every text a player reads.
 - `guides/iphone.md`: how the tester installs and plays on an iPhone, sends
   a bug report; the native iOS app notes.
@@ -55,7 +58,7 @@ audit to work from).
 - `racing-line.md`, `car-contact.md`, `watch-3d.md`, `circuit-nitrous.md`,
   `pickup-handling.md`, `controller.md`: the line, contact, watching your
   driver, nitrous, trucks' handling, a controller (all shipped).
-- `ghost-duels.md`: racing a friend's recorded run (parked).
+- `ghost-duels.md`: racing a friend's recorded run (cut, Dec 18).
 
 ### Drag physics, tuning and the tuner
 - `turbo-system.md`, `boost-creep.md`, `knock-model.md`,
@@ -78,7 +81,7 @@ audit to work from).
 - `trans-depth.md` (the talk), `trans-system.md` (the plan): real gearboxes in stages (shipped).
 - `shop-drag-circuit.md`: two setups per car (shipped).
 - `car-classes.md`: the drag and circuit ratings, the restrictor plate (shipped).
-- `new-cars.md`: 30 new cars (waiting on the art).
+- `new-cars.md`: 30 new cars (not final: the car list is being reworked).
 
 ### Wheels and tires
 - `wheels-tires.md`, `wheel-sets.md`, `big-wheels.md`, `tire-shop.md`,
