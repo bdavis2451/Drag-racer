@@ -77,7 +77,7 @@ the changelog the tester's notes. The step-by-step log of past work is
   after. **Do a car batch in a
   fresh session:** the context re-read at every step is most of the cost.
   Nothing in the game.
-- **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). No car started; the per-car limit waits on the Android phone test.
+- **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). Brandon's answers (Dec 18) are at its top: 66 per metre only, stock bodies only (mount points and the parts framework, no kits or wings until after the phase 3 polish), bolt-ons per car and much later, no badges or logos (real names for now), script finishing, one revertable commit per car straight to the tester branch, retest the cube limit as cars grow. No car started; the per-car limit waits on the Android phone test.
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on

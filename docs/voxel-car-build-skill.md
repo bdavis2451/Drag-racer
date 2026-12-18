@@ -5,6 +5,24 @@ in any voxel-car session.** Owner's request, Dec 18; written from the AE86
 work (Dec 14-15, rounds 1-13). Building cars is not started: each batch needs
 Brandon's go.
 
+**Brandon's answers (Dec 18), these win over anything below:**
+- **66 cubes per metre only.** No 22 copy for now; if the phone ever
+  struggles, we make 22s then.
+- **Stock bodies only,** with their mount points and the swappable-parts
+  framework. No body kits, wings or other aftermarket parts until after the
+  phase 3 polish.
+- **Bolt-ons are per car** (each car gets its own, not one shared set), and
+  they come much later.
+- **Very recognizable:** the real body shape, headlights, taillights and
+  grille as true as possible. **Remove every badge and logo.** Keep the real
+  car names for now; made-up names come once the cars are done.
+- **Finishing is by script** (~99%); Brandon may touch a car up by hand.
+- **Retest the cube limit as we go,** e.g. when a bigger car with more cubes
+  comes in.
+- **Commits go straight to the tester branch,** each one revertable on its
+  own (one car a commit; see section 10).
+- The 3D drag strip is decided and follows the roadmap (not this file's work).
+
 ## 1. Read first (in this order)
 1. `CLAUDE.md` and `docs/NOTES.md` (house rules, where we are).
 2. This file.
@@ -36,9 +54,9 @@ numbers into a per-car spec (e.g. `tools/voxel/cars/ae86.py`), keep
 the JSON) before any new car. Ask Brandon before that refactor.
 
 ## 3. Scale and cube density
-- **66 cubes per metre**, the AE86's (Brandon: "I like the 66, looks so much
-  better"). Far away the game draws a 22 copy (past 35 m, `voxcar.js FAR_M`):
-  build both, `python3 build_m.py 22` too.
+- **66 cubes per metre only**, the AE86's (Brandon: "I like the 66, looks so
+  much better"). Don't build a 22 copy for new cars (Brandon, Dec 18); the
+  game's far-car switch (`voxcar.js FAR_M`) keeps the AE86's 22 for now.
 - **Real size from the maker's figures** (length, width, height, wheelbase,
   front/rear track, tyre size): Wikipedia's spec box, brochures. Note the
   sources in the car's spec.
@@ -51,8 +69,10 @@ the JSON) before any new car. Ask Brandon before that refactor.
 Known so far: Brandon's iPhone, 12 AE86s at 66 in a race, 60 fps (~375,000
 triangles a frame). Until the Android number exists, report each car's cubes
 and triangles next to the AE86's and flag any car more than ~20% over it.
+**Retest as we go:** a bigger car with more cubes (a Bel Air, a pickup) gets a
+phone test in a full race before the batch moves on.
 
-## 5. Parts and mount points (same as the AE86)
+## 5. Parts and mount points (same as the AE86; stock parts only)
 - Every cube is filed under a part, cut along the real car's seams:
   `body, bumper_f, bumper_r, skirts, hood, lights_f, lights_r, mirrors, tips`.
   The stock car is "kit 0" (as in NFSU2). Same ids on every car.
@@ -60,8 +80,9 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
   the way it faces; the part it's fixed to): `wing` (trailing edge of the
   roof/boot/hatch), `roof_scoop`, `hood_scoop` (on the hood part), `tips`
   (on the rear bumper), `mirror_l`, `mirror_r`, `plate_r`, `tow` (wheelie
-  bar, chute). Shared bolt-ons are made once and sit on these points on
-  every car, so put them where the real part would bolt on.
+  bar, chute). Put each where the real part would bolt on. **Make no
+  bolt-ons now:** each car will get its own later (Brandon: per car, not a
+  shared set, after the phase 3 polish).
 - Check in the viewer: `window.showParts(true)` / shot flag `parts`.
 
 ## 6. Reference photos
@@ -73,6 +94,9 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
   and front-view drawings (brochure 3-views) for the cross-section.
 - **Stock only:** factory body, wheels, lamps, no spoiler (the AE86's first
   spoiler came from a replica photo and was wrong).
+- **Recognizable, but no badges:** body shape, headlights, taillights and
+  grille as true as the cubes allow; every badge, logo and script left out
+  (a plain grille, a blank plate).
 - **Sources we may use:** Wikimedia Commons, Wikipedia, maker brochures and
   press photos. Listing sites: Bring a Trailer forbids tools; Cars & Bids and
   Goo-net block scripts: don't work around them. Brandon can send
@@ -100,15 +124,18 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
       year and trim; stock; links noted. Gaps flagged to Brandon.
 - [ ] Rendered from `camfit` cameras on at least two photos and laid over
       them; differences under ~10 px or explained.
-- [ ] No holes (cabin skin check), `voxcheck.py` clean at 22, 44, 66.
+- [ ] No holes (cabin skin check), `voxcheck.py` clean at 66.
+- [ ] Recognizable from the front and rear alone (lamps, grille); no badge
+      or logo anywhere.
 - [ ] Parts and mounts filed (`parts` shot looks right); bolt-on points
       where the real part would go.
 - [ ] Lights: day and night shots; pop-ups or special lamps both states.
 - [ ] Cubes and triangles reported against the AE86 (and the limit, once set).
-- [ ] Spin page updated; nothing in the game yet.
+- [ ] Spin page updated; nothing in the game yet. Done by script (Brandon
+      may touch it up by hand after).
 
 ## 9. What to show Brandon, and when
-- **Once per car, after the checklist passes:** the spin page (66 and 22),
+- **Once per car, after the checklist passes:** the spin page (66),
   a sheet with side, front, rear, 3/4 views, day and night, and the photo
   overlays. One short message: what was matched, what's uncertain, cubes
   and triangles.
@@ -124,5 +151,7 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
 - A batch: 3-5 similar cars (all hatchbacks, all muscle cars...); odd shapes
   (Beetle, 911, Bel Air, Willys, dragster, Pro Mod, pickups, open cars)
   get their own batch.
-- Commit early and often (spec, scripts, art in `docs/art/voxel-<car>/`);
-  update `docs/NOTES.md` and this file's lessons at the end of each car.
+- Commit early, straight to the tester branch, **one car a commit** (its
+  spec, art in `docs/art/voxel-<car>/`, its model) so any one can be reverted
+  on its own; a tool change gets its own commit. Update `docs/NOTES.md` and
+  this file's lessons at the end of each car.
