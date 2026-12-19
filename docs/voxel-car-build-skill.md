@@ -144,6 +144,37 @@ phone test in a full race before the batch moves on.
 - Note in the car's spec, in words, what each view showed (no links);
   the links go in the message to Brandon.
 
+### Photo quality, stop rules and the overlay method (Brandon, Dec 19; follow these)
+- **Good photos:** straight-on side, front and rear, shot from a distance
+  with the car filling the frame; uncropped and unedited (not
+  straightened), camera data intact where possible; a normal lens; the
+  right year and trim, stock, on flat ground. 3/4s come on top of these,
+  not instead.
+- **Bad photos:** cropped (above all off-centre or odd frames), long-lens or
+  zoomed, straightened or edited, angled views only, the wrong year or trim,
+  or modified.
+- **Stop rules:**
+  - No straight-on side, front or rear photo (or a clean drawing of that
+    view)? Stop before building and ask Brandon for photos.
+  - A cropped, edited or long-lens photo can't pass the overlay check:
+    report it unusable.
+  - Two fair fits disagree? Stop, report the check open, ask for better
+    photos.
+  - Never report a match from numbers alone: show the overlay every time.
+- **Overlay fixes, in order:**
+  1. Flat side check first: the model's side over the car's side drawing,
+     scaled to the maker's wheelbase, no camera. A miss there means the
+     model is wrong.
+  2. Set the lens from the photo's camera data (e.g. Commons file info)
+     instead of solving for it; the lens centre in the middle of an
+     uncropped frame.
+  3. Fit only good photos (the list above).
+  4. Fit 2-3 photos with one model: the same miss in the same spot means
+     the shape is wrong; misses that move mean the camera is wrong.
+  5. Sure points: all four tyres on one flat ground, hub points at the
+     wheel's face (not the tyre's middle); draw the misses as arrows on
+     every overlay.
+
 ## 7. Lessons from the AE86 (do these up front)
 1. Cross-section from a front-view drawing (`BODY_SECTION`, `TUMBLE`): the
    body's widest line and the cabin leaning in. Flat sides looked wrong.
