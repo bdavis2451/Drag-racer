@@ -54,7 +54,7 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 | 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: Brandon's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
 | 7 | day and night | night lights the headlamps' lenses (`lamps_on`, 476 cubes) |
-| 8 | cubes, triangles | round 2: **954,746 cubes (+10% on the AE86), 25,748 triangles (-18%)** (round 1: 1,107,432 / 22,474) |
+| 8 | cubes, triangles | round 3: **946,734 cubes (+9% on the AE86), 25,494 triangles (-19%)**; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
 | 9 | spin page | loads, no errors, day and night |
 | 10 | race size | reads: the louvred tails, the lamp row, fogs and plate |
 | 11 | signature details | louvred tail lamps, the aero nose with fog lamps, the hatch wing |
@@ -144,4 +144,17 @@ lens isn't why things read off: the side's bumper and roof readings stand
 (the bumpers were already reshaped to them; the roof's ~2-4 cm over Ford's
 figure stays a flag), and the 3/4s' misses are their cameras (no sure
 points high on the car) or the shape (the nose).
+
+**Round 3 (Brandon's answers, Dec 19):** (1) the nose pulled back to the
+drawing's slope: the lamp face's foot at m 4.36, its top at 4.30 (it stood
+at 4.46); the flat check now within 1.5 cm on the lamp band, and the side
+photo's lamp corner lines up; the bumper keeps Ford's length, so a ~10 cm
+ledge of bumper stands ahead of the lamps, as on the real GT. (2) Ford's
+4.562 m kept over the drawing. (3) The rear side window: the side photo
+has no lens bow (k1 -0.003) and puts the frame's rear corner at m 0.866,
+h 0.89 (glass 0.93): the model's (~0.865) matches it, so the photo wins and
+the window stays. The hatch glass: the side photo's hatch line, back-
+projected, sits within ~2-3 cm of the model's (2 cm higher near the roof,
+1-3 cm lower further down), not 5 cm low: unchanged (the drawing alone
+disagrees). **946,734 cubes (+9% on the AE86), 25,494 triangles (-19%).**
 

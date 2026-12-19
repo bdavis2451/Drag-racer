@@ -39,6 +39,9 @@ TIRE_HW = 0.112; TIRE_OUT = 0.09; RIM_R = 0.19; SPOKE_R = (0.07, 0.16)
 EXTRA_PARTS = ['spoiler']
 K = 1.017                                    # the drawing's heights to Ford's 1,323 mm roof
 def kz(T): return [(a, round(b * K, 4)) for a, b in T]
+# the nose's lamp face slopes back as the '89 hatch drawing has it, laid flat at
+# Ford's wheelbase (Brandon, Dec 19: the drawing and the side photo agree), the
+# lamps' foot at m 4.36, their top at 4.30; Ford's length kept at the bumpers.
 # the middle from the drawing; the GT's ends from photos of a '92 GT (Brandon's,
 # Dec 19: a straight side photo fitted on the wheel hubs, and a straight rear):
 # the bumpers top out at 0.597, the tail panel stands 0.10 forward of the
@@ -48,8 +51,8 @@ MID = kz([(0.30, 0.85), (0.50, 0.915), (0.55, 0.935), (0.80, 1.025), (1.00, 1.10
           (3.00, 0.935), (3.05, 0.915), (3.30, 0.895), (3.60, 0.87), (3.90, 0.84)])
 BUMP_TOP = 0.597                             # both bumpers' top (the GT's silver band: bumpers and cladding)
 PROF = [(0.0, BUMP_TOP), (0.103, BUMP_TOP), (0.11, 0.80), (0.13, 0.81)] + MID + \
-       [(4.20, 0.825), (4.30, 0.812), (4.38, 0.795), (4.42, 0.78), (4.445, 0.772), (4.455, 0.70), (4.464, 0.62),
-        (4.47, BUMP_TOP), (4.545, BUMP_TOP), (4.556, 0.585), (4.562, 0.56)]
+       [(4.20, 0.825), (4.25, 0.815), (4.278, 0.80), (4.292, 0.78), (4.303, 0.76), (4.332, 0.72), (4.346, 0.68),
+        (4.357, 0.64), (4.362, 0.62), (4.368, 0.605), (4.372, BUMP_TOP), (4.545, BUMP_TOP), (4.556, 0.585), (4.562, 0.56)]
 # the underside: the GT bumpers' bottoms (~0.30, photo) and the ground-effects rockers (0.235)
 BOT = [(0.0, 0.40), (0.012, 0.33), (0.04, 0.30), (0.60, 0.30), (0.66, 0.235), (3.90, 0.235), (3.95, 0.30),
        (4.50, 0.30), (4.54, 0.33), (4.562, 0.42)]
@@ -71,8 +74,8 @@ PLAN = [(0.0, BUMP_TOP, [(0.0, 0.0), (0.008, 0.28), (0.025, 0.42), (0.05, 0.55),
         (BUMP_TOP, 9.0, [(0.0, 0.0), (0.104, 0.0), (0.11, 0.30), (0.125, 0.40), (0.147, 0.50), (0.161, 0.62),
                          (0.172, 0.72), (0.182, 0.80), (0.22, 0.825), (0.29, 0.845), (0.40, 0.86), (0.60, 0.8775),
                          (1.20, 0.8775), (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835), (4.10, 0.83),
-                         (4.20, 0.815), (4.27, 0.79), (4.33, 0.75), (4.37, 0.70), (4.39, 0.62), (4.405, 0.50),
-                         (4.42, 0.40), (4.435, 0.25), (4.45, 0.12), (4.464, 0.0)])]   # the lamp rows bow out at the middle (side photo)
+                         (4.20, 0.815), (4.26, 0.80), (4.30, 0.775), (4.32, 0.74), (4.335, 0.69), (4.345, 0.62),
+                         (4.355, 0.50), (4.362, 0.38), (4.366, 0.25), (4.369, 0.12), (4.372, 0.0)])]   # the lamp rows bow out a little at the middle
 HOOD_HW = 0.62                               # the hood's shut lines, straight (top view)
 WING = (0.20, 0.45)                          # the GT wing's blade over the hatch (side photo: trailing edge at m 0.20, top ~1.0)
 WING_T = 0.05                                # the blade's thickness (side photo, at its tip)
@@ -149,7 +152,7 @@ TAIL = (0.64, 0.795)                         # the tail lamps (side photo 0.64-0
 CLAD = (0.475, 0.58)                         # the ground-effects band: its step line and its top joint (bumpers and doors)
 def amber_side(m, h):
     """the amber corner lamp's side: a wedge, longest at its foot (side photo: back to m 4.20)"""
-    return inside(h, LAMP_F[0], LAMP_F[1] - 0.015) and m >= 4.19 + (h - LAMP_F[0]) / (LAMP_F[1] - LAMP_F[0]) * 0.12
+    return inside(h, LAMP_F[0], LAMP_F[1] - 0.015) and m >= 4.19 + (h - LAMP_F[0]) / (LAMP_F[1] - LAMP_F[0]) * 0.08
 def slat(z):
     """the tail lamps' louvres: five slats, a cube of lens and a cube of black (the real lamp has six)"""
     return (z - col(TAIL[0] + 0.01)) % 2 == 0
@@ -298,7 +301,7 @@ def mounts():
     }
 
 WHEEL_VIEW = {'rim_r': 0.19, 'width': 0.225, 'style': 'turbine'}        # 225/60R15 on 15 x 7 turbines
-HEADS = [[4.46, 0.55, 0.69], [4.46, -0.55, 0.69]]
+HEADS = [[4.35, 0.55, 0.69], [4.35, -0.55, 0.69]]
 PAGE = {
     'title': 'Voxel Fox Mustang GT',
     'search': 'A spinnable 3D voxel model of a late-1980s American hatchback muscle car with a wing and louvred tail lamps, built from small cubes like 3D pixel art, on a showroom turntable, with paints, night lights and a phone performance test.',
@@ -307,7 +310,7 @@ PAGE = {
     'paints': [['Bright red', '#c01515'], ['Black', '#16161a'], ['Oxford white', '#f2f2ee'], ['Titanium silver', '#b8bcc2'],
                ['Deep blue', '#22356b'], ['Medium red', '#7a1424']],
     'facts': [['66', 'cubes per metre (a cube is 1.5 cm)'], ['4,562 x 1,755 x 1,323 mm', 'the real car (Ford)'],
-              ['about 955,000', 'cubes in the body'], ['about 25,700', 'triangles once flat faces merge']],
+              ['about 947,000', 'cubes in the body'], ['about 25,500', 'triangles once flat faces merge']],
     'notes': ['Shaped from Ford\'s figures and a four-view drawing (scaled to them), with the GT\'s own nose, bumpers, fog lamps, rockers, louvred tail lamps, glass, wing and turbine wheels fitted to photos of real 1989-93 GTs. Stock, no badges, a blank rear plate and no front plate.',
               'Parts shows how the car is cut for swappable parts later (the stock car is kit 0); the factory wing is its own part, and bolt-ons go on the pink mount points. Nothing here is in the game.'],
 }
