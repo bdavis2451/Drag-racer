@@ -6,7 +6,8 @@ through. Order: the skill file (done, f87b5f2), the per-car spec refactor
 cars, each shown to the owner after its checklist. Nothing goes into the game
 until he OKs each car. Rules: `docs/voxel-car-build-skill.md`.
 **Now (Dec 19):** the Fox's round 5 waits on his look; the Camaro's rough
-phase-1 pass is pushed (below), stopped for his look before the Monte.
+phase-1 pass is pushed (below), its front and rear waiting on his photos; the
+Monte's rough phase-1 pass is pushed (his go, relayed), stopped for his look.
 
 ## The AE86 rebuild (checklist 14: the baseline)
 Rebuilt through the shared builder (`tools/voxel/cars/ae86.py`): the JSON's
@@ -264,3 +265,38 @@ lamps-on, `camaro_sheet.png`). Wheel face `five` in `tools/voxel/rims.js`
   camera's overlay agrees.
 - Shapes still rough: the sides' curvature, the hood (a plain hood for
   now), the rear bumper's corners, the hatch glass's width.
+
+### Monte Carlo SS, 1983-88 (`monte`) - rough phase-1 pass (Dec 19), waiting on the owner's look
+Started on the owner's go (Dec 19, relayed: "Can you have it start on the
+monte?"), with the Fox and Camaro lessons.
+- **Maker figures (SS):** 5,141 x 1,824 x 1,394 mm, wheelbase 2,743, track
+  1,486 / 1,468 (ultimatespecs, the 1985 SS pages); ConceptCarz's 1987 page:
+  108 in wheelbase, 71.8 in wide, 54.4 in tall, the SS 202.4 in long.
+  P215/65R15 on 15 x 7 (as in `data.js`).
+- **References:** three photos of a silver 1986 SS the owner sent (straight
+  side, front 3/4, rear 3/4), scratch only, never in Git; kept until the
+  models are done (his rule).
+- **Shape:** the profile from the side photo (hubs found, 370 px/m; the photo
+  reads 4.93 m long, so the overhangs are stretched x1.0985 to the maker's
+  length; heights scaled to Chevrolet's 1,394 mm, the photo reads ~1.44 m:
+  flag). Section and plan estimated from the 3/4s (no top or front drawing:
+  flag). Sloped nose with the black grille and four lamps, parking lamps in
+  the bumper, black front spoiler, formal roof with the flat rear glass,
+  decklid spoiler lip (part `spoiler`), tail lamps with the inboard lens, a
+  blank plate, side markers, the body crease, dual chrome tips (their side
+  offset and height estimated from the rear 3/4: flag). No badges, no stripes.
+- **Wheels:** the SS's 15 in five-slot alloy, a new `slots5` face in
+  `rims.js` (0478f4e).
+- **Side overlay:** the camera fitted at a fixed 1.2 m eye height, rms 2.1
+  px (10 deg) / 3.6 (25 deg): length, wheels, doors, glass and deck land; the
+  roof sits ~3% low by keeping Chevrolet's height.
+- **Numbers:** 1,109,381 cubes (+28% on the AE86: flagged, a 5.1 m car; the
+  trunk is hollowed with the cabin, it was +50%), 83,310 wheel cubes, 22,918
+  triangles. voxcheck clean (nothing open to the sky; 706 cubes seen only in
+  the wheel openings). Spin page tested day and night, no errors.
+- **Art:** `docs/art/voxel-monte/` (spin page, packed model, .vox closed and
+  lamps on, `monte_sheet.png`).
+- **Open flags:** the photos are an '86, not an '87 (tail lamp details to
+  check); no straight front or rear photo; no top view; the height 3% under
+  the photo; the tailpipe placement; cubes +28%.
+

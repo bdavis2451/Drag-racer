@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 19 (voxel Monte, rough pass):** on the owner's go (relayed); the '83-88 SS roughed in from three photos of an '86 SS he sent (scratch only) at Chevrolet's figures: 1,109,381 cubes (+28%), 22,918 tris; a five-slot wheel face (0478f4e); side overlay good; stopped for his look. The Camaro's front and rear wait on his photos.
 - **Dec 19 (voxel Camaro, rough pass):** the owner's rules: keep reference photos in scratch until the models are done, stripes are expected (fa3439c); the '98 Z28 coupe roughed in from a side photo, two 3/4s and a small four-view drawing at GM's figures: 1,054,278 cubes, 30,774 tris; side overlay good; front/rear photos blocked by Wikimedia's rate limit; stopped for his look before the Monte.
 - **Dec 19 (voxel Fox round 5):** mirror shadows off in every viewer (e7d5239); the curve pass: plan from an overhead photo (scratch only), roof crown, rounded glass corners, windshield foot bow, hood ridge, wing ends swept; 946,998 cubes, 33,670 tris; stopped for the owner's look before the Camaro.
 - **Dec 19 (privacy):** docs-only cleanup: his name -> "the owner", the exact phone model -> "the owner's Android test phone (2021 mid-range)", a time-zone stamp dropped; `docs/PRIVACY.md` (the rule, the check), pointed to from CLAUDE.md and the build skill. History not rewritten.
