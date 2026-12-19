@@ -24,7 +24,7 @@ the changelog the tester's notes. The step-by-step log of past work is
   (Brandon's playtest fixes), 606 (build number), 605 (the skies), 604 (test
   race), the voxel AE86 play test (every 3D car is the voxel AE86, 66 per
   metre near, 22 far). Docs-only commits since (Dec 18).
-- **Built Dec 19 (owner, via Duet): Test race on the autopilot** (`test-race.md`):
+- **Live Dec 19 (build 615, 82bc143, CI green; owner, via Duet): Test race on the autopilot** (`test-race.md`; the 3D tests near it re-run, not the full run):
   the pick box's Driver row (You / Autopilot); Autopilot drives your car the
   whole race with the game's autopilot (`D.autopilot`, as the tests'
   `D.debugAuto`), the dash says AUTOPILOT, Again keeps it. For a phone heat
@@ -147,8 +147,9 @@ the changelog the tester's notes. The step-by-step log of past work is
   device, save: Restore save loads it).
 - Preview bundle: `python3 tools/bundle_web.py <out.html> --fragment`,
   then `tools/tests/bundlecheck.js` and `tools/tests/drive/bundle_drive2.js`.
-- Context window: the owner sets it with `/autocompact 1000k` (Dec 2: set
-  to 1M; it had been 400k, summarized at ~367k).
+- Context window: the owner sets it with `/autocompact <size>` (a command
+  only they can type). Dec 2: 1M. Dec 19: asked for 400k (planning and docs
+  moved to the Duet chat; this session holds the code side).
 
 ## Code map (the parts touched most)
 - `DR.Game` = G (`game.js`; save in `G.state`, settings in
