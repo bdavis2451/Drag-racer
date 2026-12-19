@@ -269,6 +269,16 @@ phone test in a full race before the batch moves on.
   and model as one commit and update `docs/NOTES.md` and section 7's
   lessons. One short message: what was matched, what's uncertain, cubes
   and triangles.
+- **Every round ends with a pushed picture sheet (the owner, Dec 19).**
+  Whenever a round is done, push the car's sheet,
+  `docs/art/voxel-<car>/<car>_sheet.png`, before reporting. Keep one sheet
+  per car and replace it each round. Name it in the report with the commit
+  hash. It must show at least the front 3/4, rear 3/4, side, front and rear
+  views (top and night views welcome). Render it with `shoot.js` from the
+  model the round actually built (the packed json/.vox from `build_m.py`),
+  never a preview or an older build. The sheet must show the same state the
+  report describes: it gets opened and compared with the report and the
+  real photos before anything goes to the owner.
 - **Ask before:** a reference gap (never guess), anything beyond the plan,
   putting cars into the game (the game shows the AE86 for every car today;
   a car-by-car model list is its own plan).
