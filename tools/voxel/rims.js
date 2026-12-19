@@ -53,4 +53,27 @@
     for (k = 0; k < 5; k++) { var b = k / 5 * Math.PI * 2 - Math.PI / 2 + Math.PI / 5; g.beginPath(); g.arc(R + Math.cos(b) * 27, R + Math.sin(b) * 27, 6, 0, 7); g.fill(); }
     hub(g, R, 15, '#9a9da3');
   };
+  // 'slots5': the 1983-88 Monte Carlo SS's 15 in cast alloy (the owner's side
+  // photo): a flat silver face with five dark trapezoid windows, a machined
+  // lip, a small centre cap inside five lug nuts
+  root.RIMS.slots5 = function (g, R) {
+    base(g, R, '#c3c6cb', '#a7abb1');
+    var k, t;
+    g.fillStyle = '#17181b';
+    for (k = 0; k < 5; k++) {
+      var a = k / 5 * Math.PI * 2 - Math.PI / 2 + Math.PI / 5;
+      g.beginPath();
+      g.moveTo(R + Math.cos(a - 0.30) * 62, R + Math.sin(a - 0.30) * 62);
+      g.lineTo(R + Math.cos(a - 0.36) * 100, R + Math.sin(a - 0.36) * 100);
+      g.lineTo(R + Math.cos(a + 0.36) * 100, R + Math.sin(a + 0.36) * 100);
+      g.lineTo(R + Math.cos(a + 0.30) * 62, R + Math.sin(a + 0.30) * 62);
+      g.closePath(); g.fill();
+    }
+    lip(g, R, '#e0e2e5', 16);
+    g.strokeStyle = '#8d9096'; g.lineWidth = 2; g.beginPath(); g.arc(R, R, R - 17, 0, 7); g.stroke();
+    hub(g, R, 40, '#b6b9be');
+    g.fillStyle = '#54575d';
+    for (k = 0; k < 5; k++) { var b = k / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.arc(R + Math.cos(b) * 28, R + Math.sin(b) * 28, 5, 0, 7); g.fill(); }
+    hub(g, R, 16, '#d0d3d7');
+  };
 })(typeof window !== 'undefined' ? window : global);
