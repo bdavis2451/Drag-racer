@@ -120,9 +120,14 @@ phone test in a full race before the batch moves on.
   showed. Photo links go in the message to the owner, never the repo.
 - **One exception, the scratch folder:** a reference photo or drawing may
   be downloaded to the session's scratch folder only for the `camfit.py`
-  overlay check (fitting the camera and laying the render over it); delete
-  it after the check. Never commit, upload or share it; the overlays are
-  shown to the owner, never committed.
+  overlay check (fitting the camera and laying the render over it). Never
+  commit, upload or share it; the overlays are shown to the owner, never
+  committed. **Keep the photos in scratch until the models are done (the
+  owner, Dec 19):** they serve later rounds and checks; delete them only
+  when the batch's cars are finished (a new container loses them anyway).
+- **Stripes are expected (the owner, Dec 19):** cubes show vertical
+  stripes, likely many. Don't fight striping for its own sake; fix a
+  stripe only where it comes from a wrong shape.
 - **US car first:** build the US-market car (bumpers, lamps, markers,
   mirrors as sold in the US). Other markets' versions are later visual mods.
 - **Right car:** the exact year, generation and trim the game's car is
