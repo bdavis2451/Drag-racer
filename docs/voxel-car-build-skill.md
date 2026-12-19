@@ -167,9 +167,12 @@ phone test in a full race before the batch moves on.
    voxcheck finds it (the cabin's air stops being sealed).
 11. Faces stepping sideways inside a lamp take the lamp's colour too, or
    paint specks show in the lens (`side_col` passes them to `front_col`).
-12. For `camfit.py` pick uncropped photos at a normal focal length; a
-   cropped or long-lens photo won't fit (the fit runs off to a flat view).
-   Compare outlines, not numbers alone: trace the model's edge on the photo.
+12. Match each photo's own camera (Brandon, Dec 19): a cropped or
+   long-lens photo won't fit a centred camera, so give `camfit.py`
+   `"shift": true`. It tries a range of lenses and lets the lens centre sit
+   off the picture's centre (the crop); `shoot.js` renders the same window
+   (`shift` in the view). Compare outlines, not numbers alone: trace the
+   model's edge on the photo.
 
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.
