@@ -9,74 +9,32 @@ the changelog the tester's notes. The step-by-step log of past work is
 `docs/archive/notes-log.md`.
 
 ## Where we are (replace, don't append; log each step in the archive)
-**Updated Dec 16.**
-- **Live for the tester** (https://bdavis2451.github.io/Drag-racer/, chat
-  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v216 = build 610):
-  **build 610 (07a9173, Dec 16, tag build-610, CI green): maps phases B and
-  C, the surfaces (rubber reworked: many cars) and the landmarks on every
-  track**; build 609 (the launch, the canyon, neon); **build
-  608 (3824a6d, Dec 16): Brandon's playtest fixes**; **build 606: the build number
-  on the title screen, tag build-606**;
-  **the skies (build 605)**; **the test race button (build 604)**; **the voxel
-  cars play test (c550a21, Dec 15, CI green): every car in a 3D race is the
-  voxel AE86**;
-  Ray's builds (5da890a, Dec 12); the tune and the bolt-ons, the import
-  engines (de57548 + 6ec33e6); the LS3 / LS7 / Coyote parts check (976c126);
-  the circuit skill curve (3b6e979). CI green on all.
-- **Shipped Dec 13 (4a394dc, CI green, chat copy v211):** how the AI launches on the street
-  (`docs/features/street-launch.md`; owner: revs + soft start, accept the
-  harder class 5-6 street nights and recheck them in the balance
-  run-throughs, hide the cost in loading). Full run clean (79 lines),
-  snapshot identical. The docs were organized first (703416e).
-- **Art talk (Dec 14-15): the voxel car look.** The owner loves a voxel-car
-  game's cars. Test car: the AE86 (pop-up Trueno: **use Trueno references,
-  not the Levin's nose**), spin page https://claude.ai/artifact/CcfNbL9DxDeY6vgwMNWQX8
-  (v12), files `docs/art/voxel-test/`, scripts `tools/voxel/` (`build_m.py`:
-  rules in metres, any cube size). Rounds 1-9 in `car-art-plan.md`; the owner
-  likes the hood (leave it). Round 10 (Dec 15, after "v9 looks worse, match
-  the photos"): cameras fitted to two Commons photos of a 1983 GT-APEX
-  (`camfit.py`) and the model laid over them; the cabin now leans in per
-  Toyota's front-view drawing; the factory tail (no spoiler, lamps in a
-  black garnish, white bumper over black). **Cube size: the other game is
-  ~66 per metre, not ~44** (my first count was wrong); the owner: "I like
-  the 66, looks so much better." 66 = ~26,000 triangles; phone test at 66
-  is the owner's to run. Listing photos: we used none (BaT's terms forbid
-  tools; C&B, Goo-net block scripts); the owner can send screenshots.
-  **Swappable parts (owner's yes, Dec 15):** every cube filed under a part
-  (bumpers, skirts, hood, head/tail lights, mirrors, tip; the rest is the
-  body, "kit 0" as in NFSU2), mount points for bolt-ons, each part its own
-  object in the .vox (the 66 now has one); spin page v11 has Car / Parts.
-  No new parts yet. Owner: 60 fps at 66 with 12 cars. Round 12 (v12):
-  curved sides and flared arch lips from Toyota's drawing, the hood part on
-  straight shut lines. **Play test (owner's picks: all 10 cars as voxel
-  AE86s, glossy, a far-car switch, on for everyone in this build): built,
-  every car in a 3D race is the voxel AE86, a frames-a-second readout on the
-  race screen** (`docs/features/voxel-playtest.md`; car files in
-  `www/models/`, updated by rebuilding, no code change). **Owner (Dec 15):
-  60 fps in races.** Done: the 86's A and C pillars (holes in the shell at 66,
-  fixed; spin page v13, the game's car file). Done: a quick
-  look at rivals "bouncing a bit while racing ... rubberbanding kind of"
-  (measured: rivals drive as smoothly as your car; waiting on the owner's
-  video). **3D maps polish (`docs/features/maps-polish.md`): the owner picked
-  everything (A backgrounds, B surfaces, C landmarks), backgrounds first;
-  phase A is being built** (a new `www/js/drive3dsky.js`). **Test race button (Dec 15, `test-race.md`): live** (4d1466d, CI green;
-  title screen + circuit track screen; track, 6/10/12 cars, 1-5 laps picked
-  each time; nothing counted). **Maps phase A (the skies): live** (ef72a6a = build 605, pushed early at the
-  owner's ask; the full run after it was clean, 82 lines). **Build numbers
-  (Dec 16, `dev-helpers.md`): the title screen shows BUILD <n>, the publish
-  workflow tags each published build `build-<n>`.** **Build 609 live (Dec 16: the launch tie-in, Canyon Run as a mountain road,
-  downtown's neon; Brandon: the canyon "looks so much better"). Maps phase B
-  (surfaces: pixel asphalt, rubber, mown grass, gravel traps, the airfield
-  toned down; `maps-polish.md`) built.** Brandon (Dec 16, on the surfaces
-  screenshots): the corner rubber "looks like marks from just one car instead
-  of rubber laid down by many cars" (reworked: a worn band + many faint tyre
-  lines) and **go ahead with phase C, the landmarks: built**
-  (`drive3dlandmarks.js`, all five tracks; the canyon got a low scree shelf
-  at the cliff's foot so its boulders have somewhere to lie; test
-  `web85_landmarks`). B + C shipped together as build 610; screenshots sent to Brandon's chat (https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Full run clean (85 lines, snapshot identical); then three fixes copied in (Pixel Raceway's writing canvas 512 wide, the water tanks on the front row, the billboards' faces wider) and the 3D group re-run. The bouncing video is on hold. The Monte
-  after. **Do a car batch in a
-  fresh session:** the context re-read at every step is most of the cost.
-  Nothing in the game.
+**Updated Dec 19.**
+- **Who works where (Dec 19):** planning and docs live in Brandon's Claude
+  Duet chat; this session holds the code side (build, test, ship). Requests
+  arrive as cross-session messages (the user's own words relayed with their
+  Allow): reply with `send_message` to the sender's session id.
+- **Live for the tester** (https://bdavis2451.github.io/Drag-racer/; chat
+  copy https://claude.ai/artifact/EYZ1waWG2ZfxtWGcqWL9zU, v216 = build 610;
+  each published build is tagged `build-<n>` by CI): build 610 (07a9173,
+  Dec 16): maps phases B + C (surfaces, rubber laid by many cars,
+  landmarks on every track; `maps-polish.md`; screenshots
+  https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Before it: 609 (the
+  launch tie-in, Canyon Run as a mountain road, downtown's neon), 608
+  (Brandon's playtest fixes), 606 (build number), 605 (the skies), 604 (test
+  race), the voxel AE86 play test (every 3D car is the voxel AE86, 66 per
+  metre near, 22 far). Docs-only commits since (Dec 18).
+- **Built Dec 19 (owner, via Duet): Test race on the autopilot** (`test-race.md`):
+  the pick box's Driver row (You / Autopilot); Autopilot drives your car the
+  whole race with the game's autopilot (`D.autopilot`, as the tests'
+  `D.debugAuto`), the dash says AUTOPILOT, Again keeps it. For a phone heat
+  test with the whole field and no one at the controls. Test
+  `web86_testauto`. Waiting on Brandon: his look at 610 on the phone (the
+  canyon's scree shelf: keep or drop), the bouncing video (on hold).
+- **Voxel art so far** (history: `car-art-plan.md`, AE86 rounds 1-13): the
+  AE86 (pop-up Trueno references, not the Levin's nose; Brandon likes the
+  hood: leave it) is the only car built; the next car picked was the Monte
+  (Dec 15), when Brandon gives the go. Older history: `archive/notes-log.md`.
 - **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). Brandon's answers (Dec 18) are at its top: 66 per metre only, stock bodies only (mount points and the parts framework, no kits or wings until after the phase 3 polish), bolt-ons per car and much later, no badges or logos (real names for now), script finishing, one revertable commit per car straight to the tester branch, retest the cube limit as cars grow. No car started; the per-car limit waits on the next phone test, with different car models (not copies of one car). Voxel models are for the current 45 cars only; the 30-car list (`new-cars.md`) isn't final (Brandon is reworking the car list). Reference photos: building only, never in the game; when a site blocks tools, Brandon sends screenshots if the photos can legally be used as reference. Ghost duels: cut (Dec 18).
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**

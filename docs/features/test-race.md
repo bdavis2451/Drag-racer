@@ -83,3 +83,18 @@ aren't touched).
   the results, Again, Exit, the circuit screen's button on its track, the
   sizes 6/10/12, a dragster refused; the save (money, races, history, tires,
   the clock, the stored save) identical before and after.
+
+## The autopilot (owner, Dec 19, via the Duet chat)
+"Add an autopilot option to Test race, so the player's car drives itself the
+whole race using the game's existing autopilot ... a phone heat test can run
+a full race with the whole field, no one at the controls."
+- The pick box has a Driver row: **You** (as before) or **Autopilot**
+  (remembered for the session like the other picks; Again keeps it).
+- Autopilot: `race.auto`; `drive3d.js start()` `autoOn()` (the race's flag or
+  the tests' `D.debugAuto`) feeds `D.autopilot` every physics step, holds the
+  launch zone on the grid (a clean start), shifts with the automatic box
+  whatever Settings say; the dash's aid line says AUTOPILOT. Nothing else
+  changes: the field, the laps, the results box (nothing counted).
+- Test: `tools/tests/drive/web86_testauto.js` (in the full run): a 12-car
+  race at Pixel Raceway with no input to the flag, AUTOPILOT on the dash,
+  Again still on the autopilot; Driver: You makes no progress with no input.

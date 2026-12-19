@@ -2,6 +2,15 @@
 
 Short notes for testing, newest first. November's notes: `docs/archive/changelog-2026-11.md`.
 
+## Test race on the autopilot
+
+- **Test race has a Driver choice:** You, or **Autopilot**. On Autopilot your
+  car drives itself the whole race (the dash says AUTOPILOT), so a phone can
+  run a full race with the whole field and nobody at the controls.
+- **Try:** Test race, 12 cars, 3-5 laps, Autopilot, and let it run (a heat
+  test: watch the frame rate and whether the phone gets hot). **Look out
+  for:** the car not getting off the line, or stopping anywhere.
+
 ## Landmarks on every track, and track surfaces
 
 - **Pixel Raceway:** a roof on the grandstand, sponsor boards along the

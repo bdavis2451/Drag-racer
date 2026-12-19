@@ -760,14 +760,14 @@
   // (owner, Dec 15: docs/features/test-race.md) a test race: the pick box
   // (track, cars on the grid, laps), then the race (team.js T.testRace).
   // Counts for nothing. at: the track to start on (the circuit screen's)
-  var testPick = { tid: null, cars: 6, laps: null };
+  var testPick = { tid: null, cars: 6, laps: null, auto: false };
   D.TEST_TRACKS = ['pixel', 'airfield', 'highway', 'canyon', 'downtown'];
   D.testRace = function (inst, at) {
     inst = inst || G.car();
     if (!inst) return UI.toast('Pick a car first');
     if (DR.CARS[inst.carId].cat === 'Pro') return UI.toast('Dragsters and Pro Mods don\'t turn: pick another car in My Cars');
     var T = DR.Team, tids = D.TEST_TRACKS.filter(function (t) { return DR.TRACKS[t]; });
-    var pk = { tid: at && DR.TRACKS[at] ? at : testPick.tid || tids[0], cars: testPick.cars, laps: testPick.laps };
+    var pk = { tid: at && DR.TRACKS[at] ? at : testPick.tid || tids[0], cars: testPick.cars, laps: testPick.laps, auto: testPick.auto };
     var cls = T.testClass(inst), dd = T.diff(), close0, body = h('div', { class: 'col', style: { gap: '6px' } });
     function lapsOf() { return pk.laps || T.lapsAt(cls, pk.tid); }
     function row(label, items) { return h('div', { class: 'col', style: { gap: '3px' } }, h('div', { class: 'gsmall dim' }, label), h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } }, items)); }
@@ -777,17 +777,20 @@
       body.appendChild(row('Track', tids.map(function (t) { return chipB(DR.TRACKS[t].name + (DR.TRACKS[t].theme ? ' (night)' : ''), pk.tid === t, function () { pk.tid = t; }); })));
       body.appendChild(row('Cars on the grid', [6, 10, 12].map(function (n) { return chipB(String(n), pk.cars === n, function () { pk.cars = n; }); })));
       body.appendChild(row('Laps', [1, 2, 3, 4, 5].map(function (n) { return chipB(String(n), lapsOf() === n, function () { pk.laps = n; }); })));
+      // (owner, Dec 19) Autopilot: your car drives itself the whole race
+      body.appendChild(row('Driver', [chipB('You', !pk.auto, function () { pk.auto = false; }), chipB('Autopilot', pk.auto, function () { pk.auto = true; })]));
     }
     render();
     // (the buttons first, so they show without scrolling on a phone)
     close0 = UI.modal([h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, h('div', { class: 'pix acc grow' }, 'TEST RACE'),
         UI.btn('Cancel', function () { close0(); }, 'small'),
         UI.btn('Race ▶', function () {
-          testPick.tid = pk.tid; testPick.cars = pk.cars; testPick.laps = pk.laps;
+          testPick.tid = pk.tid; testPick.cars = pk.cars; testPick.laps = pk.laps; testPick.auto = pk.auto;
           var res = T.testRace(inst, pk.tid, pk.cars, lapsOf());
           if (res.msg) return UI.toast(res.msg);
           close0();
-          res.race.again = function () { var c = G.state.cars.filter(function (x) { return x.uid === inst.uid; })[0] || inst, r2 = T.testRace(c, pk.tid, pk.cars, lapsOf()); if (r2.race) { r2.race.again = res.race.again; D.race(r2.race); } };
+          res.race.auto = pk.auto;
+          res.race.again = function () { var c = G.state.cars.filter(function (x) { return x.uid === inst.uid; })[0] || inst, r2 = T.testRace(c, pk.tid, pk.cars, lapsOf()); if (r2.race) { r2.race.auto = pk.auto; r2.race.again = res.race.again; D.race(r2.race); } };
           D.race(res.race);
         }, 'small go')),
       h('div', { class: 'gsmall' }, 'Your ' + DR.CARS[inst.carId].name + ' against ' + cls.name + ' rivals at ' + dd.name + '. Counts for nothing: no entry fee, no prize, no tire wear, nothing saved.'),
@@ -834,6 +837,10 @@
     // rolling start against the quickest lap in the field (the target: the
     // quickest regular sits a Hot Lap out, team.js)
     var hot = !!(race && race.hot), hotT = null, watch = !!(race && race.watch);
+    // (owner, Dec 19) a test race on the autopilot: your car drives itself
+    // the whole race (D.autopilot, as the tests' D.debugAuto), for a phone
+    // heat test with the whole field and no one at the controls
+    function autoOn() { return !!(D.debugAuto || (race && race.auto)); }
     if (race) {
       race.field.forEach(function (e, fi) {
         // you (your team-mate's car, in a team race, drives as a rival does;
@@ -946,7 +953,7 @@
       var st = run.st, idle = S.idle || 900, red = S.red || 6500, span = red - idle;
       // (with Auto-gas, and the tests' autopilot, the revs sit in the middle
       // of the launch zone: a clean start)
-      if (D.debugAuto || cfg().autoGas) { var zd = launchZone(); thr = ((zd.lo + zd.hi) / 2 - idle) / (span * 1.05); }
+      if (autoOn() || cfg().autoGas) { var zd = launchZone(); thr = ((zd.lo + zd.hi) / 2 - idle) / (span * 1.05); }
       var tgt = idle + clamp(thr, 0, 1) * span * 1.05, rate = thr > 0.05 ? span * (1.2 + 1.8 * thr) : span * 1.1;
       st.rpm = clamp((st.rpm || idle) + clamp(tgt - (st.rpm || idle), -rate * dt, rate * dt), idle, red);
       if (thr > 0.9 && st.rpm >= red - 40) st.rpm = red - 60 - Math.random() * 240;
@@ -1276,7 +1283,7 @@
     var apMem = {}, padRewind = false;
     function inputs() {
       var s = cfg(), steer = 0, thr = 0, brk = 0;
-      if (D.debugAuto) { apMem.pace = D.debugPace || 1; if (D.debugAp) { apMem.cornerK = D.debugAp.cornerK; apMem.kb = D.debugAp.kb; } return D.autopilot(run, gh, apMem); }   // (tests: D.debugPace / D.debugAp set its pace and margins)
+      if (autoOn()) { apMem.pace = D.debugPace || 1; if (D.debugAp) { apMem.cornerK = D.debugAp.cornerK; apMem.kb = D.debugAp.kb; } return D.autopilot(run, gh, apMem); }   // (tests: D.debugPace / D.debugAp set its pace and margins)
       var L = held.left || keys.arrowleft || keys.a, Rr = held.right || keys.arrowright || keys.d;
       steer = (L ? 1 : 0) - (Rr ? 1 : 0);
       var analog = false;
@@ -1588,7 +1595,7 @@
         hMsg.textContent = '◀◀ REWIND ' + (hist.length / 30).toFixed(1) + ' s'; hMsg.className = 'drvmsg show'; msgT = 0.3;
       } else if (!paused) {
         if (rewinding) { rewinding = false; last = now; }
-        var inp = inputs(), as = { steer: s.steerHelp, abs: s.abs, tc: s.tc, auto: s.auto };
+        var inp = inputs(), as = { steer: s.steerHelp, abs: s.abs, tc: s.tc, auto: s.auto || autoOn() };   // (the autopilot shifts with the automatic box)
         if (race && phase === 'grid') {
           // the start lights: everyone waits on the grid
           count -= dt * (D.debugSpeed || 1);
@@ -1605,7 +1612,7 @@
           if (++nStep > budget) { acc = 0; break; }
           inp.shift = shiftReq; shiftReq = 0;
           if (run.st.pitPh) yourPitStep();
-          else if (youDriving()) D.step(run, D.debugAuto ? Object.assign(inputs(), { shift: inp.shift }) : inp, as, D.DT);   // (tests' autopilot: fresh every step, as the co-driver's, whatever the frame rate)
+          else if (youDriving()) D.step(run, autoOn() ? Object.assign(inputs(), { shift: inp.shift }) : inp, as, D.DT);   // (tests' autopilot: fresh every step, as the co-driver's, whatever the frame rate)
           else {
             if (run.nos) run.nos.armed = false;
             if (me && phase === 'race') {
@@ -1819,6 +1826,7 @@
       var aids = [];
       if (st.tcCut > 0.05) aids.push('TC'); if (st.esc > 0.05) aids.push('STAB');
       if (st.lockF || st.lockR) aids.push('LOCK'); if (st.spinD > 0.1) aids.push('SPIN');
+      if (race && race.auto) aids.push('AUTOPILOT');
       if (st.surfF === 2 || st.surfR === 2) {
         // (Pixel Raceway's gravel traps: drive3dsurface.js)
         var gvl = D.gravelOf && geo.sides && geo.sides.off === 'GRASS' ? D.gravelOf(geo)[st.idx] : 0;
