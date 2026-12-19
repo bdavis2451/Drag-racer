@@ -1,9 +1,10 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Voxel AE86</title>
+<html><head><meta charset="utf-8"><title>Voxel car</title>
 <style>html,body{margin:0;background:#101216;overflow:hidden}canvas{display:block}</style>
 </head><body>
 <script src="three.min.js"></script>
 <script src="mesher.js"></script>
+<script src="rims.js"></script>
 <script>
 // A showroom for the voxel test car: corner-shadowed cubes, glossy paint,
 // round wheels. window.shot(view) sets a camera; window.paint(hex) repaints.
@@ -132,7 +133,8 @@ function build(extraWheels) {
 // round wheels: a lathed tire and a textured rim face
 function rimTexture() {
   var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
-  var R = 128;
+  var R = 128, st = (M.wheel && M.wheel.style) || 'ae86';
+  if (window.RIMS && RIMS[st]) { RIMS[st](g, R); var t0 = new THREE.CanvasTexture(c); t0.colorSpace = THREE.SRGBColorSpace; t0.anisotropy = 8; return t0; }
   var gr = g.createRadialGradient(R, R, 10, R, R, R); gr.addColorStop(0, '#e4e6ea'); gr.addColorStop(1, '#9ea2a8');
   g.fillStyle = gr; g.beginPath(); g.arc(R, R, R, 0, 7); g.fill();
   g.fillStyle = '#16171a';
@@ -147,7 +149,7 @@ function rimTexture() {
 var RIMTEX;
 function addWheels(cx, cy) {
   RIMTEX = RIMTEX || rimTexture();
-  var R = M.wz, Rr = 0.178 * M.vpm, Wd = 0.185 * M.vpm;
+  var R = M.wz, Rr = ((M.wheel && M.wheel.rim_r) || 0.178) * M.vpm, Wd = ((M.wheel && M.wheel.width) || 0.185) * M.vpm;
   // tire cross-section (radius, across), lathed round the axle
   var pr = [], hw = Wd / 2;
   pr.push(new THREE.Vector2(Rr, -hw * 0.92));
@@ -198,7 +200,12 @@ window.setNight = function (on) {
     if (KIND[n] === 'lamp') m.emissiveIntensity = on ? (n === 'head' ? 3.0 : n === 'lens' ? 0.05 : n === 'red' ? 1.6 : n === 'smoked' ? 0.6 : n === 'amber' ? 0.5 : 0.4) : (n === 'smoked' || n === 'lens' ? 0.05 : 0.18);
   });
   beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
-  if (on) [-1, 1].forEach(function (s) {
+  if (on && M.heads) M.heads.forEach(function (hp) {          // the car's own lamps (metres: from the rear, left +, up)
+    var k = 22, b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2), x0 = k * (hp[0] - M.nx / M.vpm / 2);
+    b.position.set(x0 + 2, k * hp[2], -k * hp[1]); b.target.position.set(x0 + 36, 0, -k * hp[1] * 1.2);
+    scene.add(b); scene.add(b.target); beams.push(b);
+  });
+  else if (on) [-1, 1].forEach(function (s) {
     var b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2);
     b.position.set(92 - M.nx / 2, 17, -(s * 12.5)); b.target.position.set(88 - M.nx / 2 + 34, 0, -(s * 15));
     scene.add(b); scene.add(b.target); beams.push(b);

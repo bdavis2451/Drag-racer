@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voxel line-up</title>
+<style>html,body{margin:0;background:#1a1d24;overflow:hidden}canvas{display:block}</style></head><body>
+<script src="three.min.js"></script><script src="mesher.js"></script>
+<script>
+// The scale check: several builder models (?m=a.json,b.json) side by side at
+// their real sizes (every car at 66 cubes per metre is drawn at 22 units a
+// metre), centred on their wheelbases' middles. window.shot(view) as view.html.
+var W = innerWidth, H = innerHeight, renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+var scene = new THREE.Scene(); scene.background = new THREE.Color('#1a1d24');
+scene.add(new THREE.HemisphereLight(0xdfe6f0, 0x2a2b30, 1.3));
+var sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(60, 120, 90); scene.add(sun);
+var grid = new THREE.GridHelper(400, 40, 0x555a66, 0x30343c); scene.add(grid);        // 1 m squares (22 units)
+grid.scale.set(1.1, 1, 1.1);
+var AOK = [0.42, 0.62, 0.82, 1.0], LAMP = { red: 1, amber: 1, clear: 1, head: 1, smoked: 1, lens: 1 };
+function add(M, zoff, paint) {
+  var g0 = new THREE.Group(), r = VoxMesh.mesh({ nx: M.nx, ny: M.ny, nz: M.nz, vox: M.vox }, { glass: { 5: 1 } });
+  var mid = (M.wheels[0] + M.wheels[1]) / 2;
+  Object.keys(r.groups).forEach(function (ci) {
+    var g = r.groups[ci], n = g.pos.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      pos[i * 3] = g.pos[i * 3] - mid; pos[i * 3 + 1] = g.pos[i * 3 + 2]; pos[i * 3 + 2] = -(g.pos[i * 3 + 1] - M.c);
+      nor[i * 3] = g.nor[i * 3]; nor[i * 3 + 1] = g.nor[i * 3 + 2]; nor[i * 3 + 2] = -g.nor[i * 3 + 1];
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = AOK[g.ao[i]];
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(g.idx);
+    var name = M.names[ci], c = new THREE.Color(name === 'paint' ? paint : '#' + M.pal[ci]);
+    var m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, vertexColors: true, transparent: name === 'glass', opacity: name === 'glass' ? 0.7 : 1,
+      emissive: LAMP[name] ? c : 0x000000, emissiveIntensity: 0.2 });
+    g0.add(new THREE.Mesh(geo, m));
+  });
+  var R = M.wz, tw = 2 * (M.wheel ? M.wheel.width : 0.185) * M.vpm / 2;
+  M.wheels.forEach(function (xc) { [-1, 1].forEach(function (s) {
+    var t = new THREE.Mesh(new THREE.CylinderGeometry(R, R, tw, 32), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.9 }));
+    t.rotation.x = Math.PI / 2; t.position.set(xc - mid, R, -(s * M.track)); g0.add(t);
+  }); });
+  g0.scale.setScalar(22 / M.vpm); g0.position.z = zoff; scene.add(g0);
+}
+var cam = new THREE.PerspectiveCamera(30, W / H, 1, 4000);
+window.shot = function (v) {
+  if (v.ortho) { var h = v.ortho, o = new THREE.OrthographicCamera(-h * W / H, h * W / H, h, -h, -2000, 2000); o.position.set(v.pos[0], v.pos[1], v.pos[2]); o.lookAt(v.at[0], v.at[1], v.at[2]); renderer.render(scene, o); return; }
+  cam.fov = v.fov || 30; cam.updateProjectionMatrix(); cam.position.set(v.pos[0], v.pos[1], v.pos[2]); cam.lookAt(v.at[0], v.at[1], v.at[2]); renderer.render(scene, cam);
+};
+var q = new URLSearchParams(location.search), files = (q.get('m') || '').split(','), paints = (q.get('p') || '').split(',');
+Promise.all(files.map(function (f) { return fetch(f).then(function (r) { return r.json(); }); })).then(function (ms) {
+  if (q.get('row') === 'x') {         // nose to tail in a row, 0.8 m apart (for the side view)
+    var L = ms.map(function (M) { return M.nx / M.vpm * 22; }), tot = L.reduce(function (a, b) { return a + b; }, 0) + 0.8 * 22 * (ms.length - 1), x = -tot / 2;
+    ms.forEach(function (M, i) { add(M, 0, '#' + (paints[i] || 'b9bdc4')); var g = scene.children[scene.children.length - 1];
+      g.position.x = x + ((M.wheels[0] + M.wheels[1]) / 2) * 22 / M.vpm; x += L[i] + 0.8 * 22; });
+  } else ms.forEach(function (M, i) { add(M, (i - (ms.length - 1) / 2) * 2.4 * 22, '#' + (paints[i] || 'b9bdc4')); });
+  window.stats = { tris: 0 }; window.ready = true;
+});
+</script></body></html>

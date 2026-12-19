@@ -20,6 +20,13 @@ const VIEWS = {
   likebig1: { size: [1280, 947], pos: [-111.7, 34.7, -29.3], at: [1661.0, -209.8, 772.8], fov: 31.7 },
   likebig2: { size: [1280, 960], pos: [-82.6, 31.3, 33.0], at: [40.8, -8.3, -41.3], fov: 36.2 },
   cabin: { size: [1200, 800], pos: [30, 52, -62], at: [-2, 16, 0], fov: 30 },
+  // race size (checklist 10): a rival car as big as it is on a phone in a race, ~6 car lengths ahead
+  race34: { size: [220, 140], pos: [-150, 40, 110], at: [0, 12, 0], fov: 27 },
+  racerear: { size: [220, 140], pos: [-260, 34, 30], at: [0, 12, 0], fov: 20 },
+  racefront: { size: [220, 140], pos: [260, 30, -30], at: [0, 12, 0], fov: 20 },
+  // the line-up (checklist 13; PAGE=lineup.html MODEL=a.json,b.json): side by side at real size
+  lineside: { size: [1600, 560], ortho: 62, pos: [0, 60, 600], at: [0, 34, 0] },
+  line34: { size: [1600, 900], pos: [330, 150, 360], at: [0, 10, 0], fov: 34 },
 };
 (async () => {
   if (process.env.VX) Object.assign(VIEWS, JSON.parse(process.env.VX));
@@ -30,7 +37,7 @@ const VIEWS = {
     const page = await browser.newPage({ viewport: { width: v.size[0], height: v.size[1] }, deviceScaleFactor: 1 });
     page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
     page.on('pageerror', e => console.log('pageerror:', e.message));
-    await page.goto('http://localhost:8271/view.html' + (process.env.MODEL ? '?m=' + process.env.MODEL : ''));
+    await page.goto('http://localhost:8271/' + (process.env.PAGE || 'view.html') + (process.env.MODEL ? '?m=' + process.env.MODEL : '') + (process.env.PAINTS ? '&p=' + process.env.PAINTS : '') + (process.env.ROW ? '&row=x' : ''));
     await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
     if (wheels) await page.evaluate(() => window.cubeWheels(true));
     if (flags.includes('night')) await page.evaluate(() => window.setNight(true));

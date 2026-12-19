@@ -1,4 +1,24 @@
-# Voxel car test (Dec 15; art test only, nothing in the game)
+# Voxel cars (Dec 15 test; per-car specs from Dec 19)
+
+**Since Dec 19 one shared builder builds every car from its spec:**
+`python3 build_m.py <car> 66` reads `cars/<car>.py` (the car's size, wheels,
+profile, cross-section, glass, lamps, bands, part cuts and mount points, plus
+its rules as hooks: see the top of `build_m.py`) and writes `<car>_m66.json`,
+`<car>_66.vox` (and the lamps-on / lights-up copy if the car has one).
+Checks: `python3 voxcheck.py <car> 66` (the .vox files read back cube for
+cube, and holes: no inside cube reachable from outside but through glass,
+none open to the sky; the floor's ends seen inside the wheel openings are
+listed apart). Pictures: `shoot.js` (views `race34`, `racerear`, `racefront`
+at race size; `PAGE=lineup.html ROW=1 MODEL=a.json,b.json` with `lineside`,
+or without `ROW` with `line34`, for the scale line-up), `sheet.py` lays shots
+on one sheet. Spin page: `pack.py <car>_m66.json <car>_66.json` then
+`python3 spin_page.py <car> <car>-spin.html` (its words come from `PAGE` in
+the spec, the wheel faces from `rims.js`). New cars take their side shape
+from drawings and photos (`PROF`, `BOT`); only the AE86 samples the game's
+sprite (`side.py 66` first). The AE86 through the shared builder is the same
+car, cube for cube, as before (checked at 22, 44 and 66, Dec 19).
+
+The rest of this file is the AE86 test's history.
 
 The AE86 built from cubes at 22 per metre (`docs/features/car-art-plan.md`,
 "The voxel look"). Results in `docs/art/voxel-test/`.
@@ -10,7 +30,7 @@ Run in an empty scratch folder (the scripts read and write the current folder):
 2. `python3 <repo>/tools/voxel/side.py 22` and `side.py 44` (the sprite sampled onto
    the side grid at each size: `side_22.npy`, `side_44.npy`; wheels keep their real
    size, the body is squashed to the real 1,335 mm roof)
-3. `python3 <repo>/tools/voxel/build_m.py 22`, `44` or `66` (the voxel car from one
+3. `python3 <repo>/tools/voxel/build_m.py ae86 22`, `44` or `66` (the voxel car from one
    set of rules in metres: `ae86_m22.json` ... `ae86_m66.json` for the viewer,
    `ae86_22.vox` ... `ae86_66.vox` and the lights-up versions for MagicaVoxel).
    Run `side.py` at the same size first. `python3 voxcheck.py 44` reads a .vox back

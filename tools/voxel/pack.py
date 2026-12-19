@@ -16,6 +16,8 @@ def runs(vox):
     return out
 o = {k: j[k] for k in ('nx', 'ny', 'nz', 'vpm', 'c', 'wheels', 'wz', 'track', 'pal', 'names', 'open')}
 o['body'] = runs(j['vox']); o['wheel'] = runs(j['wheelvox'])
+for k in ('wheel', 'heads', 'arch_r'):          # the viewer's wheel style and lamp beams, if the car gives them
+    if k in j: o[k if k != 'wheel' else 'wheelstyle'] = j[k]
 if 'parts' in j and '--plain' not in sys.argv:  # the parts: which part each cube is (id + 1, same order); --plain: the game's copy, none
     o['parts'] = j['parts']; o['mounts'] = j['mounts']; o['openpart'] = j['openpart']
     o['partruns'] = runs([(x, y, z, p + 1) for (x, y, z, c), p in zip(j['vox'], j['part'])])
