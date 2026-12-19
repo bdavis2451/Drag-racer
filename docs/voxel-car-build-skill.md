@@ -156,6 +156,20 @@ phone test in a full race before the batch moves on.
    it was polish without a photo match).
 8. Use the right variant's photos (the Levin's nose isn't the Trueno's).
 
+**From the Fox (Dec 19):**
+9. Off-centre details: check them in 3/4 photos from **both** sides.
+   Perspective squeezes the far side, so a centred plate looks offset (the
+   Fox's rear plate is centred; its front plate really is on the driver's
+   side, from both sides' photos).
+10. Set `HOLLOW_X = True` on new cars: an arch lip's flare is one slice
+   thick, and without it the hollowing cut through the wall beside it.
+   voxcheck finds it (the cabin's air stops being sealed).
+11. Faces stepping sideways inside a lamp take the lamp's colour too, or
+   paint specks show in the lens (`side_col` passes them to `front_col`).
+12. For `camfit.py` pick uncropped photos at a normal focal length; a
+   cropped or long-lens photo won't fit (the fit runs off to a flat view).
+   Compare outlines, not numbers alone: trace the model's edge on the photo.
+
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.
 - [ ] 2. References: side, front, rear, both 3/4s, a top/front drawing; right

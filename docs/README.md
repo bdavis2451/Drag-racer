@@ -15,6 +15,8 @@ for. Start here.
 - `voxel-car-build-skill.md`: read first in any voxel-car session: how to
   build each car to match the AE86 (tools, 66 per metre, stock bodies,
   references, the done checklist, one session per batch).
+  Batch 1 (the Fox, the '98 Camaro, the Monte Carlo SS):
+  `features/voxel-batch1.md`.
 - `guides/writing.md`: the rules for every text a player reads.
 - `guides/iphone.md`: how the tester installs and plays on an iPhone, sends
   a bug report; the native iOS app notes.
@@ -23,6 +25,9 @@ for. Start here.
 - `art/car-art-status.md`: which real model each car's sprite is drawn
   from.
 - `art/*prompts*.md`: image prompt sheets (Gemini, the Monte for PixelLab).
+- `art/voxel-test/` (the AE86), `art/voxel-fox/` (the Fox): each voxel
+  car's spin page, packed model, .vox files and sheet. Not in the game until
+  Brandon OKs the car.
 
 ## Archive (history, not maintained)
 - `archive/notes-log.md`: every step of the work, Nov 11 - Dec 12 (the old
