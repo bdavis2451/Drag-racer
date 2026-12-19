@@ -15,7 +15,7 @@
 # own parts from photos of 1988-93 GTs (front and rear three-quarters, the
 # '88 GT side drawing): the aero headlamps with amber outer corners, the
 # smooth nose (no grille opening), the deep GT front fascia with round fog
-# lamps, a slatted intake and the plate offset to the driver's side; the
+# lamps and a slatted intake (no front plate on any car: Brandon, Dec 19); the
 # ground-effects rockers with the scoop ahead of the rear wheel; the louvred
 # ("cheese grater") tail lamps with the reversing lenses inboard; the
 # factory wing on the hatch with the third brake lamp; turn-down tailpipes
@@ -170,8 +170,6 @@ def front_col(x, y, z):
         return 'paint'                                                      # the smooth nose (no grille)
     if inside(h, 0.525, 0.545): return 'trim'                               # the gap above the bumper
     if inside(h, MOULD[0], MOULD[1]): return 'trim'                         # the bumper's strip
-    if 0.02 <= s <= 0.325 and 0.29 <= h < 0.44: return 'plate'             # the plate, offset to the driver's side (photos)
-    if 0.005 <= s <= 0.34 and 0.28 <= h < 0.45: return 'trim'               # its bracket
     fr = math.hypot(d - 0.47, h - 0.27)
     if fr < 0.048: return 'clear'                                            # the round fog lamps
     if fr < 0.068: return 'trim'                                             # their pockets
@@ -280,6 +278,6 @@ PAGE = {
                ['Deep blue', '#22356b'], ['Medium red', '#7a1424']],
     'facts': [['66', 'cubes per metre (a cube is 1.5 cm)'], ['4,562 x 1,755 x 1,323 mm', 'the real car (Ford)'],
               ['about 1,107,000', 'cubes in the body'], ['about 22,500', 'triangles once flat faces merge']],
-    'notes': ['Shaped from Ford\'s figures and a four-view drawing (scaled to them), with the GT\'s own nose, fog lamps, rockers, louvred tail lamps, wing and turbine wheels from photos of real 1988-93 GTs. Stock, no badges, blank plates.',
+    'notes': ['Shaped from Ford\'s figures and a four-view drawing (scaled to them), with the GT\'s own nose, fog lamps, rockers, louvred tail lamps, wing and turbine wheels from photos of real 1988-93 GTs. Stock, no badges, a blank rear plate and no front plate.',
               'Parts shows how the car is cut for swappable parts later (the stock car is kit 0); the factory wing is its own part, and bolt-ons go on the pink mount points. Nothing here is in the game.'],
 }

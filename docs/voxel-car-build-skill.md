@@ -90,6 +90,8 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
 phone test in a full race before the batch moves on.
 
 ## 5. Parts and mount points (same as the AE86; stock parts only)
+- **No front licence plates on any car (Brandon, Dec 19).** Keep the
+  blank rear plate and the `plate_r` mount as they are.
 - Every cube is filed under a part, cut along the real car's seams:
   `body, bumper_f, bumper_r, skirts, hood, lights_f, lights_r, mirrors, tips`.
   The stock car is "kit 0" (as in NFSU2). Same ids on every car.
