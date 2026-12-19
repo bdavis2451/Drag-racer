@@ -41,7 +41,7 @@ repo).
 
 ## Cars
 
-### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - built and shown; not OK'd: the overlays need trusted photos (Brandon, Dec 19). The Camaro is on hold
+### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - round 2 reshaped from Brandon's photos and shown; waiting on his OK. The Camaro is on hold
 Spec `tools/voxel/cars/fox.py`; art `docs/art/voxel-fox/` (spin page,
 packed model, .vox closed and lamps-on, the sheet). Not in the game.
 
@@ -49,12 +49,12 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 |---|---|---|
 | 1 | dimensions, sources, sprite height | 4,562 x 1,755 x 1,323 mm, wb 2,553, track 1,438 / 1,448 (Wikipedia's third-generation Mustang infobox; ConceptCarz's 1987 hatchback table). 225/60R15 (r 0.326). The game's sprite ~3% tall (not used) |
 | 2 | references | a 1993 Cobra four-view drawing (outline only, scaled to Ford's length and height), an '88 GT side drawing, an '89 LX three-view; photos of 1988-93 GTs: front 3/4 both sides, rear 3/4 both sides, close-ups of nose and tail. All three drawings put the wheels ~3% too far apart: the wheels sit at Ford's wheelbase |
-| 3 | photo overlays | the blue '90 GT front 3/4 (Commons): roof, glass, hood, nose and front arch within ~5-10 px after the arches were tightened (0.41 -> 0.39 m); the rear wheel and bumper land ~15 px rearward together (the fit's perspective, wheels at Ford's figures). The black '93 GT rear 3/4: tail lamps, plate, bumper ends within ~5-10 px; the wheels ~20 px (fit). The silver '92 GT rear right (cropped 2.16:1): **not trusted** (Brandon, Dec 19: off by more than a few px; my first report said a few px, wrongly). Refit with full rotation and the crop: no camera fits it. Fitted to sure points only (the plate, both near wheel hubs and tyre contacts) the wheels land within ~11-13 px but the rear end comes out small and the roof low; fitted to points along the body the rear lines up and the wheels miss by 40-50 px. Two fair fits, opposite verdicts: the photo (perhaps edited) can't separate camera from shape. **Check 3 is open for the Fox** until straight-on, uncropped photos settle it |
-| 4 | holes, voxcheck | clean: 0 open to the outside or the sky, the cabin's air sealed (630,096 cells); 248 floor-end cubes seen only in the wheel openings |
+| 3 | photo overlays | round 2 (Brandon's green '92 GT photos): side and straight rear within ~5-10 px (sure-point fits, wheels within ~2 px); the 3/4s rough only (camera height can't be pinned from their low sure points). See Round 2 below. Round 1's silver-photo fit was not trusted |
+| 4 | holes, voxcheck | clean (round 2): 0 open to the outside or the sky, the cabin's air sealed (631,196 cells); 254 floor-end cubes seen only in the wheel openings |
 | 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: Brandon's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
 | 7 | day and night | night lights the headlamps' lenses (`lamps_on`, 476 cubes) |
-| 8 | cubes, triangles | **1,107,432 cubes (+28% on the AE86: flagged, report only; a bigger car), 22,474 triangles (-28%)** |
+| 8 | cubes, triangles | round 2: **954,746 cubes (+10% on the AE86), 25,748 triangles (-18%)** (round 1: 1,107,432 / 22,474) |
 | 9 | spin page | loads, no errors, day and night |
 | 10 | race size | reads: the louvred tails, the lamp row, fogs and plate |
 | 11 | signature details | louvred tail lamps, the aero nose with fog lamps, the hatch wing |
@@ -70,3 +70,49 @@ photos; the turn-down tailpipes hidden under the bumper, as stock; the
 two-tone lower paint some GTs wore is a paint scheme, not built in.
 Wheels: the 15 in turbines of 1987-90 (the '91-93 GT's 16 in five-spokes
 would be a later visual mod).
+
+**Round 2 (Dec 19, Brandon's own photos, reference only, scratch, deleted after):**
+straight left side, straight rear and front/rear 3/4s of a green '92 GT,
+carsized front (an LX) and side (aftermarket wheels). The side photo is the
+trusted one: fitted to sure points only (both hubs, both tyre contacts, the
+ends' midpoint; camera height from the roof's visible top, lens checked at
+6-26 degrees), the wheels land within ~2 px and the 16 in rim measures right
+to a few mm. Readings (car metres, near side, camera-height proof):
+arches match within ~5-10 px (the silver photo's "rear arch 40-50 px" was
+its bad fit); the middle matches (belt 0.92, rocker 0.23 vs 0.19); the ends
+do not: the GT's silver lower band (bumpers and door cladding) tops out at
+0.57-0.60 with a step line at 0.475 (model: strip at 0.44, seam at 0.40);
+bumper bottoms ~0.30 (model 0.15-0.21); headlamps 0.615-0.77 (model
+0.545-0.695); tail lamps 0.64-0.79 (model 0.545-0.735); the door glass top
+1.265 (model 1.215), its black frame running up to the roof edge. In plan
+the tail panel sits ~0.10 forward of the bumper's back (model 0.03) and the
+tail lamps wrap round onto the sides back to m 0.30; the front lamps' amber
+wraps back to m 4.20. The rear photo (plate-fitted, camera on the axis):
+three lamp sections a side, six slats, the inner section's top three
+slats clear (model: four sections); the third brake lamp ~0.29 wide;
+the wing ~1.36 wide. Cause: the four-view was a '93 Cobra (its bumpers
+and lamps differ) and the GT ends were guessed.
+
+**Round 2 result (Dec 19):** reshaped to those readings: bumpers and the
+lower band to 0.597 with the step line at 0.475, bumper bottoms 0.30,
+rocker 0.235; headlamps 0.615-0.775, amber corners wrapping back as a wedge
+to m 4.19; tail lamps 0.64-0.795, three sections a side, five slats (the
+real six don't fit at 1.5 cm cubes), the inner section's top two clear,
+wrapping onto the sides back to m 0.29; the tail panel 0.11 inside the
+bumper; door glass to 1.265 with its frame to the roof, a bigger quarter
+window, the B-pillar at 1.69-1.77, door shut lines 1.665 / 2.98; mirrors at
+m 2.62-2.80; the wing from m 0.20 to 0.45 at ~1.0 m, 5 cm thick, ends
+inboard; the fuel door on the right quarter (m 0.36-0.54, h 0.63-0.79,
+from the rear 3/4); tips at m 0.14, h 0.25. Overlays: the side (sure-point
+fit) matches roof, glass, rocker, arches, bumpers and lamps within ~5-10 px,
+the nose's top corner ~12 px forward; the straight rear (plate fit) matches
+wing, glass, lamps and bumper with the camera at ~1.4 m. The 3/4s are rough
+only: their sure points all sit low, so they can't pin the camera height
+(the rear 3/4 reads ~45 px low up top; the front 3/4, fitted on lamp and
+windshield corners, lands the front wheel within ~10 px and the rear
+~20 px off). Open: the roof (photos read ~1.34-1.37 m against Ford's
+1.323, Ford's kept); the plan's bow from the side camera's distance (a top
+view would settle it); the intake behind the plate (unseen, kept
+continuous); the right tailpipe (not seen in the rear 3/4, kept a pair).
+**954,746 cubes (+10% on the AE86), 25,748 triangles (-18%).**
+

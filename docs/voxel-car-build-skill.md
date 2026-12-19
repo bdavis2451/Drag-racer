@@ -176,6 +176,19 @@ phone test in a full race before the batch moves on.
    photo disagree, the photo can't decide: get straight-on, uncropped photos
    (side, front, rear) and report it as open, never as a match. Trace the
    model's edge on the photo; don't call a fit good from numbers alone.
+13. **A straight side photo is the strongest reference** (Fox round 2): fit
+   it on both hubs, both tyre contacts and the bumpers' midpoint, and the
+   features on the near side read true in metres whatever the camera's
+   height. Shape the car's ends, lamp rows, glass line and mirrors from it.
+14. A 3/4 photo whose sure points all sit low (plate, hubs, tyres) can't
+   pin the camera's height: the upper body comes out tens of px off with
+   a perfect wheel fit. Use 3/4s for what the side can't show (the fuel
+   door's side, the lamp wrap), and show them as rough, never pass/fail.
+15. Don't take a drawing of another variant's ends (the Fox's four-view was
+   a Cobra): the middle can come from it, the bumpers and lamps from photos
+   of the right trim.
+16. Check the maker's height against the photos and flag a gap (the Fox's
+   photos read 2-4 cm above Ford's 1,323 mm; Ford's figure kept).
 
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.
