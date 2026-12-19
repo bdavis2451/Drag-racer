@@ -52,6 +52,7 @@ Run in an empty scratch folder; the scripts read and write the current folder.
 | 4 | `python3 voxcheck.py 66` | reads the `.vox` back, checks every cube |
 | 5 | copy `mesher.js`, `view.html`, `www/lib/three.min.js` beside them; `python3 -m http.server 8271`; `MODEL=<car>_m66.json node shoot.js <outdir> [view[:paint][:flags]]` | pictures (flags: `night`, `parts`, `cube`) |
 | 6 | `python3 camfit.py fit.json` | solves a photo's camera from known points (plate corners, lamp corners, a wheel centre) so a render can be laid over the photo |
+| 6b | `python3 distort.py render.png out.png k1 k2` | bends the render by the photo's lens bow (camfit's `k`, from `"lines"`) before the overlay |
 | 7 | `python3 pack.py <car>_m66.json <out>.json [--plain]` | packs for the spin page, or (`--plain`) for the game's `www/models/` |
 
 **AE86-only today:** `side.py` (its sprite, 4.205 m, 1.335 m) and `build_m.py`'s
@@ -174,6 +175,16 @@ phone test in a full race before the batch moves on.
   5. Sure points: all four tyres on one flat ground, hub points at the
      wheel's face (not the tyre's middle); draw the misses as arrows on
      every overlay.
+  6. Lens bow (Brandon, Dec 19): `camfit.py` treats a lens as perfect
+     unless told otherwise. Phone and wide lenses bow straight lines
+     (barrel), worst near the frame's edges, so the bumpers can read off
+     while the wheels near the middle fit. Give `"lines"` (points along a
+     painted line, a kerb, a building's edge, the rocker) and it measures
+     k1 (and k2), fits through it, and `distort.py` bends the render the
+     same way. Check the lines come out straight, and report whether the
+     misses stay once the bow is fitted: if they stay, it's the camera or
+     the model, not the lens. (The Fox's photos: side k1 -0.003, front 3/4
+     +0.02; under 1 px at the bumpers, so their misses weren't the lens.)
 
 ## 7. Lessons from the AE86 (do these up front)
 1. Cross-section from a front-view drawing (`BODY_SECTION`, `TUMBLE`): the

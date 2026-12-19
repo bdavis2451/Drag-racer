@@ -26,6 +26,11 @@ Photo overlays: `camfit.py fit.json` fits a camera to landmarks picked in a
 photo; with `"shift": true` it matches a cropped or long-lens photo's own
 camera (the lens, and the lens centre off the picture's centre), and a view
 with `shift` renders that same window.
+Lens bow (Dec 19): give `camfit.py` `"lines"` (photo points along things
+known to be straight: a painted line, a kerb, a rocker) and it measures the
+lens's radial distortion (k1, k2), fits the camera through it and prints
+`k`; `distort.py render.png out.png k1 k2 [shift_x shift_y]` bends the
+render the same way before it is laid over the photo.
 
 The rest of this file is the AE86 test's history.
 
