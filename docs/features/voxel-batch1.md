@@ -133,3 +133,15 @@ disagreement (the drawing may be traced from a photo). Waiting on Brandon:
 which to trust for the ends and the nose. Tool: scratch `flat.py` (to
 move into `tools/voxel/` if he wants it kept).
 
+**Lens bow (Brandon's ask, Dec 19):** `camfit.py` now measures radial
+distortion from straight lines (d7ba214, with `distort.py`). The Fox's
+photos: the side's long painted line (1,380 px across) bows 0.6 px, k1
+-0.003; the front 3/4's two painted lines give k1 +0.02 (slight pincushion,
+not barrel). Fitted through those lenses the picked points move under 1 px
+and the front 3/4's wheel checks stay 9-33 px off, the plate 26 px. The rear
+and rear 3/4 are long lenses with no long straight line to measure. So the
+lens isn't why things read off: the side's bumper and roof readings stand
+(the bumpers were already reshaped to them; the roof's ~2-4 cm over Ford's
+figure stays a flag), and the 3/4s' misses are their cameras (no sure
+points high on the car) or the shape (the nose).
+
