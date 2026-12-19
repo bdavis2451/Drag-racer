@@ -58,19 +58,32 @@ BOT = [(0.0, 0.40), (0.012, 0.33), (0.04, 0.30), (0.60, 0.30), (0.66, 0.235), (3
        (4.50, 0.30), (4.54, 0.33), (4.562, 0.42)]
 # the cross-section (half-widths by height): the body from the front-view
 # drawing's shape scaled to Ford's 1,755 mm, then the cabin leaning in from
-# a 6-7 cm shoulder at the belt (top and front views)
-SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.84), (0.30, 0.862), (0.40, 0.8775), (0.60, 0.8775), (0.70, 0.865),
-        (0.80, 0.845), (0.875, 0.82), (0.89, 0.79), (0.95, 0.765), (1.05, 0.72), (1.15, 0.665), (1.22, 0.615),
+# a 6-7 cm shoulder at the belt (top and front views); the sides stand nearly
+# upright to the Fox's body line at 0.86 (side photo, Dec 19), a crease where
+# the side turns in to the belt
+SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.84), (0.30, 0.862), (0.40, 0.8775), (0.60, 0.8775), (0.70, 0.873),
+        (0.80, 0.868), (0.855, 0.865), (0.862, 0.835), (0.88, 0.815), (0.895, 0.79), (0.95, 0.765), (1.05, 0.72), (1.15, 0.665), (1.22, 0.615),
         (1.27, 0.57), (1.30, 0.52), (1.33, 0.45)]
 # the top view (half-width by length), scaled to Ford's width: below the
 # bumpers' top the bumpers (their rounded corners); above it the body, whose
 # corners sweep back (side photo: the tail lamps wrap round to m 0.30, the
 # amber corner lamps back to m 4.20) and whose tail panel stands at m 0.10
-PLAN = [(0.0, BUMP_TOP, [(0.0, 0.0), (0.008, 0.28), (0.025, 0.42), (0.05, 0.55), (0.08, 0.66), (0.11, 0.72),
-                         (0.16, 0.78), (0.22, 0.82), (0.30, 0.845), (0.40, 0.86), (0.60, 0.8775), (1.20, 0.8775),
-                         (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835), (4.10, 0.83), (4.30, 0.80),
-                         (4.40, 0.765), (4.44, 0.72), (4.47, 0.66), (4.50, 0.55), (4.53, 0.42), (4.55, 0.28),
-                         (4.562, 0.0)]),     # the bumpers' faces bow round in plan (side photo: their near corners stay inside the centre's tip)
+# the bumpers in plan (Brandon, Dec 19: the old deep bow striped their faces):
+# straight across the middle like the real GT's, the corners rounding back
+# ~9 cm by d 0.75 (the side photo's outline needs that: its near corners sit
+# inside the centre's tip); in section their top and bottom roll under (rear and side
+# photos), so the edges step in a little in four thin bands
+BUMP_R = [(0.0, 0.40), (0.01, 0.52), (0.02, 0.60), (0.035, 0.66), (0.055, 0.71), (0.08, 0.75), (0.11, 0.79),
+          (0.15, 0.82), (0.20, 0.84), (0.30, 0.85), (0.40, 0.86), (0.60, 0.8775)]
+BUMP_F = [(4.10, 0.83), (4.30, 0.825), (4.41, 0.815), (4.452, 0.79), (4.482, 0.75), (4.507, 0.71), (4.527, 0.66),
+          (4.542, 0.60), (4.552, 0.52), (4.562, 0.40)]
+BODY_MID = [(1.20, 0.8775), (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835)]
+def bump_band(inset):
+    """the bumpers' plan with both ends stepped in by inset metres (their rolled edges)"""
+    r = [(m + inset, w) for m, w in BUMP_R]; f = [(m - inset, w) for m, w in BUMP_F]
+    return [(0.0, 0.0), (r[0][0] - 0.001, 0.0)] + r + BODY_MID + f + [(f[-1][0] + 0.001, 0.0), (LENGTH, 0.0)]
+PLAN = [(0.0, 0.33, bump_band(0.04)), (0.33, 0.36, bump_band(0.015)), (0.36, 0.56, bump_band(0.0)),
+        (0.56, 0.58, bump_band(0.012)), (0.58, BUMP_TOP, bump_band(0.03)),
         (BUMP_TOP, 9.0, [(0.0, 0.0), (0.104, 0.0), (0.11, 0.30), (0.125, 0.40), (0.147, 0.50), (0.161, 0.62),
                          (0.172, 0.72), (0.182, 0.80), (0.22, 0.825), (0.29, 0.845), (0.40, 0.86), (0.60, 0.8775),
                          (1.20, 0.8775), (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835), (4.10, 0.83),
@@ -147,7 +160,7 @@ def near_glass(x, z):
         for dz in (-1, 0, 1):
             if 0 <= x + dx < NX and 0 <= z + dz < NZ and G[x + dx, z + dz]: return True
     return False
-LAMP_F = (0.615, 0.775)                      # the aero headlamps (side photo: 0.615-0.77 at the corner), the hood's edge above
+LAMP_F = (0.607, 0.78)                       # the aero headlamps: from the bumper's seam to the hood's edge (front photo: they fill it; side photo 0.615-0.77 at the corner)
 TAIL = (0.64, 0.795)                         # the tail lamps (side photo 0.64-0.79; the rear photo's plate fills the band)
 CLAD = (0.475, 0.58)                         # the ground-effects band: its step line and its top joint (bumpers and doors)
 def amber_side(m, h):
@@ -188,10 +201,12 @@ def glass_top(x, y, z, ends):
     if dd > n - 0.5 - cubes(0.05) - FR_C or any(abs(cx(x) - e) < 0.03 for e in ends): return 'trim'
     return 'glass'
 def hatch_top(x, y, z):
-    d, m = dm(y), cx(x)
-    gw = 0.565 + (m - 0.55) * 0.02
-    if d > gw + 0.05: return 'paint'
-    if d > gw or abs(m - HATCH[0]) < 0.03 or abs(m - HATCH[1]) < 0.035: return 'trim'
+    """the hatch glass and its black border reach to ~8.5 cm inside the body's edge (rear photo: the sail
+    panels beside it are ~8-9 cm across, the glass ~1.25 m wide at its foot), so the sail panels stay narrow"""
+    m, dd = cx(x), abs(dyof(y))
+    edge = N[x, z] - 0.5 - cubes(0.085)
+    if dd > edge: return 'paint'
+    if dd > edge - cubes(0.03) or abs(m - HATCH[0]) < 0.03 or abs(m - HATCH[1]) < 0.035: return 'trim'
     return 'glass'
 def front_col(x, y, z):
     d, h = dm(y), cz(z)
@@ -310,7 +325,7 @@ PAGE = {
     'paints': [['Bright red', '#c01515'], ['Black', '#16161a'], ['Oxford white', '#f2f2ee'], ['Titanium silver', '#b8bcc2'],
                ['Deep blue', '#22356b'], ['Medium red', '#7a1424']],
     'facts': [['66', 'cubes per metre (a cube is 1.5 cm)'], ['4,562 x 1,755 x 1,323 mm', 'the real car (Ford)'],
-              ['about 947,000', 'cubes in the body'], ['about 25,500', 'triangles once flat faces merge']],
+              ['about 955,000', 'cubes in the body'], ['about 27,300', 'triangles once flat faces merge']],
     'notes': ['Shaped from Ford\'s figures and a four-view drawing (scaled to them), with the GT\'s own nose, bumpers, fog lamps, rockers, louvred tail lamps, glass, wing and turbine wheels fitted to photos of real 1989-93 GTs. Stock, no badges, a blank rear plate and no front plate.',
               'Parts shows how the car is cut for swappable parts later (the stock car is kit 0); the factory wing is its own part, and bolt-ons go on the pink mount points. Nothing here is in the game.'],
 }

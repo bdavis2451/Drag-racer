@@ -54,7 +54,7 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 | 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: Brandon's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
 | 7 | day and night | night lights the headlamps' lenses (`lamps_on`, 476 cubes) |
-| 8 | cubes, triangles | round 3: **946,734 cubes (+9% on the AE86), 25,494 triangles (-19%)**; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
+| 8 | cubes, triangles | round 4: **954,560 cubes (+10% on the AE86), 27,274 triangles (-13%)**; round 3: 946,734 / 25,494; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
 | 9 | spin page | loads, no errors, day and night |
 | 10 | race size | reads: the louvred tails, the lamp row, fogs and plate |
 | 11 | signature details | louvred tail lamps, the aero nose with fog lamps, the hatch wing |
@@ -157,4 +157,25 @@ the window stays. The hatch glass: the side photo's hatch line, back-
 projected, sits within ~2-3 cm of the model's (2 cm higher near the roof,
 1-3 cm lower further down), not 5 cm low: unchanged (the drawing alone
 disagrees). **946,734 cubes (+9% on the AE86), 25,494 triangles (-19%).**
+
+**Round 4 (Brandon's sheet notes, Dec 19):** (1) Hatch: the glass and its
+black border now reach to ~8.5 cm inside the body's edge (the rear photo's
+sail panels are ~8-9 cm); the white staircase that stays is the body-colour
+sail beside the glass stepping in layer by layer as the cabin narrows: a
+cube-size limit, options put to Brandon. (2) Bumpers: straight across the
+middle, the corners rounding back ~9 cm by d 0.75 (was a 30 cm bow from
+end to end, which striped the faces); their top and bottom roll under (four
+thin bands stepping in 1.2-4 cm). The side photo's outline puts the near
+corners further in (front ~3.5 cm, rear ~6 cm past it now); how much
+depends on the side camera's distance, which was assumed (fov 12, no camera
+data): a photo from above would settle the bow. (3) The Fox's body line:
+the sides stand nearly upright to a crease at 0.86 m (side photo: the line
+runs from the tail lamps' top to the front fender, back-projected at
+0.858-0.862 along the car), then turn in to the belt. The dark diagonal band
+on the doors is the near mirror's shadow from the viewer's sun (gone with
+the mirrors removed): the viewers make one mesh per colour, so switching off
+just that shadow is a viewer change for every car: asked. (4) Nose: the
+lamps now fill from the bumper's seam to the hood's edge (0.607-0.78, the
+front photo shows no strip under them). **954,560 cubes (+10% on the AE86),
+27,274 triangles (-13%).**
 
