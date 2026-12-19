@@ -41,7 +41,7 @@ repo).
 
 ## Cars
 
-### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - built, shown to Brandon, waiting on his OK
+### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - built and shown; not OK'd: the overlays need trusted photos (Brandon, Dec 19). The Camaro is on hold
 Spec `tools/voxel/cars/fox.py`; art `docs/art/voxel-fox/` (spin page,
 packed model, .vox closed and lamps-on, the sheet). Not in the game.
 
@@ -49,7 +49,7 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 |---|---|---|
 | 1 | dimensions, sources, sprite height | 4,562 x 1,755 x 1,323 mm, wb 2,553, track 1,438 / 1,448 (Wikipedia's third-generation Mustang infobox; ConceptCarz's 1987 hatchback table). 225/60R15 (r 0.326). The game's sprite ~3% tall (not used) |
 | 2 | references | a 1993 Cobra four-view drawing (outline only, scaled to Ford's length and height), an '88 GT side drawing, an '89 LX three-view; photos of 1988-93 GTs: front 3/4 both sides, rear 3/4 both sides, close-ups of nose and tail. All three drawings put the wheels ~3% too far apart: the wheels sit at Ford's wheelbase |
-| 3 | photo overlays | the blue '90 GT front 3/4 (Commons): roof, glass, hood, nose and front arch within ~5-10 px after the arches were tightened (0.41 -> 0.39 m); the rear wheel and bumper land ~15 px rearward together (the fit's perspective, wheels at Ford's figures). The black '93 GT rear 3/4: tail lamps, plate, bumper ends within ~5-10 px; the wheels ~20 px (fit). The silver '92 GT rear right (cropped, long lens), fitted with its own camera (Brandon's idea: lens and off-centre crop matched): rear end, both arches, side glass and nose within a few px; the roof ~10 px low at the hatch's top edge |
+| 3 | photo overlays | the blue '90 GT front 3/4 (Commons): roof, glass, hood, nose and front arch within ~5-10 px after the arches were tightened (0.41 -> 0.39 m); the rear wheel and bumper land ~15 px rearward together (the fit's perspective, wheels at Ford's figures). The black '93 GT rear 3/4: tail lamps, plate, bumper ends within ~5-10 px; the wheels ~20 px (fit). The silver '92 GT rear right (cropped 2.16:1): **not trusted** (Brandon, Dec 19: off by more than a few px; my first report said a few px, wrongly). Refit with full rotation and the crop: no camera fits it. Fitted to sure points only (the plate, both near wheel hubs and tyre contacts) the wheels land within ~11-13 px but the rear end comes out small and the roof low; fitted to points along the body the rear lines up and the wheels miss by 40-50 px. Two fair fits, opposite verdicts: the photo (perhaps edited) can't separate camera from shape. **Check 3 is open for the Fox** until straight-on, uncropped photos settle it |
 | 4 | holes, voxcheck | clean: 0 open to the outside or the sky, the cabin's air sealed (630,096 cells); 248 floor-end cubes seen only in the wheel openings |
 | 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: Brandon's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
