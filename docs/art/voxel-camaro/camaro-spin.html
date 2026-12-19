@@ -1,0 +1,410 @@
+<meta charset="utf-8">
+<title>Voxel Camaro Z28 (rough)</title>
+<meta name="claude:search" content="A spinnable 3D voxel model of a late-1990s American muscle coupe with a pointed nose and a big rear glass hatch, built from small cubes like 3D pixel art, on a showroom turntable, with paints, night lights and a phone performance test.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1014;--band:#15181e;--ink:#eceef2;--mute:#a3a9b4;--line:#2a2f38;--amber:#f0952a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Chakra Petch",Inter,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+#stage{position:relative;height:min(62vh,640px);min-height:320px;background:#16191f;touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,12,16,.72);color:var(--ink);font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lab{font-size:13px;color:var(--mute);width:100%;margin:4px 0 0}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;box-shadow:inset 0 -6px 10px rgba(0,0,0,.35)}
+.sw[aria-pressed=true]{border-color:var(--amber);outline:2px solid var(--amber);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;background:transparent;color:var(--ink);border:0;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--amber);color:#16120c}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px}
+.facts b{display:block;font:700 clamp(26px,4vw,34px)/1.1 "Chakra Petch",Inter,sans-serif}
+.facts span{color:var(--mute);font-size:14px}
+.notes{color:var(--mute);max-width:70ch;font-size:15px}
+.notes p{margin:0 0 8px}
+#pname{font-weight:600;color:var(--ink)}
+</style>
+<header class="band"><div class="wrap">
+<h1>Voxel Camaro Z28 (rough)</h1>
+<p class="sub">The 1998-2002 Z28 coupe built from cubes, 66 to the metre, stock. A rough first pass. Drag to turn it, pinch to zoom. Night turns the lamps on.</p>
+</div></header>
+<div id="stage"><div id="load">Loading the 3D view…</div><div id="hint" hidden>Drag to spin · pinch to zoom</div></div>
+<section class="band"><div class="wrap ctrl">
+<div><div class="row" id="paints"></div><p class="lab">Paint: <span id="pname">Bright red</span></p></div>
+<div class="row">
+<div class="seg" role="group" aria-label="View"><button id="vCar" aria-pressed="true">Car</button><button id="vParts" aria-pressed="false">Parts</button></div>
+<div class="seg" role="group" aria-label="Wheels"><button id="wRound" aria-pressed="true">Round wheels</button><button id="wCube" aria-pressed="false">Cube wheels</button></div>
+<div class="seg" role="group" aria-label="Time of day"><button id="day" aria-pressed="true">Day</button><button id="night" aria-pressed="false">Night, lamps on</button></div>
+<div class="seg" role="group" aria-label="Turntable"><button id="spin" aria-pressed="true">Turntable on</button></div>
+</div>
+<div><p class="lab" style="margin:0 0 8px">Phone test: how many cars on screen (66 cubes per metre)</p>
+<div class="row">
+<div class="seg" role="group" aria-label="Cars on screen"><button id="n1" aria-pressed="true">1 car</button><button id="n6" aria-pressed="false">6</button><button id="n12" aria-pressed="false">12</button></div>
+</div>
+<p class="lab" id="legend" hidden><span style="color:#e5533d">■</span> front bumper · <span style="color:#3d8be5">■</span> rear bumper · <span style="color:#9b59d0">■</span> side skirts · <span style="color:#2fb36b">■</span> hood · <span style="color:#f2c230">■</span> headlights · <span style="color:#f28c30">■</span> tail lights · <span style="color:#30c9d6">■</span> mirrors · <span style="color:#ff4fa3">■</span> exhaust tip · grey: the body · <span style="color:#ff2bd6">■</span> mount points (spoiler, roof and hood scoops, tips, mirrors, plate, tow hitch, wheelie bar, chute)</p>
+<p class="lab" id="perf" aria-live="polite">Turn on the turntable or pick 6 or 12 cars to measure.</p></div>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="facts">
+<div><b>66</b><span>cubes per metre (a cube is 1.5 cm)</span></div>
+<div><b>4,915 x 1,882 x 1,300 mm</b><span>the real car (Chevrolet)</span></div>
+<div><b>about 1,054,000</b><span>cubes in the body</span></div>
+<div><b>about 30,800</b><span>triangles once flat faces merge</span></div>
+</div>
+<div class="notes" style="margin-top:22px">
+<p>A rough first pass: shaped from the maker's figures, a side photo and a four-view drawing (scaled to them), with the Z28's lamps, intake, spoiler and glass from photos of real 1998-2002 cars. Stock, no badges, a blank rear plate and no front plate.</p>
+<p>Parts shows how the car is cut for swappable parts later (the stock car is kit 0); the spoiler is its own part, and bolt-ons go on the pink mount points. Nothing here is in the game.</p>
+</div>
+</div></div></section>
+
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+// Wheel faces for the viewer's round wheels, one per stock wheel style
+// (drawn on a 256 px canvas, radius R): window.RIMS[style](ctx, R).
+// 'ae86' (the default, drawn in view.html) is the AE86's six-hole alloy.
+(function (root) {
+  function base(g, R, a, b) {
+    var gr = g.createRadialGradient(R, R, 10, R, R, R); gr.addColorStop(0, a); gr.addColorStop(1, b);
+    g.fillStyle = gr; g.beginPath(); g.arc(R, R, R, 0, 7); g.fill();
+  }
+  function lip(g, R, c, w) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(R, R, R - w / 2, 0, 7); g.stroke(); }
+  function hub(g, R, r, c) { g.fillStyle = c; g.beginPath(); g.arc(R, R, r, 0, 7); g.fill(); }
+  root.RIMS = root.RIMS || {};
+  // 'turbine': the 1987-90 Mustang GT's 15 in alloy: twenty curved fins from
+  // a big flat cap out to a machined lip, dark between them, four lug nuts
+  // on the cap (no emblem)
+  root.RIMS.turbine = function (g, R) {
+    base(g, R, '#2a2c30', '#16171a');
+    var n = 20, k, t;
+    g.fillStyle = '#b9bcc1';
+    for (k = 0; k < n; k++) {
+      var a0 = k / n * Math.PI * 2;
+      g.beginPath();
+      for (t = 0; t <= 10; t++) { var r = 40 + t * 7.6, a = a0 + t * 0.026; g.lineTo(R + Math.cos(a) * r, R + Math.sin(a) * r); }
+      for (t = 10; t >= 0; t--) { r = 40 + t * 7.6; a = a0 + t * 0.026 + 0.17 - t * 0.004; g.lineTo(R + Math.cos(a) * r, R + Math.sin(a) * r); }
+      g.closePath(); g.fill();
+    }
+    lip(g, R, '#d6d9dd', 14);
+    g.strokeStyle = '#8d9096'; g.lineWidth = 2; g.beginPath(); g.arc(R, R, R - 15, 0, 7); g.stroke();
+    hub(g, R, 46, '#c3c6cb');
+    g.strokeStyle = '#8d9096'; g.lineWidth = 3; g.beginPath(); g.arc(R, R, 46, 0, 7); g.stroke();
+    g.fillStyle = '#54575d';
+    for (k = 0; k < 4; k++) { var b = k / 4 * Math.PI * 2 + 0.5; g.beginPath(); g.arc(R + Math.cos(b) * 28, R + Math.sin(b) * 28, 7, 0, 7); g.fill(); }
+  };
+  // 'five': a plain five-spoke alloy, the 1997-2002 Camaro Z28's standard
+  // 16 in wheel as a placeholder (its exact spoke shape is not yet checked):
+  // five straight tapered spokes from a cap to the lip, five lug nuts
+  root.RIMS.five = function (g, R) {
+    base(g, R, '#2a2c30', '#141518');
+    var k, t;
+    g.fillStyle = '#c2c5ca';
+    for (k = 0; k < 5; k++) {
+      var a = k / 5 * Math.PI * 2 - Math.PI / 2, w0 = 0.30, w1 = 0.20;
+      g.beginPath();
+      g.moveTo(R + Math.cos(a - w0) * 40, R + Math.sin(a - w0) * 40);
+      g.lineTo(R + Math.cos(a - w1 * 0.55) * 116, R + Math.sin(a - w1 * 0.55) * 116);
+      g.lineTo(R + Math.cos(a + w1 * 0.55) * 116, R + Math.sin(a + w1 * 0.55) * 116);
+      g.lineTo(R + Math.cos(a + w0) * 40, R + Math.sin(a + w0) * 40);
+      g.closePath(); g.fill();
+    }
+    lip(g, R, '#d3d6da', 12);
+    hub(g, R, 44, '#bfc2c7');
+    g.strokeStyle = '#8d9096'; g.lineWidth = 3; g.beginPath(); g.arc(R, R, 44, 0, 7); g.stroke();
+    g.fillStyle = '#54575d';
+    for (k = 0; k < 5; k++) { var b = k / 5 * Math.PI * 2 - Math.PI / 2 + Math.PI / 5; g.beginPath(); g.arc(R + Math.cos(b) * 27, R + Math.sin(b) * 27, 6, 0, 7); g.fill(); }
+    hub(g, R, 15, '#9a9da3');
+  };
+})(typeof window !== 'undefined' ? window : global);
+
+</script>
+<script>
+{
+// the car at 66 cubes per metre (loaded from camaro_66.json)
+let D = null, dens = 66, ncars = 1;
+const stage = document.getElementById('stage'), hint = document.getElementById('hint'), load = document.getElementById('load');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// unpack the runs into voxel lists
+function unrun(r, D) { const v = []; let i = 0; for (let k = 0; k < r.length; k += 2) { const c = r[k], n = r[k + 1]; if (c) for (let j = 0; j < n; j++) { const p = i + j, z = p % D.nz, y = Math.floor(p / D.nz) % D.ny, x = Math.floor(p / (D.nz * D.ny)); v.push([x, y, z, c]); } i += n; } return v; }
+let BODY, WHEEL;
+function useSet(s) { D = s; if (!s.B) { s.B = unrun(s.body, s); s.W = unrun(s.wheel, s); s.PT = s.partruns ? unrun(s.partruns, s).map(q => q[3] - 1) : null; } BODY = s.B; WHEEL = s.W; }
+// night: the pop-ups swing up (a short list of changed cubes)
+// the parts view: each part in its own colour (glass stays glass); mount points as pink markers
+let partsOn = false;
+const PART_COL = ['d9dadc', 'e5533d', '3d8be5', '9b59d0', '2fb36b', 'f2c230', 'f28c30', '30c9d6', 'ff4fa3'];
+function tag(list, parts) {
+  if (!partsOn || !parts) return list;
+  D.parts.forEach((n, i) => { D.names[40 + i] = 'part_' + n; D.pal[40 + i] = PART_COL[i % PART_COL.length]; });
+  return list.map((q, i) => q[3] === 5 ? q : [q[0], q[1], q[2], 40 + parts[i]]);
+}
+// mirrors cast no shadow (the owner, Dec 19): their cubes get colour index + 100, meshed apart, same look
+function noShadow(list, parts) {
+  const mi = D.parts ? D.parts.indexOf('mirrors') : -1;
+  if (mi < 0 || !parts) return list;
+  return list.map((q, i) => parts[i] === mi && q[3] !== 5 ? [q[0], q[1], q[2], q[3] + 100] : q);
+}
+function bodyNow() {
+  if (!night) return noShadow(tag(BODY, D.PT), D.PT);
+  const m = new Map(BODY.map((q, i) => [q[0] + ',' + q[1] + ',' + q[2], [q, D.PT ? D.PT[i] : 0]]));
+  D.open.forEach((q, i) => { const k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m.set(k, [q, D.openpart ? D.openpart[i] : 0]); else m.delete(k); });
+  const v = [...m.values()];
+  const pl = D.PT ? v.map(e => e[1]) : null;
+  return noShadow(tag(v.map(e => e[0]), pl), pl);
+}
+function addMounts() {
+  if (!partsOn || !D.mounts) return;
+  const v = D.vpm, g = new THREE.BoxGeometry(0.09 * v, 0.09 * v, 0.09 * v), mt = new THREE.MeshBasicMaterial({ color: 0xff2bd6 });
+  Object.values(D.mounts).forEach(o => { const b = new THREE.Mesh(g, mt); b.position.set(o.at[0] * v - D.nx / 2, o.at[2] * v, -(o.at[1] * v)); car.add(b); });
+}
+// greedy mesher with corner shadows (0fps): faces merge when colour and all 4 corner shadows match
+function mesh(vox) {
+  const NX = D.nx, NY = D.ny, NZ = D.nz, dims = [NX, NY, NZ], G = new Uint8Array(NX * NY * NZ);
+  const I = (x, y, z) => (x * NY + y) * NZ + z;
+  vox.forEach(v => { G[I(v[0], v[1], v[2])] = v[3]; });
+  const glass = { 5: 1 };
+  const at = p => p[0] < 0 || p[1] < 0 || p[2] < 0 || p[0] >= NX || p[1] >= NY || p[2] >= NZ ? 0 : G[I(p[0], p[1], p[2])];
+  const occ = p => { const c = at(p); return c && !glass[c] ? 1 : 0; };
+  const out = {}; let tris = 0;
+  for (let d = 0; d < 3; d++) {
+    const u = (d + 1) % 3, v = (d + 2) % 3, W = dims[u], H = dims[v];
+    for (let s = -1; s <= 1; s += 2) for (let k = 0; k < dims[d]; k++) {
+      const mask = new Int32Array(W * H);
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const p = [0, 0, 0]; p[d] = k; p[u] = i; p[v] = j;
+        const c = at(p); if (!c) continue;
+        const q = p.slice(); q[d] += s; const cn = at(q);
+        if (cn && (!glass[cn] || glass[c])) continue;
+        let key = c | (1 << 20);
+        for (let cv = 0; cv < 4; cv++) {
+          const du = cv === 1 || cv === 2 ? 1 : -1, dv = cv >= 2 ? 1 : -1;
+          const a = q.slice(); a[u] += du; const b = q.slice(); b[v] += dv; const e = q.slice(); e[u] += du; e[v] += dv;
+          const o1 = occ(a), o2 = occ(b), o3 = occ(e);
+          key |= (o1 && o2 ? 0 : 3 - (o1 + o2 + o3)) << (8 + 2 * cv);
+        }
+        mask[j * W + i] = key;
+      }
+      for (let j = 0; j < H; j++) for (let i = 0; i < W;) {
+        const key = mask[j * W + i]; if (!key) { i++; continue; }
+        let w = 1; while (i + w < W && mask[j * W + i + w] === key) w++;
+        let h = 1, stop = false;
+        while (j + h < H && !stop) { for (let t = 0; t < w; t++) if (mask[(j + h) * W + i + t] !== key) { stop = true; break; } if (!stop) h++; }
+        for (let a = 0; a < h; a++) for (let t = 0; t < w; t++) mask[(j + a) * W + i + t] = 0;
+        const col = key & 255, ao = [0, 1, 2, 3].map(n => (key >> (8 + 2 * n)) & 3);
+        const g = out[col] || (out[col] = { pos: [], nor: [], ao: [], idx: [] }), base = g.pos.length / 3, plane = s > 0 ? k + 1 : k;
+        [[i, j], [i + w, j], [i + w, j + h], [i, j + h]].forEach((cr, n) => {
+          const P = [0, 0, 0]; P[d] = plane; P[u] = cr[0]; P[v] = cr[1];
+          g.pos.push(P[0], P[1], P[2]); const N = [0, 0, 0]; N[d] = s; g.nor.push(N[0], N[1], N[2]); g.ao.push(ao[n]);
+        });
+        let tri = ao[0] + ao[2] > ao[1] + ao[3] ? [1, 2, 3, 1, 3, 0] : [0, 1, 2, 0, 2, 3];
+        if (s < 0) tri = [tri[0], tri[2], tri[1], tri[3], tri[5], tri[4]];
+        tri.forEach(t => g.idx.push(base + t)); tris += 2; i += w;
+      }
+    }
+  }
+  return out;
+}
+const PAINTS = [["Bright red", "#b8141a"], ["Black", "#141417"], ["Arctic white", "#f1f1ee"], ["Sebring silver", "#b4b8be"], ["Navy blue", "#1f2a55"], ["Hugger orange", "#e2631c"]];
+const KIND = { paint: 'paint', seam: 'paint', gblack: 'paint', glass: 'glass', red: 'lamp', smoked: 'lamp', amber: 'lamp', clear: 'lamp', lens: 'lamp', chrome: 'metal', rim: 'metal', int: 'int', seat: 'int', dash: 'int', tire: 'tire', head: 'lamp', plate: 'int' };
+const DIM = { smoked: 1, lens: 1 };   // lamps that stay dark: the smoked lens, the reversing light
+let night = false, hemi, fill, plat, ring, fleet, lastBuild = 0, beams = [], renderer, scene, cam, car, sun, mats = {}, wheelsRound = true, spinning = !reduce, yaw = -0.85, pitch = 0.32, dist = 175, dirty = true, paint = PAINTS[0][1];
+function start() {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  stage.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#1a1d24');
+  // the studio the paint reflects: a dark room with soft light panels
+  const env = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(400, 160, 400), new THREE.MeshBasicMaterial({ color: 0x23262c, side: THREE.BackSide }));
+  box.position.y = 60; env.add(box);
+  [[220, 60, 0, 135, 0, 0, Math.PI / 2, 6], [160, 18, 0, 70, -190, 0, 0, 3.5], [160, 18, 0, 70, 190, Math.PI, 0, 3.5], [120, 14, -190, 50, 0, Math.PI / 2, 0, 2.5], [120, 14, 190, 50, 0, -Math.PI / 2, 0, 2.5]].forEach(a => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(a[0], a[1]), new THREE.MeshBasicMaterial({ color: new THREE.Color(a[7], a[7], a[7]), side: THREE.DoubleSide }));
+    m.position.set(a[2], a[3], a[4]); m.rotation.y = a[5]; m.rotation.x = a[6]; env.add(m);
+  });
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture;
+  hemi = new THREE.HemisphereLight(0xdfe6f0, 0x2a2b30, 0.9); scene.add(hemi);
+  sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 300 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 10; sun.shadow.blurSamples = 16;
+  scene.add(sun, sun.target);
+  fill = new THREE.DirectionalLight(0xc8d4ff, 0.5); fill.position.set(-60, 30, -40); scene.add(fill);
+  plat = new THREE.Mesh(new THREE.CylinderGeometry(78, 78, 1.2, 96), new THREE.MeshStandardMaterial({ color: 0x3b3f47, roughness: 0.5 }));
+  plat.position.y = -0.6; plat.receiveShadow = true; scene.add(plat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0x1d2026, roughness: 0.8 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.25; ground.receiveShadow = true; scene.add(ground);
+  ring = new THREE.Mesh(new THREE.TorusGeometry(78, 0.35, 8, 120), new THREE.MeshBasicMaterial({ color: 0xf0952a })); ring.rotation.x = Math.PI / 2; scene.add(ring);
+  cam = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+  car = new THREE.Group(); fleet = new THREE.Group(); scene.add(fleet);
+  build();
+  new ResizeObserver(size).observe(stage); size();
+  load.hidden = true; hint.hidden = false;
+  requestAnimationFrame(loop);
+}
+function matFor(name, hex) {
+  const k = KIND[name], c = new THREE.Color(hex); let m;
+  if (/^part_/.test(name)) m = new THREE.MeshLambertMaterial({ color: c });   // the parts view: flat colours
+  else if (k === 'paint') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 });
+  else if (k === 'glass') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, transparent: true, opacity: 0.62, envMapIntensity: 1.4 });
+  else if (k === 'lamp') m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, emissive: c, emissiveIntensity: DIM[name] ? 0.05 : 0.18 });
+  else if (k === 'metal') m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.4 });
+  else m = new THREE.MeshStandardMaterial({ color: c, roughness: k === 'int' || k === 'tire' ? 0.85 : 0.6 });
+  m.vertexColors = true; return m;
+}
+const AOK = [0.42, 0.62, 0.82, 1];
+function build() {
+  while (car.children.length) car.remove(car.children[0]);
+  const t0 = performance.now();
+  const groups = mesh(wheelsRound ? bodyNow() : bodyNow().concat(WHEEL)), cx = D.nx / 2, cy = D.c;
+  lastBuild = performance.now() - t0;
+  car.scale.setScalar(22 / D.vpm);
+  Object.keys(groups).forEach(ci => {
+    const g = groups[ci], n = g.pos.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = g.pos[i * 3] - cx; pos[i * 3 + 1] = g.pos[i * 3 + 2]; pos[i * 3 + 2] = -(g.pos[i * 3 + 1] - cy);
+      nor[i * 3] = g.nor[i * 3]; nor[i * 3 + 1] = g.nor[i * 3 + 2]; nor[i * 3 + 2] = -g.nor[i * 3 + 1];
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = AOK[g.ao[i]];
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(g.idx);
+    const bi = ci >= 100 ? ci - 100 : ci, name = D.names[bi], m = mats[ci] || (mats[ci] = matFor(name, '#' + D.pal[bi]));   // shared by both sizes
+    const ms = new THREE.Mesh(geo, m); ms.castShadow = name !== 'glass' && ci < 100; ms.receiveShadow = ci < 100; if (name === 'glass') ms.renderOrder = 2; car.add(ms);
+  });
+  if (wheelsRound) addWheels(cx);
+  addMounts();
+  layout(); setPaint(paint); lightUp(); dirty = true; fpsReset();
+}
+// the phone test: copies of the car on a starting grid, two abreast
+function layout() {
+  while (fleet.children.length) fleet.remove(fleet.children[0]);
+  const rows = Math.ceil(ncars / 2);
+  for (let i = 0; i < ncars; i++) {
+    const c = i === 0 ? car : car.clone();
+    if (ncars > 1) c.position.set(((rows - 1) / 2 - Math.floor(i / 2)) * 112 - (i % 2) * 40, 0, i % 2 ? -26 : 26);
+    else c.position.set(0, 0, 0);
+    fleet.add(c);
+  }
+  plat.visible = ring.visible = ncars === 1;
+  const r = ncars > 1 ? 380 : 70;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix();
+}
+let rimTex;
+function addWheels(cx) {
+  if (!rimTex && window.RIMS && D.wheelstyle && RIMS[D.wheelstyle.style]) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; RIMS[D.wheelstyle.style](c.getContext('2d'), 128);
+    rimTex = new THREE.CanvasTexture(c); rimTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  if (!rimTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = 128;
+    const gr = g.createRadialGradient(R, R, 10, R, R, R); gr.addColorStop(0, '#e4e6ea'); gr.addColorStop(1, '#9ea2a8');
+    g.fillStyle = gr; g.beginPath(); g.arc(R, R, R, 0, 7); g.fill(); g.fillStyle = '#16171a';
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; g.beginPath(); g.arc(R + Math.cos(a) * 74, R + Math.sin(a) * 74, 30, 0, 7); g.fill(); }
+    g.strokeStyle = '#6d7076'; g.lineWidth = 6; g.beginPath(); g.arc(R, R, R - 4, 0, 7); g.stroke();
+    g.fillStyle = '#2a2b2f'; g.beginPath(); g.arc(R, R, 26, 0, 7); g.fill();
+    rimTex = new THREE.CanvasTexture(c); rimTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const R = D.wz, Rr = ((D.wheelstyle && D.wheelstyle.rim_r) || 0.178) * D.vpm, hw = ((D.wheelstyle && D.wheelstyle.width) || 0.185) * D.vpm / 2, pr = [new THREE.Vector2(Rr, -hw * 0.92)];
+  for (let k = 0; k <= 8; k++) { const a = -Math.PI / 2 + k / 8 * Math.PI / 2; pr.push(new THREE.Vector2(R - 0.9 + Math.cos(a) * 0.9, -hw + 0.9 + Math.sin(a) * 0.9)); }
+  for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI / 2; pr.push(new THREE.Vector2(R - 0.9 + Math.cos(a) * 0.9, hw - 0.9 + Math.sin(a) * 0.9)); }
+  pr.push(new THREE.Vector2(Rr, hw * 0.92));
+  const tireG = new THREE.LatheGeometry(pr, 40), tireM = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.88, side: THREE.DoubleSide });
+  const rimM = new THREE.MeshStandardMaterial({ map: rimTex, roughness: 0.3, metalness: 0.35 }), barM = new THREE.MeshStandardMaterial({ color: 0x5a5d62, roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide });
+  D.wheels.forEach(xc => [-1, 1].forEach(s => {
+    const w = new THREE.Group(), t = new THREE.Mesh(tireG, tireM); t.castShadow = true; w.add(t);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(Rr, 40), rimM); f.rotation.x = -Math.PI / 2; f.position.y = hw * 0.7; w.add(f);
+    w.add(new THREE.Mesh(new THREE.CylinderGeometry(Rr, Rr, hw * 1.7, 28, 1, true), barM));
+    w.rotation.x = s > 0 ? -Math.PI / 2 : Math.PI / 2; w.position.set(xc - cx, R, -(s * D.track)); car.add(w);
+  }));
+}
+function lightUp() {
+  hemi.intensity = night ? 0.3 : 0.9; sun.intensity = night ? 0.7 : 2.2; sun.color.set(night ? 0x9fb4ff : 0xffffff); fill.intensity = night ? 0.25 : 0.5;
+  scene.background.set(night ? '#0b0d12' : '#1a1d24');
+  Object.keys(mats).forEach(ci => {
+    const n = D.names[ci >= 100 ? ci - 100 : ci], m = mats[ci]; m.envMapIntensity = night ? 0.25 : (n === 'glass' ? 1.4 : 1);
+    if (KIND[n] === 'lamp') m.emissiveIntensity = night ? ({ head: 3, red: 1.6, smoked: 0.6, amber: 0.5, lens: 0.05 }[n] || 0.4) : (DIM[n] ? 0.05 : 0.18);
+  });
+  beams.forEach(b => { scene.remove(b, b.target); }); beams = [];
+  if (night && ncars === 1) (D.heads || [[4.0, 0.5, 0.77], [4.0, -0.5, 0.77]]).forEach(hp => {   // the car's own lamps (metres: from the rear, left +, up)
+    const b = new THREE.SpotLight(0xfff1d0, 420, 300, 0.45, 0.6, 1.2), x0 = 22 * (hp[0] - D.nx / D.vpm / 2);
+    b.position.set(x0 + 2, 22 * hp[2], -22 * hp[1]); b.target.position.set(x0 + 36, 0, -22 * hp[1] * 1.2);
+    scene.add(b, b.target); beams.push(b);
+  });
+}
+function setPaint(hex) {
+  paint = hex;
+  Object.keys(mats).forEach(ci => { const n = D.names[ci >= 100 ? ci - 100 : ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); });
+  dirty = true;
+}
+function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = Math.max(dist, w < 500 ? 200 : 150); dirty = true; }
+// frames a second, measured over the last two seconds while the view keeps moving
+const perf = document.getElementById('perf');
+let fN = 0, fT = 0, fps = 0, tris = 0;
+function fpsReset() { fN = 0; fT = 0; fps = 0; }
+function showPerf() {
+  const what = dens + ' per metre, ' + ncars + (ncars > 1 ? ' cars' : ' car');
+  perf.textContent = what + ': ' + (fps ? Math.round(fps) + ' frames a second' : 'measuring…') + ', ' + Math.round(tris / 1000) + ',000 triangles a frame, built in ' + Math.round(lastBuild) + ' ms';
+}
+let last = 0;
+function loop(t) {
+  const dt = Math.min(0.25, (t - last) / 1000 || 0); last = t;
+  const testing = ncars > 1 || spinning;
+  if (spinning && !drag) { yaw += Math.min(dt, 0.05) * 0.35; dirty = true; }
+  if (testing) dirty = true;
+  if (dirty) {
+    const cp = Math.cos(pitch), dd = dist * (ncars === 12 ? 3.8 : ncars === 6 ? 2.7 : 1);
+    cam.position.set(Math.cos(yaw) * cp * dd, 10 + Math.sin(pitch) * dd, Math.sin(yaw) * cp * dd); cam.lookAt(0, 10, 0);
+    const az = yaw + 0.55, sd = ncars > 1 ? 400 : 90; sun.position.set(Math.cos(az) * sd, sd * 1.2, Math.sin(az) * sd);
+    renderer.render(scene, cam); dirty = false; tris = renderer.info.render.triangles;
+    if (testing) { fN++; fT += dt; if (fT >= 2) { fps = fN / fT; fN = 0; fT = 0; showPerf(); } }
+  }
+  requestAnimationFrame(loop);
+}
+// touch and mouse: drag to turn, pinch or wheel to zoom
+const pts = new Map(); let drag = false, pinch0 = 0, dist0 = 0;
+stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = true; hint.hidden = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); dist0 = dist; } });
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) { yaw += dx * 0.008; pitch = Math.min(1.25, Math.max(0.05, pitch + dy * 0.006)); }
+  else if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; dist = Math.min(320, Math.max(70, dist0 * pinch0 / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])))); }
+  dirty = true;
+});
+const up = e => { pts.delete(e.pointerId); if (!pts.size) drag = false; pinch0 = 0; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(320, Math.max(70, dist * (1 + e.deltaY * 0.001))); dirty = true; }, { passive: false });
+// controls
+const pal = document.getElementById('paints'), pname = document.getElementById('pname');
+pal.innerHTML = PAINTS.map((p, i) => '<button class="sw" id="paint' + i + '" style="background:' + p[1] + '" aria-label="' + p[0] + '" aria-pressed="' + (i === 0) + '"></button>').join('');
+PAINTS.forEach((p, i) => document.getElementById('paint' + i).addEventListener('click', () => {
+  pal.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', 'false')); document.getElementById('paint' + i).setAttribute('aria-pressed', 'true');
+  pname.textContent = p[0]; if (renderer) setPaint(p[1]); else paint = p[1];
+}));
+const wR = document.getElementById('wRound'), wC = document.getElementById('wCube'), sp = document.getElementById('spin');
+function wheels(round) { wheelsRound = round; wR.setAttribute('aria-pressed', round); wC.setAttribute('aria-pressed', !round); if (renderer) build(); }
+wR.addEventListener('click', () => wheels(true)); wC.addEventListener('click', () => wheels(false));
+const vC = document.getElementById('vCar'), vP = document.getElementById('vParts'), legend = document.getElementById('legend');
+function setParts(on) { partsOn = on; vC.setAttribute('aria-pressed', !on); vP.setAttribute('aria-pressed', on); legend.hidden = !on; if (renderer) build(); }
+vC.addEventListener('click', () => setParts(false)); vP.addEventListener('click', () => setParts(true));
+const dN = document.getElementById('day'), nN = document.getElementById('night');
+function setNight(on) { night = on; dN.setAttribute('aria-pressed', !on); nN.setAttribute('aria-pressed', on); if (renderer) build(); }
+dN.addEventListener('click', () => setNight(false)); nN.addEventListener('click', () => setNight(true));
+const nb = [1, 6, 12].map(n => document.getElementById('n' + n));
+nb.forEach((b, i) => b.addEventListener('click', () => {
+  ncars = [1, 6, 12][i]; nb.forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (renderer) { layout(); lightUp(); fpsReset(); showPerf(); dirty = true; }
+}));
+function setSpin(on) { spinning = on; sp.setAttribute('aria-pressed', on); sp.textContent = on ? 'Turntable on' : 'Turntable off'; }
+setSpin(spinning); sp.addEventListener('click', () => setSpin(!spinning));
+fetch('camaro_66.json').then(r => r.json()).then(j => { useSet(j); try { start(); showPerf(); } catch (err) { load.textContent = 'This phone could not start the 3D view.'; } })
+  .catch(() => { load.textContent = 'Could not load the car.'; });
+}
+</script>

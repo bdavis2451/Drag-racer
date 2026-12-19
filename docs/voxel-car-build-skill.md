@@ -243,6 +243,13 @@ phone test in a full race before the batch moves on.
    mirror's shadow read as a dark band across the doors). Before blaming
    a part for a mark, test it in the viewer (hide the part, switch the
    sun's shadows off); see `tools/voxel/README.md` for how it's done.
+18. A close camera shortens round ends (the Camaro, Dec 19): a phone a few
+   metres off sees the nose and tail's outline well inboard of the side, so
+   a side photo read flat came out ~30 cm short of the maker's length. Keep
+   the maker's length, stretch the overhangs, then check with a fitted camera
+   (the phone's main lens, ~53 degrees for a 4:3 picture): the ends landed.
+   Points all in the side's plane don't pin the lens: every lens from 5 to 53
+   degrees fitted within ~3 px, so take the lens from the camera, not the fit.
 
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.

@@ -5,6 +5,8 @@ through. Order: the skill file (done, f87b5f2), the per-car spec refactor
 (done, 68caf36), the AE86 rebuilt and checked (done, below), then the three
 cars, each shown to the owner after its checklist. Nothing goes into the game
 until he OKs each car. Rules: `docs/voxel-car-build-skill.md`.
+**Now (Dec 19):** the Fox's round 5 waits on his look; the Camaro's rough
+phase-1 pass is pushed (below), stopped for his look before the Monte.
 
 ## The AE86 rebuild (checklist 14: the baseline)
 Rebuilt through the shared builder (`tools/voxel/cars/ae86.py`): the JSON's
@@ -41,7 +43,7 @@ repo).
 
 ## Cars
 
-### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - round 2 reshaped from the owner's photos and shown; waiting on his OK. The Camaro is on hold
+### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - round 2 reshaped from the owner's photos and shown; waiting on his OK
 Spec `tools/voxel/cars/fox.py`; art `docs/art/voxel-fox/` (spin page,
 packed model, .vox closed and lamps-on, the sheet). Not in the game.
 
@@ -221,3 +223,44 @@ each item checked against the photos first:**
   ~0.67 m wide, ours 0.60), the hatch's sail staircase (cube size).
 **946,998 cubes (+9% on the AE86), 33,670 triangles (+7%).**
 
+
+### Camaro Z28 coupe, 1998-2002 (`camaro`, solid roof) - rough phase-1 pass (Dec 19), waiting on the owner's look; the Monte waits for it
+The owner's go (Dec 19, relayed): straight on from the Fox's curve pass to
+the Camaro with the Fox's lessons, a rough phase-1 pass, push the sheet,
+then stop for his look before the Monte. Spec `tools/voxel/cars/camaro.py`;
+art `docs/art/voxel-camaro/` (spin page, packed model, .vox closed and
+lamps-on, `camaro_sheet.png`). Wheel face `five` in `tools/voxel/rims.js`
+(af4a433). Not in the game.
+
+| # | Check | Camaro (rough pass) |
+|---|---|---|
+| 1 | dimensions, sources | 4,915 x 1,882 x 1,300 mm, wb 2,568 (Wikipedia's fourth-generation Camaro infobox, the coupe's height); track 1,542 / 1,542 (auto-data.net, 1998 Z28 coupe; it gives 1,303 tall); P235/55R16 on 16 x 8 (cars.com, 1998 Z28 coupe), r 0.332 |
+| 2 | references (scratch only) | a straight side photo of a white '98-02 coupe (aftermarket wheels; Commons, CC BY-SA); front and rear 3/4 photos of black '02 Z28s (T-tops, aftermarket wheels and exhaust); a 2002 four-view drawing (getoutlines, an SS, 500 px: widths and lamp layout only) |
+| 3 | photo overlays | side: camera fitted on the hubs, arch tops, roof and rocker (a phone's main lens, ~53 degrees, fits within ~3 px); the maker's length lands on the photo's nose and tail, the wheels, arches, rocker, roof and fuel door within a few cm. The front, rear and 3/4 overlays are open: no straight front or rear photo yet |
+| 4 | holes, voxcheck | clean: 0 open to the outside or the sky, the cabin sealed (702,788 cells); 264 floor-end cubes seen only in the wheel openings |
+| 5 | front and rear alone | teardrop headlamps, amber turn lamps wrapping round, a wide slatted low intake, round fog lamps; tail lamps red outboard, reversing over amber inboard; spoiler with the third brake lamp under its middle; blank rear plate in the bumper; no front plate, no badges |
+| 6 | parts and mounts | the nine + `spoiler`; mounts: spoiler, roof_scoop, hood_scoop, tips (a placeholder pair), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
+| 7 | day and night | night lights the headlamps (`lamps_on`, 434 cubes) |
+| 8 | cubes, triangles | **1,054,278 cubes (+22% on the AE86: flag; the car is 17% longer and 9% wider), 30,774 triangles (-2%)** |
+| 9 | spin page | loads, no errors, day and night |
+
+**Open, flagged to the owner (rough pass):**
+- No straight front or rear photo: Wikimedia answered every request after
+  the first two with "too many requests" (HTTP 429), the blocked sites stay
+  blocked. The front and rear are shaped from the small drawing and the 3/4
+  photos; their overlays wait on better photos (his stop rule).
+- The stock exhaust's outlets: not seen (both photos' cars have
+  aftermarket exhaust; the forums that would say are blocked). Left out;
+  the `tips` mount is a placeholder.
+- The stock 16 in wheel's exact design: drawn as a plain five-spoke
+  (`five`), to be checked.
+- The fog lamps: on the black Z28 photo; whether every '98 Z28 had them
+  is not yet checked.
+- The third brake lamp under the spoiler's middle: from a forum post, not
+  a photo yet.
+- Cubes +22% on the AE86 (over the ~20% flag line): it's the bigger car.
+- The ends were stretched to the maker's length (the side photo's
+  close camera shortens the round nose and tail ~30 cm); the fitted
+  camera's overlay agrees.
+- Shapes still rough: the sides' curvature, the hood (a plain hood for
+  now), the rear bumper's corners, the hatch glass's width.
