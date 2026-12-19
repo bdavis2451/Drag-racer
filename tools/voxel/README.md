@@ -22,6 +22,10 @@ wing as `spoiler`) and set `HOLLOW_X = True` so the hollow cabin keeps a wall
 two cubes thick along the length too (an arch lip's flare is one slice
 thick; without it the Fox's cabin opened to the outside there). `rims.js`
 draws each stock wheel style for the viewers (`turbine`: the 1987-90 GT's).
+Photo overlays: `camfit.py fit.json` fits a camera to landmarks picked in a
+photo; with `"shift": true` it matches a cropped or long-lens photo's own
+camera (the lens, and the lens centre off the picture's centre), and a view
+with `shift` renders that same window.
 
 The rest of this file is the AE86 test's history.
 

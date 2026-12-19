@@ -181,7 +181,10 @@ window.shot = function (v) {
     var az0 = Math.atan2(v.pos[2], v.pos[0]) + 1.3; sun.position.set(Math.cos(az0) * 40, 160, Math.sin(az0) * 40);
     renderer.render(scene, o); return;
   }
-  cam.fov = v.fov || 30; cam.aspect = W / H; cam.updateProjectionMatrix();
+  cam.fov = v.fov || 30; cam.aspect = W / H;
+  // a photo's own camera (camfit.py "shift"): the lens centre sits shift px off the picture's centre
+  if (v.shift) cam.setViewOffset(W, H, -v.shift[0], -v.shift[1], W, H); else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
   cam.position.set(v.pos[0], v.pos[1], v.pos[2]); cam.lookAt(v.at[0], v.at[1], v.at[2]);
   // the key light comes from over the viewer's shoulder
   var az = Math.atan2(v.pos[2], v.pos[0]) + (v.keyTurn != null ? v.keyTurn : 0.55);
