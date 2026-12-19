@@ -161,8 +161,7 @@ phone test in a full race before the batch moves on.
 **From the Fox (Dec 19):**
 9. Off-centre details: check them in 3/4 photos from **both** sides.
    Perspective squeezes the far side, so a centred plate looks offset (the
-   Fox's rear plate is centred; its front plate really is on the driver's
-   side, from both sides' photos).
+   Fox's rear plate is centred, the fuel door on the right).
 10. Set `HOLLOW_X = True` on new cars: an arch lip's flare is one slice
    thick, and without it the hollowing cut through the wall beside it.
    voxcheck finds it (the cabin's air stops being sealed).
