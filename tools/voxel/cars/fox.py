@@ -1,3 +1,4 @@
+import scipy.ndimage
 # The Fox Mustang GT hatchback, 1987-93, built as the game's GT '89 (the LX
 # 2.3, fox23, shares the art): the car's spec, run inside the shared builder
 # (build_m.py fox 66). US car, stock.
@@ -61,9 +62,23 @@ BOT = [(0.0, 0.40), (0.012, 0.33), (0.04, 0.30), (0.60, 0.30), (0.66, 0.235), (3
 # a 6-7 cm shoulder at the belt (top and front views); the sides stand nearly
 # upright to the Fox's body line at 0.86 (side photo, Dec 19), a crease where
 # the side turns in to the belt
-SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.84), (0.30, 0.862), (0.40, 0.8775), (0.60, 0.8775), (0.70, 0.873),
-        (0.80, 0.868), (0.855, 0.865), (0.862, 0.835), (0.88, 0.815), (0.895, 0.79), (0.95, 0.765), (1.05, 0.72), (1.15, 0.665), (1.22, 0.615),
-        (1.27, 0.57), (1.30, 0.52), (1.33, 0.45)]
+# round 5 (the curve pass, Dec 19): the sides tuck under a little more and in
+# just below the body line (the side photo: nearly upright between); the roof
+# crowns ~4 cm at its centre and rounds into its edges (front and rear photos),
+# which also arches the windshield's and hatch's tops
+SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.838), (0.30, 0.86), (0.40, 0.8775), (0.70, 0.8775), (0.80, 0.871),
+        (0.855, 0.866), (0.862, 0.836), (0.88, 0.814), (0.895, 0.79), (0.95, 0.765),
+        (1.05, 0.72), (1.15, 0.665), (1.22, 0.625), (1.25, 0.605), (1.27, 0.592), (1.285, 0.57), (1.30, 0.525),
+        (1.31, 0.46), (1.33, 0.30)]
+SEC_MAX = 0.8775                             # the section's widest (Ford's 1,755 mm)
+# the body's sides in plan (round 5, a straight-overhead photo of a late Fox sent by
+# the owner, scratch only, read on its clean side; its rear matches the straight rear
+# photo): the arches widest (their lips land on Ford's 1,755 mm), the doors a little
+# in, the front fenders narrowing ahead of the front arch, and the rear quarters
+# stepping in behind the rear arch to ~1.57 m at the tail lamps. The whole section
+# moves in by the plan's inset, so the body line and the tuck keep their shape.
+SIDE_PLAN = [(0.0, 0.785), (0.27, 0.785), (0.40, 0.79), (0.55, 0.81), (0.68, 0.83), (0.80, 0.84), (1.40, 0.845),
+             (1.70, 0.85), (2.95, 0.85), (3.10, 0.845), (3.90, 0.845), (4.10, 0.825), (LENGTH, 0.82)]
 # the top view (half-width by length), scaled to Ford's width: below the
 # bumpers' top the bumpers (their rounded corners); above it the body, whose
 # corners sweep back (side photo: the tail lamps wrap round to m 0.30, the
@@ -73,27 +88,58 @@ SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.84), (0.30, 0.862), (0.40, 0.8775), 
 # ~9 cm by d 0.75 (the side photo's outline needs that: its near corners sit
 # inside the centre's tip); in section their top and bottom roll under (rear and side
 # photos), so the edges step in a little in four thin bands
-BUMP_R = [(0.0, 0.40), (0.01, 0.52), (0.02, 0.60), (0.035, 0.66), (0.055, 0.71), (0.08, 0.75), (0.11, 0.79),
-          (0.15, 0.82), (0.20, 0.84), (0.30, 0.85), (0.40, 0.86), (0.60, 0.8775)]
-BUMP_F = [(4.10, 0.83), (4.30, 0.825), (4.41, 0.815), (4.452, 0.79), (4.482, 0.75), (4.507, 0.71), (4.527, 0.66),
-          (4.542, 0.60), (4.552, 0.52), (4.562, 0.40)]
-BODY_MID = [(1.20, 0.8775), (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835)]
+# round 5: the bumpers' corners only (the sides come from SIDE_PLAN); the rear's
+# corner rounds over ~20 cm to the tail's narrower sides, the front bows ~2 cm by
+# d 0.55 and its corners wrap ~13 cm back (overhead photo; the side photo's fit
+# had both ends' corners a few cm too full)
+BUMP_R = [(0.0, 0.40), (0.01, 0.52), (0.02, 0.60), (0.035, 0.66), (0.055, 0.71), (0.085, 0.75), (0.13, 0.775),
+          (0.20, 0.79), (0.26, 0.85), (0.50, 1.0)]
+BUMP_F = [(4.06, 1.0), (4.30, 0.82), (4.38, 0.81), (4.43, 0.79), (4.465, 0.76), (4.49, 0.72), (4.51, 0.68),
+          (4.527, 0.63), (4.54, 0.57), (4.55, 0.50), (4.557, 0.42), (4.562, 0.30)]
 def bump_band(inset):
-    """the bumpers' plan with both ends stepped in by inset metres (their rolled edges)"""
+    """the bumpers' corners with both ends stepped in by inset metres (their rolled edges)"""
     r = [(m + inset, w) for m, w in BUMP_R]; f = [(m - inset, w) for m, w in BUMP_F]
-    return [(0.0, 0.0), (r[0][0] - 0.001, 0.0)] + r + BODY_MID + f + [(f[-1][0] + 0.001, 0.0), (LENGTH, 0.0)]
+    return [(0.0, 0.0), (r[0][0] - 0.001, 0.0)] + r + f + [(f[-1][0] + 0.001, 0.0), (LENGTH, 0.0)]
 PLAN = [(0.0, 0.33, bump_band(0.04)), (0.33, 0.36, bump_band(0.015)), (0.36, 0.56, bump_band(0.0)),
         (0.56, 0.58, bump_band(0.012)), (0.58, BUMP_TOP, bump_band(0.03)),
-        (BUMP_TOP, 9.0, [(0.0, 0.0), (0.104, 0.0), (0.11, 0.30), (0.125, 0.40), (0.147, 0.50), (0.161, 0.62),
-                         (0.172, 0.72), (0.182, 0.80), (0.22, 0.825), (0.29, 0.845), (0.40, 0.86), (0.60, 0.8775),
-                         (1.20, 0.8775), (1.60, 0.86), (1.75, 0.85), (2.95, 0.85), (3.10, 0.835), (4.10, 0.83),
-                         (4.20, 0.815), (4.26, 0.80), (4.30, 0.775), (4.32, 0.74), (4.335, 0.69), (4.345, 0.62),
+        (BUMP_TOP, 9.0, [(0.0, 0.0), (0.104, 0.0), (0.11, 0.30), (0.125, 0.40), (0.147, 0.50), (0.161, 0.60),
+                         (0.172, 0.68), (0.19, 0.74), (0.22, 0.77), (0.27, 0.785), (0.35, 0.85), (0.60, 1.0),
+                         (3.90, 1.0), (4.10, 0.85), (4.20, 0.815), (4.26, 0.80), (4.30, 0.775), (4.32, 0.74), (4.335, 0.69), (4.345, 0.62),
                          (4.355, 0.50), (4.362, 0.38), (4.366, 0.25), (4.369, 0.12), (4.372, 0.0)])]   # the lamp rows bow out a little at the middle
+_NCOL = {}
+def nhalf(x, z):
+    """the section moved in by the plan's inset (full below the body line, fading out by the
+    glass's foot), never wider above 0.70 m than the layer below; then the ends' plan bands"""
+    if x not in _NCOL:
+        m = cx(x); sh = SEC_MAX - lerp(SIDE_PLAN, m); cap = 9.0; out = []
+        for zz in range(NZ):
+            h = cz(zz)
+            t = 1.0 if h <= 0.86 else max(0.0, 1.0 - (h - 0.86) / 0.09)
+            w = halfwidth(h) - sh * t
+            if h >= 0.70: cap = min(cap, w); w = cap
+            for (h0, h1, T) in PLAN:
+                if h0 <= h < h1: w = min(w, lerp(T, m))
+            out.append(int(round(max(0.0, w) * VPM)))
+        _NCOL[x] = out
+    return _NCOL[x][z]
+def round_edges():
+    """the hood's raised centre: one cube up along its middle, from behind the cowl to
+    where the nose turns down (front 3/4 photo: a soft ridge down the hood)"""
+    for x in range(NX):
+        m = cx(x)
+        if not HOOD_RIDGE[0] <= m < HOOD_RIDGE[1] or top[x] + 1 >= NZ: continue
+        hw = 0.30 - 0.08 * (m - HOOD_RIDGE[0]) / (HOOD_RIDGE[1] - HOOD_RIDGE[0])
+        for y in range(NY):
+            if dm(y) < hw and V[x, y, top[x]]: V[x, y, top[x] + 1] = 1
+HOOD_RIDGE = (3.17, 4.22)
 HOOD_HW = 0.62                               # the hood's shut lines, straight (top view)
 WING = (0.20, 0.45)                          # the GT wing's blade over the hatch (side photo: trailing edge at m 0.20, top ~1.0)
 WING_T = 0.05                                # the blade's thickness (side photo, at its tip)
 def wing_top(m): return 1.00 - (m - WING[0]) * 0.04
 COWL = (3.03, 3.10)                          # the black cowl vent below the windshield's foot
+def ws_end(d):
+    """the windshield's foot bows forward ~4 cm at the middle (round 5); the cowl follows it"""
+    return WS[1] + 0.04 * max(0.0, 1.0 - (d / 0.62) ** 2)
 WS = (2.48, 3.04)                            # the windshield (top-facing glass)
 HATCH = (0.55, 1.33)                         # the hatch glass
 
@@ -140,12 +186,18 @@ def interior():
             for z in range(NZ):
                 h = cz(z)
                 if d <= 0.68 and zt - WING_T <= h < zt: V[x, y, z] = 1    # the blade, ~1.36 wide (rear photo)
-                elif 0.62 <= d <= 0.70 and WING[0] + 0.03 <= m < WING[1] - 0.04 and h < zt and z > top[x]: V[x, y, z] = 1   # the ends, down onto the hatch
+                elif 0.50 <= d <= 0.70 and WING[0] + 0.01 <= m < WING[1] - 0.01 and h < zt - WING_T and z > top[x]:
+                    f = min(1.0, (d - 0.50) / 0.18) ** 2                 # round 5: the ends sweep down into the body
+                    if h >= (zt - WING_T) - f * (zt - WING_T - surf(m)): V[x, y, z] = 1
 
 def pre_colour():
     global G, PIL_C, FR_C
     PIL_C = cubes(0.06); FR_C = cubes(0.022)
     G = np.array([[glass_side(x, z) for z in range(NZ)] for x in range(NX)])
+    global G0
+    G0 = G.copy()                             # round 5: corners rounded ~6 cm (side photo: tight, not square)
+    r = cubes(0.06); yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    G = scipy.ndimage.binary_opening(G, structure=(xx ** 2 + yy ** 2 <= r * r + r))
 GL = (0.925, 1.265)                          # the side glass's foot and top (side photo; its black frame runs on to the roof's edge)
 def quarter(m, h):
     """the quarter window: a big triangle behind the B-pillar, its rear edge along the hatch (side photo)"""
@@ -174,6 +226,7 @@ def side_col(x, y, z):
     if y > NY - 1 or not (0 <= y < NY): return 'paint'
     if h >= 0.895 and m < 3.0:
         if G[x, z]: return 'glass'
+        if G0[x, z]: return 'trim'                                              # the glass's rounded-off corners: frame
         if m >= 2.40 and x >= XF[z] - (PIL_C - 1): return 'paint'           # the A-pillar
         if near_glass(x, z) or (1.69 <= m < 1.77 and GL[0] <= h < GL[1]): return 'trim'   # black frames, the B-pillar
         if GL[1] <= h < GL[1] + 0.025 and 0.88 <= m < 2.45: return 'trim'     # the frame's top, up to the roof's edge
@@ -246,16 +299,16 @@ def surface_col(x, y, z, f):
     if m < WING[1] + 0.02 and z > top[x]:                                    # the wing
         if dm(y) < 0.145 and rr and m < WING[0] + 0.05 and h >= wing_top(m) - WING_T: return 'red'   # the third brake lamp, the blade's back
         return 'paint'
-    if WS[0] <= m < WS[1] and h >= 0.91 and (tp or fr) and not sx: return glass_top(x, y, z, WS)
+    if WS[0] <= m < ws_end(dm(y)) and h >= 0.91 and (tp or fr) and not sx: return glass_top(x, y, z, (WS[0], ws_end(dm(y))))
     if HATCH[0] <= m < HATCH[1] and h >= 0.90 and (tp or rr) and not sx: return hatch_top(x, y, z)
     if fr and m >= 4.15 and not tp: return front_col(x, y, z)
     if rr and m < 0.32 and not tp: return rear_col(x, y, z)
     if sx: return side_col(x, y, z)
     if tp:
-        if COWL[0] <= m < COWL[1]: return 'trim'                                # the cowl vent
+        if ws_end(dm(y)) - 0.01 <= m < ws_end(dm(y)) + 0.06: return 'trim'     # the cowl vent, bowed with the glass
         dd = int(abs(dyof(y)))
         if COWL[1] <= m < 4.47 and h >= LAMP_F[1] and dd == col(HOOD_HW): return 'seam'  # the hood's shut lines
-        if x == col(COWL[1]) and dm(y) < HOOD_HW: return 'seam'
+        if x == col(ws_end(dm(y)) + 0.06) and dm(y) < HOOD_HW: return 'seam'
         if m >= 4.15 and LAMP_F[0] <= h < LAMP_F[1]:                          # the raked lamps' upward steps
             return 'amber' if amber_side(m, h) and dm(y) >= 0.70 else front_col(x, y, z)
         if m < 0.32 and TAIL[0] <= h < TAIL[1] and dm(y) >= 0.19: return 'trim'
@@ -263,7 +316,27 @@ def surface_col(x, y, z, f):
     if bt: return 'under'
     return 'paint'
 
+def round_glass(m0, m1, r_m, slope):
+    """round the corners of a top-facing glass (seen from above) by r_m metres along its surface:
+    the glass cubes outside an opening of its outline turn to frame (slope: the surface's
+    length per metre of run, so the corners stay round on the sloped glass)"""
+    gid, tid = ID['glass'], ID['trim']
+    x0, x1 = col(m0), col(m1) + 1
+    M = np.zeros((x1 - x0, NY), dtype=bool)
+    for x in range(x0, x1):
+        for y in range(NY):
+            zs = np.nonzero(V[x, y, :])[0]
+            if len(zs) and V[x, y, zs[-1]] == gid: M[x - x0, y] = True
+    ry = cubes(r_m); rx = max(1, int(round(ry / slope)))
+    yy, xx = np.mgrid[-rx:rx + 1, -ry:ry + 1]
+    O = scipy.ndimage.binary_opening(M, structure=(xx / max(rx, 1e-9)) ** 2 + (yy / ry) ** 2 <= 1.05)
+    for x, y in np.argwhere(M & ~O):
+        for z in range(NZ):
+            if V[x + x0, y, z] == gid and cz(z) >= 0.90: V[x + x0, y, z] = tid
 def details():
+    # round 5: the windshield's and hatch's corners rounded (front and rear photos)
+    round_glass(WS[0], WS[1] + 0.05, 0.08, 1.16)
+    round_glass(HATCH[0], HATCH[1], 0.08, 1.09)
     # the turn-down tailpipes under the rear bumper, one each side
     for x in range(NX):
         if not inside(cx(x), 0.10, 0.18): continue
@@ -305,7 +378,7 @@ def mounts():
     return {
         'spoiler':     {'at': [0.32, 0, 0.995], 'faces': 'up', 'on': 'spoiler'},          # the factory wing's middle
         'roof_scoop':  {'at': [2.00, 0, round(surf(2.00), 3)], 'faces': 'up', 'on': 'body'},
-        'hood_scoop':  {'at': [3.70, 0, round(surf(3.70), 3)], 'faces': 'up', 'on': 'hood'},
+        'hood_scoop':  {'at': [3.70, 0, round(surf(3.70) + 1 / VPM, 3)], 'faces': 'up', 'on': 'hood'},
         'tips':        {'at': [0.14, -0.48, 0.22], 'faces': 'down', 'on': 'bumper_r', 'pair': True},   # one each side
         'mirror_l':    {'at': [2.71, 0.88, 0.97], 'faces': 'left', 'on': 'body'},
         'mirror_r':    {'at': [2.71, -0.88, 0.97], 'faces': 'right', 'on': 'body'},
@@ -325,7 +398,7 @@ PAGE = {
     'paints': [['Bright red', '#c01515'], ['Black', '#16161a'], ['Oxford white', '#f2f2ee'], ['Titanium silver', '#b8bcc2'],
                ['Deep blue', '#22356b'], ['Medium red', '#7a1424']],
     'facts': [['66', 'cubes per metre (a cube is 1.5 cm)'], ['4,562 x 1,755 x 1,323 mm', 'the real car (Ford)'],
-              ['about 955,000', 'cubes in the body'], ['about 27,300', 'triangles once flat faces merge']],
+              ['about 947,000', 'cubes in the body'], ['about 33,700', 'triangles once flat faces merge']],
     'notes': ['Shaped from Ford\'s figures and a four-view drawing (scaled to them), with the GT\'s own nose, bumpers, fog lamps, rockers, louvred tail lamps, glass, wing and turbine wheels fitted to photos of real 1989-93 GTs. Stock, no badges, a blank rear plate and no front plate.',
               'Parts shows how the car is cut for swappable parts later (the stock car is kit 0); the factory wing is its own part, and bolt-ons go on the pink mount points. Nothing here is in the game.'],
 }

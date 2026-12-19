@@ -4,6 +4,7 @@ What `docs/NOTES.md` said at each step, newest first: every ship, every
 answer from the owner, every long task's progress. Kept for history; the
 live state is in `docs/NOTES.md`. New entries go at the top, one line each.
 
+- **Dec 19 (voxel Fox round 5):** mirror shadows off in every viewer (e7d5239); the curve pass: plan from an overhead photo (scratch only), roof crown, rounded glass corners, windshield foot bow, hood ridge, wing ends swept; 946,998 cubes, 33,670 tris; stopped for the owner's look before the Camaro.
 - **Dec 19 (privacy):** docs-only cleanup: his name -> "the owner", the exact phone model -> "the owner's Android test phone (2021 mid-range)", a time-zone stamp dropped; `docs/PRIVACY.md` (the rule, the check), pointed to from CLAUDE.md and the build skill. History not rewritten.
 - **Dec 19 (voxel batch 1):** skill file, per-car builder, AE86 rebuilt cube for cube; the Fox built (7e70d81), then round 2 (e8ebd0b) reshaped from the '92 GT photos the owner sent (scratch only): 954,746 cubes, 25,748 tris; waiting on his OK, the Camaro on hold.
 - **Dec 18-19:** docs only (the voxel car build skill and the owner's answers; the test phone: the owner's Android test phone (2021 mid-range); ghost duels cut; the 30-car list not final). Dec 19: Test race on the autopilot (Driver: You / Autopilot), web86_testauto; this session now holds the code side, planning in the owner's Duet chat.

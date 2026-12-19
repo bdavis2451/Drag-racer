@@ -54,7 +54,7 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 | 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: the owner's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
 | 7 | day and night | night lights the headlamps' lenses (`lamps_on`, 476 cubes) |
-| 8 | cubes, triangles | round 4: **954,560 cubes (+10% on the AE86), 27,274 triangles (-13%)**; round 3: 946,734 / 25,494; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
+| 8 | cubes, triangles | round 5: **946,998 cubes (+9% on the AE86), 33,670 triangles (+7%)**; round 4: 954,560 / 27,274; round 3: 946,734 / 25,494; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
 | 9 | spin page | loads, no errors, day and night |
 | 10 | race size | reads: the louvred tails, the lamp row, fogs and plate |
 | 11 | signature details | louvred tail lamps, the aero nose with fog lamps, the hatch wing |
@@ -178,4 +178,46 @@ just that shadow is a viewer change for every car: asked. (4) Nose: the
 lamps now fill from the bumper's seam to the hood's edge (0.607-0.78, the
 front photo shows no strip under them). **954,560 cubes (+10% on the AE86),
 27,274 triangles (-13%).**
+
+**Mirror shadows (the owner, Dec 19): off in every viewer** (e7d5239): the
+mirrors' cubes are meshed apart with castShadow and receiveShadow both off
+(with VSM shadows three.js draws every receiver into the shadow map, so
+castShadow alone left the band).
+
+**Round 5, the curve pass (the owner: "boxy, curvature over the whole car,
+windows above all"; a panel-by-panel list from the review session, Dec 19),
+each item checked against the photos first:**
+- Plan (a straight-overhead photo of a late Fox, a notchback, sent by the
+  owner; scratch only, deleted after this pass; read on its clean sunlit
+  side about the car's centre line; length/width ~2.63 vs Ford's 2.60): the
+  section now moves in by the plan (SIDE_PLAN) instead of being cut by it,
+  so the body line keeps its shape. Arches widest (the lips land on Ford's
+  1,755; round 4's rear lips were 1.82 m, 6 cm over), doors 1.70, the
+  front fenders narrowing to 0.82 ahead of the arch, the rear quarters
+  stepping in behind the rear arch to ~1.57 m at the tail lamps (the drone
+  and the long-lens rear photo agree). Bumpers: the rear corner rounds over
+  ~20 cm to the narrower tail, the front bows ~2 cm by d 0.55 with its
+  corners wrapping ~13 cm. Within ~3 cm of the overhead photo from the
+  front corner to behind the rear arch; open: the last ~25 cm of the tail
+  (the photo reads up to 15 cm a side narrower, the rear photo shows the
+  bumper near full width there; kept) and the nose tip (perspective).
+- Roof: crowns ~4 cm with rounded edges (SIDE's top), which also arches the
+  windshield's and hatch's tops.
+- Glass corners: side glass rounded ~6 cm (the side photo shows tight
+  corners, not the 10-15 cm the list said); windshield and hatch ~8 cm
+  along the glass (an opening of each glass's outline seen from above, the
+  cut corners turned to black frame); the windshield's foot bows ~4 cm
+  forward at the middle, the cowl and the hood's back edge with it.
+- Sides: they tuck under a little more and in just below the body line; a
+  3-5 cm bulge (the list) drew stepped contour lines all over the doors and
+  the side photo shows them nearly upright, so it was taken back out.
+- Hood: a one-cube raised centre from behind the cowl to where the nose
+  turns down (narrowing 0.60 to 0.44 m).
+- Wing: its ends now sweep down into the body (a fillet from d 0.50 to
+  0.68), not posts.
+- Not changed, with reasons: the nose's lean (the list said 40-45 degrees;
+  the side photo and the '89 drawing both give ~25 from upright, fitted in
+  round 3), the centre panel between the lamps (the front drawing has it
+  ~0.67 m wide, ours 0.60), the hatch's sail staircase (cube size).
+**946,998 cubes (+9% on the AE86), 33,670 triangles (+7%).**
 
