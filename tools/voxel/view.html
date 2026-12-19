@@ -186,6 +186,7 @@ window.shot = function (v) {
   if (v.shift) cam.setViewOffset(W, H, -v.shift[0], -v.shift[1], W, H); else cam.clearViewOffset();
   cam.updateProjectionMatrix();
   cam.position.set(v.pos[0], v.pos[1], v.pos[2]); cam.lookAt(v.at[0], v.at[1], v.at[2]);
+  if (v.roll) cam.rotateZ(-v.roll);              // camfit.py's roll (radians)
   // the key light comes from over the viewer's shoulder
   var az = Math.atan2(v.pos[2], v.pos[0]) + (v.keyTurn != null ? v.keyTurn : 0.55);
   sun.position.set(Math.cos(az) * 90, v.keyUp || 110, Math.sin(az) * 90);
