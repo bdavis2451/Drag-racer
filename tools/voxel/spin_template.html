@@ -88,12 +88,19 @@ function tag(list, parts) {
   D.parts.forEach((n, i) => { D.names[40 + i] = 'part_' + n; D.pal[40 + i] = PART_COL[i % PART_COL.length]; });
   return list.map((q, i) => q[3] === 5 ? q : [q[0], q[1], q[2], 40 + parts[i]]);
 }
+// mirrors cast no shadow (the owner, Dec 19): their cubes get colour index + 100, meshed apart, same look
+function noShadow(list, parts) {
+  const mi = D.parts ? D.parts.indexOf('mirrors') : -1;
+  if (mi < 0 || !parts) return list;
+  return list.map((q, i) => parts[i] === mi && q[3] !== 5 ? [q[0], q[1], q[2], q[3] + 100] : q);
+}
 function bodyNow() {
-  if (!night) return tag(BODY, D.PT);
+  if (!night) return noShadow(tag(BODY, D.PT), D.PT);
   const m = new Map(BODY.map((q, i) => [q[0] + ',' + q[1] + ',' + q[2], [q, D.PT ? D.PT[i] : 0]]));
   D.open.forEach((q, i) => { const k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m.set(k, [q, D.openpart ? D.openpart[i] : 0]); else m.delete(k); });
   const v = [...m.values()];
-  return tag(v.map(e => e[0]), D.PT ? v.map(e => e[1]) : null);
+  const pl = D.PT ? v.map(e => e[1]) : null;
+  return noShadow(tag(v.map(e => e[0]), pl), pl);
 }
 function addMounts() {
   if (!partsOn || !D.mounts) return;
@@ -209,8 +216,8 @@ function build() {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(g.idx);
-    const name = D.names[ci], m = mats[ci] || (mats[ci] = matFor(name, '#' + D.pal[ci]));   // shared by both sizes
-    const ms = new THREE.Mesh(geo, m); ms.castShadow = name !== 'glass'; ms.receiveShadow = true; if (name === 'glass') ms.renderOrder = 2; car.add(ms);
+    const bi = ci >= 100 ? ci - 100 : ci, name = D.names[bi], m = mats[ci] || (mats[ci] = matFor(name, '#' + D.pal[bi]));   // shared by both sizes
+    const ms = new THREE.Mesh(geo, m); ms.castShadow = name !== 'glass' && ci < 100; ms.receiveShadow = ci < 100; if (name === 'glass') ms.renderOrder = 2; car.add(ms);
   });
   if (wheelsRound) addWheels(cx);
   addMounts();
@@ -262,7 +269,7 @@ function lightUp() {
   hemi.intensity = night ? 0.3 : 0.9; sun.intensity = night ? 0.7 : 2.2; sun.color.set(night ? 0x9fb4ff : 0xffffff); fill.intensity = night ? 0.25 : 0.5;
   scene.background.set(night ? '#0b0d12' : '#1a1d24');
   Object.keys(mats).forEach(ci => {
-    const n = D.names[ci], m = mats[ci]; m.envMapIntensity = night ? 0.25 : (n === 'glass' ? 1.4 : 1);
+    const n = D.names[ci >= 100 ? ci - 100 : ci], m = mats[ci]; m.envMapIntensity = night ? 0.25 : (n === 'glass' ? 1.4 : 1);
     if (KIND[n] === 'lamp') m.emissiveIntensity = night ? ({ head: 3, red: 1.6, smoked: 0.6, amber: 0.5, lens: 0.05 }[n] || 0.4) : (DIM[n] ? 0.05 : 0.18);
   });
   beams.forEach(b => { scene.remove(b, b.target); }); beams = [];
@@ -274,7 +281,7 @@ function lightUp() {
 }
 function setPaint(hex) {
   paint = hex;
-  Object.keys(mats).forEach(ci => { const n = D.names[ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); });
+  Object.keys(mats).forEach(ci => { const n = D.names[ci >= 100 ? ci - 100 : ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); });
   dirty = true;
 }
 function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = Math.max(dist, w < 500 ? 200 : 150); dirty = true; }

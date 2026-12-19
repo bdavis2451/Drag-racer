@@ -234,6 +234,10 @@ phone test in a full race before the batch moves on.
    of the right trim.
 16. Check the maker's height against the photos and flag a gap (the Fox's
    photos read 2-4 cm above Ford's 1,323 mm; Ford's figure kept).
+17. Mirrors cast no shadow in the viewers (the owner, Dec 19: the near
+   mirror's shadow read as a dark band across the doors). Before blaming
+   a part for a mark, test it in the viewer (hide the part, switch the
+   sun's shadows off); see `tools/voxel/README.md` for how it's done.
 
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.

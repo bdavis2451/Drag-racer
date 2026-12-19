@@ -87,12 +87,19 @@ function tagParts(list, parts) {
   M.parts.forEach(function (n, i) { M.names[40 + i] = 'part_' + n; M.pal[40 + i] = PART_COL[i % PART_COL.length]; });
   return list.map(function (q, i) { return q[3] === 5 ? q : [q[0], q[1], q[2], 40 + parts[i]]; });
 }
+// mirrors cast no shadow (the owner, Dec 19): their cubes get colour index + 100, meshed apart, same look
+function noShadow(list, parts) {
+  var mi = M.parts ? M.parts.indexOf('mirrors') : -1;
+  if (mi < 0 || !parts) return list;
+  return list.map(function (q, i) { return parts[i] === mi && q[3] !== 5 ? [q[0], q[1], q[2], q[3] + 100] : q; });
+}
 function voxList() {
-  if (!popOpen) return tagParts(M.vox, M.part);
+  if (!popOpen) return noShadow(tagParts(M.vox, M.part), M.part);
   var m = {}; M.vox.forEach(function (q, i) { m[q[0] + ',' + q[1] + ',' + q[2]] = [q, M.part ? M.part[i] : 0]; });
   M.open.forEach(function (q, i) { var k = q[0] + ',' + q[1] + ',' + q[2]; if (q[3]) m[k] = [q, M.openpart ? M.openpart[i] : 0]; else delete m[k]; });
   var ks = Object.keys(m);
-  return tagParts(ks.map(function (k) { return m[k][0]; }), ks.map(function (k) { return m[k][1]; }));
+  var pl = ks.map(function (k) { return m[k][1]; });
+  return noShadow(tagParts(ks.map(function (k) { return m[k][0]; }), pl), pl);
 }
 function addMounts() {
   if (!partsOn || !M.mounts) return;
@@ -122,8 +129,8 @@ function build(extraWheels) {
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.setIndex(g.idx);
-    var name = M.names[ci], m = mats[ci] || (mats[ci] = matFor(name, M.pal[ci]));
-    var mesh = new THREE.Mesh(geo, m); mesh.castShadow = name !== 'glass'; mesh.receiveShadow = true;
+    var bi = ci >= 100 ? ci - 100 : ci, name = M.names[bi], m = mats[ci] || (mats[ci] = matFor(name, M.pal[bi]));
+    var mesh = new THREE.Mesh(geo, m); mesh.castShadow = name !== 'glass' && ci < 100; mesh.receiveShadow = ci < 100;   // soft (VSM) shadows also draw every receiver into the shadow map
     if (name === 'glass') mesh.renderOrder = 2;
     car.add(mesh);
   });
@@ -172,7 +179,7 @@ function addWheels(cx, cy) {
     });
   });
 }
-window.paint = function (hex) { Object.keys(mats).forEach(function (ci) { var n = M.names[ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); }); };
+window.paint = function (hex) { Object.keys(mats).forEach(function (ci) { var n = M.names[ci >= 100 ? ci - 100 : ci]; if (n === 'paint') mats[ci].color.set(hex); if (n === 'seam') mats[ci].color.set(hex).multiplyScalar(0.8); }); };
 var cam = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
 window.shot = function (v) {
   if (v.ortho) {
@@ -200,7 +207,7 @@ window.setNight = function (on) {
   night = on; popOpen = on; build(lastCube);
   hemi.intensity = on ? 0.3 : 0.9; sun.intensity = on ? 0.7 : 2.2; sun.color.set(on ? 0x9fb4ff : 0xffffff); fill.intensity = on ? 0.25 : 0.5;
   Object.keys(mats).forEach(function (ci) {
-    var n = M.names[ci], m = mats[ci]; m.envMapIntensity = on ? 0.25 : (n === 'glass' ? 1.4 : 1.0);
+    var n = M.names[ci >= 100 ? ci - 100 : ci], m = mats[ci]; m.envMapIntensity = on ? 0.25 : (n === 'glass' ? 1.4 : 1.0);
     if (KIND[n] === 'lamp') m.emissiveIntensity = on ? (n === 'head' ? 3.0 : n === 'lens' ? 0.05 : n === 'red' ? 1.6 : n === 'smoked' ? 0.6 : n === 'amber' ? 0.5 : 0.4) : (n === 'smoked' || n === 'lens' ? 0.05 : 0.18);
   });
   beams.forEach(function (b) { scene.remove(b); scene.remove(b.target); }); beams = [];
