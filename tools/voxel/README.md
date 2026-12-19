@@ -17,6 +17,11 @@ the spec, the wheel faces from `rims.js`). New cars take their side shape
 from drawings and photos (`PROF`, `BOT`); only the AE86 samples the game's
 sprite (`side.py 66` first). The AE86 through the shared builder is the same
 car, cube for cube, as before (checked at 22, 44 and 66, Dec 19).
+A spec may add its own stock parts (`EXTRA_PARTS`, e.g. the Fox GT's factory
+wing as `spoiler`) and set `HOLLOW_X = True` so the hollow cabin keeps a wall
+two cubes thick along the length too (an arch lip's flare is one slice
+thick; without it the Fox's cabin opened to the outside there). `rims.js`
+draws each stock wheel style for the viewers (`turbine`: the 1987-90 GT's).
 
 The rest of this file is the AE86 test's history.
 

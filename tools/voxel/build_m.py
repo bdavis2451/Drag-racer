@@ -55,6 +55,7 @@ PID = {n: i for i, n in enumerate(PARTS)}
 LIP_MIN_H = 0.41          # the arch lips only above this height
 FLARE_M = 0.025           # the arch lips stand out 2-3 cm
 CABIN_Z0 = 0.5            # the hollow cabin's floor
+HOLLOW_X = False          # hollow a cell only if the slices 1 and 2 before and after are solid there too
 TIRE_HW = 0.092           # the cube wheels: tyre half-width, the rim's outer face from the
 TIRE_OUT = 0.07           # middle, rim radius, the spokes' band
 RIM_R = 0.177
@@ -62,6 +63,7 @@ SPOKE_R = (0.064, 0.15)
 WHEEL_VIEW = None         # the viewer's round wheels: {'rim_r', 'width', 'style'}
 HEADS = None              # headlamp beams for the viewer at night: [[m_from_rear, left_m, up_m], ...]
 EXTRA_PAL = {}
+EXTRA_PARTS = []          # a car's own stock parts beyond the shared nine (e.g. a factory wing: 'spoiler')
 def setup():
     global NX, NY, NZ
     NX, NZ, NY = int(round(LENGTH * VPM)), int(round(HEIGHT * VPM)) + 1, int(round(GRID_W * VPM))
@@ -103,6 +105,7 @@ def surf(m): return (top[min(NX - 1, int(m * VPM))] + 1) / VPM         # the top
 SPEC = os.path.join(HERE, 'cars', CAR + '.py')
 exec(compile(open(SPEC).read(), SPEC, 'exec'))
 PAL.update(EXTRA_PAL)
+PARTS = PARTS + [p for p in EXTRA_PARTS if p not in PARTS]; PID = {n: i for i, n in enumerate(PARTS)}
 ID = {v[0]: k for k, v in PAL.items()}
 
 setup()
@@ -161,13 +164,16 @@ def deep2(A):
                 else: Sh[:, :-k] = A[:, k:]
             D &= Sh
     return D
+V0 = V.copy() if HOLLOW_X else None
 for x in range(NX):
     if not CABIN_X[0] <= cx(x) < CABIN_X[1]: continue
     Dp = deep2(V[x] > 0)
     for z in range(col(CABIN_Z0), top[x]):
         if warch(x, z) == 'in': continue
         for y in range(NY):
-            if V[x, y, z] == 1 and Dp[y, z]: V[x, y, z] = 0
+            if V[x, y, z] == 1 and Dp[y, z]:
+                if HOLLOW_X and not all(0 <= x + k < NX and V0[x + k, y, z] for k in (-2, -1, 1, 2)): continue
+                V[x, y, z] = 0
 interior()
 
 # ---- colour the shell
