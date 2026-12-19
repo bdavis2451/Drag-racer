@@ -116,3 +116,20 @@ view would settle it); the intake behind the plate (unseen, kept
 continuous); the right tailpipe (not seen in the rear 3/4, kept a pair).
 **954,746 cubes (+10% on the AE86), 25,748 triangles (-18%).**
 
+**Flat side check (Brandon's fix 1, Dec 19):** the model's side projected
+straight (no camera) over the '89 hatch side drawing (an LX), scaled to
+Ford's 100.5 in wheelbase on the hubs and the ground line. Within ~2 cm:
+wheels and tyres (the drawing's tyre radius 0.33 m), roof (~1.34 m on the
+drawing), windshield, hood, sills, arches, door lines. Misses: the
+headlamp band stands ~10-14 cm ahead of the drawing's sloped nose (the side
+photo also had the nose's top corner forward: two sources, so likely the
+model); the hatch glass ~5 cm low near the roof; the quarter window's rear
+corner ~15 cm further back than the drawing (the side photo read it bigger:
+the two disagree); the rear bumper ~8 cm and the tail lamps ~5 cm further
+back, the front bumper ~3 cm ahead; the LX's lower front bumper tucks under
+(~17 cm, a trim difference) and it has no wing. At this scale the drawing is
+4.45 m long against Ford's 4.562 m, so the ends' misses sit inside that
+disagreement (the drawing may be traced from a photo). Waiting on Brandon:
+which to trust for the ends and the nose. Tool: scratch `flat.py` (to
+move into `tools/voxel/` if he wants it kept).
+
