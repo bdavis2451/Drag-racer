@@ -1,12 +1,15 @@
 # Voxel car build skill
 
+**Privacy:** no personal info in the repo or in commit messages, and "the
+owner" only (`docs/PRIVACY.md`, with the check to run before each commit).
+
 How to build a car as a voxel model so it matches the AE86. **Read this first
 in any voxel-car session.** Owner's request, Dec 18; written from the AE86
 work (Dec 14-15, rounds 1-13). Building cars is not started: each batch needs
-Brandon's go.
+the owner's go.
 
-**Brandon's answers (Dec 18), these win over anything below:**
-- **Batch 1 handoff (Dec 18, 10:04 PM ET):** build batches are **3 cars**
+**The owner's answers (Dec 18), these win over anything below:**
+- **Batch 1 handoff (Dec 18):** build batches are **3 cars**
   (batch 1: the Fox Mustang, the '98 Camaro, the Monte Carlo SS); the
   per-car spec refactor is approved (section 2); the rules added below
   (side shape from drawings and photos, US car first, links only, the
@@ -21,14 +24,14 @@ Brandon's go.
 - **Very recognizable:** the real body shape, headlights, taillights and
   grille as true as possible. **Remove every badge and logo.** Keep the real
   car names for now; made-up names come once the cars are done.
-- **Finishing is by script** (~99%); Brandon may touch a car up by hand.
+- **Finishing is by script** (~99%); the owner may touch a car up by hand.
 - **Retest the cube limit as we go,** e.g. when a bigger car with more cubes
   comes in.
 - **Commits go straight to the tester branch,** each one revertable on its
   own (one car a commit; see section 10).
 - The 3D drag strip is decided and follows the roadmap (not this file's work).
 - **The current 45 cars only.** The 30-car list in `docs/features/new-cars.md`
-  (Nov 30) isn't final: Brandon is reworking the car list.
+  (Nov 30) isn't final: the owner is reworking the car list.
 - **The next cube-limit phone test uses different car models,** not copies
   of one car.
 
@@ -71,8 +74,8 @@ same cube for cube. Still check the sprite's height against the real car
 (checklist 1) and note it.
 
 ## 3. Scale and cube density
-- **66 cubes per metre only**, the AE86's (Brandon: "I like the 66, looks so
-  much better"). Don't build a 22 copy for new cars (Brandon, Dec 18); the
+- **66 cubes per metre only**, the AE86's (the owner: "I like the 66, looks so
+  much better"). Don't build a 22 copy for new cars (the owner, Dec 18); the
   game's far-car switch (`voxcar.js FAR_M`) keeps the AE86's 22 for now.
 - **Real size from the maker's figures** (length, width, height, wheelbase,
   front/rear track, tyre size): Wikipedia's spec box, brochures. Note the
@@ -83,7 +86,7 @@ same cube for cube. Still check the sprite's height against the real car
 
 ## 4. Cube / triangle limit per car
 **PER-CAR LIMIT: ________ (BLANK: set by the next phone test; don't guess).**
-Known so far: Brandon's Android phone (a Motorola Edge 5G UW (2021)), 12 AE86s at 66 in
+Known so far: the owner's Android test phone (2021 mid-range), 12 AE86s at 66 in
 a race, 60 fps (~375,000 triangles a frame). The limit is set by the next
 phone test, **with different car models, not copies of one car**. Until the Android number exists, report each car's cubes
 and triangles next to the AE86's and flag any car more than ~20% over it.
@@ -91,7 +94,7 @@ and triangles next to the AE86's and flag any car more than ~20% over it.
 phone test in a full race before the batch moves on.
 
 ## 5. Parts and mount points (same as the AE86; stock parts only)
-- **No front licence plates on any car (Brandon, Dec 19).** Keep the
+- **No front licence plates on any car (the owner, Dec 19).** Keep the
   blank rear plate and the `plate_r` mount as they are.
 - Every cube is filed under a part, cut along the real car's seams:
   `body, bumper_f, bumper_r, skirts, hood, lights_f, lights_r, mirrors, tips`.
@@ -100,26 +103,26 @@ phone test in a full race before the batch moves on.
   the way it faces; the part it's fixed to), the same names on every car:
   `roof_scoop`, `hood_scoop` (on the hood part), `tips` (on the rear
   bumper), `mirror_l`, `mirror_r`, `plate_r`, and **four separate rear
-  mounts** (Brandon, Dec 18): `spoiler` (one name for wing and spoiler: the
+  mounts** (the owner, Dec 18): `spoiler` (one name for wing and spoiler: the
   trailing edge of the boot, hatch or roof), `hitch` (the tow hitch: the
   game's hitch part shows here, low behind the rear bumper), `wheelie_bar`
   (low, on the frame under the rear) and `chute` (higher, on the rear above
   the bumper). Put each where the real part would bolt on. **Make no
-  bolt-ons now:** each car will get its own later (Brandon: per car, not a
+  bolt-ons now:** each car will get its own later (the owner: per car, not a
   shared set, after the phase 3 polish).
 - Check in the viewer: `window.showParts(true)` / shot flag `parts`.
 
 ## 6. Reference photos
-- **Links only (Brandon, Dec 18):** nothing reference-related goes on
+- **Links only (the owner, Dec 18):** nothing reference-related goes on
   GitHub: no photos, no photo or drawing links in a car's spec, no photo
   overlays in `docs/art/`. The spec keeps the maker's figures with their
   sources (spec tables, not pictures) and says in words what each view
-  showed. Photo links go in the message to Brandon, never the repo.
+  showed. Photo links go in the message to the owner, never the repo.
 - **One exception, the scratch folder:** a reference photo or drawing may
   be downloaded to the session's scratch folder only for the `camfit.py`
   overlay check (fitting the camera and laying the render over it); delete
   it after the check. Never commit, upload or share it; the overlays are
-  shown to Brandon, never committed.
+  shown to the owner, never committed.
 - **US car first:** build the US-market car (bumpers, lamps, markers,
   mirrors as sold in the US). Other markets' versions are later visual mods.
 - **Right car:** the exact year, generation and trim the game's car is
@@ -137,15 +140,15 @@ phone test in a full race before the batch moves on.
   press photos. Tool-friendly: getoutlines, carsized,
   streetsideclassics, vehiclesizes. Listing sites: Bring a Trailer forbids
   tools; Cars & Bids and Goo-net block scripts: **never work around a
-  site:** use other links and flag the blocked one to Brandon.
+  site:** use other links and flag the blocked one to the owner.
 - **Reference photos are for building only;** they never go into the game
   (nothing from them in `www/`; photo overlays are for review only).
 - **Unsure what's right? Search again.** **Still missing? Flag it to
-  Brandon. Never guess** a shape, a lamp or a trim detail.
+  the owner. Never guess** a shape, a lamp or a trim detail.
 - Note in the car's spec, in words, what each view showed (no links);
-  the links go in the message to Brandon.
+  the links go in the message to the owner.
 
-### Photo quality, stop rules and the overlay method (Brandon, Dec 19; follow these)
+### Photo quality, stop rules and the overlay method (the owner, Dec 19; follow these)
 - **Good photos:** straight-on side, front and rear, shot from a distance
   with the car filling the frame; uncropped and unedited (not
   straightened), camera data intact where possible; a normal lens; the
@@ -156,7 +159,7 @@ phone test in a full race before the batch moves on.
   or modified.
 - **Stop rules:**
   - No straight-on side, front or rear photo (or a clean drawing of that
-    view)? Stop before building and ask Brandon for photos.
+    view)? Stop before building and ask the owner for photos.
   - A cropped, edited or long-lens photo can't pass the overlay check:
     report it unusable.
   - Two fair fits disagree? Stop, report the check open, ask for better
@@ -175,7 +178,7 @@ phone test in a full race before the batch moves on.
   5. Sure points: all four tyres on one flat ground, hub points at the
      wheel's face (not the tyre's middle); draw the misses as arrows on
      every overlay.
-  6. Lens bow (Brandon, Dec 19): `camfit.py` treats a lens as perfect
+  6. Lens bow (the owner, Dec 19): `camfit.py` treats a lens as perfect
      unless told otherwise. Phone and wide lenses bow straight lines
      (barrel), worst near the frame's edges, so the bumpers can read off
      while the wheels near the middle fit. Give `"lines"` (points along a
@@ -209,7 +212,7 @@ phone test in a full race before the batch moves on.
    voxcheck finds it (the cabin's air stops being sealed).
 11. Faces stepping sideways inside a lamp take the lamp's colour too, or
    paint specks show in the lens (`side_col` passes them to `front_col`).
-12. Match each photo's own camera (Brandon, Dec 19): `camfit.py` with
+12. Match each photo's own camera (the owner, Dec 19): `camfit.py` with
    `"shift": true` tries a range of lenses, roll, and a lens centre off the
    picture's centre (a crop); `shoot.js` renders the same window (`shift`,
    `roll` in the view). Fit to **sure points only** (wheel hubs, where the
@@ -235,7 +238,7 @@ phone test in a full race before the batch moves on.
 ## 8. "Done" checklist (aim: 2-3 review rounds a car)
 - [ ] 1. Real dimensions in the spec, with sources; sprite height checked.
 - [ ] 2. References: side, front, rear, both 3/4s, a top/front drawing; right
-      year and trim; stock; links in the message to Brandon. Gaps flagged to Brandon.
+      year and trim; stock; links in the message to the owner. Gaps flagged to the owner.
 - [ ] 3. Rendered from `camfit` cameras on at least two photos and laid over
       them; differences under ~10 px or explained.
 - [ ] 4. No holes (cabin skin check), `voxcheck.py` clean at 66.
@@ -245,7 +248,7 @@ phone test in a full race before the batch moves on.
       where the real part would go.
 - [ ] 7. Lights: day and night shots; pop-ups or special lamps both states.
 - [ ] 8. Cubes and triangles reported against the AE86 (and the limit, once set).
-- [ ] 9. Spin page updated; nothing in the game yet. Done by script (Brandon
+- [ ] 9. Spin page updated; nothing in the game yet. Done by script (the owner
       may touch it up by hand after).
 - [ ] 10. Recognizable at race size (a render at the size a rival car is
       on a phone's screen in a race).
@@ -259,7 +262,7 @@ phone test in a full race before the batch moves on.
   scale, never shrink to save cubes. Report cubes and triangles against the
   AE86 and flag a car more than ~20% over it (report only).
 
-## 9. What to show Brandon, and when
+## 9. What to show the owner, and when
 - **Once per car, after the checklist passes:** the spin page (66),
   a sheet with side, front, rear, 3/4 views, day and night, and the photo
   overlays (shown to him, never committed). Then commit the car's spec, art
@@ -275,7 +278,7 @@ phone test in a full race before the batch moves on.
 - Start each batch in a **new session** (a long one re-reads its whole
   context every step: the AE86 took ~117,000 tokens written and ~19.6
   million re-read). Read section 1, nothing else up front.
-- A batch: **3 cars** (Brandon, Dec 18), similar ones together (all hatchbacks, all muscle cars...); odd shapes
+- A batch: **3 cars** (the owner, Dec 18), similar ones together (all hatchbacks, all muscle cars...); odd shapes
   (Beetle, 911, Bel Air, Willys, dragster, Pro Mod, pickups, open cars)
   get their own batch.
 - Commit early, straight to the tester branch, **one car a commit** (its

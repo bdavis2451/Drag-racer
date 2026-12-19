@@ -11,7 +11,7 @@
 # Shape: the middle of the side profile, the plan and cross-section from a
 # 1993 Cobra four-view drawing (outline only: its bumpers, nose, wing and
 # lamps differ), scaled to Ford's length and height; the GT's ends, lamps,
-# glass, wing, mirrors and fuel door from Brandon's reference photos of real
+# glass, wing, mirrors and fuel door from the owner's reference photos of real
 # '89-'93 GTs (round 2, Dec 19: camera fits on the wheel hubs, checked where
 # the wheels land; the photos stay out of the repo). Those photos put the roof
 # ~2-4 cm above Ford's 1,323 mm: Ford's figure is kept; all three drawings checked put the
@@ -19,7 +19,7 @@
 # own parts from photos of 1988-93 GTs (front and rear three-quarters, the
 # '88 GT side drawing): the aero headlamps with amber outer corners, the
 # smooth nose (no grille opening), the deep GT front fascia with round fog
-# lamps and a slatted intake (no front plate on any car: Brandon, Dec 19); the
+# lamps and a slatted intake (no front plate on any car: the owner, Dec 19); the
 # ground-effects rockers with the scoop ahead of the rear wheel; the louvred
 # ("cheese grater") tail lamps with the reversing lenses inboard; the
 # factory wing on the hatch with the third brake lamp; turn-down tailpipes
@@ -40,9 +40,9 @@ EXTRA_PARTS = ['spoiler']
 K = 1.017                                    # the drawing's heights to Ford's 1,323 mm roof
 def kz(T): return [(a, round(b * K, 4)) for a, b in T]
 # the nose's lamp face slopes back as the '89 hatch drawing has it, laid flat at
-# Ford's wheelbase (Brandon, Dec 19: the drawing and the side photo agree), the
+# Ford's wheelbase (the owner, Dec 19: the drawing and the side photo agree), the
 # lamps' foot at m 4.36, their top at 4.30; Ford's length kept at the bumpers.
-# the middle from the drawing; the GT's ends from photos of a '92 GT (Brandon's,
+# the middle from the drawing; the GT's ends from photos of a '92 GT (sent by the owner,
 # Dec 19: a straight side photo fitted on the wheel hubs, and a straight rear):
 # the bumpers top out at 0.597, the tail panel stands 0.10 forward of the
 # bumper's back, the raked aero lamps over the front bumper
@@ -68,7 +68,7 @@ SIDE = [(0.0, 0.79), (0.15, 0.80), (0.20, 0.84), (0.30, 0.862), (0.40, 0.8775), 
 # bumpers' top the bumpers (their rounded corners); above it the body, whose
 # corners sweep back (side photo: the tail lamps wrap round to m 0.30, the
 # amber corner lamps back to m 4.20) and whose tail panel stands at m 0.10
-# the bumpers in plan (Brandon, Dec 19: the old deep bow striped their faces):
+# the bumpers in plan (the owner, Dec 19: the old deep bow striped their faces):
 # straight across the middle like the real GT's, the corners rounding back
 # ~9 cm by d 0.75 (the side photo's outline needs that: its near corners sit
 # inside the centre's tip); in section their top and bottom roll under (rear and side

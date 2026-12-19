@@ -3,7 +3,7 @@
 **Status (Dec 16): built to the owner's answers (below) and shipped with the
 launch tie-in and downtown's neon (full run clean, 83 lines).**
 
-From Brandon's playtest of build 606 (notes doc
+From the owner's playtest of build 606 (notes doc
 https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72): the canyon walls are
 flat 2D slabs ("basically a line") that jump sides of the road, end in thin
 points, and where they're short you can see over and behind them. What the

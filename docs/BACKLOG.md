@@ -31,7 +31,7 @@ The numbers (ratings, prices, ratios) can stay: they're facts, not names.
 
 ## In progress
 - **The maps polish (`maps-polish.md`):** all three phases are live (build
-  610: the surfaces and the landmarks). Waiting on Brandon's look on the
+  610: the surfaces and the landmarks). Waiting on the owner's look on the
   phone (and the frame rate); the canyon's scree shelf was a choice made in
   the build (for the boulders): his to keep or drop.
 
@@ -83,7 +83,7 @@ Open questions for the owner to answer when convenient (owner, Nov 15:
 
 ## Next up (the owner's to-do)
 - **New cars: 30, in two sheets of 15** (`docs/features/new-cars.md`, Nov
-  30). **Not final (owner, Dec 18): Brandon is reworking the car list;** the
+  30). **Not final (owner, Dec 18): the owner is reworking the car list;** the
   voxel models cover the current 45 cars only. Was: list approved (Muscle 4, JDM 5, Classic 4, Compact 5, Euro 6 incl.
   the 330i and the two factory cup cars, Truck 4 incl. the Duramax and
   Power Stroke, Pro Stock + Radial vs Tire). Waits on the art (parked).

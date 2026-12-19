@@ -12,6 +12,8 @@ for. Start here.
 | `features/` | One file per feature: research with sources, the plan, the owner's answers, build notes. | Claude (the record) |
 
 ## Guides
+- `PRIVACY.md`: no personal info in the repo; how to refer to the
+  owner; the check to run before each commit.
 - `voxel-car-build-skill.md`: read first in any voxel-car session: how to
   build each car to match the AE86 (tools, 66 per metre, stock bodies,
   references, the done checklist, one session per batch).
@@ -27,7 +29,7 @@ for. Start here.
 - `art/*prompts*.md`: image prompt sheets (Gemini, the Monte for PixelLab).
 - `art/voxel-test/` (the AE86), `art/voxel-fox/` (the Fox): each voxel
   car's spin page, packed model, .vox files and sheet. Not in the game until
-  Brandon OKs the car.
+  the owner OKs the car.
 
 ## Archive (history, not maintained)
 - `archive/notes-log.md`: every step of the work, Nov 11 - Dec 12 (the old

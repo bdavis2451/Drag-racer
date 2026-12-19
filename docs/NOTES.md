@@ -10,7 +10,7 @@ the changelog the tester's notes. The step-by-step log of past work is
 
 ## Where we are (replace, don't append; log each step in the archive)
 **Updated Dec 19.**
-- **Who works where (Dec 19):** planning and docs live in Brandon's Claude
+- **Who works where (Dec 19):** planning and docs live in the owner's Claude
   Duet chat; this session holds the code side (build, test, ship). Requests
   arrive as cross-session messages (the user's own words relayed with their
   Allow): reply with `send_message` to the sender's session id.
@@ -21,7 +21,7 @@ the changelog the tester's notes. The step-by-step log of past work is
   landmarks on every track; `maps-polish.md`; screenshots
   https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11). Before it: 609 (the
   launch tie-in, Canyon Run as a mountain road, downtown's neon), 608
-  (Brandon's playtest fixes), 606 (build number), 605 (the skies), 604 (test
+  (the owner's playtest fixes), 606 (build number), 605 (the skies), 604 (test
   race), the voxel AE86 play test (every 3D car is the voxel AE86, 66 per
   metre near, 22 far). Docs-only commits since (Dec 18).
 - **Live Dec 19 (build 615, 82bc143, CI green; owner, via Duet): Test race on the autopilot** (`test-race.md`; the 3D tests near it re-run, not the full run):
@@ -29,14 +29,14 @@ the changelog the tester's notes. The step-by-step log of past work is
   whole race with the game's autopilot (`D.autopilot`, as the tests'
   `D.debugAuto`), the dash says AUTOPILOT, Again keeps it. For a phone heat
   test with the whole field and no one at the controls. Test
-  `web86_testauto`. Waiting on Brandon: his look at 610 on the phone (the
+  `web86_testauto`. Waiting on the owner: his look at 610 on the phone (the
   canyon's scree shelf: keep or drop), the bouncing video (on hold).
-- **Voxel batch 1 in progress (Dec 19; `features/voxel-batch1.md`):** Brandon's handoff (Dec 18, 10:04 PM ET): work straight through; build the Fox Mustang GT hatch, the '98 Camaro Z28 coupe (solid roof) and the '87 Monte Carlo SS, show him each after the checklist, nothing in the game until he OKs each. Done: skill file (f87b5f2), shared builder + cars/ae86.py (68caf36), AE86 rebuilt byte-identical and checked, tool additions (b262c2f: EXTRA_PARTS, HOLLOW_X, turbine wheel), **the Fox built and shown, NOT OK'd: the photo overlays weren't trusted (Brandon, Dec 19); round 2 in progress: the Fox reshaped from Brandon's seven reference photos (scratch only, deleted after; whole-car camera fits with a wheel-centre check; GT ends, lamps, wing, glass, mirrors from the side photo; Ford's 1.323 m height kept though photos read ~1.34-1.37: flag); the Camaro on hold until the Fox is OK'd; Brandon's photo rules and stop rules added to the skill (acbc58c); fix 1, the flat side check over the '89 drawing, done and shown: the nose's lamp band ~10-14 cm forward, the drawing 4.45 m long at Ford's wheelbase vs Ford's 4.562: his call; lens bow added to camfit (d7ba214): the Fox's photos show almost none (k1 -0.003 side, +0.02 front 3/4), so the misses aren't the lens** (`cars/fox.py`, `docs/art/voxel-fox/`; round 3 (Dec 19, his answers: the nose pulled back to the drawing's slope, Ford's length kept, the rear side window kept per the side photo, the hatch unchanged as the photo doesn't back the drawing); round 4 (his sheet notes: hatch sail narrower, bumpers flatter with rolled edges, the 0.86 m body line, lamps fill to the bumper; asked: the mirror's shadow in the viewers, the hatch staircase, a top photo for the bumper bow): 954,560 cubes, 27,274 tris; the round 4 report couldn't reach his relay session (ended), so it went to the owner in chat; waiting on his OK; front plate removed per his rule: no front plates on any car, Dec 19). Next: the Camaro, then the Monte. Brandon sent three Monte photos for reference only (scratch, never in the repo). Flags for him: blocked sites (carsized, streetsideclassics, vehiclesizes, lmr, cjponyparts), `ae86_v10_photo_match.png` and car-art-plan photo titles vs the new no-overlays rule, the drawings' wheelbase ~3% long, the Fox wing as part `spoiler`.
+- **Voxel batch 1 in progress (Dec 19; `features/voxel-batch1.md`):** The owner's handoff (Dec 18): work straight through; build the Fox Mustang GT hatch, the '98 Camaro Z28 coupe (solid roof) and the '87 Monte Carlo SS, show him each after the checklist, nothing in the game until he OKs each. Done: skill file (f87b5f2), shared builder + cars/ae86.py (68caf36), AE86 rebuilt byte-identical and checked, tool additions (b262c2f: EXTRA_PARTS, HOLLOW_X, turbine wheel), **the Fox built and shown, NOT OK'd: the photo overlays weren't trusted (the owner, Dec 19); round 2 in progress: the Fox reshaped from the owner's seven reference photos (scratch only, deleted after; whole-car camera fits with a wheel-centre check; GT ends, lamps, wing, glass, mirrors from the side photo; Ford's 1.323 m height kept though photos read ~1.34-1.37: flag); the Camaro on hold until the Fox is OK'd; the owner's photo rules and stop rules added to the skill (acbc58c); fix 1, the flat side check over the '89 drawing, done and shown: the nose's lamp band ~10-14 cm forward, the drawing 4.45 m long at Ford's wheelbase vs Ford's 4.562: his call; lens bow added to camfit (d7ba214): the Fox's photos show almost none (k1 -0.003 side, +0.02 front 3/4), so the misses aren't the lens** (`cars/fox.py`, `docs/art/voxel-fox/`; round 3 (Dec 19, his answers: the nose pulled back to the drawing's slope, Ford's length kept, the rear side window kept per the side photo, the hatch unchanged as the photo doesn't back the drawing); round 4 (his sheet notes: hatch sail narrower, bumpers flatter with rolled edges, the 0.86 m body line, lamps fill to the bumper; asked: the mirror's shadow in the viewers, the hatch staircase, a top photo for the bumper bow): 954,560 cubes, 27,274 tris; the round 4 report couldn't reach his relay session (ended), so it went to the owner in chat; waiting on his OK; front plate removed per his rule: no front plates on any car, Dec 19). Next: the Camaro, then the Monte. The owner sent three Monte photos for reference only (scratch, never in the repo). Flags for him: blocked sites (carsized, streetsideclassics, vehiclesizes, lmr, cjponyparts), `ae86_v10_photo_match.png` and car-art-plan photo titles vs the new no-overlays rule, the drawings' wheelbase ~3% long, the Fox wing as part `spoiler`.
 - **Voxel art so far** (history: `car-art-plan.md`, AE86 rounds 1-13): the
-  AE86 (pop-up Trueno references, not the Levin's nose; Brandon likes the
+  AE86 (pop-up Trueno references, not the Levin's nose; the owner likes the
   hood: leave it) is the only car built; the next car picked was the Monte
-  (Dec 15), when Brandon gives the go. Older history: `archive/notes-log.md`.
-- **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). Brandon's answers (Dec 18) are at its top: 66 per metre only, stock bodies only (mount points and the parts framework, no kits or wings until after the phase 3 polish), bolt-ons per car and much later, no badges or logos (real names for now), script finishing, one revertable commit per car straight to the tester branch, retest the cube limit as cars grow. No car started; the per-car limit waits on the next phone test, with different car models (not copies of one car). Voxel models are for the current 45 cars only; the 30-car list (`new-cars.md`) isn't final (Brandon is reworking the car list). Reference photos: building only, never in the game; when a site blocks tools, Brandon sends screenshots if the photos can legally be used as reference. Ghost duels: cut (Dec 18).
+  (Dec 15), when the owner gives the go. Older history: `archive/notes-log.md`.
+- **Voxel cars: `docs/voxel-car-build-skill.md`** (Dec 18, owner's ask): read it first in any voxel-car session (tools, 66 per metre, parts and mounts, references, the done checklist, one fresh session per batch). The owner's answers (Dec 18) are at its top: 66 per metre only, stock bodies only (mount points and the parts framework, no kits or wings until after the phase 3 polish), bolt-ons per car and much later, no badges or logos (real names for now), script finishing, one revertable commit per car straight to the tester branch, retest the cube limit as cars grow. No car started; the per-car limit waits on the next phone test, with different car models (not copies of one car). Voxel models are for the current 45 cars only; the 30-car list (`new-cars.md`) isn't final (the owner is reworking the car list). Reference photos: building only, never in the game; when a site blocks tools, the owner sends screenshots if the photos can legally be used as reference. Ghost duels: cut (Dec 18).
 - **Waiting on the owner:** BACKLOG "Waiting on a yes or no".
 - **Parked by the owner:**
   - car art (a 3D-first Tripo / Blender plan in `car-art-plan.md`; waits on
@@ -54,6 +54,9 @@ the changelog the tester's notes. The step-by-step log of past work is
   credentials to reach it was refused (don't work around that either).
 
 ## The owner's standing wishes (beyond CLAUDE.md)
+- **Privacy (owner, Dec 19):** no personal info in the repo or in commit
+  messages; "the owner" only. Run the check in `docs/PRIVACY.md` before
+  each commit. History is not rewritten (his call).
 - **Fix what you find, on good data (owner, Dec 12 night):** "if you see
   any that need work go ahead and fix em. Just make sure we're using good
   data." Measure before and after, test, ship, report. A new feature, a
@@ -111,7 +114,7 @@ the changelog the tester's notes. The step-by-step log of past work is
 ## Working setup
 - Repo: `bdavis2451/Drag-racer`; the tester's branch
   `claude/android-drag-racing-game-q2vro7` (GitHub Pages; the tester plays
-  `phone.html` on his Android phone, a Motorola Edge 5G UW (2021)).
+  `phone.html` on the owner's Android test phone (2021 mid-range)).
 - **Work copies:** `/home/user/dr-ws` (branch `ws`) is the main one;
   `/home/user/dr-main` is the tester's branch. Build and commit in `dr-ws`,
   then in `dr-main`: `git merge --ff-only ws` and

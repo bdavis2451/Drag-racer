@@ -1,12 +1,12 @@
 """fit a three.js camera (pos, look-at, fov, roll) to landmarks picked in a photo
 (python3 camfit.py fit.json [check.json]); fit.json may give "nxm", the model
 grid's length in metres (nx / vpm from the car's JSON; default: the AE86 at 44).
-A cropped or long-lens photo (Brandon's idea, Dec 19): give "shift": true to
+A cropped or long-lens photo (the owner's idea, Dec 19): give "shift": true to
 match the photo's own camera instead of forcing it flat: the fit tries a
 range of lenses (fov) and lets the lens centre sit off the picture's centre
 (the crop), then prints the camera with "shift" [px right, px down] for
 shoot.js (the viewer renders the same off-centre window).
-Lens distortion (Brandon, Dec 19): phone and wide lenses bow straight lines
+Lens distortion (the owner, Dec 19): phone and wide lenses bow straight lines
 (barrel), worst near the frame's edges. Give "lines": lists of photo points
 along things known to be straight (a painted line, a kerb, a building's
 edge, a rocker): the fit first measures the bow (k1, with "k2": true also

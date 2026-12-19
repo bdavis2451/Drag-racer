@@ -1,9 +1,9 @@
 # Voxel cars, batch 1: the Fox Mustang, the '98 Camaro, the Monte Carlo SS
 
-**Status (Dec 19):** Brandon's go (Dec 18, 10:04 PM ET): work straight
+**Status (Dec 19):** The owner's go (Dec 18): work straight
 through. Order: the skill file (done, f87b5f2), the per-car spec refactor
 (done, 68caf36), the AE86 rebuilt and checked (done, below), then the three
-cars, each shown to Brandon after its checklist. Nothing goes into the game
+cars, each shown to the owner after its checklist. Nothing goes into the game
 until he OKs each car. Rules: `docs/voxel-car-build-skill.md`.
 
 ## The AE86 rebuild (checklist 14: the baseline)
@@ -31,17 +31,17 @@ the floor 0.40 m in at 0.32 m, `chute` on the bumper's top at 0.60 m).
 | 12 | fits the set | the reference for the others |
 | 13 | to scale | the line-up page (`lineup.html`) draws every car at 22 units a metre |
 
-## Blocked links (flag to Brandon)
+## Blocked links (flag to the owner)
 carsized.com, streetsideclassics.com and vehiclesizes.com answer this
 session's tools with a bot check / 403 (Dec 19, both plain curl and the
 web-fetch tool); so do lmr.com (captcha) and cjponyparts.com (403). Not
-worked around; the other links are used instead. Brandon sent three photos
+worked around; the other links are used instead. The owner sent three photos
 of a silver '86 Monte Carlo SS for reference (scratch only, never in the
 repo).
 
 ## Cars
 
-### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - round 2 reshaped from Brandon's photos and shown; waiting on his OK. The Camaro is on hold
+### Fox Mustang GT hatch, 1987-93 (`fox`, `fox23` shares it) - round 2 reshaped from the owner's photos and shown; waiting on his OK. The Camaro is on hold
 Spec `tools/voxel/cars/fox.py`; art `docs/art/voxel-fox/` (spin page,
 packed model, .vox closed and lamps-on, the sheet). Not in the game.
 
@@ -49,9 +49,9 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 |---|---|---|
 | 1 | dimensions, sources, sprite height | 4,562 x 1,755 x 1,323 mm, wb 2,553, track 1,438 / 1,448 (Wikipedia's third-generation Mustang infobox; ConceptCarz's 1987 hatchback table). 225/60R15 (r 0.326). The game's sprite ~3% tall (not used) |
 | 2 | references | a 1993 Cobra four-view drawing (outline only, scaled to Ford's length and height), an '88 GT side drawing, an '89 LX three-view; photos of 1988-93 GTs: front 3/4 both sides, rear 3/4 both sides, close-ups of nose and tail. All three drawings put the wheels ~3% too far apart: the wheels sit at Ford's wheelbase |
-| 3 | photo overlays | round 2 (Brandon's green '92 GT photos): side and straight rear within ~5-10 px (sure-point fits, wheels within ~2 px); the 3/4s rough only (camera height can't be pinned from their low sure points). See Round 2 below. Round 1's silver-photo fit was not trusted |
+| 3 | photo overlays | round 2 (the '92 GT photos the owner sent): side and straight rear within ~5-10 px (sure-point fits, wheels within ~2 px); the 3/4s rough only (camera height can't be pinned from their low sure points). See Round 2 below. Round 1's silver-photo fit was not trusted |
 | 4 | holes, voxcheck | clean (round 2): 0 open to the outside or the sky, the cabin's air sealed (631,196 cells); 254 floor-end cubes seen only in the wheel openings |
-| 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: Brandon's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
+| 5 | front and rear alone | aero lamps with amber corners, fogs, slatted intake (no front plate: the owner's rule, Dec 19); louvred tail lamps with inboard reversing lenses, the wing. No badges, plates blank |
 | 6 | parts and mounts | the nine + `spoiler` (the factory wing, its own part); mounts: spoiler, roof_scoop, hood_scoop, tips (pair, turn-down), mirror_l/r, plate_r, hitch, wheelie_bar, chute |
 | 7 | day and night | night lights the headlamps' lenses (`lamps_on`, 476 cubes) |
 | 8 | cubes, triangles | round 4: **954,560 cubes (+10% on the AE86), 27,274 triangles (-13%)**; round 3: 946,734 / 25,494; round 2: 954,746 / 25,748 (round 1: 1,107,432 / 22,474) |
@@ -61,9 +61,9 @@ packed model, .vox closed and lamps-on, the sheet). Not in the game.
 | 12 | fits the set | same palette and finish as the AE86 |
 | 13 | to scale | the line-up: longer and a touch lower than the AE86, as the real cars |
 
-Decisions and gaps (flagged to Brandon): the GT's factory wing is a new
+Decisions and gaps (flagged to the owner): the GT's factory wing is a new
 stock part `spoiler` (a question: keep it its own part?); no front plate
-(Brandon's rule, Dec 19: none on any car; it was built on the driver's side from
+(the owner's rule, Dec 19: none on any car; it was built on the driver's side from
 photos, he says the real GT's is centred); the rear plate centred; the
 fuel door on the right rear quarter (photos); no rear side marker seen in
 photos; the turn-down tailpipes hidden under the bumper, as stock; the
@@ -71,7 +71,7 @@ two-tone lower paint some GTs wore is a paint scheme, not built in.
 Wheels: the 15 in turbines of 1987-90 (the '91-93 GT's 16 in five-spokes
 would be a later visual mod).
 
-**Round 2 (Dec 19, Brandon's own photos, reference only, scratch, deleted after):**
+**Round 2 (Dec 19, photos the owner sent, reference only, scratch, deleted after):**
 straight left side, straight rear and front/rear 3/4s of a green '92 GT,
 carsized front (an LX) and side (aftermarket wheels). The side photo is the
 trusted one: fitted to sure points only (both hubs, both tyre contacts, the
@@ -116,7 +116,7 @@ view would settle it); the intake behind the plate (unseen, kept
 continuous); the right tailpipe (not seen in the rear 3/4, kept a pair).
 **954,746 cubes (+10% on the AE86), 25,748 triangles (-18%).**
 
-**Flat side check (Brandon's fix 1, Dec 19):** the model's side projected
+**Flat side check (the owner's fix 1, Dec 19):** the model's side projected
 straight (no camera) over the '89 hatch side drawing (an LX), scaled to
 Ford's 100.5 in wheelbase on the hubs and the ground line. Within ~2 cm:
 wheels and tyres (the drawing's tyre radius 0.33 m), roof (~1.34 m on the
@@ -129,11 +129,11 @@ the two disagree); the rear bumper ~8 cm and the tail lamps ~5 cm further
 back, the front bumper ~3 cm ahead; the LX's lower front bumper tucks under
 (~17 cm, a trim difference) and it has no wing. At this scale the drawing is
 4.45 m long against Ford's 4.562 m, so the ends' misses sit inside that
-disagreement (the drawing may be traced from a photo). Waiting on Brandon:
+disagreement (the drawing may be traced from a photo). Waiting on the owner:
 which to trust for the ends and the nose. Tool: scratch `flat.py` (to
 move into `tools/voxel/` if he wants it kept).
 
-**Lens bow (Brandon's ask, Dec 19):** `camfit.py` now measures radial
+**Lens bow (the owner's ask, Dec 19):** `camfit.py` now measures radial
 distortion from straight lines (d7ba214, with `distort.py`). The Fox's
 photos: the side's long painted line (1,380 px across) bows 0.6 px, k1
 -0.003; the front 3/4's two painted lines give k1 +0.02 (slight pincushion,
@@ -145,7 +145,7 @@ lens isn't why things read off: the side's bumper and roof readings stand
 figure stays a flag), and the 3/4s' misses are their cameras (no sure
 points high on the car) or the shape (the nose).
 
-**Round 3 (Brandon's answers, Dec 19):** (1) the nose pulled back to the
+**Round 3 (the owner's answers, Dec 19):** (1) the nose pulled back to the
 drawing's slope: the lamp face's foot at m 4.36, its top at 4.30 (it stood
 at 4.46); the flat check now within 1.5 cm on the lamp band, and the side
 photo's lamp corner lines up; the bumper keeps Ford's length, so a ~10 cm
@@ -158,11 +158,11 @@ projected, sits within ~2-3 cm of the model's (2 cm higher near the roof,
 1-3 cm lower further down), not 5 cm low: unchanged (the drawing alone
 disagrees). **946,734 cubes (+9% on the AE86), 25,494 triangles (-19%).**
 
-**Round 4 (Brandon's sheet notes, Dec 19):** (1) Hatch: the glass and its
+**Round 4 (the owner's sheet notes, Dec 19):** (1) Hatch: the glass and its
 black border now reach to ~8.5 cm inside the body's edge (the rear photo's
 sail panels are ~8-9 cm); the white staircase that stays is the body-colour
 sail beside the glass stepping in layer by layer as the cabin narrows: a
-cube-size limit, options put to Brandon. (2) Bumpers: straight across the
+cube-size limit, options put to the owner. (2) Bumpers: straight across the
 middle, the corners rounding back ~9 cm by d 0.75 (was a 30 cm bow from
 end to end, which striped the faces); their top and bottom roll under (four
 thin bands stepping in 1.2-4 cm). The side photo's outline puts the near

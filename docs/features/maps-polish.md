@@ -1,7 +1,7 @@
 # The 3D maps: a polish pass
 
 **Status (Dec 16): all three phases live (A: build 605; B + C: build 610,
-07a9173, full run clean, 85 lines). Brandon checks it on the phone.**
+07a9173, full run clean, 85 lines). The owner checks it on the phone.**
 
 (Dec 15:) the owner picked everything (A1-A5 skies and
 backgrounds, B6-B8 surfaces, C9-C13 landmarks), shipped in steps:
@@ -171,7 +171,7 @@ Nothing found; waiting on the owner's video.
   blinking). Screenshots (scratchpad `maps2/`): chase and cockpit views on
   all five, views round each track from the start line and toward the town.
 
-## Playtest of build 606 (Brandon, Dec 15-16) and the fixes
+## Playtest of build 606 (the owner, Dec 15-16) and the fixes
 Notes doc: https://claude.ai/artifact/7Aeekj8DJWW1TYSKvxuS72 (screenshots,
 track by track). Steady 58-60 fps on every track with 12 cars.
 - **Sky: a grid of little X's; lone stray pixels in the dark skies.** The
@@ -234,7 +234,7 @@ texturing, etc")
   the distance (no shimmer). The alternating road shades are gone (the
   grain carries the speed).
 - **Rubber:** first built as two or three cars' worth of streak pairs per
-  braking zone. Brandon (Dec 16, on the screenshots): "looks like marks
+  braking zone. The owner (Dec 16, on the screenshots): "looks like marks
   from just one car instead of rubber that's been laid down by many cars
   taking the corner hard". Reworked: each corner of the racing line (from
   where braking starts, `lap.state` 3, to flat out again) gets a worn
@@ -326,4 +326,4 @@ landmarks, as well"; shipped with the reworked rubber)
   (its 128-wide boards one to a row), so two roof-edge sponsors and the
   marshal posts' numbers fell off it; now 512 wide, and the test checks.
 - Screenshots: https://claude.ai/artifact/2Gj1oyRBVLCXzEKtcZ8b11 (sent to
-  Brandon's chat Dec 16); scratchpad `maps7/`, `maps7b/`.
+  the owner's chat Dec 16); scratchpad `maps7/`, `maps7b/`.

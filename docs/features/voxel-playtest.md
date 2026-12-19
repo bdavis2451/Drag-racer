@@ -11,7 +11,7 @@ spin page** (clear coat, reflections).
 Owner (Dec 15): "we'll put it in the game for a play test before we do the
 monte. Let's make sure in a full race with these models a phone can handle
 it before we sink too much time." The spin page already holds 60 fps with
-12 cars at 66 per metre on the owner's phone (Android, a Motorola Edge 5G UW (2021)); a race adds the track, the
+12 cars at 66 per metre on the owner's Android test phone (2021 mid-range); a race adds the track, the
 rivals' driving, the rear-view mirror (it draws the scene a second time),
 night lights and the game's own work.
 
@@ -87,8 +87,8 @@ on his Android phone: a day sprint, a night race, an endurance race (the longest
   LODs, the switch, the lamps, the bug report line, no errors); the one-file
   copy (`bundlecheck.js`, `bundle_drive2.js` now reports `voxel: true`); the
   full run (`run_all.sh`) and the rivals' snapshot. The simulated phone has
-  no graphics chip, so its frame rate means nothing: the owner's Android phone
-  (a Motorola Edge 5G UW (2021)) is the test.
+  no graphics chip, so its frame rate means nothing: the owner's Android test
+  phone (2021 mid-range) is the test.
 
 ## Open questions (for the owner)
 - After the play test: the 86's A and C pillars ("rough", owner Dec 15),

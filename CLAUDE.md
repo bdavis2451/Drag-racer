@@ -1,8 +1,12 @@
 # Working on Build Season (was Pixel Drag)
 
+**Privacy first:** no personal info in the repo or in commit messages; call
+the owner only "the owner". The rule and the check to run before each
+commit: `docs/PRIVACY.md`.
+
 A drag racing game (ES5, one global `DR`, `DR.Game` = `G`) shipped to GitHub
 Pages from branch `claude/android-drag-racing-game-q2vro7`. A tester plays the
-live Pages build on his Android phone (a Motorola Edge 5G UW (2021)): every push reaches him
+live Pages build on the owner's Android test phone (2021 mid-range): every push reaches him
 (he is our tester).
 
 ## The goal (owner, Dec 3)

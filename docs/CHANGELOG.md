@@ -27,7 +27,7 @@ Short notes for testing, newest first. November's notes: `docs/archive/changelog
   patches and cracks on the street circuits.
 - **Rubber laid into every corner by many cars:** a dark worn band along
   the racing line, darkest from the braking into the apex, with lots of
-  faint tyre lines in it (Brandon: the first try looked like one car's
+  faint tyre lines in it (the owner: the first try looked like one car's
   marks).
 - **Pixel Raceway:** the grass mown in stripes, and gravel traps on the
   outside of the big corners (the dash says GRAVEL when you're in one).
@@ -58,7 +58,7 @@ Short notes for testing, newest first. November's notes: `docs/archive/changelog
   **Look out for:** anything you can see through in the rock, the tunnel's
   ends, the frame rate in the canyon.
 
-## Playtest fixes (Brandon's notes on build 606)
+## Playtest fixes (the owner's notes on build 606)
 
 - **Skies on every track:** no more grid of little X's or stray pixels.
   The sky is clean pixel bands now, and the glow round the sun, the moon
